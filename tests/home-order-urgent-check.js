@@ -43,6 +43,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 60000);
   ok('6. 일부만 발주됐으면 남은 것만(원단·제작 완료 → 자재·블라인드)', r.partial && !r.partial.missing.some(m => m.indexOf('원단 발주') >= 0 || m.indexOf('제작 발주') >= 0) && r.partial.missing.length >= 1, JSON.stringify(r.partial));
   ok('7. 발주가 모두 끝났으면 안 뜸', r.allDone === null, JSON.stringify(r.allDone));
   ok('8. 홈 처리 필요에 실제로 표시됨', r.home.indexOf('발주 미기록') >= 0 && r.home.indexOf('D-3일') >= 0, r.home.slice(0, 300));
+  ok('9. 같은 고객이 "발주 필요" 묶음에 한 줄만 나옴(급한 사유가 있으면 "시공 D-N · 발주 미기록" 한 줄, 건수도 1건)', /발주 필요 1건/.test(r.home) && !/발주 필요 2건/.test(r.home) && (r.home.match(/발주 미기록/g) || []).length === 1, (r.home.match(/발주 필요 \d+건/) || [''])[0] + ' / 발주 미기록 ' + (r.home.match(/발주 미기록/g) || []).length + '회');
   console.log(errs.length ? '❌ JS 에러: ' + errs.join('; ') : '✅ JS 에러 없음'); if (errs.length) fail++;
   await browser.close(); server.kill(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

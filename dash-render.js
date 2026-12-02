@@ -474,9 +474,12 @@ function renderHome(skipServerFetch) {
               return groups.map(function(g){
                 var rows = [];
                 needAction.forEach(function(item){
-                  item.reasons.forEach(function(r){
-                    if (g.test(r)) rows.push(renderRow(item.customer, r, g.tab, g.park));
-                  });
+                  var mine = item.reasons.filter(function(r){ return g.test(r); });
+                  // 2026-12-02 N-212: '발주 필요' 묶음에서 한 고객이 두 줄(일반 '발주 필요' + 급한 '시공 D-N · 발주 미기록')로 나오던 것을 한 줄로 — 급한 사유가 있으면 그것만 보여 줌
+                  if (g.title === '발주 필요' && mine.some(function(r){ return r.indexOf('발주 미기록') >= 0; })) {
+                    mine = mine.filter(function(r){ return r.indexOf('발주 미기록') >= 0; });
+                  }
+                  mine.forEach(function(r){ rows.push(renderRow(item.customer, r, g.tab, g.park)); });
                 });
                 if (rows.length === 0) return '';
                 return '<div style="padding:8px 20px 2px;background:var(--ivory1)"><span style="font-size:11px;font-weight:700;color:var(--sub)">' + g.title + ' ' + rows.length + '건</span></div>' + rows.join('');
