@@ -386,6 +386,15 @@ function fetchVendorListFromCloud(callback) {
               dl.appendChild(opt);
             });
           }
+          // 2026-12-02 N-239: 원단 전용 자동완성(fabric-vendor-list)도 DB의 '원단' 거래처로 채움(HTML 글자 목록은 DB를 못 받을 때의 예비) — 비콘·DPI처럼 HTML에 안 적힌 새 거래처가 안 뜨던 재발 방지
+          try {
+            var fdl = document.getElementById('fabric-vendor-list');
+            var fabNames = rows[0].value.filter(function(v){ return v && typeof v === 'object' && Array.isArray(v.categories) && v.categories.indexOf('fabric') >= 0 && v.name; }).map(function(v){ return v.name; });
+            if (fdl && fabNames.length) {
+              fdl.innerHTML = '';
+              fabNames.forEach(function(n){ var o = document.createElement('option'); o.value = n; fdl.appendChild(o); });
+            }
+          } catch (eFab) {}
           // 2026-09-09: 거래처 목록이 방금 로드/갱신됐으니, 블라인드
           // 거래처 필수선택 드롭다운들도 최신 목록으로 채움.
           if (typeof refreshBlindVendorOptions === 'function') refreshBlindVendorOptions();
@@ -411,7 +420,18 @@ var VENDOR_CATEGORY_MAP = {
   '목성': '레일외 부자재'
 };
 function vendorCategory(vendor) {
-  return VENDOR_CATEGORY_MAP[vendor] || '기타';
+  if (VENDOR_CATEGORY_MAP[vendor]) return VENDOR_CATEGORY_MAP[vendor];
+  // 2026-12-02 N-239: 거래처 관리(DB)에서 새로 넣은 거래처(비콘·DPI 등)는 위 글자 표에 없어도 DB의 종류로 폴더를 정함(없으면 '기타')
+  try {
+    var raw = Array.isArray(window._dahVendorListRaw) ? window._dahVendorListRaw : [];
+    var hit = raw.find(function(v){ return v && v.name === vendor && Array.isArray(v.categories); });
+    if (hit) {
+      if (hit.categories.indexOf('fabric') >= 0) return '원단';
+      if (hit.categories.indexOf('blind') >= 0) return '블라인드';
+      if (hit.categories.indexOf('production') >= 0) return '제작';
+    }
+  } catch (e) {}
+  return '기타';
 }
 
 // 2026-09-04(선혜님 지시 - "1번(발주서→발주현황판 자동연결) 먼저 하자"):

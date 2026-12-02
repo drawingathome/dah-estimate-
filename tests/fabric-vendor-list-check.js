@@ -77,6 +77,27 @@ async function run() {
   });
   ok('5. [회귀방지] 그래도 직접 타이핑해서 넣으면 경고 로직은 여전히 정상 작동함', Array.isArray(bannerStillWorks) && bannerStillWorks.length > 0, JSON.stringify(bannerStillWorks));
 
+  // 5) 2026-12-02 N-239: 거래처 관리에서 새로 넣은 원단 거래처(DPI)가 HTML 글자 목록에 없어도 자동완성·발주서 폴더 분류에 반영됨(비콘 N-174와 같은 재발)
+  const dyn = await page.evaluate(() => new Promise(resolve => {
+    const origOpen = XMLHttpRequest.prototype.open, origSend = XMLHttpRequest.prototype.send;
+    XMLHttpRequest.prototype.open = function (m, u) { this.__u = u; return origOpen.apply(this, arguments); };
+    XMLHttpRequest.prototype.send = function () {
+      if (String(this.__u).indexOf('key=eq.vendor_list') >= 0) {
+        const self = this; const body = JSON.stringify([{ value: [{ name: '디테라', categories: ['fabric'] }, { name: 'DPI', categories: ['fabric'] }, { name: '캔가공소', categories: ['production'] }, { name: '윈텍', categories: ['blind'] }] }]);
+        Object.defineProperty(self, 'status', { value: 200 }); Object.defineProperty(self, 'responseText', { value: body });
+        setTimeout(() => { self.onload && self.onload(); }, 0); return;
+      }
+      return origSend.apply(this, arguments);
+    };
+    fetchVendorListFromCloud(function () {
+      const dl = document.getElementById('fabric-vendor-list');
+      resolve({ opts: dl ? Array.from(dl.options).map(o => o.value) : null, cat: vendorCategory('DPI'), catOld: vendorCategory('디테라'), catBlind: vendorCategory('윈텍') });
+    });
+  }));
+  ok('6. DB 거래처 목록에 새로 넣은 원단 거래처(DPI)가 원단 자동완성에 뜸', dyn.opts && dyn.opts.includes('DPI') && dyn.opts.includes('디테라'), JSON.stringify(dyn));
+  ok('7. 원단 자동완성에 가공소·블라인드는 여전히 안 섞임', dyn.opts && !dyn.opts.includes('캔가공소') && !dyn.opts.includes('윈텍'), JSON.stringify(dyn.opts));
+  ok('8. DB 목록 기준으로 DPI 발주서가 "원단" 폴더로 분류됨(예전엔 "기타")', dyn.cat === '원단' && dyn.catOld === '원단' && dyn.catBlind === '블라인드', JSON.stringify(dyn));
+
   console.log(log.join('\n'));
   console.log(jsErrors.length ? 'JS 에러: ' + jsErrors.join('\n') : 'JS 에러 없음');
   const allPass = log.every(l => l.startsWith('✅'));
