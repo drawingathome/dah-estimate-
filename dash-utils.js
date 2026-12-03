@@ -196,7 +196,7 @@ function getEffectiveRefunds(e) {
   var reversed = {};
   rows.forEach(function(r){ if (r.entry_type === 'reversal' && r.reverses_id) reversed[r.reverses_id] = true; });
   return rows.filter(function(r){ return r.entry_type === 'refund' && !reversed[r.id]; })
-    .map(function(r){ return { id: r.id, slot: r.slot, amount: Number(r.amount)||0, paidDate: r.paid_date||'', refundDate: r.refund_date||'' }; });
+    .map(function(r){ return { id: r.id, slot: r.slot, amount: Number(r.amount)||0, paidDate: r.paid_date||'', refundDate: r.refund_date||'', refundMethod: r.refund_method||'' }; });
 }
 
 // 2026-09-21(선혜님 - "위 내용 코드 정리해줘 버그가 많을꺼 같은데" 요청으로

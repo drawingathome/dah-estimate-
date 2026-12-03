@@ -44,6 +44,7 @@ function ok(c, m) { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fail++; }
           var form = sec.querySelector('select').parentElement;
           var go = Array.from(sec.querySelectorAll('button')).find(b => b.textContent === '환불 처리');
           out.defaultAmt = form.querySelector('input[placeholder="환불 금액"]').value;
+          form.querySelectorAll('select')[1].value = '카드취소'; // N-244: 환불 방법은 필수
           go.click(); out.noReasonAlert = alerts.slice(); out.callsAfterNoReason = calls.length;
           form.querySelector('input[type="text"][placeholder^="환불 사유"]').value = '재결제 위해 취소';
           form.querySelector('input[placeholder="환불 금액"]').value = '900,000'; go.click(); out.overAlert = alerts.slice(); out.callsAfterOver = calls.length;

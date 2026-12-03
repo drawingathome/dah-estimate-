@@ -64,6 +64,7 @@ const SETUP = function () {
   T.reason = () => T.box.querySelector('input[placeholder^="환불 사유"]');
   T.fill = (slot, amount, date, reason) => {
     const s = T.sel(); s.value = slot; s.dispatchEvent(new Event('change'));
+    const ms = T.box.querySelectorAll('select')[1]; if (ms) ms.value = '현금'; // N-244: 환불 방법은 필수
     if (amount !== null) { T.amt().value = amount; T.amt().dispatchEvent(new Event('input')); }
     if (date) T.date().value = date;
     T.reason().value = reason;
@@ -145,7 +146,7 @@ const SETUP = function () {
       o.estAfterEarly = T.est.balanceAmount;
       return o;
     });
-    ok(r.opts.length === 2 && /^deposit\|선금 700,000원 \(입금일 2026-09-20\)/.test(r.opts[0]) && /^balance\|잔금 300,000원 \(입금일 2026-10-01\)/.test(r.opts[1]), '잔금: 선택지에 선금·잔금과 각각의 금액·입금일', r.opts);
+    ok(r.opts.length === 3 && /^total\|합계 1,000,000원/.test(r.opts[2]) && /^deposit\|선금 700,000원 \(입금일 2026-09-20\)/.test(r.opts[0]) && /^balance\|잔금 300,000원 \(입금일 2026-10-01\)/.test(r.opts[1]), '잔금: 선택지에 선금·잔금과 각각의 금액·입금일(+합계 선택지, N-244)', r.opts);
     ok(r.balDefault === '300,000', '잔금: 칸을 잔금으로 바꾸면 기본 금액이 잔금 전액(300,000)으로 바뀜', r.balDefault);
     ok(/잔금 300,000원 중 100,000원/.test(r.confirmMsg) && /잔금은 200,000원이 됩니다/.test(r.confirmMsg), '잔금: 확인창이 "잔금 300,000원 중 100,000원 … 200,000원이 됩니다"', r.confirmMsg);
     ok(r.reg.length === 1 && r.reg[0].p_slot === 'balance' && r.reg[0].p_amount === 100000, '잔금: 서버로 p_slot=balance, 100000원', r.reg);
@@ -262,7 +263,7 @@ const SETUP = function () {
     ok(r.restored.dep === 700000 && r.restored.depDate === '2026-09-20' && r.restored.bal === 200000, '취소: 가짜 DB 선금 700,000·원래 입금일 복구, 잔금은 그대로(환불 취소는 선택한 환불만 되돌림)', r.restored);
     ok(r.toast === '환불을 취소했어요', '취소: "환불을 취소했어요" 토스트 후 다시 그림');
     ok(r.struck.length === 2 && r.struck.filter(Boolean).length === 1 && /환불 취소됨/.test(r.lastText.join('|')) && r.cancelBtnsAfter === 1, '취소: 다시 그린 화면에서 취소된 줄은 취소선+"환불 취소됨", 취소 버튼은 남은 1건에만', r);
-    ok(JSON.stringify(r.optionsAfter) === '["deposit","balance"]', '취소: 선금이 복구되어 환불 선택지에 선금이 다시 나타남', r.optionsAfter);
+    ok(JSON.stringify(r.optionsAfter) === '["deposit","balance","total"]', '취소: 선금이 복구되어 환불 선택지에 선금이 다시 나타남', r.optionsAfter);
     ok(/이미 취소된 환불/.test(r.dupErr || ''), '취소: 이미 취소된 환불을 또 취소하려는 요청은 (가짜) 서버 규칙상 거절 — 화면엔 취소 버튼 자체가 없음', r.dupErr);
     ok(page.__errs.length === 0, '취소: 자바스크립트 오류 없음 ' + page.__errs[0]);
     await page.close();

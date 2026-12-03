@@ -39,7 +39,7 @@ function taxBuildMonthRows(customers, estimates, month) {
       var refunds = (typeof getEffectiveRefunds === 'function') ? getEffectiveRefunds(e) : [];
       refunds.forEach(function (r) {
         var amt = Number(r.amount) || 0;
-        if (amt > 0 && inMonth(r.refundDate)) rows.push({ date: String(r.refundDate).slice(0, 10), customer: base.customer, staff: base.staff, kind: '환불', amount: -amt, method: '', receipt: '', note: (r.slot === 'balance' ? '잔금' : '선금') + ' 환불(원 입금일 ' + (r.paidDate || '?') + ')' });
+        if (amt > 0 && inMonth(r.refundDate)) rows.push({ date: String(r.refundDate).slice(0, 10), customer: base.customer, staff: base.staff, kind: '환불', amount: -amt, method: r.refundMethod || '(방법 미기록)', receipt: '', note: (r.slot === 'balance' ? '잔금' : '선금') + ' 환불(원 입금일 ' + (r.paidDate || '?') + ')' });
       });
     });
   });
@@ -60,7 +60,7 @@ function taxRowsToCsv(rows, month) {
   (rows || []).forEach(function (r) {
     if (r.estimated) { estTotal += r.amount; estCount++; }
     total += r.amount;
-    var m = r.kind === '환불' ? '(환불)' : (r.method || '(방법 미입력)');
+    var m = r.kind === '환불' ? '(환불-' + (r.method || '방법 미기록').replace(/^\(|\)$/g, '') + ')' : (r.method || '(방법 미입력)');
     byMethod[m] = (byMethod[m] || 0) + r.amount;
     out.push([r.date, r.customer, r.staff, r.kind, r.amount, r.method, r.receipt, r.note].map(safe).join(','));
   });

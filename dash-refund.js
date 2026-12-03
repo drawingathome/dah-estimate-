@@ -65,7 +65,7 @@ function appendRefundSection(paySec, est, c) {
     var line = document.createElement('div');
     line.className = 'refund-line';
     line.style.cssText = 'font-size:12px;line-height:1.7;color:' + (cancelled ? 'var(--sub)' : '#B3261E') + (cancelled ? ';text-decoration:line-through' : '');
-    line.textContent = r.refund_date + ' · ' + slotLabel(r.slot) + ' -' + fmt(r.amount) + ' (원래 입금일 ' + r.paid_date + ') · ' + r.reason + (cancelled ? ' · 환불 취소됨' : '');
+    line.textContent = r.refund_date + ' · ' + slotLabel(r.slot) + ' -' + fmt(r.amount) + ' (원래 입금일 ' + r.paid_date + ') · 환불 방법: ' + (r.refund_method || '방법 미기록') + ' · ' + r.reason + (cancelled ? ' · 환불 취소됨' : '');
     wrap.appendChild(line);
     if (isMaster && !cancelled) {
       var cb = document.createElement('button');
@@ -96,6 +96,13 @@ function appendRefundSection(paySec, est, c) {
     slotSel.style.cssText = 'padding:6px;border:1px solid var(--border);border-radius:8px;margin-right:6px;font-size:12px';
     if (dep > 0) slotSel.appendChild(new Option('선금 ' + fmt(dep) + ' (입금일 ' + (est.depositDate || '-') + ')', 'deposit'));
     if (bal > 0) slotSel.appendChild(new Option('잔금 ' + fmt(bal) + ' (입금일 ' + (est.balanceDate || '-') + ')', 'balance'));
+    // 2026-12-03(N-244): 합계로 환불하면 잔금부터 자동으로 나눠 한 번에(원자적으로) 등록. 선금·잔금 둘 다 있을 때만 선택지가 생김.
+    if (dep > 0 && bal > 0) slotSel.appendChild(new Option('합계 ' + fmt(dep + bal) + ' (잔금부터 자동 나눔)', 'total'));
+    // 2026-12-03(N-244): 환불 방법을 따로 고른다(카드 결제분을 현금으로 돌려주는 경우 등이 기록에 그대로 남도록). 안 고르면 등록 불가.
+    var methodSel = document.createElement('select');
+    methodSel.style.cssText = 'padding:6px;border:1px solid var(--border);border-radius:8px;margin-right:6px;font-size:12px';
+    methodSel.appendChild(new Option('환불 방법 선택', ''));
+    ['카드취소', '현금', '계좌이체'].forEach(function (m) { methodSel.appendChild(new Option(m, m)); });
     var amtIn = document.createElement('input');
     amtIn.type = 'text'; amtIn.inputMode = 'numeric'; amtIn.placeholder = '환불 금액';
     amtIn.style.cssText = 'padding:6px;border:1px solid var(--border);border-radius:8px;width:110px;margin-right:6px;font-size:12px';
@@ -105,7 +112,9 @@ function appendRefundSection(paySec, est, c) {
     var reasonIn = document.createElement('input');
     reasonIn.type = 'text'; reasonIn.placeholder = '환불 사유 (필수) 예: 카드 취소 후 재결제';
     reasonIn.style.cssText = 'padding:6px;border:1px solid var(--border);border-radius:8px;width:100%;box-sizing:border-box;margin-top:6px;font-size:12px';
-    var slotMax = function () { return slotSel.value === 'deposit' ? dep : bal; };
+    var slotMax = function () { return slotSel.value === 'total' ? dep + bal : slotSel.value === 'deposit' ? dep : bal; };
+    // 합계 환불의 나눔 계획: 잔금 먼저(최근 입금부터), 남는 만큼 선금
+    var splitPlan = function (amount) { var fromBal = Math.min(amount, bal); return { bal: fromBal, dep: amount - fromBal }; };
     var syncAmt = function () { amtIn.value = slotMax().toLocaleString(); };
     slotSel.addEventListener('change', syncAmt); syncAmt();
     amtIn.addEventListener('input', function () { var v = amtIn.value.replace(/[^0-9]/g, ''); amtIn.value = v ? Number(v).toLocaleString() : ''; });
@@ -115,23 +124,34 @@ function appendRefundSection(paySec, est, c) {
     var reqId = newRefundRequestId(); // 같은 화면에서 버튼을 두 번 눌러도 한 번만 기록됨
     go.onclick = function () {
       var amount = Number(amtIn.value.replace(/[^0-9]/g, '')) || 0;
-      var slot = slotSel.value, reason = reasonIn.value.trim();
+      var slot = slotSel.value, reason = reasonIn.value.trim(), method = methodSel.value;
       if (amount <= 0) { alert('환불 금액을 입력해 주세요.'); return; }
       if (amount > slotMax()) { alert('환불 금액이 해당 입금액(' + fmt(slotMax()) + ')보다 클 수 없어요.'); return; }
       if (!dateIn.value) { alert('환불일을 입력해 주세요.'); return; }
+      if (!method) { alert('환불 방법(카드취소/현금/계좌이체)을 선택해 주세요.'); return; }
       if (!reason) { alert('환불 사유를 입력해 주세요.'); return; }
-      if (!confirm((c.clientName || '') + ' · ' + slotLabel(slot) + ' ' + fmt(slotMax()) + ' 중 ' + fmt(amount) + '을 ' + dateIn.value + '자로 환불 처리할까요?\n\n'
-        + '· ' + slotLabel(slot) + '은 ' + fmt(slotMax() - amount) + '이 됩니다.\n'
+      var isTotal = slot === 'total', plan = isTotal ? splitPlan(amount) : null;
+      var slotText = isTotal ? '합계 ' + fmt(dep + bal) : slotLabel(slot) + ' ' + fmt(slotMax());
+      var afterText = isTotal
+        ? '· 나눔: ' + (plan.bal ? '잔금 ' + fmt(plan.bal) : '') + (plan.bal && plan.dep ? ' + ' : '') + (plan.dep ? '선금 ' + fmt(plan.dep) : '') + ' 환불\n· 잔금 ' + fmt(bal) + ' → ' + fmt(bal - plan.bal) + (plan.bal ? '(' + fmt(plan.bal) + ' 환불)' : '') + ', 선금 ' + fmt(dep) + ' → ' + fmt(dep - plan.dep) + (plan.dep ? '(' + fmt(plan.dep) + ' 환불)' : '') + '이 됩니다.\n'
+        : '· ' + slotLabel(slot) + '은 ' + fmt(slotMax() - amount) + '이 됩니다.\n';
+      if (!confirm((c.clientName || '') + ' · ' + slotText + ' 중 ' + fmt(amount) + '을 ' + dateIn.value + '자로 ' + method + ' 환불 처리할까요?\n\n'
+        + afterText
+        + '· 환불 방법: ' + method + '\n'
         + '· 매출은 원래 입금한 달에는 그대로 남고, 환불한 달에 -' + fmt(amount) + '으로 잡혀요.\n'
         + '· 잘못 등록하면 "환불 취소"로만 되돌릴 수 있어요(기록은 삭제되지 않아요).')) return;
       go.disabled = true; go.textContent = '처리 중…';
-      sbXHR('POST', 'rpc/register_refund', { p_estimate_id: est.id, p_slot: slot, p_amount: amount, p_refund_date: dateIn.value, p_reason: reason, p_request_id: reqId }, function (err) {
+      var rpcName = isTotal ? 'rpc/register_refund_total' : 'rpc/register_refund';
+      var rpcBody = isTotal
+        ? { p_estimate_id: est.id, p_total: amount, p_refund_date: dateIn.value, p_reason: reason, p_method: method, p_request_id: reqId }
+        : { p_estimate_id: est.id, p_slot: slot, p_amount: amount, p_refund_date: dateIn.value, p_reason: reason, p_method: method, p_request_id: reqId };
+      sbXHR('POST', rpcName, rpcBody, function (err) {
         if (err) { alert(parseRefundError(err)); go.disabled = false; go.textContent = '환불 처리'; return; }
         showToast('환불을 등록했어요');
         reopenAfterRefund(c);
       });
     };
-    form.appendChild(slotSel); form.appendChild(amtIn); form.appendChild(dateIn); form.appendChild(reasonIn); form.appendChild(go);
+    form.appendChild(slotSel); form.appendChild(methodSel); form.appendChild(amtIn); form.appendChild(dateIn); form.appendChild(reasonIn); form.appendChild(go);
     openBtn.onclick = function () { form.style.display = form.style.display === 'none' ? '' : 'none'; };
     wrap.appendChild(openBtn); wrap.appendChild(form);
   }
