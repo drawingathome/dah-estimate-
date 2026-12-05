@@ -1857,14 +1857,17 @@ button:active:not(:disabled) { filter: brightness(0.9); }
   #home {
     display: grid;
     grid-template-columns: 1fr 400px;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     column-gap: 16px;
     align-items: start;
   }
-  /* 맨 앞 헤드라인(날짜+목표문구+CTA)은 id가 없어 :first-child로 지정 */
-  #home > div:first-child { grid-column: 1; grid-row: 1; }
-  #sec-goal { grid-column: 1; grid-row: 2; }
-  #sec-stage { grid-column: 1; grid-row: 3; border-bottom: 1px solid var(--border); border-radius: 0 0 var(--r-card) var(--r-card); }
+  /* 2026-12-05(N-246, 선혜님 화면 캡처): 예전엔 헤드라인을 '#home > div:first-child'로 지정했는데, '데이터 점검' 줄(#integrity-banner)이
+     홈 맨 앞에 끼어들면서 그 규칙이 점검 줄을 가리켜 목표 카드(#sec-hero)가 배치 없이 맨 아래로 밀리고 왼쪽에 큰 빈 공백이 생겼음.
+     점검 줄은 윗줄 전체 폭, 나머지는 id로 직접 지정해서 앞에 무엇이 끼어도 배치가 안 흔들리게 함. */
+  #integrity-banner { grid-column: 1 / -1; grid-row: 1; }
+  #sec-hero { grid-column: 1; grid-row: 2; }
+  #sec-goal { grid-column: 1; grid-row: 3; }
+  #sec-stage { grid-column: 1; grid-row: 4; border-bottom: 1px solid var(--border); border-radius: 0 0 var(--r-card) var(--r-card); }
   /* 2026-08-31(선혜님 지적 - "보기 편한 구도인거 같니??"로 발견): sec-todo가
      grid-row:1/4로 왼쪽 컬럼 3개 행 전체 높이만큼 공간을 강제로 예약하고
      있었음 - align-self:start로 자기 콘텐츠는 위쪽에 짧게 표시되지만, 그
@@ -1872,7 +1875,7 @@ button:active:not(:disabled) { filter: brightness(0.9); }
      쓸데없이 아래로 밀려나 그 사이에 큰 빈 공백이 생기고 있었음. 자동
      흐름(grid-row 지정 안 함)으로 바꿔서, 오른쪽 컬럼도 왼쪽처럼 내용이
      있는 만큼만 차곡차곡 쌓이게 함. */
-  #home-right-col { grid-column: 2; grid-row: 1 / 4; align-self: start; }
+  #home-right-col { grid-column: 2; grid-row: 2 / 5; align-self: start; }
   #sec-todo { border-radius: var(--r-card); overflow: hidden; }
   #sec-staff-perf { border-radius: var(--r-card); overflow: hidden; margin-top: 16px; }
   #sec-todo, #sec-staff-perf { border: 1px solid var(--border); }

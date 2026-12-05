@@ -1,0 +1,37 @@
+// tests/home-wide-layout-check.js (N-246, 2026-12-05) PC 넓은 화면 홈 배치: '데이터 점검' 줄이 맨 앞에 끼어도 목표 카드(sec-hero)가 맨 위에 있어야 한다.
+// 한계: 제 환경 Chromium·가짜 데이터. 실제 운영 화면 모양은 선혜님 눈 확인 필요.
+const path = require('path');
+const { launchBrowser, startServer, loginAs, blockRealNetwork } = require('./_helpers');
+let fail = 0;
+function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — ' + (d === undefined ? '' : JSON.stringify(d)))); if (!c) fail++; }
+setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
+(async () => {
+  const server = await startServer(path.resolve(__dirname, '..'), 9972); const browser = await launchBrowser();
+  const page = await browser.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.setViewport({ width: 1712, height: 1300 });
+  await blockRealNetwork(page);
+  await page.goto('http://localhost:9972/dah-dashboard.html', { waitUntil: 'domcontentloaded', timeout: 20000 });
+  await new Promise(r => setTimeout(r, 800)); await loginAs(page, 'master');
+  const measure = withBanner => page.evaluate((withBanner) => {
+    const ago = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+    const L = [];
+    for (let i = 0; i < 9; i++) L.push({ id: 100 + i, clientName: '리드' + i, phone: '0102000' + (1000 + i), addr: '서울', stage: i % 2 ? '가견적' : '상담', staffName: '장선혜', date: ago(20 + i), installDate: '' });
+    for (let i = 0; i < 4; i++) L.push({ id: 200 + i, clientName: '시공' + i, phone: '0109000' + (2000 + i), addr: '서울', stage: '시공준비중', staffName: '장선혜', date: ago(60), installDate: ago(2), installDateTbd: false });
+    saveCustomers(L); renderHome(true);
+    const old = document.getElementById('integrity-banner'); if (old) old.remove();
+    if (withBanner) { const b = document.createElement('div'); b.id = 'integrity-banner'; b.textContent = '✅ 데이터 점검 정상'; const h = document.getElementById('home'); h.insertBefore(b, h.firstChild); }
+    window.scrollTo(0, 0);
+    const R = id => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top + scrollY), left: Math.round(b.left), h: Math.round(b.height) }; };
+    return { hero: R('sec-hero'), goal: R('sec-goal'), stage: R('sec-stage'), right: R('home-right-col'), banner: R('integrity-banner'), vw: innerWidth };
+  }, withBanner);
+  for (const wb of [false, true]) {
+    const r = await measure(wb); const tag = wb ? '[점검 줄 있음] ' : '[점검 줄 없음] ';
+    ok(tag + 'PC 폭(1712px) 2단 배치', r.vw >= 1024 && r.right && r.hero && r.goal, r);
+    ok(tag + '목표 카드가 목표 현황보다 위에 있다(맨 아래로 밀리지 않음)', r.hero.top < r.goal.top && r.goal.top < r.stage.top, r);
+    ok(tag + '목표 카드가 오른쪽 처리필요와 비슷한 높이에서 시작(큰 빈 공백 없음, 차이 200px 이하)', Math.abs(r.hero.top - r.right.top) <= 200, [r.hero.top, r.right.top]);
+    ok(tag + '왼쪽 카드 3개가 같은 열에 정렬', r.hero.left === r.goal.left && r.goal.left === r.stage.left, r);
+  }
+  ok('자바스크립트 오류 없음 ' + (errs[0] || ''), errs.length === 0);
+  await browser.close(); server.kill();
+  console.log(fail ? '\n❌ 실패 ' + fail + '건' : '\n✅ 전체 통과(홈 PC 배치 — 제 환경 Chromium)'); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
