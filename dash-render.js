@@ -471,19 +471,56 @@ function renderHome(skipServerFetch) {
               // 위 어느 그룹에도 안 맞는 사유는 마지막 '기타 확인' 그룹으로 반드시 보여 준다.
               var _mainGroups = groups.slice();
               groups.push({ title: '기타 확인', test: function(r){ return !_mainGroups.some(function(g){ return g.test(r); }); }, tab: 'info' });
-              return groups.map(function(g){
-                var rows = [];
-                needAction.forEach(function(item){
-                  var mine = item.reasons.filter(function(r){ return g.test(r); });
-                  // 2026-12-02 N-212: '발주 필요' 묶음에서 한 고객이 두 줄(일반 '발주 필요' + 급한 '시공 D-N · 발주 미기록')로 나오던 것을 한 줄로 — 급한 사유가 있으면 그것만 보여 줌
-                  if (g.title === '발주 필요' && mine.some(function(r){ return r.indexOf('발주 미기록') >= 0; })) {
-                    mine = mine.filter(function(r){ return r.indexOf('발주 미기록') >= 0; });
-                  }
-                  mine.forEach(function(r){ rows.push(renderRow(item.customer, r, g.tab, g.park)); });
-                });
-                if (rows.length === 0) return '';
-                return '<div style="padding:8px 20px 2px;background:var(--ivory1)"><span style="font-size:11px;font-weight:700;color:var(--sub)">' + g.title + ' ' + rows.length + '건</span></div>' + rows.join('');
-              }).join('');
+              // 2026-12-05 N-247 홈개선 1번: 한 고객 = 한 줄(사유는 줄마다), 급한 순, 5건만 보이고 나머지는 '더 보기', 리드 팔로업은 접힘.
+              function groupOf(r) { for (var gi = 0; gi < groups.length; gi++) { if (groups[gi].test(r)) return groups[gi]; } return groups[groups.length - 1]; }
+              function reasonUrgency(r) {
+                if (r.indexOf('시공일(') >= 0 && r.indexOf('지남') >= 0) return 0;
+                if (r.indexOf('발주 미기록') >= 0) { var m = r.match(/D-(\d+)/); return 2 + (m ? Number(m[1]) : (r.indexOf('오늘') >= 0 ? 0 : 7)) / 100; }
+                if (r.indexOf('선금결제 처리') >= 0 || r.indexOf('잔금결제 처리') >= 0 || r.indexOf('미수금') >= 0 || r.indexOf('완납 단계 확인') >= 0) return 1;
+                if (r.indexOf('발주 필요') >= 0 || r.indexOf('발주정보 확인 필요') >= 0) return 3;
+                return 4;
+              }
+              function reasonColor(u) { return u < 3 ? '#C0392B' : (u < 4 ? 'var(--terra)' : '#8A8378'); }
+              var mergedItems = [], leadItems = [];
+              needAction.forEach(function(item){
+                var main = item.reasons.filter(function(r){ return !groupOf(r).park; });
+                if (main.length === 0) { leadItems.push(item); return; }
+                // N-212: 급한 '발주 미기록'이 있으면 일반 '발주 필요'는 숨김(한 사유로)
+                if (main.some(function(r){ return r.indexOf('발주 미기록') >= 0; })) main = main.filter(function(r){ return !(r.indexOf('발주 필요') >= 0 && r.indexOf('발주 미기록') < 0); });
+                var rs = main.map(function(r){ return { text: r, g: groupOf(r), u: reasonUrgency(r) }; }).sort(function(x, y){ return x.u - y.u; });
+                mergedItems.push({ customer: item.customer, rs: rs, u: rs[0].u });
+              });
+              mergedItems.sort(function(x, y){ return x.u - y.u || String(x.customer.clientName).localeCompare(String(y.customer.clientName), 'ko'); });
+              function renderMerged(it) {
+                var c = it.customer, top = it.rs[0];
+                var lines = it.rs.map(function(x){
+                  var col = reasonColor(x.u);
+                  return '<div style="font-size:11px;font-weight:700;color:' + col + ';margin-top:3px;line-height:1.4;word-break:keep-all"><span style="font-size:10px;background:#F0F0F0;color:var(--sub);padding:0 5px;border-radius:5px;margin-right:5px">' + x.g.title + '</span>' + escHtml(x.text) + '</div>';
+                }).join('');
+                return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + top.g.tab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
+                  'style="padding:10px 20px;border-top:1px solid var(--ivory2);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer"><div style="width:6px;height:6px;border-radius:50%;background:' + reasonColor(it.u) + ';flex-shrink:0"></div>' +
+                  '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px">' +
+                    '<span style="font-size:12px;font-weight:700;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
+                    '<span style="font-size:10px;font-weight:700;color:var(--sub);background:#F0F0F0;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
+                    '</div>' + lines + '</div><span style="color:var(--sub);font-size:14px;flex-shrink:0">›</span></div>';
+              }
+              var LIMIT = 5, html = '';
+              var moreOpen = !!window._todoMoreOpen, leadOpen = !!window._todoLeadsOpen;
+              var shown = mergedItems.slice(0, LIMIT), hidden = mergedItems.slice(LIMIT);
+              html += '<div style="padding:8px 20px 2px;background:var(--ivory1)"><span style="font-size:11px;font-weight:700;color:var(--sub)">고객 ' + mergedItems.length + '명</span></div>';
+              html += shown.map(renderMerged).join('');
+              if (hidden.length) {
+                html += '<div id="todo-more-rows" style="display:' + (moreOpen ? 'block' : 'none') + '">' + hidden.map(renderMerged).join('') + '</div>';
+                html += '<div onclick="window._todoMoreOpen=!window._todoMoreOpen;renderHome(true)" style="padding:10px 20px;border-top:1px solid var(--ivory2);font-size:12px;font-weight:700;color:var(--terra);cursor:pointer;text-align:center">' + (moreOpen ? '접기 ▴' : '나머지 ' + hidden.length + '명 더 보기 ▾') + '</div>';
+              }
+              if (leadItems.length) {
+                var leadG = groups.filter(function(g){ return g.park; })[0];
+                html += '<div onclick="window._todoLeadsOpen=!window._todoLeadsOpen;renderHome(true)" style="padding:8px 20px;background:var(--ivory1);cursor:pointer;display:flex;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:var(--sub)">리드 팔로업 ' + leadItems.length + '건</span><span style="font-size:11px;color:var(--sub)">' + (leadOpen ? '접기 ▴' : '펼치기 ▾') + '</span></div>';
+                html += '<div id="todo-lead-rows" style="display:' + (leadOpen ? 'block' : 'none') + '">' + leadItems.map(function(item){
+                  return item.reasons.map(function(r){ return renderRow(item.customer, r, leadG.tab, true); }).join('');
+                }).join('') + '</div>';
+              }
+              return html;
             })(),
         '<div style="padding:12px 20px 10px;border-top:1px solid var(--border);margin-top:2px">',
           '<span style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;text-transform:uppercase">오늘/내일 일정</span>',

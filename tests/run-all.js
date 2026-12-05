@@ -182,6 +182,7 @@ if (/dah-dashboard/.test(target)) {
   scripts.push(['refund-ui-check.js', []]);
   scripts.push(['refund-method-check.js', []]); // N-244 환불 방법·합계 환불
   scripts.push(['home-wide-layout-check.js', []]); // N-246 홈 PC 배치(점검 줄이 끼어도 목표 카드 맨 위)
+  scripts.push(['home-todo-merge-check.js', []]); // N-247 홈 처리 필요 한 고객 한 줄·급한 순·5건+더 보기
   scripts.push(['refund-cases-check.js', []]); // 2026-10-28 H-13 환불 경우의 수(전액·잔금·마감월 거절 안내·실장 읽기 전용·환불 취소) 가짜 서버 시험
   // 2026-09-22("다 해야지"로 전 영역 재검사 - 결제탭 서버재확인과 같은
   // 계열): 발주탭도 로컬캐시만 보고 있어서 다른 기기 견적서의 발주
