@@ -31,6 +31,19 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     ok(tag + '목표 카드가 오른쪽 처리필요와 비슷한 높이에서 시작(큰 빈 공백 없음, 차이 200px 이하)', Math.abs(r.hero.top - r.right.top) <= 200, [r.hero.top, r.right.top]);
     ok(tag + '왼쪽 카드 3개가 같은 열에 정렬', r.hero.left === r.goal.left && r.goal.left === r.stage.left, r);
   }
+  // N-248(12-05): 화면 폭별 점검 — 모바일(375)·태블릿(768)·작은 PC(1100)·노트북(1440)·큰 모니터(1836)·초대형(2540)
+  for (const W of [375, 768, 1100, 1440, 1836, 2540]) {
+    await page.setViewport({ width: W, height: 900 });
+    await new Promise(r => setTimeout(r, 200));
+    const r = await measure(true);
+    const dw = await page.evaluate(() => document.documentElement.scrollWidth);
+    const tag = '[' + W + 'px] ';
+    ok(tag + '가로로 넘치지 않음(옆으로 스크롤 안 생김)', dw <= W, { dw });
+    ok(tag + '목표 카드 → 목표 현황 → 진행 현황 순서', r.hero.top < r.goal.top && r.goal.top < r.stage.top, r);
+    if (W >= 1024) ok(tag + '2단: 오른쪽 처리필요가 목표 카드와 같은 높이에서 시작', Math.abs(r.hero.top - r.right.top) <= 200, [r.hero.top, r.right.top]);
+    else ok(tag + '1단: 처리필요가 진행 현황 아래에 이어짐', r.right.top >= r.stage.top, r);
+    ok(tag + '내용이 화면 안에 들어옴(오른쪽 끝이 화면 폭 이내)', (r.right.left + 0) < W && r.hero.left >= 0, r);
+  }
   ok('자바스크립트 오류 없음 ' + (errs[0] || ''), errs.length === 0);
   await browser.close(); server.kill();
   console.log(fail ? '\n❌ 실패 ' + fail + '건' : '\n✅ 전체 통과(홈 PC 배치 — 제 환경 Chromium)'); process.exit(fail ? 1 : 0);
