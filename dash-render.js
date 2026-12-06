@@ -505,7 +505,8 @@ function renderHome(skipServerFetch) {
                     '</div>' + lines + '</div><span style="color:var(--sub);font-size:14px;flex-shrink:0">›</span></div>';
               }
               var LIMIT = 5, html = '';
-              var moreOpen = !!window._todoMoreOpen, leadOpen = !!window._todoLeadsOpen;
+              var _tw = /** @type {any} */ (window);
+              var moreOpen = !!_tw._todoMoreOpen, leadOpen = !!_tw._todoLeadsOpen;
               var shown = mergedItems.slice(0, LIMIT), hidden = mergedItems.slice(LIMIT);
               html += '<div style="padding:8px 20px 2px;background:var(--ivory1)"><span style="font-size:11px;font-weight:700;color:var(--sub)">고객 ' + mergedItems.length + '명</span></div>';
               html += shown.map(renderMerged).join('');
