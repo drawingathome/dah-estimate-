@@ -502,7 +502,7 @@ function renderHome(skipServerFetch) {
                   '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px">' +
                     '<span style="font-size:12px;font-weight:700;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
                     '<span style="font-size:10px;font-weight:700;color:var(--sub);background:#F0F0F0;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
-                    '</div>' + lines + '</div><span style="color:var(--sub);font-size:14px;flex-shrink:0">›</span></div>';
+                    '</div><div style="font-size:11px;color:var(--sub);margin-top:2px">' + escHtml(c.phone||'') + '</div>' + lines + '</div><span style="color:var(--sub);font-size:14px;flex-shrink:0">›</span></div>';
               }
               var LIMIT = 5, html = '';
               var _tw = /** @type {any} */ (window);
