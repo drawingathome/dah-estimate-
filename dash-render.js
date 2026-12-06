@@ -423,7 +423,7 @@ function renderHome(skipServerFetch) {
       '<div id="sec-todo" style="background:#fff;border-bottom:1px solid var(--border)">',
         '<div style="padding:14px 20px 10px;display:flex;align-items:center;justify-content:space-between">',
           '<span style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;text-transform:uppercase">처리 필요</span>',
-          needAction.length > 0 ? '<span style="font-size:12px;font-weight:700;color:var(--terra);background:var(--bg-org);padding:2px 8px;border-radius:10px">' + needAction.length + '건</span>' : '',
+          needAction.length > 0 ? '<span style="font-size:12px;font-weight:700;color:var(--terra);background:var(--bg-org);padding:2px 8px;border-radius:10px">' + needAction.length + '명</span>' : '',
         '</div>',
         needAction.length === 0
           ? '<div class="empty-inline">처리 필요한 항목이 없습니다 <svg width="13" height="13" viewBox="0 0 20 20" style="vertical-align:-2px"><circle cx="10" cy="10" r="10" fill="#2F6690"/><path d="M6 10l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
@@ -495,7 +495,7 @@ function renderHome(skipServerFetch) {
                 var c = it.customer, top = it.rs[0];
                 var lines = it.rs.map(function(x){
                   var col = reasonColor(x.u);
-                  return '<div style="font-size:11px;font-weight:700;color:' + col + ';margin-top:3px;line-height:1.4;word-break:keep-all"><span style="font-size:10px;background:#F0F0F0;color:var(--sub);padding:0 5px;border-radius:5px;margin-right:5px">' + x.g.title + '</span>' + escHtml(x.text) + '</div>';
+                  return '<div style="font-size:11px;font-weight:700;color:' + col + ';margin-top:3px;line-height:1.4;word-break:keep-all">' + (String(x.text).indexOf(x.g.title) === 0 ? '' : '<span style="font-size:10px;background:#F0F0F0;color:var(--sub);padding:0 5px;border-radius:5px;margin-right:5px">' + x.g.title + '</span>') + escHtml(x.text) + '</div>';
                 }).join('');
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + top.g.tab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
                   'style="padding:10px 20px;border-top:1px solid var(--ivory2);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer"><div style="width:6px;height:6px;border-radius:50%;background:' + reasonColor(it.u) + ';flex-shrink:0"></div>' +
@@ -508,7 +508,7 @@ function renderHome(skipServerFetch) {
               var _tw = /** @type {any} */ (window);
               var moreOpen = !!_tw._todoMoreOpen, leadOpen = !!_tw._todoLeadsOpen;
               var shown = mergedItems.slice(0, LIMIT), hidden = mergedItems.slice(LIMIT);
-              html += '<div style="padding:8px 20px 2px;background:var(--ivory1)"><span style="font-size:11px;font-weight:700;color:var(--sub)">고객 ' + mergedItems.length + '명</span></div>';
+              html += '<div style="padding:8px 20px 2px;background:var(--ivory1);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px"><span style="font-size:11px;font-weight:700;color:var(--sub)">고객 ' + mergedItems.length + '명</span><span style="font-size:10px;color:var(--sub)"><span style="color:#C0392B">●</span> 빨강 지금 처리 · <span style="color:var(--terra)">●</span> 주황 곧 처리 · <span style="color:#8A8378">●</span> 회색 참고</span></div>';
               html += shown.map(renderMerged).join('');
               if (hidden.length) {
                 html += '<div id="todo-more-rows" style="display:' + (moreOpen ? 'block' : 'none') + '">' + hidden.map(renderMerged).join('') + '</div>';
@@ -516,7 +516,7 @@ function renderHome(skipServerFetch) {
               }
               if (leadItems.length) {
                 var leadG = groups.filter(function(g){ return g.park; })[0];
-                html += '<div onclick="window._todoLeadsOpen=!window._todoLeadsOpen;renderHome(true)" style="padding:8px 20px;background:var(--ivory1);cursor:pointer;display:flex;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:var(--sub)">리드 팔로업 ' + leadItems.length + '건</span><span style="font-size:11px;color:var(--sub)">' + (leadOpen ? '접기 ▴' : '펼치기 ▾') + '</span></div>';
+                html += '<div onclick="window._todoLeadsOpen=!window._todoLeadsOpen;renderHome(true)" style="padding:8px 20px;background:var(--ivory1);cursor:pointer;display:flex;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:var(--sub)">리드 팔로업 ' + leadItems.length + '명</span><span style="font-size:11px;color:var(--sub)">' + (leadOpen ? '접기 ▴' : '펼치기 ▾') + '</span></div>';
                 html += '<div id="todo-lead-rows" style="display:' + (leadOpen ? 'block' : 'none') + '">' + leadItems.map(function(item){
                   return item.reasons.map(function(r){ return renderRow(item.customer, r, leadG.tab, true); }).join('');
                 }).join('') + '</div>';

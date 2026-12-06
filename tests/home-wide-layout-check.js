@@ -45,6 +45,10 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     if (W >= 1024) ok(tag + '2단: 처리필요가 목표 카드와 같은 높이에서 시작', Math.abs(r.hero.top - r.right.top) <= 200, [r.hero.top, r.right.top]);
     if (W >= 1024) ok(tag + '처리 필요가 왼쪽 큰 칸(목표 카드보다 왼쪽·더 넓음)', r.right.left < r.hero.left && r.right.w > r.hero.w, r);
     else ok(tag + '1단: 처리필요가 진행 현황 아래에 이어짐', r.right.top >= r.stage.top, r);
+    // 홈개선 5번(N-247): 1500px 이상 넓은 화면에서는 홈 폭을 1480px까지 넓힘, 그 아래는 기존 1200px 유지
+    { const hw = await page.evaluate(() => Math.round(document.getElementById('home').getBoundingClientRect().width));
+      if (W >= 1500 && W < 2000) ok(tag + '넓은 화면(1500~1999px): 홈 폭이 1200px보다 넓고 1480px 이하', hw > 1200 && hw <= 1480, hw);
+      else if (W >= 1024) ok(tag + '보통 PC·초대형(2000px↑): 홈 폭이 기존(1200px 이하) 유지', hw <= 1200, hw); }
     ok(tag + '내용이 화면 안에 들어옴(오른쪽 끝이 화면 폭 이내)', (r.right.left + 0) < W && r.hero.left >= 0, r);
   }
   ok('자바스크립트 오류 없음 ' + (errs[0] || ''), errs.length === 0);

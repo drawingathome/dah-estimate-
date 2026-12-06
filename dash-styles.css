@@ -1882,6 +1882,11 @@ button:active:not(:disabled) { filter: brightness(0.9); }
   #sec-todo, #sec-staff-perf { border: 1px solid var(--border); }
 }
 
+/* 2026-12-06 홈개선 5번(N-247): 1500~1999px 화면(노트북·풀HD 모니터)은 홈 폭을 1480px까지, 오른쪽 칸도 440px로. 2000px 이상(27인치 등)은 예전 규칙대로 1200px 유지(카드가 늘어지던 문제 — responsive-layout-check) */
+@media (min-width: 1500px) and (max-width: 1999px) {
+  #home { max-width: 1480px; grid-template-columns: 1fr 440px; }
+}
+
 /* 2026-08-06: PC(1024px+) 고객목록을 카드 그리드로 재배치 — 예전엔 모바일
    리스트를 그냥 늘린 것뿐이라 오른쪽 절반이 텅 빈 여백이었음(디자인 감사에서
    발견). auto-fill로 화면 폭에 맞춰 2~3열이 자동으로 잡힘. */

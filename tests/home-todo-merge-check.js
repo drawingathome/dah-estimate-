@@ -44,6 +44,9 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
   ok('4. "더 보기" 버튼이 있음', r.moreBtn.some(t => /더 보기/.test(t)), JSON.stringify(r.moreBtn));
   ok('5. 리드 팔로업은 처음엔 접혀 있음(화면에 안 보임)', !r.visibleNames.some(n => /^리드/.test(n)), JSON.stringify(r.visibleNames));
   ok('6. 리드 팔로업 펼치기 버튼이 있음', r.moreBtn.length >= 0 && /리드 팔로업/.test(r.text), r.text.slice(0, 200));
+  ok('8. 같은 글자 중복 없음("발주 필요발주 필요")', !/발주 필요발주 필요/.test(r.text), r.text.slice(0, 200));
+  ok('9. 머리 배지와 아래 숫자가 같은 단위·합이 맞음(배지 10명 = 고객 8명 + 리드 2명)', /10명/.test(r.text.slice(0, 20)) && /고객 8명/.test(r.text) && /리드 팔로업 2명/.test(r.text), r.text.slice(0, 120));
+  ok('10. 색 안내(빨강/주황/회색 뜻)가 화면에 있음', /빨강/.test(r.text) && /주황/.test(r.text) && /회색/.test(r.text), r.text.slice(0, 200));
   const r2 = await page.evaluate(() => {
     var sec = document.getElementById('sec-todo');
     var b = Array.prototype.slice.call(sec.querySelectorAll('div')).filter(e => /더 보기/.test(e.textContent) && e.children.length === 0)[0];
