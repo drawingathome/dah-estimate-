@@ -58,6 +58,16 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     return { vis: rows.filter(vis).map(e => e.getAttribute('data-cname')) };
   });
   ok('7. 더 보기를 누르면 나머지가 모두 보임', !r2.err && r2.vis.filter(n => !/^리드/.test(n)).length === 8, JSON.stringify(r2));
+  // 11. 같은 이름 고객 2명(운영에 7쌍 있음)이 둘 다 처리 필요면 두 줄 모두 나와야 함(옛 코드는 이름으로 묶어 한 명이 사라짐)
+  const rSame = await page.evaluate(() => {
+    function ymd(o) { var d = new Date(Date.now() + o * 86400000); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    saveCustomers([
+      { id: 71, clientName: '동명이인', phone: '01071000001', stage: '확정견적', staffName: '장선혜', date: ymd(-3), price: 1000000, orderStatus: {} },
+      { id: 72, clientName: '동명이인', phone: '01072000002', stage: '확정견적', staffName: '장선혜', date: ymd(-3), price: 2000000, orderStatus: {} }]);
+    renderHome(true);
+    return Array.from(document.getElementById('sec-todo').querySelectorAll('div[data-cname]')).map(e => e.getAttribute('data-cid'));
+  });
+  ok('11. 같은 이름 고객 2명이 둘 다 처리 필요에 나옴(고객 번호 71, 72)', rSame.length === 2 && rSame.includes('71') && rSame.includes('72'), JSON.stringify(rSame));
   console.log(errs.length ? '❌ JS 에러: ' + errs.join('; ') : '✅ JS 에러 없음'); if (errs.length) fail++;
   await browser.close(); server.kill(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

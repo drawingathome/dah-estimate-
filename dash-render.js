@@ -276,7 +276,8 @@ function renderHome(skipServerFetch) {
           if (daysSince >= LEAD_STALE_DAYS) reasons.push(getDisplayStageLabel(c) + ' 후 ' + daysSince + '일째 진행없음');
         }
       }
-      if (reasons.length > 0) needActionMap[c.clientName] = { customer: c, reasons: reasons };
+      // 2026-12-06 N-248: 같은 이름 고객 2명이 한 칸을 덮어써 한 명의 처리 필요가 사라지던 문제 — 고객 번호(없으면 이름)로 구분
+      if (reasons.length > 0) needActionMap[(c.id != null && c.id !== '') ? 'id:' + c.id : 'name:' + c.clientName] = { customer: c, reasons: reasons };
     });
     var needAction = Object.keys(needActionMap).map(function(k) { return needActionMap[k]; });
 
