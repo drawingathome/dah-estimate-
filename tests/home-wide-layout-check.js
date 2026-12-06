@@ -21,7 +21,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     const old = document.getElementById('integrity-banner'); if (old) old.remove();
     if (withBanner) { const b = document.createElement('div'); b.id = 'integrity-banner'; b.textContent = '✅ 데이터 점검 정상'; const h = document.getElementById('home'); h.insertBefore(b, h.firstChild); }
     window.scrollTo(0, 0);
-    const R = id => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top + scrollY), left: Math.round(b.left), h: Math.round(b.height) }; };
+    const R = id => { const e = document.getElementById(id); if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top + scrollY), left: Math.round(b.left), w: Math.round(b.width), h: Math.round(b.height) }; };
     return { hero: R('sec-hero'), goal: R('sec-goal'), stage: R('sec-stage'), right: R('home-right-col'), banner: R('integrity-banner'), vw: innerWidth };
   }, withBanner);
   for (const wb of [false, true]) {
@@ -30,6 +30,8 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     ok(tag + '목표 카드가 목표 현황보다 위에 있다(맨 아래로 밀리지 않음)', r.hero.top < r.goal.top && r.goal.top < r.stage.top, r);
     ok(tag + '목표 카드가 오른쪽 처리필요와 비슷한 높이에서 시작(큰 빈 공백 없음, 차이 200px 이하)', Math.abs(r.hero.top - r.right.top) <= 200, [r.hero.top, r.right.top]);
     ok(tag + '왼쪽 카드 3개가 같은 열에 정렬', r.hero.left === r.goal.left && r.goal.left === r.stage.left, r);
+    // 홈개선 2번(N-247): 처리 필요(홈 오른쪽 묶음 id=home-right-col)가 왼쪽 큰 칸, 목표·진행 카드는 오른쪽 좁은 칸
+    ok(tag + '처리 필요가 왼쪽에 있고 목표 카드보다 넓다', r.right.left < r.hero.left && r.right.w > r.hero.w, r);
   }
   // N-248(12-05): 화면 폭별 점검 — 모바일(375)·태블릿(768)·작은 PC(1100)·노트북(1440)·큰 모니터(1836)·초대형(2540)
   for (const W of [375, 768, 1100, 1440, 1836, 2540]) {
@@ -40,7 +42,8 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     const tag = '[' + W + 'px] ';
     ok(tag + '가로로 넘치지 않음(옆으로 스크롤 안 생김)', dw <= W, { dw });
     ok(tag + '목표 카드 → 목표 현황 → 진행 현황 순서', r.hero.top < r.goal.top && r.goal.top < r.stage.top, r);
-    if (W >= 1024) ok(tag + '2단: 오른쪽 처리필요가 목표 카드와 같은 높이에서 시작', Math.abs(r.hero.top - r.right.top) <= 200, [r.hero.top, r.right.top]);
+    if (W >= 1024) ok(tag + '2단: 처리필요가 목표 카드와 같은 높이에서 시작', Math.abs(r.hero.top - r.right.top) <= 200, [r.hero.top, r.right.top]);
+    if (W >= 1024) ok(tag + '처리 필요가 왼쪽 큰 칸(목표 카드보다 왼쪽·더 넓음)', r.right.left < r.hero.left && r.right.w > r.hero.w, r);
     else ok(tag + '1단: 처리필요가 진행 현황 아래에 이어짐', r.right.top >= r.stage.top, r);
     ok(tag + '내용이 화면 안에 들어옴(오른쪽 끝이 화면 폭 이내)', (r.right.left + 0) < W && r.hero.left >= 0, r);
   }
