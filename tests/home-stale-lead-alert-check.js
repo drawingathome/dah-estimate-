@@ -26,7 +26,7 @@ function ok(c, m) { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fail++; }
         { id: 7003, clientName: '대기리드고객', staffName: '마스터', stage: '상담', date: old, leadParked: true, price: 1000000, depositAmount: 0, balanceAmount: 0 }
       ];
       saveCustomers(list);
-      function textOf() { var h = document.getElementById('home'); return h ? h.innerText : ''; }
+      function textOf() { var h = document.getElementById('home'); return h ? h.textContent : ''; }
       var res = {};
       w._staleLeadMap = { 7001: 20, 7003: 40 };
       try { renderHome(true); } catch (e) { res.err = String(e); }
