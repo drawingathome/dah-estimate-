@@ -85,7 +85,8 @@ async function run() {
     saveCustomers([{ id: 9700, clientName: '서버지연테스트', phone: '01099990000', stage: '선금결제', staffName: '마스터', price: 2000000 }]);
     openDetail('서버지연테스트', 9700);
   });
-  await new Promise(r => setTimeout(r, 200)); // 서버 응답(500ms) 도착 전에 입력 시작
+  // 서버 응답(500ms) 도착 전에 입력 시작. 2026-12-07 N-263: CI가 느리면 고정 200ms 안에 화면이 안 그려져 입력칸이 null이던 간헐 실패 → 입력칸이 나타날 때까지(최대 5초) 기다림
+  await page.waitForFunction(() => !!document.querySelector('input[placeholder="선금 금액"]'), { timeout: 5000, polling: 20 });
   await page.evaluate(() => {
     var input = document.querySelector('input[placeholder="선금 금액"]');
     input.value = '777777';
