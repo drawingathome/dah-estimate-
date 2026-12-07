@@ -457,6 +457,12 @@ function buildRequestHTML(kind, extraNote) {
 
 
 function printRequest(kind, skipPrompts) {
+  // 2026-12-07 N-256(구미진님: 견적서를 저장하지 않은 채 실측요청서까지 만들고 닫아서, 고객 주소만 남고 견적서는 없었음): 실측·시공요청서를 만들기 전에 견적서가 저장돼 있는지 확인.
+  // 저장이 필요한 상태면 먼저 저장하고(서버가 받았을 때만) 이어서 만든다. 못 올리면 '그래도 계속할까요?'로 물어봄(인쇄·PDF와 같은 흐름).
+  if (!skipPrompts && !(/** @type {any} */ (window))._dahDocSaveGate && typeof estimateNeedsSave === 'function' && typeof ensureEstimateSavedThen === 'function' && estimateNeedsSave()) {
+    ensureEstimateSavedThen(function () { (/** @type {any} */ (window))._dahDocSaveGate = true; try { printRequest(kind, skipPrompts); } finally { (/** @type {any} */ (window))._dahDocSaveGate = false; } });
+    return;
+  }
   calcTotal();
   var label = kind==='measure' ? '실측' : '시공';
 

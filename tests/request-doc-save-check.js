@@ -39,7 +39,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 150000)
   const wait = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => {
     window._estEditState = window._estEditState || {}; window._estEditState.estSaveCustomerId = 374;
-    document.getElementById('c-name').value = '권재호'; document.getElementById('c-phone').value = '010-8914-1991';
+    document.getElementById('c-name').value = '권재호'; document.getElementById('c-name').dataset.saved = '1'; /* 2026-12-07 N-256: 이미 저장된 견적서 상태에서 시작 */ document.getElementById('c-phone').value = '010-8914-1991';
     document.getElementById('c-addr').value = '서울 강남구 도산대로85길 52'; document.getElementById('c-region').value = '서울';
     document.getElementById('c-measure').value = '2026-12-02';
     var tr = document.querySelector('.row-curtain'); tr.querySelector('.space-inp').value = '안방';
