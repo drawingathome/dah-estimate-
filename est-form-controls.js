@@ -138,12 +138,22 @@ function pickCustomSpace() {
   var customInp = document.getElementById('space-custom-input');
   var val = customInp ? customInp.value.trim() : '';
   if (!val) return;
-  if (_spaceTarget) _spaceTarget.value = val;
+  if (_spaceTarget) { _spaceTarget.value = val; estSyncRailSpace(_spaceTarget); }
   document.getElementById('space-picker').style.display = 'none';
 }
 
+// 2026-12-07(N-252·N-253, 이윤정 견적서 '커튼은 3곳인데 레일·시공비는 4곳'): 커튼 줄의 공간을 바꿔도 그 커튼에 붙은 레일·레일시공비 줄의
+// 위치 칸은 옛 공간으로 남았음 → 저장 뒤 다시 열면 위치 이름으로 짝을 맞추다 남는 줄이 '연결 없는 수동 줄'이 되고 커튼을 지워도 안 지워짐.
+// 공간이 바뀌면 그 커튼 줄의 자동 레일 줄(autoUpdateRail)이 위치를 다시 쓰게 함.
+function estSyncRailSpace(inp) {
+  try {
+    var tr = inp && inp.closest ? inp.closest('tr') : null;
+    if (tr && tr.parentNode && tr.parentNode.id === 'curtain-body' && typeof autoUpdateRail === 'function') autoUpdateRail(tr);
+  } catch (e) { /* 위치 동기화 실패가 공간 선택 자체를 막지 않게 */ }
+}
+
 function pickSpace(btn) {
-  if(_spaceTarget) _spaceTarget.value = btn.dataset.space;
+  if(_spaceTarget) { _spaceTarget.value = btn.dataset.space; estSyncRailSpace(_spaceTarget); }
   document.getElementById('space-picker').style.display = 'none';
 }
 

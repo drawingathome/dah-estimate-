@@ -662,6 +662,7 @@ if (/dah-estimate/.test(target)) {
   // 2026-10-08(선혜님 - 시험마 "시공비 이상하네 … 여러번 말했어"): 자동 시공 행(실측/시공/블라인드시공/레일)을 저장하고 열 때 그대로 복원(재계산 중복·빠짐 방지), 임시 초안 중복 방지, 시공비 없이 저장 시 경고.
   scripts.push(['svc-rows-persist-check.js', []]);
   scripts.push(['rail-same-space-reopen-check.js', []]); // 2026-11-20 N-202: 같은 공간 이름 커튼이 2줄 이상일 때 다시 열면 레일·레일시공비 행이 늘어나던 것
+  scripts.push(['rail-space-rename-check.js', []]); // 2026-12-07 N-252·N-253: 커튼 공간을 바꿔도 레일·레일시공비 위치가 안 바뀌어 다시 열면 연결 없는 줄이 생기던 것
   scripts.push(['kst-date-sweep-check.js', []]); // 2026-11-20 N-198: 견적일·발주 처리일·쿠폰 만료 비교가 세계표준시라 한국시간 0~9시에 하루 전으로 찍히던 것
   scripts.push(['vendor-order-blank-check.js', []]); // 2026-11-20 N-199: 제작 사이즈·폭수, 레일 가로가 비어 있는 발주서 막기
   scripts.push(['vendor-rail-only-row-check.js', []]); // 2026-11-20 N-199: '레일만' 커튼 행은 원단·제작 발주에서 제외(선혜님 결정)
