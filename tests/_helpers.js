@@ -43,7 +43,17 @@ const ALLOWED_FONT_SIZES = [11, 12, 13, 15, 17, 22, 26, 28, 36];
 const MIN_TOUCH_TARGET = 32;
 
 async function launchBrowser() {
+  // 2026-12-07 N-263(CI에서 'TimeoutError: Timed out after waiting 30000ms'로 시험 1건이 실패했다가 같은 커밋 재실행에서 통과):
+  // 크롬 시작 대기 기본값이 30초라, CI가 바쁠 때 직전 시험의 크롬이 덜 닫힌 채 다음 시험이 시작하면 시작 대기만으로 실패할 수 있음(관찰형 추정 — 같은 로그 위치가 시험 사이 30초 간격).
+  // 시작 대기를 90초로 늘리고, 시작 실패는 최대 3번까지 다시 시도(시험 내용·판정은 바꾸지 않음).
+  for (var attempt = 1; ; attempt++) {
+    try { return await launchBrowserOnce(); }
+    catch (e) { if (attempt >= 3) throw e; console.log('⚠️ 크롬 시작 재시도 ' + attempt + '/2: ' + (e && e.message || e)); await new Promise(function (r) { setTimeout(r, 3000); }); }
+  }
+}
+async function launchBrowserOnce() {
   return puppeteer.launch({
+    timeout: 90000,
     headless: 'new',
     executablePath: CHROME_PATH,
     args: [
