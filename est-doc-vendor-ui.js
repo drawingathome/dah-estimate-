@@ -653,6 +653,7 @@ function wireVendorFieldEdit(container, groups) {
       }
       if (B_FIELDS[field]) {
         markDiff(td, now.trim() !== orig.trim(), '견적서 원본과 다르게 인쇄돼요 (저장 안 됨) — 사이즈·수량·원단명은 견적서에서 고쳐 주세요');
+        dahRefreshStructBanner(container); // 2026-12-07 N-261 3단계: 화면 캡처로 보내도 보이게 문서 맨 위에 항상 표시
         return;
       }
       var rule = RULES[field];
@@ -688,6 +689,20 @@ function dahStructDiffCells(container) {
     if ((td.textContent || '').trim() !== String(td.getAttribute('data-orig') || '').trim()) out.push(td);
   });
   return out;
+}
+// 2026-12-07 N-261 3단계(선혜님: 발주서는 화면 캡처해서 카톡으로 보냄): 견적서와 다른 칸이 있으면 문서 맨 위에 빨간 띠를 항상 보여, 캡처에도 그대로 찍히게 함(없으면 띠 없음).
+function dahRefreshStructBanner(container) {
+  if (!container) return;
+  var n = dahStructDiffCells(container).length;
+  var bar = container.querySelector('#pv-diff-banner');
+  if (!n) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'pv-diff-banner'; bar.className = 'print-hide';
+    bar.setAttribute('contenteditable', 'false');
+    bar.style.cssText = 'background:#FDECEA;border:2px solid #C0392B;color:#8E2A1F;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:700;line-height:1.6;text-align:center';
+    container.insertBefore(bar, container.firstChild);
+  }
+  bar.textContent = '⚠️ 견적서와 다른 칸 ' + n + '개 (노란 칸) — 이대로 보내면 안 돼요. 공간·원단·사이즈는 견적서에서 고쳐 주세요';
 }
 // 닫을 때 쓰는 경고용: 원본과 다르게 인쇄될 칸 수
 function dahCountDiffCells(container) {

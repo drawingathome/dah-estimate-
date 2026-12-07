@@ -67,6 +67,8 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 170000)
   ok('2a. 공간 칸 두 개를 서로 바꿈(사이즈는 그대로)', await swap());
   const y = await page.evaluate(() => document.querySelectorAll('#pv-overlay td[data-diff]').length);
   ok('2b. 바뀐 칸이 노란 칸으로 표시됨', y === 2, String(y));
+  const ban = await page.evaluate(() => { var b = document.querySelector('#pv-overlay #pv-diff-banner'); return b ? b.innerText : null; });
+  ok('2b-2. 문서 맨 위에 빨간 띠("견적서와 다른 칸 2개")가 보임 — 화면 캡처에도 찍히게', !!ban && /견적서와 다른 칸 2개/.test(ban), String(ban));
   const p0 = patches;
   await clickBtn('인쇄'); await wait(1200);
   const blocked = await page.evaluate(() => ({ toast: window.__toast.join('|'), modal: !!document.querySelector('#pdf-modal,.pdf-modal,[id*="pdf"][style*="display: flex"],[id*="pdf"][style*="display:flex"]') }));
@@ -80,6 +82,8 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 170000)
   await swap(); await wait(200);
   const y2 = await page.evaluate(() => document.querySelectorAll('#pv-overlay td[data-diff]').length);
   ok('3a. 원래대로 되돌리면 노란 칸이 사라짐', y2 === 0, String(y2));
+  const ban2 = await page.evaluate(() => !!document.querySelector('#pv-overlay #pv-diff-banner'));
+  ok('3a-2. 되돌리면 빨간 띠도 사라짐', !ban2);
   await clickBtn('발주완료'); await wait(1800);
   const done = await page.evaluate(() => Array.from(document.querySelectorAll('#pv-overlay button')).some(b => /완료 처리됨/.test(b.textContent)));
   ok('3b. 되돌리면 발주완료 표시가 정상 처리됨', done, JSON.stringify(await page.evaluate(() => window.__toast.slice(-2))));
