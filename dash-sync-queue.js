@@ -94,6 +94,21 @@ function retryPendingSync() {
     q.forEach(function(item) {
       sbXHR(item.method, item.path, item.payload, function(err) {
         if (!err) { removeFromPendingSyncQueue(item.customerKey); return; }
+        // 2026-12-07 N-257(이민선 235번: 10월 6일 버전 조건이 붙은 낡은 저장 요청이 30초마다 한 달 넘게 0건으로 반복됨):
+        // 요청에 '이 수정 시각일 때만 저장'(updated_at=eq.…) 조건이 붙어 있는데 그 뒤 서버가 더 새 버전이면, 몇 번을 다시 보내도 0건이다.
+        // 그대로 두면 영원히 반복 + 낡은 내용을 억지로 덮어쓸 위험이 있어, 내용은 백업에 남기고 대기열에서 뺀 뒤 알린다(덮어쓰지 않음).
+        if (err.zeroRows && /[?&]updated_at=eq\./.test(String(item.path || ''))) {
+          try {
+            var fails2 = JSON.parse(localStorage.getItem('dah_failed_customer_saves') || '[]');
+            fails2.push({ savedAt: new Date().toISOString(), reason: '대기열 낡은 저장(그 사이 다른 곳에서 먼저 저장됨)', customerId: (String(item.path || '').match(/^customers\?id=eq\.([^&]+)/) || [])[1] || null, payload: item.payload, queuedAt: item.addedAt || null });
+            if (fails2.length > 50) fails2 = fails2.slice(-50);
+            localStorage.setItem('dah_failed_customer_saves', JSON.stringify(fails2));
+          } catch (eB2) { /* 백업 실패해도 흐름엔 영향 없음 */ }
+          removeFromPendingSyncQueue(item.customerKey);
+          if (typeof reportClientError === 'function') reportClientError('저장 대기열의 낡은 요청 정리(그 사이 서버가 더 새 버전) — 내용 백업됨', null, { path: item.path, addedAt: item.addedAt || null });
+          if (typeof showToast === 'function') showToast('⚠️ 저장 대기 중이던 예전 변경 1건은 그 사이 다른 곳에서 먼저 저장돼 보내지 않았어요(내용은 백업돼 있어요) — 고객 정보를 확인해 주세요');
+          return;
+        }
         // 서버가 확정 거절한 요청은 영원히 재시도하지 않고 대기열에서 빼되, 내용은 백업에 남기고 이유를 알린다.
         if (isPermanentRejection(err)) {
           try {
