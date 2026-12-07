@@ -416,11 +416,43 @@ function dahVendorEditCells(root) {
 function dahVendorMarkBase(root) {
   dahVendorEditCells(root).forEach(function(el){ /** @type {any} */ (el)._pvBase = String(el.innerText || '').trim(); });
 }
+// 2026-12-07 N-261 1단계(줄 무결성): 고친 칸을 '몇 번째 칸'이 아니라 '그 줄(줄 안 모든 칸의 처음 글자)'에 붙여 저장한다.
+// 견적서에 줄이 추가·삭제·이동돼 칸 번호가 밀려도 다른 줄로 넘어가지 않게 함(예전: 번호+처음 글자만 맞으면 엉뚱한 줄에 들어감).
+function dahVendorHash(str) {
+  var h = 5381;
+  for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+// 각 고칠 수 있는 칸의 줄 표시: {k: 줄 표시(문서 칸 + 줄 안 처음 글자 해시), c: 줄 안 칸 순서, n: 같은 줄이 여러 개일 때 몇 번째}
+function dahVendorCellKeys(root) {
+  var cells = dahVendorEditCells(root); var seen = {};
+  return cells.map(function(el){
+    var tr = el.closest ? el.closest('tr') : null;
+    var blk = el.closest('[data-vendor]'); var vname = blk ? String(blk.getAttribute('data-vendor') || '') : '';
+    if (!tr) { // 표 밖의 자유 글 칸(발주 비고 문구 등): 줄이 없으므로 '발주처 + 칸 종류 + 몇 번째'로 구분
+      var fk = dahVendorHash(vname + '#free#' + String(el.className || '')); var fs = fk + ':-1'; seen[fs] = (seen[fs] || 0) + 1;
+      return { k: fk, c: -1, n: seen[fs] };
+    }
+    var parts = Array.prototype.map.call(tr.children, function(td){
+      if (td.querySelector && td.querySelector('select,input,button')) return '';
+      var b = /** @type {any} */ (td)._pvBase;
+      return typeof b === 'string' ? b : String(td.textContent || '').trim();
+    });
+    var c = Array.prototype.indexOf.call(tr.children, el);
+    var k = dahVendorHash(vname + '#' + parts.join('|'));
+    var sk = k + ':' + c; seen[sk] = (seen[sk] || 0) + 1;
+    return { k: k, c: c, n: seen[sk] };
+  });
+}
 function dahVendorCollectEdits(root) {
-  var items = [];
+  var items = []; var keys = dahVendorCellKeys(root);
   dahVendorEditCells(root).forEach(function(el, i){
     var b = /** @type {any} */ (el)._pvBase; var v = String(el.innerText || '').trim();
-    if (typeof b === 'string' && v !== b && v.length <= 2000) items.push({ i: i, b: b, v: v });
+    if (typeof b === 'string' && v !== b && v.length <= 2000) {
+      var it = { i: i, b: b, v: v }; var kk = keys[i];
+      if (kk) { it.k = kk.k; it.c = kk.c; it.n = kk.n; }
+      items.push(it);
+    }
   });
   return items;
 }
@@ -455,12 +487,22 @@ function dahVendorRestoreEdits(root, content) {
         var de = os && os.orderSnap && os.orderSnap.docEdits; var items = de && de.items;
         if (!items || !items.length || !root.isConnected) return;
         (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length;
-        var cells = dahVendorEditCells(root); var stale = []; var structSkipped = 0;
+        var cells = dahVendorEditCells(root); var stale = []; var structSkipped = 0; var ckeys = dahVendorCellKeys(root);
         items.forEach(function(it){
-          var el = cells[it.i]; var cur = el ? String(el.innerText || '').trim() : null;
+          if (it.k) {
+            // 2026-12-07 N-261: 줄 표시(k·c·n)가 같은 칸에만 넣는다 — 줄이 바뀌었거나 없어졌으면 넣지 않고 안내만
+            var idx = -1;
+            for (var q = 0; q < cells.length; q++) { var ck = ckeys[q]; if (ck && ck.k === it.k && ck.c === it.c && ck.n === it.n) { idx = q; break; } }
+            var el2 = idx >= 0 ? cells[idx] : null;
+            if (el2 && /^(pspace|pname|psize)$/.test(el2.getAttribute('data-ed') || '')) { structSkipped++; return; }
+            if (el2 && String(el2.innerText || '').trim() === it.b && it.b === /** @type {any} */ (el2)._pvBase) { el2.innerText = it.v; }
+            else stale.push(it);
+            return;
+          }
+          // 줄 표시 없이 저장돼 있던 예전 기록: 칸 번호만으로는 어느 줄인지 알 수 없어 자동으로 넣지 않음(아래 안내에서 확인 후 넣기)
+          var el = cells[it.i];
           if (el && /^(pspace|pname|psize)$/.test(el.getAttribute('data-ed') || '')) { structSkipped++; return; } // 2026-12-07 N-254: 공간·원단·사이즈는 견적서가 기준 — 예전에 고친 값을 자동으로 넣지 않음
-          if (el && cur === it.b) { if (String(el.innerText || '').trim() === /** @type {any} */ (el)._pvBase) el.innerText = it.v; }
-          else stale.push(it);
+          stale.push(it);
         });
         if (structSkipped) {
           var bar2 = document.createElement('div');
@@ -474,8 +516,10 @@ function dahVendorRestoreEdits(root, content) {
           bar.appendChild(document.createTextNode('이전에 고친 내용 ' + stale.length + '건은 견적이 바뀌어 자동으로 넣지 않았어요. '));
           var btn = document.createElement('button'); btn.textContent = '이전에 고친 내용 불러오기';
           btn.style.cssText = 'padding:4px 10px;border:1px solid #C99700;background:#fff;border-radius:4px;cursor:pointer;font-size:12px';
-          btn.onclick = function(){ var cs = dahVendorEditCells(root); stale.forEach(function(it){ if (cs[it.i]) cs[it.i].innerText = it.v; }); bar.remove(); };
-          bar.appendChild(btn);
+          btn.onclick = function(){ var cs = dahVendorEditCells(root); stale.forEach(function(it){ if (!it.k && cs[it.i] && String(cs[it.i].innerText || '').trim() === it.b) cs[it.i].innerText = it.v; }); bar.remove(); }; // 2026-12-07 N-261: 줄 표시 없는 예전 기록만, 처음 글자가 같은 칸에만
+          if (stale.some(function(it){ return !it.k; })) bar.appendChild(btn);
+          var lost = stale.filter(function(it){ return it.k; }).map(function(it){ return '"' + it.b + '" → "' + it.v + '"'; }).slice(0, 5);
+          if (lost.length) bar.appendChild(document.createTextNode(' (그 줄이 바뀌었거나 없어져 넣지 못한 값: ' + lost.join(', ') + ')'));
           content.insertBefore(bar, content.firstChild);
         }
       } catch (e) {}
