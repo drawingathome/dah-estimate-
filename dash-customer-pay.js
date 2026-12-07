@@ -436,6 +436,9 @@ function renderPaySection(c, payBody, est) {
         depDate.focus();
         return;
       }
+      // 2026-12-07 N-262-4(부산 엘시티 고객님: 견적서 없이 고객에게 입금을 넣었는데 나중에 지울 길이 없었음): 견적서가 없는 고객에게는 입금이 고객 쪽에만 기록되고
+      // 견적서를 만든 뒤에도 따로 남아 있다. 실수로 넣기 쉬우니 실제 입금인지 한 번 확인한다(견적서가 있으면 견적서에 기록되므로 해당 없음).
+      if (!est && !window.confirm('이 고객은 아직 저장된 견적서가 없어요.\n\n지금 입력한 ' + inputAmt.toLocaleString() + '원을 "실제로 입금된 돈"으로 기록할까요?\n(견적서를 만든 뒤에도 이 입금은 고객 쪽에 따로 남아요. 확실하지 않으면 [취소]를 눌러 주세요)')) return;
       // 2026-10-15: 입금 합계가 견적금액을 넘으면 저장 전에 분명히 경고(시험라·시험아 사례 - 환불/재결제는 "환불 등록"으로 처리해야 기록이 남음)
       var depTotalAfter = inputAmt + (Number(payData.balanceAmount) || 0) + extraPaidTotal;
       var depOver = payBasisPrice > 0 && depTotalAfter > payBasisPrice;
@@ -559,6 +562,9 @@ function renderPaySection(c, payBody, est) {
         balDate.focus();
         return;
       }
+      // 2026-12-07 N-262-4(부산 엘시티 고객님: 견적서 없이 고객에게 입금을 넣었는데 나중에 지울 길이 없었음): 견적서가 없는 고객에게는 입금이 고객 쪽에만 기록되고
+      // 견적서를 만든 뒤에도 따로 남아 있다. 실수로 넣기 쉬우니 실제 입금인지 한 번 확인한다(견적서가 있으면 견적서에 기록되므로 해당 없음).
+      if (!est && !window.confirm('이 고객은 아직 저장된 견적서가 없어요.\n\n지금 입력한 ' + inputAmt.toLocaleString() + '원을 "실제로 입금된 돈"으로 기록할까요?\n(견적서를 만든 뒤에도 이 입금은 고객 쪽에 따로 남아요. 확실하지 않으면 [취소]를 눌러 주세요)')) return;
       var balTotalAfter = (Number(payData.depositAmount) || 0) + inputAmt + extraPaidTotal;
       var balOver = payBasisPrice > 0 && balTotalAfter > payBasisPrice;
       if (balOver && !confirm('⚠️ 입금 합계(' + balTotalAfter.toLocaleString() + '원)가 견적금액(' + payBasisPrice.toLocaleString() + '원)보다 ' + (balTotalAfter - payBasisPrice).toLocaleString() + '원 많아요.\n카드 취소 후 재결제나 환불이 있었다면 입금칸을 고치지 말고 마스터가 "환불 등록"을 먼저 해야 기록이 남아요.\n그래도 이대로 저장할까요?')) return;

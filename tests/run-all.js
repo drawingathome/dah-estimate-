@@ -645,6 +645,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['vendor-doc-rowkey-check.js', []]); // 2026-12-07 N-261: 발주서 고친 칸이 줄 추가·삭제·이동 뒤에도 원래 줄에만 붙음
   scripts.push(['sync-queue-stale-lock-check.js', []]); // 2026-12-07 N-257: 저장 대기열의 낡은 잠금 요청이 영원히 반복되지 않고 백업·정리됨
   scripts.push(['doc-unsaved-gate-check.js', []]); // 2026-12-07 N-256: 저장 안 된 견적서로 실측요청서·발주서를 만들면 먼저 저장
+  scripts.push(['pay-no-estimate-confirm-check.js', []]); // 2026-12-07 N-262-4: 견적서 없는 고객에게 입금을 넣을 때 실제 입금인지 확인
   scripts.push(['dash-rebuy-link-check.js', []]); // 2026-11-28 N-227: 대시보드 두 곳이 시공완료 고객에 붙지 않고 새 줄 만듦
   scripts.push(['rebuy-prev-purchase-check.js', []]); // 2026-11-28 N-230 ③: 고객 상세에 같은 연락처 다른 구매 표시
   scripts.push(['blind-opt-numeric-auto-check.js', [target]]);
