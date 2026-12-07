@@ -157,11 +157,12 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
         +'<th style="text-align:left;padding:6px 4px">내용</th>'
         +'<th style="text-align:left;padding:6px 4px">원단정보</th>'
         +'</tr></thead><tbody>';
-    groupItems.forEach(function(it){
+    // 2026-12-07 N-254(윤정자 발주서: 공간 칸만 서로 바뀌고 사이즈는 그대로 인쇄됨): 공간·원단·제작사이즈는 견적서가 기준 → 칸에 표시를 달아(data-ed) 고치면 노란 칸+인쇄/발주완료 차단
+    groupItems.forEach(function(it, idx){
       out += '<tr style="border-bottom:1px solid #EEE6DC">'
-          +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px">'+escHtml(it.space)+'</td>'
-          +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px">'+escHtml(nameWithColor(it))+'</td>'
-          +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px;text-align:center;font-weight:700">'+escHtml(it.fabSize||it.size)+'</td>'
+          +'<td class="pv-editable-field" contenteditable="true" data-ed="pspace" data-ed-idx="'+idx+'" style="padding:6px 4px">'+escHtml(it.space)+'</td>'
+          +'<td class="pv-editable-field" contenteditable="true" data-ed="pname" data-ed-idx="'+idx+'" style="padding:6px 4px">'+escHtml(nameWithColor(it))+'</td>'
+          +'<td class="pv-editable-field" contenteditable="true" data-ed="psize" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:center;font-weight:700">'+escHtml(it.fabSize||it.size)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px;text-align:center">'+(it.shapeProcess?'O':'X')+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px;text-align:center">'+escHtml(it.hemType||'—')+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px">'+escHtml(it.content)+'</td>'

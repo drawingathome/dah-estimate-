@@ -282,6 +282,13 @@ function printForVendor(categoryFilter) {
   closeBtn.style.cssText = 'padding:7px 16px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:4px;cursor:pointer;font-size:11px;font-family:inherit;white-space:nowrap;flex-shrink:0';
   // 2026-11-07 N-138: 인쇄·완료 전 오발주 점검. 막을 것(미지정·필수 칸 비어 있음)은 막고, 선금이 확인 안 된 경우만 확인창으로 묻는다.
   function vendorOrderGuard(collected) {
+    // 2026-12-07 N-254: 공간·원단·사이즈가 견적서와 다르게 고쳐져 있으면 인쇄·발주완료를 막는다(견적서에서 고치도록)
+    var _sd = dahStructDiffCells(inner);
+    if (_sd.length) {
+      var _m = '견적서와 다르게 고쳐진 칸이 ' + _sd.length + '개 있어서 막았어요(노란 칸). 공간·원단·사이즈는 견적서에서 고쳐 주세요. 이 발주서에서 고친 글자를 지우면(원래대로) 다시 인쇄할 수 있어요.';
+      if (typeof showToast === 'function') showToast(_m); else window.alert(_m);
+      return false;
+    }
     var chk = getVendorOrderBlockers(collected.groups);
     if (chk.errors.length) {
       var msg = '발주 전에 확인해 주세요 — ' + chk.errors.slice(0, 3).join(' / ') + (chk.errors.length > 3 ? ' 외 ' + (chk.errors.length - 3) + '건' : '');
@@ -448,12 +455,19 @@ function dahVendorRestoreEdits(root, content) {
         var de = os && os.orderSnap && os.orderSnap.docEdits; var items = de && de.items;
         if (!items || !items.length || !root.isConnected) return;
         (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length;
-        var cells = dahVendorEditCells(root); var stale = [];
+        var cells = dahVendorEditCells(root); var stale = []; var structSkipped = 0;
         items.forEach(function(it){
           var el = cells[it.i]; var cur = el ? String(el.innerText || '').trim() : null;
+          if (el && /^(pspace|pname|psize)$/.test(el.getAttribute('data-ed') || '')) { structSkipped++; return; } // 2026-12-07 N-254: 공간·원단·사이즈는 견적서가 기준 — 예전에 고친 값을 자동으로 넣지 않음
           if (el && cur === it.b) { if (String(el.innerText || '').trim() === /** @type {any} */ (el)._pvBase) el.innerText = it.v; }
           else stale.push(it);
         });
+        if (structSkipped) {
+          var bar2 = document.createElement('div');
+          bar2.style.cssText = 'width:100%;max-width:640px;background:#FDECEA;border:1px solid #C0392B;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#8E2A1F;line-height:1.6';
+          bar2.textContent = '예전에 이 발주서에서 고쳤던 공간·원단·사이즈 ' + structSkipped + '건은 넣지 않았어요. 발주서는 견적서와 똑같이 나와야 해서, 바꾸려면 견적서에서 고쳐 주세요.';
+          content.insertBefore(bar2, content.firstChild);
+        }
         if (stale.length) {
           var bar = document.createElement('div');
           bar.style.cssText = 'width:100%;max-width:640px;background:#FFF8E1;border:1px solid #E0B94A;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#7A5B00;line-height:1.6';
@@ -537,7 +551,7 @@ function dahBlindFieldToSource(field, text, item) {
 }
 function wireVendorFieldEdit(container, groups) {
   var RULES = dahBlindFieldRules();
-  var B_FIELDS = { name: 1, size: 1, qty: 1 };
+  var B_FIELDS = { name: 1, size: 1, qty: 1, pspace: 1, pname: 1, psize: 1 }; // 2026-12-07 N-254: 캔가공소 표의 공간·원단·제작사이즈도 포함
   if (!document.getElementById('pv-diff-style')) {
     var st = document.createElement('style');
     st.id = 'pv-diff-style';
@@ -615,6 +629,15 @@ function wireVendorFieldEdit(container, groups) {
       dahShowVendorSavedToast('✅ "' + (item.space || '') + '" 항목을 견적서에 반영했어요. 저장을 눌러야 확정돼요.');
     });
   });
+}
+// 2026-12-07 N-254: 견적서가 기준인 칸(캔가공소 표의 공간·원단·제작사이즈)이 처음 값과 달라졌는지 직접 비교(노란 표시에 기대지 않음)
+function dahStructDiffCells(container) {
+  var out = [];
+  if (!container) return out;
+  container.querySelectorAll('td[data-ed="pspace"],td[data-ed="pname"],td[data-ed="psize"]').forEach(function(td){
+    if ((td.textContent || '').trim() !== String(td.getAttribute('data-orig') || '').trim()) out.push(td);
+  });
+  return out;
 }
 // 닫을 때 쓰는 경고용: 원본과 다르게 인쇄될 칸 수
 function dahCountDiffCells(container) {
