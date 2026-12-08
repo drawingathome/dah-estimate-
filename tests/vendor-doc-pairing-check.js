@@ -68,15 +68,17 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 170000)
   const y = await page.evaluate(() => document.querySelectorAll('#pv-overlay td[data-diff]').length);
   ok('2b. 바뀐 칸이 노란 칸으로 표시됨', y === 2, String(y));
   const ban = await page.evaluate(() => { var b = document.querySelector('#pv-overlay #pv-diff-banner'); return b ? b.innerText : null; });
-  ok('2b-2. 문서 맨 위에 빨간 띠("견적서와 다른 칸 2개")가 보임 — 화면 캡처에도 찍히게', !!ban && /견적서와 다른 칸 2개/.test(ban), String(ban));
+  ok('2b-2. 문서 맨 위에 안내 띠("직접 고친 칸 2개")가 보임 — 화면 캡처에도 찍히게', !!ban && /직접 고친 칸 2개/.test(ban), String(ban));
   const p0 = patches;
+  await page.evaluate(() => { window.__confirms = []; window.confirm = function (m) { window.__confirms.push(m); return false; }; });
   await clickBtn('인쇄'); await wait(1200);
-  const blocked = await page.evaluate(() => ({ toast: window.__toast.join('|'), modal: !!document.querySelector('#pdf-modal,.pdf-modal,[id*="pdf"][style*="display: flex"],[id*="pdf"][style*="display:flex"]') }));
-  ok('2c. 인쇄 버튼이 막히고 "견적서에서 고쳐 주세요" 안내가 뜸', /견적서에서 고쳐/.test(blocked.toast), blocked.toast.slice(0, 160));
-  ok('2d. 막힌 상태에서는 발주 기록이 저장되지 않음', patches === p0, String(patches - p0));
-  await clickBtn('발주완료'); await wait(1200);
-  const t2 = await page.evaluate(() => ({ n: window.__toast.filter(m => /견적서에서 고쳐/.test(m)).length, done: Array.from(document.querySelectorAll('#pv-overlay button')).some(b => /완료 처리됨/.test(b.textContent)) }));
-  ok('2e. 발주완료 표시도 막힘', t2.n >= 2 && !t2.done, JSON.stringify(t2));
+  const asked = await page.evaluate(() => window.__confirms.slice());
+  ok('2c. 인쇄를 누르면 막지 않고 "직접 고친 칸 … 그대로 진행할까요?" 확인창이 뜸', asked.length === 1 && /직접 고친 칸이 2개/.test(asked[0]) && /그대로 진행/.test(asked[0]), (asked[0] || '').slice(0, 120));
+  ok('2d. 확인창에서 취소하면 발주 기록이 저장되지 않음', patches === p0, String(patches - p0));
+  await page.evaluate(() => { window.confirm = function (m) { window.__confirms.push(m); return true; }; });
+  await clickBtn('발주완료'); await wait(1800);
+  const t2 = await page.evaluate(() => ({ done: Array.from(document.querySelectorAll('#pv-overlay button')).some(b => /완료 처리됨/.test(b.textContent)) }));
+  ok('2e. 확인창에서 "진행"하면 고친 채로 발주완료가 처리됨(수정 가능)', t2.done, JSON.stringify(t2));
 
   // 3) 원래대로 되돌리면 다시 통과
   await swap(); await wait(200);

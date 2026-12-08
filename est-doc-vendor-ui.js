@@ -288,12 +288,13 @@ function printForVendor(categoryFilter) {
   closeBtn.style.cssText = 'padding:7px 16px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:4px;cursor:pointer;font-size:11px;font-family:inherit;white-space:nowrap;flex-shrink:0';
   // 2026-11-07 N-138: 인쇄·완료 전 오발주 점검. 막을 것(미지정·필수 칸 비어 있음)은 막고, 선금이 확인 안 된 경우만 확인창으로 묻는다.
   function vendorOrderGuard(collected) {
-    // 2026-12-07 N-254: 공간·원단·사이즈가 견적서와 다르게 고쳐져 있으면 인쇄·발주완료를 막는다(견적서에서 고치도록)
+    // 2026-12-08 N-267(선혜님 '이거 수정할 수 있어야지'): 공간·원단·사이즈를 발주서에서 직접 고칠 수 있어야 함.
+    // 막는 대신 '견적서와 다르게 나간다'를 확인창으로 한 번 더 묻고, 확인하면 진행(고친 내용은 발주 기록에 남고 발주 현황에 '발주서 수정 있음'으로 표시됨).
     var _sd = dahStructDiffCells(inner);
     if (_sd.length) {
-      var _m = '견적서와 다르게 고쳐진 칸이 ' + _sd.length + '개 있어서 막았어요(노란 칸). 공간·원단·사이즈는 견적서에서 고쳐 주세요. 이 발주서에서 고친 글자를 지우면(원래대로) 다시 인쇄할 수 있어요.';
-      if (typeof showToast === 'function') showToast(_m); else window.alert(_m);
-      return false;
+      var _lines = _sd.slice(0, 6).map(function(td){ return '· ' + String(td.getAttribute('data-orig') || '').trim() + '  →  ' + String(td.textContent || '').trim(); });
+      var _m = '발주서에서 직접 고친 칸이 ' + _sd.length + '개 있어요(노란 칸).\n' + _lines.join('\n') + (_sd.length > 6 ? '\n … 외 ' + (_sd.length - 6) + '개' : '') + '\n\n이 내용은 견적서에는 반영되지 않고, 발주서에만 이렇게 나가요(발주 기록에 남아요).\n그대로 진행할까요?';
+      if (!window.confirm(_m)) return false;
     }
     var chk = getVendorOrderBlockers(collected.groups);
     if (chk.errors.length) {
@@ -702,7 +703,7 @@ function dahRefreshStructBanner(container) {
     bar.style.cssText = 'background:#FDECEA;border:2px solid #C0392B;color:#8E2A1F;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:700;line-height:1.6;text-align:center';
     container.insertBefore(bar, container.firstChild);
   }
-  bar.textContent = '⚠️ 견적서와 다른 칸 ' + n + '개 (노란 칸) — 이대로 보내면 안 돼요. 공간·원단·사이즈는 견적서에서 고쳐 주세요';
+  bar.textContent = '✏️ 발주서에서 직접 고친 칸 ' + n + '개 (노란 칸) — 견적서와 다르게 나가요. 견적서에는 반영되지 않아요';
 }
 // 닫을 때 쓰는 경고용: 원본과 다르게 인쇄될 칸 수
 function dahCountDiffCells(container) {
