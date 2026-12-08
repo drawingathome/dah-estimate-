@@ -330,8 +330,11 @@ function changeStage(stage) {
   if (currentUser && currentUser.role === 'staff') {
     if ((target.staffName||'마스터') !== currentUser.name) { alert('본인 담당 고객만 단계를 변경할 수 있습니다.'); return; }
   }
+  // 2026-12-08(N-264, 선혜님 '시공완료를 눌러도 잘 안 바뀜 여러 번 해야 함'): 이미 그 단계면 다시 보내지 않고 안내만(눌러도 반응이 없어 여러 번 누르면 같은 요청이 계속 나갔음)
+  if (target.stage === stage) { if (typeof showToast === 'function') showToast('이미 "' + stage + '" 단계예요'); return; }
   // 2026-08-05: 옛 이름 '완료' 잔여참조 수정 — 실제 값은 '시공완료'라 이 확인창이 영원히 안 뜨고 있었음
   if (stage === '시공완료') { if (!confirm(currentDetailName + ' 고객을 "시공 완료"로 변경할까요?')) return; }
+  var _t0 = Date.now();
   var fromStage = target.stage;
   target.stage = stage;
   // 2026-08-10: 확정일 기록 - "확정견적" 단계로 처음 전환될 때만 기록(이미
@@ -342,14 +345,22 @@ function changeStage(stage) {
   }
   saveCustomers(arr);
   if (typeof logEvent === 'function') logEvent('stage_change', { from: fromStage, to: stage, customerId: target.id, customerName: target.clientName });
-  renderHome(true); openDetail(currentDetailName, target.id);
   // 2026-10-08: 단계만 바뀌므로 단계(와 확정일)만 서버로 보냄 - 고객 전체를 통째로 보내면 낡은 값(계약금 등)이 서버를 덮어쓰거나 "동시저장충돌"로 실패함(patchCustomerFieldsToDb 설명 참고).
   var stageFields = { stage: stage };
   if (stage === '확정견적' && target.confirmDate) stageFields.confirm_date = target.confirmDate;
+  // 2026-12-08(N-264): 서버로 보내는 일을 화면 다시 그리기보다 '먼저' 시작한다. 12-08 13:50 운영 요청 기록에서 '누른 뒤 약 4초 뒤에야' 저장 요청이 나갔고(세 번 모두 4초 간격),
+  // 화면 다시 그리기(renderHome+openDetail)가 먼저 돌며 화면이 멈춰 있던 것으로 보임(관찰형 추정 — 같은 멈춤은 제 환경에서 재현 못 함). 그래서 요청을 먼저 보내고, 화면 갱신은 한 박자 뒤로 미룬다.
+  if (typeof showToast === 'function') showToast('"' + stage + '"으로 변경 중…');
   patchStageGuarded(target, fromStage, stageFields, function(err){
     if (err && err.stageConflict) { renderHome(true); openDetail(currentDetailName, target.id); return; }
     showToast(err ? ('⚠️ "' + stage + '"으로 변경(로컬만) — 서버 재시도 대기중') : ('"' + stage + '"으로 변경됐습니다'));
   });
+  setTimeout(function () {
+    renderHome(true); openDetail(currentDetailName, target.id);
+    var _ms = Date.now() - _t0;
+    // 화면 갱신이 1.5초 넘게 걸리면 기록(멈춘 것처럼 느껴지는 원인을 숫자로 확인하기 위함)
+    if (_ms > 1500 && typeof reportClientError === 'function') { try { reportClientError('단계 변경 화면 갱신 느림', null, { ms: _ms, stage: stage, customerId: target.id }); } catch (eR) { /* 기록 실패는 무시 */ } }
+  }, 0);
 }
 
 // 2026-08-28(선혜님 지시 — "삭제하면 보관처리 하지마"): 예전엔 이 함수가
