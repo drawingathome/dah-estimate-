@@ -237,6 +237,7 @@ function renderCalList(customers, selectedDate) {
       '<div class="cal-ev-name" style="font-size:'+(isMain?'15px':'13px')+';font-weight:'+(isMain?'700':'500')+';display:flex;align-items:center;gap:5px">' +
         (typeof renderStaffBadge === 'function' ? renderStaffBadge(ev.cust && ev.cust.staffName, isMain?16:14) : '') +
         '<span>' + escHtml(ev.name || '') + '</span>' +
+        (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag(ev.cust) : '') +
       '</div>' +
       '<div class="cal-ev-sub">' + escHtml(ev.region || '주소 미입력') + '</div>';
 

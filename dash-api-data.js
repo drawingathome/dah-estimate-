@@ -314,7 +314,13 @@ function loadCustomersAsync(callback, force) {
       _customerCache = fresh; _customerCacheTime = Date.now();
       try { localStorage.setItem('dah_customers', JSON.stringify(_customerCache)); } catch(e) {}
     }
-    if (callback) callback(_customerCache);
+    // 2026-12-08(N-271): 원 담당자 기록(마스터만 읽힘)을 받아 둔 뒤 화면을 그림. 실패·실장 로그인이면 꼬리표만 없이 그대로 진행.
+    var _isMasterNow = (typeof currentUser !== 'undefined' && currentUser && currentUser.role !== 'staff');
+    if (!_isMasterNow || typeof sbXHR !== 'function') { if (callback) callback(_customerCache); return; }
+    sbXHR('GET', "staff_reassign_log?select=row_id,from_staff,moved_at&tbl=eq.customers&order=moved_at.asc", null, function(e2, logRows) {
+      try { if (!e2 && typeof setOrigStaffMapFromRows === 'function') setOrigStaffMapFromRows(logRows); } catch (e3) {}
+      if (callback) callback(_customerCache);
+    });
   });
 }
 

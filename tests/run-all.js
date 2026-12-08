@@ -429,6 +429,7 @@ if (/dah-dashboard/.test(target)) {
   // 없었던 것 발견): loadEstDbId로 다른 담당자 견적서를 열어도 c-staff가
   // 정확히 복원되는지(기본값 장선혜로 안 빠지는지) 검증
   scripts.push(['est-load-staffname-restore-check.js', []]);
+  scripts.push(['orig-staff-tag-check.js', []]);
   // 2026-09-22(선혜님 - "쌍둥이 버그 잡아볼까? 예전에 이 문제가 있었는데
   // 또 생기는 이유도 확인해봐"): "확정" 개념이 9/14(공개보기 페이지),
   // 오늘(대시보드/견적서 앱)까지 최소 3번 서로 다른 필드로 잘못 판별돼

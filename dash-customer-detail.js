@@ -564,7 +564,8 @@ function renderDetailHeader(c) {
   infoBar.innerHTML =
     '<span>' + phoneHtml + '</span>' +
     '<span style="color:var(--border)">|</span>' +
-    '<span id="detail-staffname-label">' + escHtml(c.staffName || '마스터') + '</span>';
+    '<span id="detail-staffname-label">' + escHtml(c.staffName || '마스터') + '</span>' +
+    (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag(c) : '');
   // 2026-09-14(선혜님 지시 - "고객정보가 양쪽에서 보이게 하고 내가
   // 상담할 고객으로 지정이 될 수 있게" → "본인 지정도 되고 마스터가
   // 바꿀 수도 있게"): 마스터는 이미 "고객 정보 수정" 모달에서 담당자를

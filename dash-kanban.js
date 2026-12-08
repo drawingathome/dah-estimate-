@@ -257,6 +257,7 @@ function renderKanbanCols(customers, kanbanWrap) {
             '<div class="kanban-item-name" style="flex:1;display:flex;align-items:center;gap:5px">' +
               (typeof renderStaffBadge === 'function' ? renderStaffBadge(c.staffName, 16) : '') +
               '<span>' + escHtml(c.clientName || '') + '</span>' +
+              (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag(c) : '') +
             '</div>' +
             '<button class="ksb" data-n="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-s="' + stage.key + '" data-id="' + escHtml(c.id||'') + '" ' +
               'onclick="event.stopPropagation();var t=this;showStageMenu(t.dataset.n,t.dataset.s,t,t.dataset.id)" ' +

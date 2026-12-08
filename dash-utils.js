@@ -31,6 +31,31 @@ function renderStaffBadge(staffName, sizePx) {
     'font-weight:700;flex-shrink:0;line-height:1">' + escHtml(initial) + '</span>';
 }
 
+// 2026-12-08(N-271, 선혜님 지시 — "오지은 실장 고객이 모두 마스터가 돼서 내 고객과 섞여 확인이 안 된다"):
+// 퇴사 인수인계로 담당이 마스터로 바뀐 고객의 "원래 담당자"는 staff_reassign_log(tbl='customers')에 이미 남아 있음.
+// 마스터만 읽을 수 있으므로(보안규칙) 실장 로그인에서는 빈 값 → 꼬리표가 안 뜸. 화면은 담당자 뱃지 옆 "원 OOO" 꼬리표로만 표시.
+var _origStaffMap = {};
+function setOrigStaffMapFromRows(rows) {
+  var m = {};
+  (rows || []).forEach(function (r) {
+    if (!r || r.row_id == null || !r.from_staff) return;
+    var k = String(r.row_id);
+    // 같은 고객이 여러 번 옮겨졌으면 가장 처음 담당자(맨 처음 기록)를 원 담당으로 본다
+    if (!m[k] || String(r.moved_at || '') < m[k].at) m[k] = { name: r.from_staff, at: String(r.moved_at || '') };
+  });
+  _origStaffMap = {};
+  Object.keys(m).forEach(function (k) { _origStaffMap[k] = m[k].name; });
+}
+function renderOrigStaffTag(c) {
+  if (!c || c.id == null) return '';
+  var from = _origStaffMap[String(c.id)];
+  // 지금 담당이 원 담당과 같으면(다시 돌려놓은 경우) 표시하지 않음
+  if (!from || from === (c.staffName || '마스터')) return '';
+  var short = String(from).replace(/\s*실장$/, '');
+  return '<span class="orig-staff-tag" title="원래 ' + escHtml(from) + ' 고객 (퇴사 인수인계로 담당이 바뀜)" style="' +
+    'font-size:10px;font-weight:700;color:#8E6E53;background:#F3EBE3;border-radius:8px;padding:1px 6px;margin-left:4px;white-space:nowrap">원 ' + escHtml(short) + '</span>';
+}
+
 // 2026-08-28(선혜님 요청 — "잔금 리마인더"): 미수금(전체금액-받은금액)
 // 계산을 공용함수로 분리 - 고객목록의 "미수금" 필터와 홈화면 "처리 필요"
 // 알림 둘 다 이 함수 하나를 재사용함(체크리스트 24번). 결제가 실제로
