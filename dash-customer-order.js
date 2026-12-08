@@ -3,6 +3,18 @@
    ══════════════════════════════════════════════════
    dash-customer-detail.js에서 분리됨 (2026-07-17). */
 
+// 발주서에서 손으로 고친 칸 수를 알려주는 한 줄(없으면 null). 저장 위치: order_status.orderSnap.docEdits.items
+function dahOrderDocEditNote(orderStatus) {
+  try {
+    var snap = orderStatus && orderStatus.orderSnap;
+    var items = snap && snap.docEdits && snap.docEdits.items;
+    if (!Array.isArray(items) || items.length === 0) return null;
+    var who = snap.docEdits.by ? (' · ' + snap.docEdits.by) : '';
+    var at = snap.docEdits.at ? (' · ' + String(snap.docEdits.at).replace('T', ' ')) : '';
+    return '📝 발주서에서 직접 고친 칸 ' + items.length + '개 있음' + who + at + ' — 견적서와 다르게 나갔을 수 있어요';
+  } catch (e) { return null; }
+}
+
 // 이 고객에게 실제로 해당하는 발주 항목 목록을 반환 (2026-07-21 공용함수로 분리)
 // — 예전엔 발주탭과 홈화면 "처리필요"가 각자 다른 기준으로 판단해서, 홈화면 쪽은
 // "5개 항목 중 하나라도 체크되면 전부 완료"로 오판하는 심각한 버그가 있었음.
@@ -204,6 +216,9 @@ function renderOrderSection(c, orderBody) {
     var orderCard = div('background:#fff;margin-bottom:10px;padding:var(--sp-4)', [
       span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:10px', '발주 현황')
     ]);
+    // 2026-12-08(N-261 3단계): 발주서에서 손으로 고친 칸이 있으면 발주 기록에서도 보이게(견적서와 다르게 나간 발주를 나중에 찾을 수 있게)
+    var docEditNote = dahOrderDocEditNote(orderStatus);
+    if (docEditNote) orderCard.appendChild(span('font-size:12px;color:#8a5a00;background:#FFF4D6;border-radius:6px;padding:6px 8px;display:block;margin-bottom:8px', docEditNote));
     orderItems.forEach(function(item) {
       var curVal = orderStatus[item.key];
       var isDone = isOrderItemDoneFor(c, orderStatus, item.key);
