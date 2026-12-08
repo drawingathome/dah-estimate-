@@ -421,7 +421,7 @@ function estShowSaveConflictModal(opts) {
     title.textContent = '다른 곳에서 먼저 저장된 견적서예요';
     var msg = document.createElement('div');
     msg.style.cssText = 'margin-bottom:14px;color:#555';
-    msg.textContent = '같은 견적서를 다른 기기나 창에서 방금 저장했어요. 지금 내용으로 저장하면 그쪽 내용이 사라질 수 있어요. 내가 입력한 내용은 이미 안전하게 백업됐어요.';
+    msg.textContent = '같은 견적서를 다른 곳에서 방금 저장했어요(혼자 쓰셔도, 같은 PC에서 열어 둔 다른 창이나 어제부터 열려 있던 창일 수 있어요). 지금 내용으로 저장하면 그쪽 내용이 사라질 수 있어요. 내가 입력한 내용은 이미 안전하게 백업됐어요.';
     var btnLoad = document.createElement('button');
     btnLoad.type = 'button'; btnLoad.id = 'est-conflict-load-latest';
     btnLoad.textContent = '최신 내용 불러오기 (권장)';
@@ -700,7 +700,7 @@ function _saveStage_estimatesActual(ctx) {
                     if (typeof fetchLatestUpdatedAt !== 'function') { showToast('⚠️ 최신 정보를 확인하지 못했어요. 새로고침 후 다시 시도해주세요'); return; }
                     fetchLatestUpdatedAt('estimates', conflictEstId, function(freshUpdatedAt) {
                       if (!freshUpdatedAt) { showToast('⚠️ 최신 정보를 확인하지 못했어요. 잠시 후 다시 시도해주세요'); return; }
-                      window._estEditState.editingEstUpdatedAt = freshUpdatedAt; window._estEditState.lockSource = 'overwrite'; window._estEditState.lockSetAt = Date.now();
+                      window._estEditState.editingEstUpdatedAt = freshUpdatedAt; window._estEditState.lockSource = 'overwrite'; window._estEditState.lockSetAt = Date.now(); if (typeof estPingOtherWindows === 'function') estPingOtherWindows(window._estEditState.editingEstDbId);
                       if (typeof estSendReceipt === 'function') estSendReceipt('save', 'overwrite_after_conflict', { my_lock: lockUpdatedAt, server_updated_at: freshUpdatedAt });
                       var saveBtnAgain = document.getElementById('btn-save-estimate');
                       if (saveBtnAgain) saveBtnAgain.click();
@@ -716,7 +716,7 @@ function _saveStage_estimatesActual(ctx) {
             // 2026-10-21(W2 1단계): 저장된 서버 행을 새 기준으로 삼음 — 안 그러면 같은 화면에서 두 번째 저장 때
             // "첫 저장에서 바꾼 칸을 원래대로 되돌린 것"을 안 바뀐 칸으로 착각해 빼먹게 됨
             try { if (lockCheckRows[0] && lockCheckRows[0].id) window._estLoadedRow = Object.assign({}, window._estLoadedRow || {}, lockCheckRows[0]); } catch (eBase) {}
-            if (lockCheckRows[0] && lockCheckRows[0].updated_at) { window._estEditState.editingEstUpdatedAt = lockCheckRows[0].updated_at; window._estEditState.lockSource = 'save'; window._estEditState.lockSetAt = Date.now(); }
+            if (lockCheckRows[0] && lockCheckRows[0].updated_at) { window._estEditState.editingEstUpdatedAt = lockCheckRows[0].updated_at; window._estEditState.lockSource = 'save'; window._estEditState.lockSetAt = Date.now(); if (typeof estPingOtherWindows === 'function') estPingOtherWindows(window._estEditState.editingEstDbId); }
           } catch(eLock) {
             // 응답 파싱 실패 = 실제로 뭐가 바뀌었는지 확인 불가 상태 —
             // 조용히 "성공"으로 넘어가지 않고 확인 필요하다고 알림

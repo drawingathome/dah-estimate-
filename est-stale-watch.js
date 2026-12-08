@@ -9,14 +9,14 @@ function estIsStaleLock(lock, fresh) {
   return b > a;
 }
 
-function estShowStaleBanner(estId) {
+function estShowStaleBanner(estId, samePc) {
   try {
     if (document.getElementById('est-stale-banner')) return;
     var bar = document.createElement('div');
     bar.id = 'est-stale-banner';
-    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999998;background:#FFF3D6;border-bottom:1px solid #E0B050;color:#5A3B00;padding:10px 14px;font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;box-sizing:border-box';
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999998;background:#FDE3E0;border-bottom:2px solid #D9534F;color:#6B1410;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;box-sizing:border-box';
     var t = document.createElement('span');
-    t.textContent = '이 견적서가 다른 기기나 창에서 수정됐어요. 이 화면은 이전 내용이에요.';
+    t.textContent = samePc ? '⚠️ 같은 PC의 다른 창에서 이 견적서를 방금 저장했어요. 이 창은 오래된 화면이니 저장하지 말고 최신으로 불러오세요.' : '⚠️ 이 견적서가 다른 곳(다른 기기나 같은 PC의 다른 창)에서 수정됐어요. 이 화면은 이전 내용이에요.';
     var load = document.createElement('button');
     load.type = 'button'; load.id = 'est-stale-load';
     load.textContent = '최신으로 불러오기';
@@ -33,6 +33,22 @@ function estShowStaleBanner(estId) {
 }
 
 var _estStaleLastCheck = 0;
+// 2026-12-08(N-265, 선혜님 '혼자 쓰는데 다른 곳에서 저장됐다고 떠요'): 같은 PC에서 같은 견적서를 두 창으로 열어 둔 경우가 대부분이라,
+// 한 창이 저장하면 같은 브라우저의 다른 창에 곧바로(15초 조회를 기다리지 않고) 알려 주는 신호를 보낸다. 값은 견적서 번호와 창 표식뿐(내용·개인정보 없음).
+var _estTabId = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
+function estPingOtherWindows(estId) {
+  try { if (estId) localStorage.setItem('dah_est_saved_ping', JSON.stringify({ id: String(estId), tab: _estTabId, at: Date.now() })); } catch (e) { /* 저장소 사용 불가여도 저장 흐름은 그대로 */ }
+}
+window.addEventListener('storage', function (ev) {
+  try {
+    if (ev.key !== 'dah_est_saved_ping' || !ev.newValue) return;
+    var m = JSON.parse(ev.newValue);
+    var cur = (window._estEditState || {}).editingEstDbId;
+    if (!m || !cur || String(m.id) !== String(cur) || m.tab === _estTabId) return;
+    estShowStaleBanner(cur, true);
+  } catch (e) { /* 안내가 안 떠도 저장 보호(충돌 선택창)는 그대로 */ }
+});
+
 function estCheckStale(force) {
   try {
     var st = window._estEditState || {};
