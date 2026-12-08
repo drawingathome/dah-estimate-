@@ -171,7 +171,8 @@ function renderEstList() {
     // 2026-08-28(선혜님 지시 — 담당자 구분 표시): 칸반과 동일한 공용 뱃지
     // 재사용(체크리스트 24번 - 같은 표시를 여러 화면에 따로 안 짜기 위함).
     nameEl.innerHTML = (typeof renderStaffBadge === 'function' ? renderStaffBadge(e.staffName, 15) : '') +
-      '<span>' + escHtml(e.clientName || '—') + '</span>';
+      '<span>' + escHtml(e.clientName || '—') + '</span>' +
+      (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag({ id: e.clientId || ((linkedCustomer(e) || {}).id), staffName: e.staffName }) : '');
     var priceEl = el('span', {style:'font-size:11px;font-weight:800;color:var(--dark);letter-spacing:-0.5px'});
     priceEl.textContent = (Number(e.price)||0).toLocaleString() + '원';
     mid.appendChild(nameEl); mid.appendChild(priceEl);

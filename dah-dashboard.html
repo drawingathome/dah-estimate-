@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/dash-styles.css?v=35aec2ab5262">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
-<script src="/dash-utils.js?v=6eb7631aa4e4"></script>
+<script src="/dash-utils.js?v=be8b94202356"></script>
 <script src="/dash-api.js?v=fdc946677e80"></script>
 <script src="/dash-api-settings.js?v=19c216d70fc2"></script>
 <script src="/dash-api-data.js?v=8e36076fedd5"></script>
@@ -48,8 +48,8 @@
 <script src="/dash-render.js?v=570456a7865b"></script>
 <script src="/dash-failed-saves.js?v=8797a3d95f36"></script>
 <script src="/dash-integrity-watch.js?v=0b7f0ebdc1c1"></script>
-<script src="/dash-render-est.js?v=b4dfb7c98a08"></script>
-<script src="/dash-render-search.js?v=217aa1ae3acf"></script>
+<script src="/dash-render-est.js?v=136e5c8d8380"></script>
+<script src="/dash-render-search.js?v=24d121a87620"></script>
 <script src="/dash-memo.js?v=6accd7e61057"></script>
 <script src="/dash-chart.js?v=fb75da20ca77"></script>
 <script src="/dash-calendar.js?v=e89d530aa885"></script>
@@ -633,6 +633,8 @@
            구분을 재사용해서 구현): 잔금이든 선금이든 아직 다 안 받은 고객만
            모아보는 필터. -->
       <button class="sort-btn stage-filter-btn" data-stage="unpaid" onclick="setStageFilter('unpaid')">미수금</button>
+      <!-- 2026-12-09(N-272): 퇴사 인수인계로 마스터가 된 고객만 모아보기(원 담당 기록이 있을 때만 보임) -->
+      <button id="btn-filter-origstaff" class="sort-btn stage-filter-btn" data-stage="origstaff" style="display:none" onclick="setStageFilter('origstaff')">원 오지은 고객</button>
     </div>
     <!-- 정렬 버튼 -->
     <div class="sort-wrap" style="margin-top:8px">

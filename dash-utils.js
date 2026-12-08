@@ -45,12 +45,18 @@ function setOrigStaffMapFromRows(rows) {
   });
   _origStaffMap = {};
   Object.keys(m).forEach(function (k) { _origStaffMap[k] = m[k].name; });
+  // 고객 목록의 '원 담당' 필터 단추는 기록이 있을 때만(마스터만 읽히므로 실장에겐 안 보임) 보여 줌
+  try { var b = document.getElementById('btn-filter-origstaff'); if (b) b.style.display = Object.keys(_origStaffMap).length ? '' : 'none'; } catch (eB) {}
 }
-function renderOrigStaffTag(c) {
+function getOrigStaffName(c) {
   if (!c || c.id == null) return '';
   var from = _origStaffMap[String(c.id)];
-  // 지금 담당이 원 담당과 같으면(다시 돌려놓은 경우) 표시하지 않음
-  if (!from || from === (c.staffName || '마스터')) return '';
+  // 지금 담당이 원 담당과 같으면(다시 돌려놓은 경우) 없는 것으로 봄
+  return (!from || from === (c.staffName || '마스터')) ? '' : from;
+}
+function renderOrigStaffTag(c) {
+  var from = getOrigStaffName(c);
+  if (!from) return '';
   var short = String(from).replace(/\s*실장$/, '');
   return '<span class="orig-staff-tag" title="원래 ' + escHtml(from) + ' 고객 (퇴사 인수인계로 담당이 바뀜)" style="' +
     'font-size:10px;font-weight:700;color:#8E6E53;background:#F3EBE3;border-radius:8px;padding:1px 6px;margin-left:4px;white-space:nowrap">원 ' + escHtml(short) + '</span>';

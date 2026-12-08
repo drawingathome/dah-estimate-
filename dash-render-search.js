@@ -20,6 +20,9 @@ function renderSearch() {
   // 그래서 이 화면(고객목록)에선 isArchived 관련 필터/숨김을 전부 제거함.
   if (typeof _currentStageFilter !== 'undefined' && _currentStageFilter === 'parked') {
     all = all.filter(function(c){ return c.leadParked === true; });
+  } else if (typeof _currentStageFilter !== 'undefined' && _currentStageFilter === 'origstaff') {
+    // 2026-12-09(N-272): 인수인계로 마스터가 된 옛 담당자 고객만
+    all = all.filter(function(c){ return typeof getOrigStaffName === 'function' && !!getOrigStaffName(c); });
   } else if (typeof _currentStageFilter !== 'undefined' && _currentStageFilter === 'unpaid') {
     // 2026-08-28(선혜님 요청 - "미수금 현황판"): 공용함수(getUnpaidAmount)로
     // 판정 - 홈화면 "처리 필요" 알림과 동일 기준 사용(체크리스트 24번).
@@ -89,6 +92,7 @@ function renderSearch() {
     var nameRow = el('div', {class:'ci-name'});
     var nameSpan = el('span', {}); nameSpan.textContent = c.clientName;
     nameRow.appendChild(nameSpan);
+    if (typeof renderOrigStaffTag === 'function') { var oTag = renderOrigStaffTag(c); if (oTag) nameRow.insertAdjacentHTML('beforeend', oTag); }
     if (c.visitCount > 1) {
       var rTag = el('span', {class:'rebuy-tag'}); rTag.textContent = '재구매';
       nameRow.appendChild(rTag);
