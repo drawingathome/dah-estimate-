@@ -96,9 +96,21 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 170000)
   await open(); await wait(2200);
   const t4 = await prod(); const txt = await page.evaluate(() => (document.getElementById('pv-overlay') || {}).innerText || '');
   ok('4a. 저장돼 있던 바뀐 공간을 자동으로 넣지 않고 견적서 그대로 나옴', t4.length === 2 && /3층/.test(t4[0][0]) && /4층/.test(t4[1][0]), JSON.stringify(t4));
-  ok('4b. "넣지 않았어요 … 견적서에서 고쳐 주세요" 안내가 보임', /넣지 않았어요/.test(txt) && /견적서에서 고쳐/.test(txt), txt.slice(0, 120));
+  ok('4b. 줄 표시 없는 예전 기록은 "넣지 않았어요 … 다시 고쳐 주세요" 안내가 보임', /넣지 않았어요/.test(txt) && /다시 고쳐/.test(txt), txt.slice(0, 120));
   const y4 = await page.evaluate(() => document.querySelectorAll('#pv-overlay td[data-diff]').length);
   ok('4c. 다시 열었을 때 노란 칸 없음(견적서와 같음)', y4 === 0, String(y4));
+  await closePv(); await wait(800);
+
+  // 6) N-268(선혜님 '저거는 저장도 안 되는 상황'): 발주서에서 공간 칸을 고치고 닫았다가 다시 열면 고친 값이 줄 기준으로 되살아나야 함
+  db = { order_status: {}, updated_at: 'T0' };
+  await open(); await wait(1800);
+  ok('6a. 공간 칸 두 개를 서로 바꿈', await swap());
+  await closePv(); await wait(1500);
+  await open(); await wait(2500);
+  const t6 = await prod();
+  ok('6b. 닫았다 다시 열어도 고친 공간(4층→3층 순서)이 그대로 되살아남', t6.length === 2 && /4층/.test(t6[0][0]) && /3층/.test(t6[1][0]), JSON.stringify(t6));
+  const y6 = await page.evaluate(() => document.querySelectorAll('#pv-overlay td[data-diff]').length);
+  ok('6c. 되살아난 칸은 노란 칸으로 표시되고 안내 띠가 보임', y6 === 2 && await page.evaluate(() => !!document.querySelector('#pv-overlay #pv-diff-banner')), String(y6));
   await closePv(); await wait(800);
 
   ok('5. 화면 오류 없음', errs.length === 0, errs.join(';'));

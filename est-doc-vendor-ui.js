@@ -501,8 +501,11 @@ function dahVendorRestoreEdits(root, content) {
             var idx = -1;
             for (var q = 0; q < cells.length; q++) { var ck = ckeys[q]; if (ck && ck.k === it.k && ck.c === it.c && ck.n === it.n) { idx = q; break; } }
             var el2 = idx >= 0 ? cells[idx] : null;
-            if (el2 && /^(pspace|pname|psize)$/.test(el2.getAttribute('data-ed') || '')) { structSkipped++; return; }
-            if (el2 && String(el2.innerText || '').trim() === it.b && it.b === /** @type {any} */ (el2)._pvBase) { el2.innerText = it.v; }
+            // 2026-12-08 N-268(선혜님 '저거는 저장도 안 되는 상황'): 줄 표시(k·c·n)까지 정확히 같은 공간·원단·사이즈 칸은 고친 값을 되살린다(줄이 바뀌었으면 위에서 못 찾아 stale 안내). 노란 칸 표시도 다시 켬.
+            if (el2 && String(el2.innerText || '').trim() === it.b && it.b === /** @type {any} */ (el2)._pvBase) {
+              el2.innerText = it.v;
+              if (/^(pspace|pname|psize)$/.test(el2.getAttribute('data-ed') || '')) { try { el2.dispatchEvent(new Event('focusout', { bubbles: true })); } catch (eF) {} }
+            }
             else stale.push(it);
             return;
           }
@@ -514,7 +517,7 @@ function dahVendorRestoreEdits(root, content) {
         if (structSkipped) {
           var bar2 = document.createElement('div');
           bar2.style.cssText = 'width:100%;max-width:640px;background:#FDECEA;border:1px solid #C0392B;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#8E2A1F;line-height:1.6';
-          bar2.textContent = '예전에 이 발주서에서 고쳤던 공간·원단·사이즈 ' + structSkipped + '건은 넣지 않았어요. 발주서는 견적서와 똑같이 나와야 해서, 바꾸려면 견적서에서 고쳐 주세요.';
+          bar2.textContent = '줄 표시 없이 저장돼 있던 예전 공간·원단·사이즈 수정 ' + structSkipped + '건은 어느 줄인지 알 수 없어 넣지 않았어요. 필요하면 이 발주서에서 다시 고쳐 주세요(고친 칸은 이제 줄 기준으로 저장·복원돼요).';
           content.insertBefore(bar2, content.firstChild);
         }
         if (stale.length) {
