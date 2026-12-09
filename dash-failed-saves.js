@@ -16,14 +16,14 @@ function getFailedSaveEntries() {
   var merged = [];
   custEntries.forEach(function (e) {
     merged.push({
-      type: 'customer', savedAt: e.savedAt, reason: e.reason, customerId: e.customerId,
+      type: 'customer', savedAt: e.savedAt, reason: e.reason, customerId: e.customerId, lockUpdatedAt: e.lockUpdatedAt || '',
       payload: e.payload,
       label: (e.payload && (e.payload.client_name || e.payload.clientName)) || ('고객 #' + e.customerId)
     });
   });
   estEntries.forEach(function (e) {
     merged.push({
-      type: 'estimate', savedAt: e.savedAt, reason: e.reason, estDbId: e.editingEstDbId,
+      type: 'estimate', savedAt: e.savedAt, reason: e.reason, estDbId: e.editingEstDbId, lockUpdatedAt: e.lockUpdatedAt || '',
       payload: e.payload,
       label: (e.payload && (e.payload.customer_name || e.payload.customerName)) || ('견적서 ' + String(e.editingEstDbId || '').slice(0, 8))
     });
@@ -55,8 +55,24 @@ function renderFailedSavesBanner() {
   wrap.insertBefore(banner, wrap.firstChild);
 }
 
+// 2026-12-09(N-275 1단계, 선혜님 "김혜임·이민선 확정했는데 자꾸 수정하라고 뜬다" → 전문업체 검수): '이 내용 그대로 다시 저장'은 예전엔 조건 없이
+// PATCH 해서, 서버에 이미 확정·잔금이 저장된 뒤에 낡은 백업으로 누르면 옛 상태로 덮어썼음. 이제 백업을 만들 때 적어 둔 '서버 버전 표시(lockUpdatedAt)'가
+// 있는 기록만, 그 버전과 서버가 아직 같을 때(updated_at=eq.)만 저장함. 표시가 없는 기록(예전 기록)은 버튼을 막고 '지금 값과 비교하기'로 직접 확인하게 함.
+// 새 고객 등록(POST, 고객 번호 없음)은 덮어쓸 기존 행이 없어 이 조건을 적용하지 않음.
+function failedSaveRetryCheck(entry) {
+  if (entry && entry.type === 'customer' && !entry.customerId) return { ok: true, lock: null };
+  var lock = entry && entry.lockUpdatedAt ? String(entry.lockUpdatedAt) : '';
+  if (!lock) return { ok: false, lock: null };
+  return { ok: true, lock: lock };
+}
+
 function retryFailedSave(entry) {
-  if (!confirm('백업된 내용을 그대로 다시 저장할까요?\n(그 사이 다른 곳에서 저장된 내용이 있다면 지금 이 백업 내용으로 덮어써요)')) return;
+  var chk = failedSaveRetryCheck(entry);
+  if (!chk.ok) {
+    alert('이 기록은 저장할 때의 서버 버전 정보가 없어서, 그대로 다시 저장하면 지금 서버의 최신 내용을 옛 내용으로 덮어쓸 수 있어요.\n\'지금 값과 비교하기\'로 확인한 뒤 필요한 내용만 직접 다시 입력해 주세요.');
+    return;
+  }
+  if (!confirm('백업된 내용을 그대로 다시 저장할까요?\n(서버에 저장된 내용이 이 백업을 만든 때와 같을 때만 저장돼요. 그 사이 다른 곳에서 저장됐다면 저장되지 않아요)')) return;
   var method, path;
   if (entry.type === 'customer') {
     method = entry.customerId ? 'PATCH' : 'POST';
@@ -65,8 +81,12 @@ function retryFailedSave(entry) {
     method = 'PATCH';
     path = 'estimates?id=eq.' + entry.estDbId;
   }
+  if (method === 'PATCH' && chk.lock) path += '&updated_at=eq.' + encodeURIComponent(chk.lock);
   sbXHR(method, path, entry.payload, function (err) {
-    if (err) { alert('다시 저장하는 데 실패했어요: ' + (err.message || err) + '\n잠시 후 다시 시도해주세요.'); return; }
+    if (err) {
+      if (err.zeroRows) { alert('저장되지 않았어요. 그 사이 서버 내용이 먼저 바뀌어서, 낡은 백업으로 덮어쓰지 않게 막았어요.\n\'지금 값과 비교하기\'로 확인해 주세요.'); return; }
+      alert('다시 저장하는 데 실패했어요: ' + (err.message || err) + '\n잠시 후 다시 시도해주세요.'); return;
+    }
     showToast('다시 저장했어요');
     removeFailedSaveEntry(entry.type, entry.savedAt);
     openFailedSavesModal();
@@ -194,6 +214,11 @@ function openFailedSavesModal() {
     retryBtn.textContent = '이 내용 그대로 다시 저장';
     retryBtn.style.cssText = 'flex:1;padding:9px 0;background:#282828;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit';
     retryBtn.onclick = function () { retryFailedSave(entry); };
+    if (!failedSaveRetryCheck(entry).ok) {
+      retryBtn.textContent = '그대로 다시 저장할 수 없어요 (서버 버전 정보 없음)';
+      retryBtn.style.background = '#B0A99F';
+      retryBtn.style.cursor = 'not-allowed';
+    }
     var dismissBtn = document.createElement('button');
     dismissBtn.textContent = '확인함 (지우기)';
     dismissBtn.style.cssText = 'padding:9px 14px;background:#fff;color:#8E8078;border:1px solid #EEE6DC;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit';
