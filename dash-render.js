@@ -631,6 +631,8 @@ function renderHome(skipServerFetch) {
     if (typeof renderFailedSavesBanner === 'function') renderFailedSavesBanner();
     // 2026-12-09(N-275 3단계): 배너를 먼저 그린 뒤, 서버와 대조해 이미 낡은 백업은 보관함으로 옮기고 배너를 다시 그림(판정불가는 그대로 둠)
     if (typeof reconcileFailedSaves === 'function') reconcileFailedSaves(function (r) { if (r && typeof renderFailedSavesBanner === 'function') renderFailedSavesBanner(); });
+    // N-275 6단계: 보관한 지 30일 넘고 내용이 이미 서버에 그대로 있는 것만 보관함에서 정리(나머지는 계속 보관)
+    if (typeof expireArchivedFailedSaves === 'function') expireArchivedFailedSaves(function (x) { if (x && x.deleted && typeof renderFailedSavesBanner === 'function') renderFailedSavesBanner(); });
     if (typeof renderIntegrityBanner === 'function') renderIntegrityBanner();
 
     // 빠른이동 내비게이션 (PC 전용)

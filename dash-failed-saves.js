@@ -141,8 +141,116 @@ function reconcileFailedSaves(done) {
   next();
 }
 
+// 2026-12-09(N-275 6단계): 보관함 정리(만료). 검수 지적(N-279)대로 '서버가 더 새롭다'만으로는 지우지 않음.
+// 지우는 조건은 전부 충족할 때만: ①보관 후 30일 이상 지남(보관 시각이 미래·10년 초과로 이상하면 건드리지 않음) ②서버에서 그 행을 지금 다시 읽는 데 성공 ③백업 내용(payload)의 모든 항목이 서버의 지금 값과 완전히 같음(= 내용이 이미 서버에 있음).
+// 하나라도 다르면(서버가 더 새롭게 바뀌어 달라진 경우 포함) 지우지 않고 계속 보관 — 내용이 서버에 있는지 확인이 안 되는 것은 사람이 판단할 일. 조회 실패·행 없음·빈 백업도 보관.
+// 기기 시계가 틀려도 ③이 막아 줌(시계 때문에 일찍 만료돼도 서버에 이미 있는 내용만 지워짐).
+var FAILED_SAVE_ARCHIVE_TTL_MS = 30 * 24 * 3600 * 1000;
+var _failedSaveExpireRan = false;
+function failedSaveStable(v) {
+  if (v === null || v === undefined) return 'null';
+  if (Array.isArray(v)) return '[' + v.map(failedSaveStable).join(',') + ']';
+  if (typeof v === 'object') return '{' + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ':' + failedSaveStable(v[k]); }).join(',') + '}';
+  return JSON.stringify(String(v));
+}
+// 백업 내용이 서버 행에 전부 들어 있으면 true(비어 있으면 false)
+function failedSavePayloadReflected(payload, row) {
+  if (!payload || typeof payload !== 'object' || !row) return false;
+  var keys = Object.keys(payload);
+  if (!keys.length) return false;
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var a = payload[k], b = row[k];
+    var same = (a !== null && typeof a === 'object') || (b !== null && b !== undefined && typeof b === 'object')
+      ? failedSaveStable(a) === failedSaveStable(b)
+      : String(a == null ? '' : a) === String(b == null ? '' : b);
+    if (!same) return false;
+  }
+  return true;
+}
+function failedSaveArchiveExpirable(entry, nowMs) {
+  var t = Date.parse(String(entry && entry.archivedAt));
+  if (isNaN(t)) return false;
+  var age = nowMs - t;
+  return age >= FAILED_SAVE_ARCHIVE_TTL_MS && age < 3650 * 24 * 3600 * 1000;
+}
+// N-279b(6단계 검수 반영): 지울 때 '검증한 바로 그 한 건'만 지움 — 보관 시각·저장 시각·내용(payload)이 모두 같은 건이 정확히 1건일 때만. 1건이 아니면 아무것도 지우지 않음.
+function _failedSaveArchiveMatches(arr, e) {
+  var sig = failedSaveStable(e.payload);
+  return arr.filter(function (x) { return x && x.savedAt === e.savedAt && x.archivedAt === e.archivedAt && failedSaveStable(x.payload) === sig; });
+}
+function removeArchivedFailedSave(type, entry) {
+  var akey = type === 'customer' ? 'dah_failed_customer_saves_archive' : 'dah_failed_saves_archive';
+  try {
+    var arr = JSON.parse(localStorage.getItem(akey) || '[]');
+    if (!Array.isArray(arr)) return false;
+    var m = _failedSaveArchiveMatches(arr, entry);
+    if (m.length !== 1) return false;
+    var out = arr.filter(function (x) { return x !== m[0]; });
+    localStorage.setItem(akey, JSON.stringify(out));
+    return true;
+  } catch (e) { return false; }
+}
+// 서버와 비교했지만 지울 수 없었던 건에 '확인한 시각'을 적어, 다음 번에는 다른 건을 먼저 확인하게 함(앞의 20건이 영원히 다름이어도 뒤의 건이 굶지 않음). 24시간 안에 확인한 건은 건너뜀.
+function markArchivedChecked(type, entry) {
+  var akey = type === 'customer' ? 'dah_failed_customer_saves_archive' : 'dah_failed_saves_archive';
+  try {
+    var arr = JSON.parse(localStorage.getItem(akey) || '[]');
+    if (!Array.isArray(arr)) return;
+    var m = _failedSaveArchiveMatches(arr, entry);
+    if (m.length !== 1) return;
+    m[0].expiryCheckedAt = new Date().toISOString();
+    localStorage.setItem(akey, JSON.stringify(arr));
+  } catch (e) {}
+}
+function expireArchivedFailedSaves(done) {
+  var result = { deleted: 0, kept: 0 };
+  if (_failedSaveExpireRan) { if (done) done(null); return; }
+  _failedSaveExpireRan = true; // 한 번 열 때 한 번만(새로고침하면 다시)
+  var nowMs = Date.now();
+  var todo = [];
+  try {
+    [['customer', 'dah_failed_customer_saves_archive'], ['estimate', 'dah_failed_saves_archive']].forEach(function (pair) {
+      var arr = []; try { arr = JSON.parse(localStorage.getItem(pair[1]) || '[]'); } catch (e) {}
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function (e) {
+        if (!e || typeof e !== 'object' || !failedSaveArchiveExpirable(e, nowMs)) return;
+        var id = pair[0] === 'customer' ? e.customerId : e.editingEstDbId;
+        if (!id) return;
+        var ck = Date.parse(String(e.expiryCheckedAt || ''));
+        if (!isNaN(ck) && nowMs - ck >= 0 && nowMs - ck < 24 * 3600 * 1000) return; // 24시간 안에 확인한 건은 건너뜀
+        todo.push({ type: pair[0], id: id, entry: e, ck: isNaN(ck) ? 0 : ck });
+      });
+    });
+  } catch (e) { todo = []; }
+  todo.sort(function (a, b) { return a.ck - b.ck; }); // 한 번도 안 본 건·가장 오래전에 본 건부터
+  todo = todo.slice(0, 20); // 한 번에 최대 20건만 조회(서버 부담)
+  var i = 0, finished = false;
+  function finish() { if (finished) return; finished = true; if (done) { try { done(result); } catch (e) {} } }
+  function next() {
+    if (i >= todo.length) { finish(); return; }
+    var it = todo[i++], called = false, timer = null;
+    function step(fn) { if (called) return; called = true; if (timer && typeof clearTimeout === 'function') clearTimeout(timer); try { fn(); } catch (e) { result.kept++; } next(); }
+    try {
+      var table = it.type === 'customer' ? 'customers' : 'estimates';
+      if (typeof setTimeout === 'function') timer = setTimeout(function () { step(function () { result.kept++; }); }, 15000);
+      // 필요한 열만 읽음(고객 행 전체를 받아 오지 않음). 열 이름에 이상한 글자가 있으면 전체(*)로 읽음.
+      var cols = Object.keys(it.entry.payload || {}); var colOk = cols.length > 0 && cols.every(function (c) { return /^[A-Za-z0-9_]+$/.test(c); });
+      var sel = colOk ? ('id,' + cols.join(',')) : '*';
+      sbXHR('GET', table + '?id=eq.' + encodeURIComponent(it.id) + '&select=' + sel, null, function (err, rows) {
+        step(function () {
+          var row = (!err && rows && rows[0]) ? rows[0] : null;
+          if (row && failedSavePayloadReflected(it.entry.payload, row) && removeArchivedFailedSave(it.type, it.entry)) result.deleted++;
+          else { result.kept++; markArchivedChecked(it.type, it.entry); }
+        });
+      });
+    } catch (e) { if (!called) { called = true; if (timer && typeof clearTimeout === 'function') clearTimeout(timer); result.kept++; next(); } }
+  }
+  next();
+}
+
 // 2026-12-09(N-275 4단계): 보관함(서버가 이미 더 새로워 낡은 것으로 판정돼 옮겨 둔 백업) 읽기 전용 목록.
-// 지우는 단추는 일부러 없음(만료 정리는 6단계에서 '서버가 더 최신임이 확인된 것'만).
+// 사람이 누르는 지우기 단추는 없음. 자동 정리는 6단계(expireArchivedFailedSaves)에서 '30일 이상 + 내용이 서버에 그대로 있음'이 확인된 것만.
 function getArchivedFailedSaveEntries() {
   var out = [];
   [['customer', 'dah_failed_customer_saves_archive'], ['estimate', 'dah_failed_saves_archive']].forEach(function (pair) {
@@ -168,7 +276,7 @@ function _fsEsc(v) {
 
 function buildFailedSaveArchiveHtml(entries) {
   if (!entries.length) return '<div style="text-align:center;color:#B0A99F;padding:60px 20px;font-size:13px">보관된 기록이 없어요.</div>';
-  var html = '<div style="font-size:12px;color:#8E8078;margin-bottom:12px;line-height:1.6">서버에 이미 더 새로운 저장이 있어서 경고에서 빼고 옮겨 둔 것들이에요. <b>이 기기에 있던 내용이 서버에 없을 수도 있으니</b>, 필요하면 열어서 확인해 주세요. 지금은 보기만 가능해요(지워지지 않아요).</div>';
+  var html = '<div style="font-size:12px;color:#8E8078;margin-bottom:12px;line-height:1.6">서버에 이미 더 새로운 저장이 있어서 경고에서 빼고 옮겨 둔 것들이에요. <b>이 기기에 있던 내용이 서버에 없을 수도 있으니</b>, 필요하면 열어서 확인해 주세요. 보관한 지 30일이 넘고 내용이 이미 서버에 그대로 있는 것만 자동으로 정리되고, 나머지는 계속 남아 있어요.</div>';
   entries.forEach(function (e) {
     html += '<div style="background:#fff;border:1px solid #EEE6DC;border-radius:8px;padding:12px;margin-bottom:10px">' +
       '<div style="font-size:13px;font-weight:700">' + (e.type === 'customer' ? '👤 ' : '📋 ') + _fsEsc(e.label) + '</div>' +
