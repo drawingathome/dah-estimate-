@@ -52,4 +52,11 @@ l2.store.dah_failed_saves = JSON.stringify([{ savedAt: 'z', reason: 'r', editing
 l2.store.dah_failed_customer_saves = JSON.stringify([{ savedAt: 'y', reason: 'r', customerId: 5, lockUpdatedAt: 'L2', payload: {} }]);
 const es = l2.ctx.getFailedSaveEntries();
 ok(es.length === 2 && es.every(e => e.lockUpdatedAt), '목록 만들 때 버전 표시(lockUpdatedAt)를 버리지 않음');
+// [N-275 2단계] 백업을 남기는 4개 파일 5곳이 서버 버전 표시(lockUpdatedAt)를 같이 적는지(관찰형: 소스 글자 확인, 실제 실패 상황 재현은 아님 - 대기열 쪽은 sync-queue-stale-lock-check.js가 실제로 확인)
+const src = f => fs.readFileSync(path.resolve(__dirname, '..', f), 'utf8');
+const hasLock = (f, startMarker) => { const t = src(f); const i = t.indexOf(startMarker); return i >= 0 && t.slice(i, i + 700).indexOf('lockUpdatedAt:') >= 0; };
+ok(hasLock('est-save-stages.js', "failedSaves.push({"), '[관찰형] 견적서 저장 실패 백업(est-save-stages)에 서버 버전 표시가 들어감');
+ok(hasLock('est-sync-queue.js', "failedSaves.push({"), '[관찰형] 견적서 재시도 큐 백업(est-sync-queue)에 서버 버전 표시가 들어감');
+ok(hasLock('dash-api-writes.js', "failedCustSaves.push({"), '[관찰형] 고객 저장 실패 백업(dash-api-writes 동시저장충돌)에 서버 버전 표시가 들어감');
+ok(hasLock('dash-api-writes.js', "fails.push({"), '[관찰형] 고객 서버 확정 거절 백업(dash-api-writes)에 서버 버전 표시가 들어감');
 console.log(fail ? '\n❌ 실패 ' + fail : '\n✅ 전부 통과'); process.exit(fail ? 1 : 0);

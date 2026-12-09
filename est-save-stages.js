@@ -642,6 +642,7 @@ function _saveStage_estimatesActual(ctx) {
                   savedAt: new Date().toISOString(),
                   reason: lockUpdatedAt ? '동시저장충돌' : '권한문제(담당자불일치 추정)',
                   editingEstDbId: window._estEditState.editingEstDbId,
+                  lockUpdatedAt: lockUpdatedAt || '', // 2026-12-09 N-275 2단계: 저장 때 본 서버 버전 표시(다시 저장 때 서버가 그대로일 때만 저장하는 조건에 씀)
                   payload: estPayloadForRetry
                 });
                 if (failedSaves.length > 50) failedSaves = failedSaves.slice(-50); // 무한정 쌓이지 않게 최근 50건만

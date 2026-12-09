@@ -30,12 +30,14 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 60000);
       out.left = getPendingSyncQueue().map(i => i.path.split('eq.')[1].split('&')[0]).sort().join(',');
       const fails = JSON.parse(localStorage.getItem('dah_failed_customer_saves') || '[]');
       out.backup = fails.map(f => f.customerId + ':' + (f.payload && f.payload.memo)).join('|');
+      out.lockSaved = (fails[0] && fails[0].lockUpdatedAt) || '';
       out.toast = window.__toast.join('|');
       return out;
     });
     ok(r.before === 3, '대기열 3건 준비: ' + r.before);
     ok(r.left === 'b1,c1', '잠금 조건이 붙은 낡은 요청(a1)만 대기열에서 빠지고, 잠금 없는 0건(b1)·일시 오류(c1)는 남음: ' + r.left);
     ok(r.backup === 'a1:낡은 내용', '빠진 요청의 내용이 백업에 남음: ' + r.backup);
+    ok(r.lockSaved === '2026-10-06T04:27:15.845701+00:00', '[N-275 2단계] 백업에 그 요청의 서버 버전 표시(lockUpdatedAt)도 함께 남음: ' + r.lockSaved);
     ok(/먼저 저장돼 보내지 않았어요/.test(r.toast), '안내 문구가 뜸: ' + r.toast.slice(0, 80));
     ok(errs.length === 0, 'JS 오류 없음 ' + errs.join('|'));
   } catch (e) { console.log('❌ 예외', e.message); fail++; }

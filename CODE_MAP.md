@@ -18,7 +18,7 @@
 | 7 | `dash-api-writes.js` | DAH 대시보드 — 고객 DB 쓰기 (저장/선점/보관/삭제/복구/리드보류) | 15 |
 | 8 | `shared-common-utils.js` | DAH 공용 — 두 앱(대시보드/견적서)에서 완전히 동일하게 써야 하는 | 12 |
 | 9 | `shared-optimistic-lock.js` | DAH 공용 — 낙관적 잠금(동시저장충돌) 락값 갱신 | 5 |
-| 10 | `dash-sync-queue.js` | DAH — 오프라인/네트워크 실패 동기화 큐 (2026-08-05 신규) | 8 |
+| 10 | `dash-sync-queue.js` | DAH — 오프라인/네트워크 실패 동기화 큐 (2026-08-05 신규) | 9 |
 | 11 | `dash-supabase-auth.js` | DAH 대시보드 — Supabase Auth 연동 | 16 |
 | 12 | `dash-realtime.js` | 실시간 동기화 (Supabase Realtime) | 9 |
 | 13 | `dash-ui-helpers.js` | DAH 대시보드 — UI 헬퍼 / 입력값 검증 함수 모음 | 15 |
@@ -132,6 +132,7 @@
 | `_integrityKey` | `dash-integrity-watch.js` |
 | `_integrityTime` | `dash-integrity-watch.js` |
 | `_localReceivedAmount` | `dash-utils.js` |
+| `_lockFromPath` | `dash-sync-queue.js` |
 | `_openAlimtalkPreview` | `dash-customer-alim.js` |
 | `_openPdfModalNow` | `est-customer-load.js` |
 | `_readSelfLockLedger` | `shared-optimistic-lock.js` |

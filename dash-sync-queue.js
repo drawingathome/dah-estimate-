@@ -20,6 +20,13 @@
 
 var PENDING_SYNC_KEY = 'dah_pending_sync';
 
+// 2026-12-09 N-275 2단계: 대기열 요청 경로의 '&updated_at=eq.<서버 버전>'에서 그 버전 표시를 꺼냄(없으면 빈 문자열) - 실패 백업에 같이 보관해 '다시 저장' 때 조건으로 씀
+function _lockFromPath(path) {
+  var m = String(path || '').match(/[?&]updated_at=eq\.([^&]+)/);
+  if (!m) return '';
+  try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+}
+
 function getPendingSyncQueue() {
   try { return JSON.parse(localStorage.getItem(PENDING_SYNC_KEY) || '[]'); } catch(e) { return []; }
 }
@@ -100,7 +107,7 @@ function retryPendingSync() {
         if (err.zeroRows && /[?&]updated_at=eq\./.test(String(item.path || ''))) {
           try {
             var fails2 = JSON.parse(localStorage.getItem('dah_failed_customer_saves') || '[]');
-            fails2.push({ savedAt: new Date().toISOString(), reason: '대기열 낡은 저장(그 사이 다른 곳에서 먼저 저장됨)', customerId: (String(item.path || '').match(/^customers\?id=eq\.([^&]+)/) || [])[1] || null, payload: item.payload, queuedAt: item.addedAt || null });
+            fails2.push({ savedAt: new Date().toISOString(), reason: '대기열 낡은 저장(그 사이 다른 곳에서 먼저 저장됨)', customerId: (String(item.path || '').match(/^customers\?id=eq\.([^&]+)/) || [])[1] || null, lockUpdatedAt: _lockFromPath(item.path), payload: item.payload, queuedAt: item.addedAt || null });
             if (fails2.length > 50) fails2 = fails2.slice(-50);
             localStorage.setItem('dah_failed_customer_saves', JSON.stringify(fails2));
           } catch (eB2) { /* 백업 실패해도 흐름엔 영향 없음 */ }
@@ -113,7 +120,7 @@ function retryPendingSync() {
         if (isPermanentRejection(err)) {
           try {
             var fails = JSON.parse(localStorage.getItem('dah_failed_customer_saves') || '[]');
-            fails.push({ savedAt: new Date().toISOString(), reason: '서버 확정 거절(' + err.status + ')', customerId: (String(item.path || '').match(/^customers\?id=eq\.([^&]+)/) || [])[1] || null, payload: item.payload });
+            fails.push({ savedAt: new Date().toISOString(), reason: '서버 확정 거절(' + err.status + ')', customerId: (String(item.path || '').match(/^customers\?id=eq\.([^&]+)/) || [])[1] || null, lockUpdatedAt: _lockFromPath(item.path), payload: item.payload });
             if (fails.length > 50) fails = fails.slice(-50);
             localStorage.setItem('dah_failed_customer_saves', JSON.stringify(fails));
           } catch (eB) { /* 백업 실패해도 흐름엔 영향 없음 */ }

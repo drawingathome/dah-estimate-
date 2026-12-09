@@ -108,6 +108,7 @@ function saveCustomerToDb(customer, callback) {
             savedAt: new Date().toISOString(),
             reason: lockUpdatedAt ? '동시저장충돌' : '권한문제(담당자불일치 추정)',
             customerId: customer.id,
+            lockUpdatedAt: lockUpdatedAt || '', // 2026-12-09 N-275 2단계: 서버 버전 표시도 함께 보관
             payload: row
           });
           if (failedCustSaves.length > 50) failedCustSaves = failedCustSaves.slice(-50);
@@ -161,7 +162,7 @@ function saveCustomerToDb(customer, callback) {
       if (typeof isPermanentRejection === 'function' && isPermanentRejection(err)) {
         try {
           var fails = JSON.parse(localStorage.getItem('dah_failed_customer_saves') || '[]');
-          fails.push({ savedAt: new Date().toISOString(), reason: '서버 확정 거절(' + err.status + ')', customerId: customer.id || null, payload: row }); // 새 고객(POST)은 id가 없으므로 null — 복구 화면이 POST로 다시 보냄 (N-145 M1)
+          fails.push({ savedAt: new Date().toISOString(), reason: '서버 확정 거절(' + err.status + ')', customerId: customer.id || null, lockUpdatedAt: lockUpdatedAt || '', payload: row }); // 2026-12-09 N-275 2단계 버전 표시 보관 / 새 고객(POST)은 id가 없으므로 null — 복구 화면이 POST로 다시 보냄 (N-145 M1)
           if (fails.length > 50) fails = fails.slice(-50);
           localStorage.setItem('dah_failed_customer_saves', JSON.stringify(fails));
         } catch (eB) { /* 백업 실패해도 저장 흐름엔 영향 없음 */ }

@@ -226,7 +226,7 @@ function _doRetryEstPendingSync(q) {
         // 동일한 방식 - dah_failed_saves).
         try {
           var failedSaves = JSON.parse(localStorage.getItem('dah_failed_saves')||'[]');
-          failedSaves.push({ savedAt: new Date().toISOString(), reason: '재시도 큐: 0건 반영(권한문제 또는 동시저장충돌 추정)', editingEstDbId: item.dbId, payload: item.payload });
+          failedSaves.push({ savedAt: new Date().toISOString(), reason: '재시도 큐: 0건 반영(권한문제 또는 동시저장충돌 추정)', editingEstDbId: item.dbId, lockUpdatedAt: item.lockUpdatedAt || '', payload: item.payload }); // 2026-12-09 N-275 2단계: 서버 버전 표시도 함께 보관
           if (failedSaves.length > 50) failedSaves = failedSaves.slice(-50);
           localStorage.setItem('dah_failed_saves', JSON.stringify(failedSaves));
         } catch (eBackup) {}
