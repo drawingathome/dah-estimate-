@@ -650,6 +650,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['failed-save-reconcile-check.js', []]); // 2026-12-09 N-275 3단계: 낡은 저장 실패 백업을 서버와 대조해 보관함으로 옮김(판정불가는 그대로)
   scripts.push(['failed-save-archive-view-check.js', []]); // 2026-12-09 N-275 4단계: 낡은 것으로 보관된 저장 실패 백업을 읽기 전용으로 볼 수 있음
   scripts.push(['failed-save-banner-color-check.js', []]); // 2026-12-09 N-275 5단계: 빨강은 서버에 아직 없음이 확인된 백업만, 비교 못 한 건 노랑
+  scripts.push(['failed-save-review-fixes-check.js', []]); // 2026-12-09 N-279: N-275 독립 검수 지적 수정(중복 savedAt·보관함 상한·깨진 저장값·멈춤·이스케이프·id 비교·문구)
   scripts.push(['est-samepc-stale-ping-check.js', []]); // 2026-12-08 N-265: 같은 PC 다른 창이 저장하면 오래된 창에 즉시 안내
   scripts.push(['stage-change-single-send-check.js', []]); // 2026-12-08 N-264: 단계 변경 저장 요청이 화면 멈춤보다 먼저 나가고, 같은 단계 재클릭은 다시 보내지 않음
   scripts.push(['order-docedit-note-check.js', []]); // 2026-12-08 N-261 3단계: 발주 현황에 발주서 직접 고친 칸 표시

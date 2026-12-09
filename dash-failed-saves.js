@@ -13,6 +13,11 @@ function getFailedSaveEntries() {
   var custEntries = [], estEntries = [];
   try { custEntries = JSON.parse(localStorage.getItem('dah_failed_customer_saves') || '[]'); } catch (e) {}
   try { estEntries = JSON.parse(localStorage.getItem('dah_failed_saves') || '[]'); } catch (e) {}
+  // N-279(독립 검수): 저장값이 배열이 아니거나 null 칸이 있어도 화면·대조가 멈추지 않게 걸러냄
+  if (!Array.isArray(custEntries)) custEntries = [];
+  if (!Array.isArray(estEntries)) estEntries = [];
+  custEntries = custEntries.filter(function (e) { return e && typeof e === 'object'; });
+  estEntries = estEntries.filter(function (e) { return e && typeof e === 'object'; });
   var merged = [];
   custEntries.forEach(function (e) {
     merged.push({
@@ -55,23 +60,33 @@ function judgeFailedSaveEntry(entry, serverUpdatedAt) {
   return b > a ? 'stale' : 'pending';
 }
 
+// N-279(독립 검수 반영): ①같은 savedAt 기록이 여럿이면 전부 보관(하나만 옮기고 전부 지우던 문제) ②이미 보관된 같은 기록은 또 쌓지 않음 ③보관함 상한(ARCHIVE_MAX)에 닿으면 보관하지 않고 원본을 그대로 둠(오래된 것을 지워 자리를 만들지 않음)
+var FAILED_SAVE_ARCHIVE_MAX = 100;
 function archiveFailedSaveEntry(type, savedAt, meta) {
   var key = type === 'customer' ? 'dah_failed_customer_saves' : 'dah_failed_saves';
   var akey = key + '_archive';
   try {
     var arr = JSON.parse(localStorage.getItem(key) || '[]');
-    var hit = null;
-    arr.forEach(function (e) { if (!hit && e.savedAt === savedAt) hit = e; });
-    if (!hit) return false;
+    if (!Array.isArray(arr)) return false;
+    var hits = arr.filter(function (e) { return e && e.savedAt === savedAt; });
+    if (!hits.length) return false;
     var arch = [];
     try { arch = JSON.parse(localStorage.getItem(akey) || '[]'); } catch (e2) {}
-    var copy = {}; Object.keys(hit).forEach(function (k) { copy[k] = hit[k]; });
-    copy.archivedAt = new Date().toISOString();
-    copy.archiveReason = '서버가 백업 이후 이미 저장됨(서버가 더 새로움)';
-    copy.serverUpdatedAt = meta && meta.serverUpdatedAt || '';
-    arch.push(copy);
+    if (!Array.isArray(arch)) return false;
+    var added = 0;
+    hits.forEach(function (hit) {
+      var sig = JSON.stringify(hit);
+      var dup = arch.some(function (a) { var c = {}; Object.keys(a).forEach(function (k) { if (k !== 'archivedAt' && k !== 'archiveReason' && k !== 'serverUpdatedAt') c[k] = a[k]; }); return JSON.stringify(c) === sig; });
+      if (dup) return;
+      var copy = {}; Object.keys(hit).forEach(function (k) { copy[k] = hit[k]; });
+      copy.archivedAt = new Date().toISOString();
+      copy.archiveReason = '서버에 더 새로운 저장이 있어 보관(이 기기 내용이 서버에 없을 수도 있어요)';
+      copy.serverUpdatedAt = meta && meta.serverUpdatedAt || '';
+      arch.push(copy); added++;
+    });
+    if (arch.length > FAILED_SAVE_ARCHIVE_MAX) return false;
     localStorage.setItem(akey, JSON.stringify(arch));
-    localStorage.setItem(key, JSON.stringify(arr.filter(function (e) { return e.savedAt !== savedAt; })));
+    localStorage.setItem(key, JSON.stringify(arr.filter(function (e) { return !(e && e.savedAt === savedAt); })));
     return true;
   } catch (e) { return false; }
 }
@@ -80,29 +95,48 @@ function archiveFailedSaveEntry(type, savedAt, meta) {
 var _failedSaveVerdicts = {};
 function failedSaveVerdictOf(entry) { return _failedSaveVerdicts[entry.type + '|' + entry.savedAt] || 'unknown'; }
 var _failedSaveReconcileRunning = false;
+var _failedSaveReconcileLastAt = 0;
+// N-279(독립 검수 반영): ①예외가 나도 '실행 중' 표시가 풀리게 함 ②서버 응답이 15초 안에 안 오면 그 건은 판정불가로 넘어감 ③홈 화면이 자주 다시 그려져도 60초 안에는 다시 조회하지 않음(서버 부담)
 function reconcileFailedSaves(done) {
   var result = { archived: 0, pending: 0, unknown: 0 };
   if (_failedSaveReconcileRunning) { if (done) done(null); return; }
+  var nowMs = Date.now();
+  if (_failedSaveReconcileLastAt && nowMs - _failedSaveReconcileLastAt < 60000) { if (done) done(null); return; }
   _failedSaveReconcileRunning = true;
-  var list = getFailedSaveEntries();
-  var i = 0;
-  function finish() { _failedSaveReconcileRunning = false; if (done) done(result); }
+  _failedSaveReconcileLastAt = nowMs;
+  var list = [];
+  try { list = getFailedSaveEntries(); } catch (eList) { list = []; }
+  var i = 0, finished = false;
+  function finish() { if (finished) return; finished = true; _failedSaveReconcileRunning = false; if (done) { try { done(result); } catch (eDone) {} } }
   function next() {
     if (i >= list.length) { finish(); return; }
     var entry = list[i++];
-    var id = entry.type === 'customer' ? entry.customerId : entry.estDbId;
-    if (!id || !entry.lockUpdatedAt) { result.unknown++; next(); return; }
-    var table = entry.type === 'customer' ? 'customers' : 'estimates';
-    sbXHR('GET', table + '?id=eq.' + encodeURIComponent(id) + '&select=id,updated_at', null, function (err, rows) {
-      var serverAt = (!err && rows && rows[0]) ? rows[0].updated_at : '';
-      var verdict = judgeFailedSaveEntry(entry, serverAt);
-      _failedSaveVerdicts[entry.type + '|' + entry.savedAt] = verdict;
-      if (verdict === 'stale') {
-        if (archiveFailedSaveEntry(entry.type, entry.savedAt, { serverUpdatedAt: serverAt })) result.archived++; else result.unknown++;
-      } else if (verdict === 'pending') result.pending++;
-      else result.unknown++;
+    var called = false, timer = null;
+    function step(fn) {
+      if (called) return; called = true;
+      if (timer && typeof clearTimeout === 'function') clearTimeout(timer);
+      try { fn(); } catch (eStep) { result.unknown++; }
       next();
-    });
+    }
+    try {
+      var id = entry.type === 'customer' ? entry.customerId : entry.estDbId;
+      if (!id || !entry.lockUpdatedAt) { result.unknown++; next(); return; }
+      var table = entry.type === 'customer' ? 'customers' : 'estimates';
+      if (typeof setTimeout === 'function') timer = setTimeout(function () { step(function () { result.unknown++; }); }, 15000);
+      sbXHR('GET', table + '?id=eq.' + encodeURIComponent(id) + '&select=id,updated_at', null, function (err, rows) {
+        step(function () {
+          var serverAt = (!err && rows && rows[0]) ? rows[0].updated_at : '';
+          var verdict = judgeFailedSaveEntry(entry, serverAt);
+          _failedSaveVerdicts[entry.type + '|' + entry.savedAt] = verdict;
+          if (verdict === 'stale') {
+            if (archiveFailedSaveEntry(entry.type, entry.savedAt, { serverUpdatedAt: serverAt })) result.archived++; else result.unknown++;
+          } else if (verdict === 'pending') result.pending++;
+          else result.unknown++;
+        });
+      });
+    } catch (eEntry) {
+      if (!called) { called = true; if (timer && typeof clearTimeout === 'function') clearTimeout(timer); result.unknown++; next(); }
+    }
   }
   next();
 }
@@ -134,7 +168,7 @@ function _fsEsc(v) {
 
 function buildFailedSaveArchiveHtml(entries) {
   if (!entries.length) return '<div style="text-align:center;color:#B0A99F;padding:60px 20px;font-size:13px">보관된 기록이 없어요.</div>';
-  var html = '<div style="font-size:12px;color:#8E8078;margin-bottom:12px;line-height:1.6">서버에 이미 더 새로운 내용이 저장돼서 <b>낡은 기록</b>으로 판단해 옮겨 둔 것들이에요. 지금은 보기만 가능하고, 실제 고객·견적 데이터에는 영향이 없어요.</div>';
+  var html = '<div style="font-size:12px;color:#8E8078;margin-bottom:12px;line-height:1.6">서버에 이미 더 새로운 저장이 있어서 경고에서 빼고 옮겨 둔 것들이에요. <b>이 기기에 있던 내용이 서버에 없을 수도 있으니</b>, 필요하면 열어서 확인해 주세요. 지금은 보기만 가능해요(지워지지 않아요).</div>';
   entries.forEach(function (e) {
     html += '<div style="background:#fff;border:1px solid #EEE6DC;border-radius:8px;padding:12px;margin-bottom:10px">' +
       '<div style="font-size:13px;font-weight:700">' + (e.type === 'customer' ? '👤 ' : '📋 ') + _fsEsc(e.label) + '</div>' +
@@ -179,7 +213,7 @@ function renderFailedSavesBanner() {
     var note = document.createElement('div');
     note.id = 'failed-saves-banner';
     note.style.cssText = 'padding:6px 20px;text-align:right;cursor:pointer';
-    note.innerHTML = '<span style="font-size:11px;color:#B0A99F;text-decoration:underline">📦 낡은 저장 실패 기록 ' + archived.length + '건 보관 중 (보기)</span>';
+    note.innerHTML = '<span style="font-size:11px;color:#B0A99F;text-decoration:underline">📦 서버가 더 새로워 보관 중인 저장 실패 기록 ' + archived.length + '건 (내용이 서버에 없을 수 있어요 · 보기)</span>';
     note.onclick = openFailedSaveArchiveModal;
     homeEl.insertBefore(note, homeEl.firstChild);
     return;
@@ -197,7 +231,7 @@ function renderFailedSavesBanner() {
   } else {
     banner.style.background = '#FFF8E1';
     banner.style.borderBottom = '2px solid #E0B040';
-    banner.innerHTML = '<span style="font-size:13px;font-weight:700;color:#8A6D1D">🟡 서버와 비교하지 못한 저장 실패 기록이 ' + yellowCount + '건 있어요 (지금은 위험 신호 아님)</span><span style="font-size:12px;font-weight:700;color:#8A6D1D">확인하기 →</span>';
+    banner.innerHTML = '<span style="font-size:13px;font-weight:700;color:#8A6D1D">🟡 서버와 비교하지 못한 저장 실패 기록이 ' + yellowCount + '건 있어요 — 서버에 저장 안 된 내용일 수 있으니 직접 확인해 주세요</span><span style="font-size:12px;font-weight:700;color:#8A6D1D">확인하기 →</span>';
   }
   banner.onclick = openFailedSavesModal;
   wrap.insertBefore(banner, wrap.firstChild);
@@ -290,8 +324,8 @@ function openFailedSavesModal() {
 
     var head = document.createElement('div');
     head.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px';
-    head.innerHTML = '<div><div style="font-size:14px;font-weight:700">' + (entry.type === 'customer' ? '👤 ' : '📋 ') + entry.label + '</div>' +
-      '<div style="font-size:11px;color:#B0A99F;margin-top:2px">' + whenStr + ' · ' + entry.reason + '</div></div>';
+    head.innerHTML = '<div><div style="font-size:14px;font-weight:700">' + (entry.type === 'customer' ? '👤 ' : '📋 ') + _fsEsc(entry.label) + '</div>' +
+      '<div style="font-size:11px;color:#B0A99F;margin-top:2px">' + whenStr + ' · ' + _fsEsc(entry.reason) + '</div></div>';
     card.appendChild(head);
     var verdict = failedSaveVerdictOf(entry);
     var badge = document.createElement('div');
@@ -331,8 +365,9 @@ function openFailedSavesModal() {
       diffBox.style.display = 'block';
       diffBox.innerHTML = '<div style="font-size:11px;color:#B0A99F;padding:8px 0">조회 중...</div>';
       var table = entry.type === 'customer' ? 'customers' : 'estimates';
-      var filterField = entry.type === 'customer' ? 'phone' : 'id';
-      var filterVal = entry.type === 'customer' ? entry.payload.phone : entry.estDbId;
+      // N-279: 고객도 번호(id)로 조회(같은 전화번호 고객이 여럿이면 엉뚱한 고객과 비교하던 문제). 번호가 없는 새 고객만 전화번호로 조회.
+      var filterField = entry.type === 'customer' ? (entry.customerId ? 'id' : 'phone') : 'id';
+      var filterVal = entry.type === 'customer' ? (entry.customerId || (entry.payload && entry.payload.phone)) : entry.estDbId;
       if (!filterVal) { diffBox.innerHTML = '<div style="font-size:11px;color:#C0392B;padding:8px 0">비교할 기준값이 없어요.</div>'; return; }
       sbXHR('GET', table + '?' + filterField + '=eq.' + encodeURIComponent(filterVal) + '&select=*', null, function (err, rows) {
         if (err || !rows || !rows[0]) { diffBox.innerHTML = '<div style="font-size:11px;color:#C0392B;padding:8px 0">지금 값을 못 가져왔어요(이미 삭제됐거나 네트워크 문제).</div>'; return; }
@@ -345,9 +380,9 @@ function openFailedSavesModal() {
           var currentVal = current[key];
           var match = String(backedUp == null ? '' : backedUp) === String(currentVal == null ? '' : currentVal);
           if (!match) allMatch = false;
-          rowsHtml += '<tr><td style="padding:3px 6px;color:#8E8078">' + key + '</td>' +
-            '<td style="padding:3px 6px;' + (match ? '' : 'color:#C0392B') + '">' + (backedUp === '' ? '(빈값)' : String(backedUp)) + '</td>' +
-            '<td style="padding:3px 6px;' + (match ? '' : 'font-weight:700') + '">' + (currentVal === '' || currentVal == null ? '(빈값)' : String(currentVal)) + '</td></tr>';
+          rowsHtml += '<tr><td style="padding:3px 6px;color:#8E8078">' + _fsEsc(key) + '</td>' +
+            '<td style="padding:3px 6px;' + (match ? '' : 'color:#C0392B') + '">' + (backedUp === '' ? '(빈값)' : _fsEsc(String(backedUp))) + '</td>' +
+            '<td style="padding:3px 6px;' + (match ? '' : 'font-weight:700') + '">' + (currentVal === '' || currentVal == null ? '(빈값)' : _fsEsc(String(currentVal))) + '</td></tr>';
         });
         var lineItemsNote = '';
         if (entry.payload.line_items) {
