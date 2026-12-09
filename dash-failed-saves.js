@@ -76,6 +76,9 @@ function archiveFailedSaveEntry(type, savedAt, meta) {
   } catch (e) { return false; }
 }
 
+// 2026-12-09(N-275 5단계): 건별 판정 결과를 이 화면이 열려 있는 동안만 기억함(저장하지 않음). 'pending'=서버가 백업과 같은 버전 그대로(=백업이 아직 서버에 없음) → 빨강, 그 외·판정 전은 'unknown' → 노랑.
+var _failedSaveVerdicts = {};
+function failedSaveVerdictOf(entry) { return _failedSaveVerdicts[entry.type + '|' + entry.savedAt] || 'unknown'; }
 var _failedSaveReconcileRunning = false;
 function reconcileFailedSaves(done) {
   var result = { archived: 0, pending: 0, unknown: 0 };
@@ -93,6 +96,7 @@ function reconcileFailedSaves(done) {
     sbXHR('GET', table + '?id=eq.' + encodeURIComponent(id) + '&select=id,updated_at', null, function (err, rows) {
       var serverAt = (!err && rows && rows[0]) ? rows[0].updated_at : '';
       var verdict = judgeFailedSaveEntry(entry, serverAt);
+      _failedSaveVerdicts[entry.type + '|' + entry.savedAt] = verdict;
       if (verdict === 'stale') {
         if (archiveFailedSaveEntry(entry.type, entry.savedAt, { serverUpdatedAt: serverAt })) result.archived++; else result.unknown++;
       } else if (verdict === 'pending') result.pending++;
@@ -185,7 +189,16 @@ function renderFailedSavesBanner() {
   var banner = document.createElement('div');
   banner.id = 'failed-saves-banner';
   banner.style.cssText = 'background:#FBEAE7;border-bottom:2px solid #E4483A;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer';
-  banner.innerHTML = '<span style="font-size:13px;font-weight:700;color:#C0392B">⚠️ 확인이 필요한 저장 실패가 ' + entries.length + '건 있어요</span><span style="font-size:12px;font-weight:700;color:#C0392B">확인하기 →</span>';
+  // N-275 5단계: 빨강은 '이 기기의 백업이 서버보다 새로움(서버에 아직 없음)'이 확인된 건만. 서버와 비교 못 했거나 아직 비교 전인 건은 노랑으로 따로 셈.
+  var redCount = entries.filter(function (e) { return failedSaveVerdictOf(e) === 'pending'; }).length;
+  var yellowCount = entries.length - redCount;
+  if (redCount > 0) {
+    banner.innerHTML = '<span style="font-size:13px;font-weight:700;color:#C0392B">⚠️ 서버에 아직 저장되지 않은 저장 실패가 ' + redCount + '건 있어요' + (yellowCount ? ' <span style="font-weight:400">(서버와 비교하지 못한 ' + yellowCount + '건 별도)</span>' : '') + '</span><span style="font-size:12px;font-weight:700;color:#C0392B">확인하기 →</span>';
+  } else {
+    banner.style.background = '#FFF8E1';
+    banner.style.borderBottom = '2px solid #E0B040';
+    banner.innerHTML = '<span style="font-size:13px;font-weight:700;color:#8A6D1D">🟡 서버와 비교하지 못한 저장 실패 기록이 ' + yellowCount + '건 있어요 (지금은 위험 신호 아님)</span><span style="font-size:12px;font-weight:700;color:#8A6D1D">확인하기 →</span>';
+  }
   banner.onclick = openFailedSavesModal;
   wrap.insertBefore(banner, wrap.firstChild);
 }
@@ -280,6 +293,11 @@ function openFailedSavesModal() {
     head.innerHTML = '<div><div style="font-size:14px;font-weight:700">' + (entry.type === 'customer' ? '👤 ' : '📋 ') + entry.label + '</div>' +
       '<div style="font-size:11px;color:#B0A99F;margin-top:2px">' + whenStr + ' · ' + entry.reason + '</div></div>';
     card.appendChild(head);
+    var verdict = failedSaveVerdictOf(entry);
+    var badge = document.createElement('div');
+    badge.style.cssText = 'font-size:11px;font-weight:700;margin-bottom:8px;' + (verdict === 'pending' ? 'color:#C0392B' : 'color:#8A6D1D');
+    badge.textContent = verdict === 'pending' ? '🔴 서버에 아직 저장되지 않은 내용이에요(서버는 이 백업을 만든 때 그대로예요)' : '🟡 서버와 비교하지 못했어요(조회 실패·옛 기록·확인 전). 지금 값과 비교해 보세요';
+    card.appendChild(badge);
 
     var detailsToggle = document.createElement('button');
     detailsToggle.textContent = '백업된 내용 보기';

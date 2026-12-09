@@ -34,7 +34,7 @@ ok(t.home.children.length === 1 && /보관 중/.test(t.home.children[0].innerHTM
 // ④ 확인할 것 있음 → 빨간 배너
 st.dah_failed_saves = JSON.stringify([{ savedAt: 'x', reason: 'r', editingEstDbId: 'E9', lockUpdatedAt: 'L', payload: {} }]);
 t = make(st); t.ctx.renderFailedSavesBanner();
-ok(t.home.children.length === 1 && /⚠️ 확인이 필요한 저장 실패가 1건/.test(t.home.children[0].innerHTML), '④확인할 기록이 있으면 기존 경고 배너가 그대로 나옴');
+ok(t.home.children.length === 1 && /🟡 서버와 비교하지 못한 저장 실패 기록이 1건/.test(t.home.children[0].innerHTML), '④확인할 기록이 있으면 배너가 나옴(아직 서버와 비교 전이라 노랑 — 5단계 규칙)');
 // ⑤ 아무것도 없음 → 안 그림
 t = make({}); t.ctx.renderFailedSavesBanner();
 ok(t.home.children.length === 0, '⑤기록도 보관본도 없으면 아무것도 그리지 않음');
