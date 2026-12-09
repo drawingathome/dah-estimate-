@@ -24,7 +24,7 @@
 | 13 | `dash-ui-helpers.js` | DAH 대시보드 — UI 헬퍼 / 입력값 검증 함수 모음 | 15 |
 | 14 | `dash-core.js` | DAH 대시보드 — 앱 핵심 진입점 함수 | 1 |
 | 15 | `dash-render.js` | DAH 대시보드 — 홈/견적목록/고객검색 화면 렌더링 | 6 |
-| 16 | `dash-failed-saves.js` | DAH 대시보드 — 저장 실패 백업 확인/복구 화면 | 10 |
+| 16 | `dash-failed-saves.js` | DAH 대시보드 — 저장 실패 백업 확인/복구 화면 | 14 |
 | 17 | `dash-integrity-watch.js` | 데이터 점검 카드 (2026-10-11, 선혜님 "전문업체 기준 보완" 요청) | 6 |
 | 18 | `dash-render-est.js` | 견적서 탭(가견적/확정견적 목록) 렌더링 | 2 |
 | 19 | `dash-render-search.js` | 고객목록(검색) 탭 렌더링 | 1 |
@@ -123,6 +123,7 @@
 | `_findSameSpaceInsertPoint` | `est-product-calc.js` |
 | `_fitVendorBlocksToPdfs` | `est-customer-load.js` |
 | `_focusCopiedSpace` | `est-product-calc.js` |
+| `_fsEsc` | `dash-failed-saves.js` |
 | `_getDragAfterRow` | `est-product-calc.js` |
 | `_getSupabaseRealtimeClient` | `dash-realtime.js` |
 | `_handleRealtimeCustomerChange` | `dash-realtime.js` |
@@ -187,6 +188,7 @@
 | `blindInstallSpec` | `est-calc-rules.js` |
 | `btn` | `dash-ui-helpers.js` |
 | `buildCustomerHTML` | `est-doc-customer.js` |
+| `buildFailedSaveArchiveHtml` | `dash-failed-saves.js` |
 | `buildPayHistoryEntries` | `dash-pay-history.js` |
 | `buildRequestHTML` | `est-doc-request.js` |
 | `buildVendorDocForOne` | `est-doc-vendor.js` |
@@ -388,6 +390,7 @@
 | `formatPhoneDigits` | `shared-common-utils.js` |
 | `getAlimSentMap` | `dash-customer-alim.js` |
 | `getAllEstPays` | `dash-utils.js` |
+| `getArchivedFailedSaveEntries` | `dash-failed-saves.js` |
 | `getAuthSession` | `dash-supabase-auth.js` |
 | `getAuthToken` | `dash-supabase-auth.js` |
 | `getAutoMaterialVendorName` | `est-utils.js` |
@@ -497,6 +500,7 @@
 | `openDetail` | `dash-customer-detail.js` |
 | `openDetailInner` | `dash-customer-detail.js` |
 | `openEstimate` | `dash-customer-estimates.js` |
+| `openFailedSaveArchiveModal` | `dash-failed-saves.js` |
 | `openFailedSavesModal` | `dash-failed-saves.js` |
 | `openInstallerInfoModal` | `est-doc-request.js` |
 | `openKakaoAddr` | `shared-common-utils.js` |

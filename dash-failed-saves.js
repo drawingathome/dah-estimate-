@@ -103,11 +103,83 @@ function reconcileFailedSaves(done) {
   next();
 }
 
+// 2026-12-09(N-275 4단계): 보관함(서버가 이미 더 새로워 낡은 것으로 판정돼 옮겨 둔 백업) 읽기 전용 목록.
+// 지우는 단추는 일부러 없음(만료 정리는 6단계에서 '서버가 더 최신임이 확인된 것'만).
+function getArchivedFailedSaveEntries() {
+  var out = [];
+  [['customer', 'dah_failed_customer_saves_archive'], ['estimate', 'dah_failed_saves_archive']].forEach(function (pair) {
+    var arr = [];
+    try { arr = JSON.parse(localStorage.getItem(pair[1]) || '[]'); } catch (e) {}
+    if (!Array.isArray(arr)) return;
+    arr.forEach(function (e) {
+      var pl = e.payload || {};
+      out.push({
+        type: pair[0], savedAt: e.savedAt, archivedAt: e.archivedAt || '', reason: e.reason || '', archiveReason: e.archiveReason || '',
+        label: pair[0] === 'customer' ? (pl.client_name || pl.clientName || ('고객 #' + e.customerId)) : (pl.customer_name || pl.customerName || ('견적서 ' + String(e.editingEstDbId || '').slice(0, 8))),
+        payload: pl
+      });
+    });
+  });
+  out.sort(function (a, b) { return String(b.archivedAt).localeCompare(String(a.archivedAt)); });
+  return out;
+}
+
+function _fsEsc(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function buildFailedSaveArchiveHtml(entries) {
+  if (!entries.length) return '<div style="text-align:center;color:#B0A99F;padding:60px 20px;font-size:13px">보관된 기록이 없어요.</div>';
+  var html = '<div style="font-size:12px;color:#8E8078;margin-bottom:12px;line-height:1.6">서버에 이미 더 새로운 내용이 저장돼서 <b>낡은 기록</b>으로 판단해 옮겨 둔 것들이에요. 지금은 보기만 가능하고, 실제 고객·견적 데이터에는 영향이 없어요.</div>';
+  entries.forEach(function (e) {
+    html += '<div style="background:#fff;border:1px solid #EEE6DC;border-radius:8px;padding:12px;margin-bottom:10px">' +
+      '<div style="font-size:13px;font-weight:700">' + (e.type === 'customer' ? '👤 ' : '📋 ') + _fsEsc(e.label) + '</div>' +
+      '<div style="font-size:11px;color:#B0A99F;margin-top:2px">보관된 시각 ' + _fsEsc(String(e.archivedAt).slice(0, 16).replace('T', ' ')) + ' · ' + _fsEsc(e.archiveReason) + '</div>' +
+      '<pre style="background:#FAF7F5;padding:8px;border-radius:6px;font-size:11px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0">' + _fsEsc(JSON.stringify(e.payload, null, 2)) + '</pre></div>';
+  });
+  return html;
+}
+
+function openFailedSaveArchiveModal() {
+  var existing = document.getElementById('failed-save-archive-modal');
+  if (existing) existing.remove();
+  var entries = getArchivedFailedSaveEntries();
+  var ov = document.createElement('div');
+  ov.id = 'failed-save-archive-modal';
+  ov.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#F5F2EE;z-index:10000;overflow-y:auto';
+  var nav = document.createElement('div');
+  nav.style.cssText = 'position:sticky;top:0;background:#282828;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;z-index:1';
+  nav.innerHTML = '<span style="font-size:14px;font-weight:700">낡은 저장 실패 기록 보관함 (' + entries.length + '건)</span>';
+  var closeBtn = document.createElement('button');
+  closeBtn.textContent = '✕ 닫기';
+  closeBtn.style.cssText = 'padding:6px 12px;background:none;color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:4px;cursor:pointer;font-size:12px;font-family:inherit';
+  closeBtn.onclick = function () { ov.remove(); };
+  nav.appendChild(closeBtn);
+  ov.appendChild(nav);
+  var content = document.createElement('div');
+  content.style.cssText = 'padding:16px';
+  content.innerHTML = buildFailedSaveArchiveHtml(entries);
+  ov.appendChild(content);
+  document.body.appendChild(ov);
+}
+
 function renderFailedSavesBanner() {
   var existing = document.getElementById('failed-saves-banner');
   if (existing) existing.remove();
   var entries = getFailedSaveEntries();
-  if (entries.length === 0) return;
+  if (entries.length === 0) {
+    // N-275 4단계: 확인할 것은 없지만 보관함에 낡은 기록이 있으면 눈에 덜 띄는 회색 줄로만 알림(경고 아님)
+    var archived = getArchivedFailedSaveEntries();
+    var homeEl = document.getElementById('home');
+    if (archived.length === 0 || !homeEl) return;
+    var note = document.createElement('div');
+    note.id = 'failed-saves-banner';
+    note.style.cssText = 'padding:6px 20px;text-align:right;cursor:pointer';
+    note.innerHTML = '<span style="font-size:11px;color:#B0A99F;text-decoration:underline">📦 낡은 저장 실패 기록 ' + archived.length + '건 보관 중 (보기)</span>';
+    note.onclick = openFailedSaveArchiveModal;
+    homeEl.insertBefore(note, homeEl.firstChild);
+    return;
+  }
   var wrap = document.getElementById('home');
   if (!wrap) return;
   var banner = document.createElement('div');
