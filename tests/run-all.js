@@ -647,6 +647,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['vendor-doc-rowkey-check.js', []]); // 2026-12-07 N-261: 발주서 고친 칸이 줄 추가·삭제·이동 뒤에도 원래 줄에만 붙음
   scripts.push(['sync-queue-stale-lock-check.js', []]); // 2026-12-07 N-257: 저장 대기열의 낡은 잠금 요청이 영원히 반복되지 않고 백업·정리됨
   scripts.push(['failed-save-retry-lock-check.js', []]); // 2026-12-09 N-275 1단계: '이 내용 그대로 다시 저장'이 서버 최신을 낡은 백업으로 덮어쓰지 않음
+  scripts.push(['failed-save-reconcile-check.js', []]); // 2026-12-09 N-275 3단계: 낡은 저장 실패 백업을 서버와 대조해 보관함으로 옮김(판정불가는 그대로)
   scripts.push(['est-samepc-stale-ping-check.js', []]); // 2026-12-08 N-265: 같은 PC 다른 창이 저장하면 오래된 창에 즉시 안내
   scripts.push(['stage-change-single-send-check.js', []]); // 2026-12-08 N-264: 단계 변경 저장 요청이 화면 멈춤보다 먼저 나가고, 같은 단계 재클릭은 다시 보내지 않음
   scripts.push(['order-docedit-note-check.js', []]); // 2026-12-08 N-261 3단계: 발주 현황에 발주서 직접 고친 칸 표시

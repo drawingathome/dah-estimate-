@@ -24,7 +24,7 @@
 | 13 | `dash-ui-helpers.js` | DAH 대시보드 — UI 헬퍼 / 입력값 검증 함수 모음 | 15 |
 | 14 | `dash-core.js` | DAH 대시보드 — 앱 핵심 진입점 함수 | 1 |
 | 15 | `dash-render.js` | DAH 대시보드 — 홈/견적목록/고객검색 화면 렌더링 | 6 |
-| 16 | `dash-failed-saves.js` | DAH 대시보드 — 저장 실패 백업 확인/복구 화면 | 7 |
+| 16 | `dash-failed-saves.js` | DAH 대시보드 — 저장 실패 백업 확인/복구 화면 | 10 |
 | 17 | `dash-integrity-watch.js` | 데이터 점검 카드 (2026-10-11, 선혜님 "전문업체 기준 보완" 요청) | 6 |
 | 18 | `dash-render-est.js` | 견적서 탭(가견적/확정견적 목록) 렌더링 | 2 |
 | 19 | `dash-render-search.js` | 고객목록(검색) 탭 렌더링 | 1 |
@@ -177,6 +177,7 @@
 | `applyTargetTotal` | `est-product-calc.js` |
 | `applyVendorArrivalDefaults` | `est-doc-vendor.js` |
 | `archiveEstimate` | `dash-api-writes.js` |
+| `archiveFailedSaveEntry` | `dash-failed-saves.js` |
 | `ASSection` | `dash-customer-as.js` |
 | `autoAddBlindSvc` | `est-calc-blind.js` |
 | `autoAddSvcFee` | `est-calc-svc.js` |
@@ -462,6 +463,7 @@
 | `isPermanentRejection` | `dash-sync-queue.js` |
 | `isSoftDeleted` | `dash-utils.js` |
 | `joinCustomerPresence` | `dash-realtime.js` |
+| `judgeFailedSaveEntry` | `dash-failed-saves.js` |
 | `labelDiv` | `dash-settings.js` |
 | `leaveCustomerPresence` | `dash-realtime.js` |
 | `loadAppSettingsAsync` | `dash-api.js` |
@@ -523,6 +525,7 @@
 | `railMaterialSpec` | `est-calc-rules.js` |
 | `recalcBlindOptionExtras` | `est-calc-blind.js` |
 | `reconBuildBankRows` | `dash-reconcile.js` |
+| `reconcileFailedSaves` | `dash-failed-saves.js` |
 | `reconCollectAppPayments` | `dash-reconcile.js` |
 | `reconDayDiff` | `dash-reconcile.js` |
 | `reconDetectColumns` | `dash-reconcile.js` |

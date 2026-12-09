@@ -40,6 +40,69 @@ function removeFailedSaveEntry(type, savedAt) {
   localStorage.setItem(key, JSON.stringify(arr));
 }
 
+// 2026-12-09(N-275 3단계): 저장 실패 백업이 '이미 낡았는지'를 서버와 대조해 스스로 판정함(공용 정리 함수).
+// 판정 규칙(안전한 쪽으로만 기운다):
+//  · 서버 행의 updated_at 이 백업의 lockUpdatedAt 보다 '확실히 나중'  → 백업 이후 누가 이미 저장함 → 지우지 않고 '보관함'(dah_failed*_archive)으로 옮김
+//  · 같음 → 서버가 그대로이므로 백업 내용은 아직 반영 안 된 것 → 그대로 둠(경고 유지)
+//  · 서버 조회 실패 / 행 없음 / 버전 표시 없음 / 날짜 해석 불가 / 새 고객(번호 없음) → '판정불가'로 그대로 둠(절대 옮기지도 지우지도 않음)
+// 날짜는 서버가 준 두 값(백업 때 적어 둔 서버 값 vs 지금 서버 값)끼리만 Date.parse 로 비교함 — 이 기기 시계는 쓰지 않음.
+// 보관함에 먼저 쓰고 성공했을 때만 원래 목록에서 뺌(쓰기 실패 시 원본 유지).
+function judgeFailedSaveEntry(entry, serverUpdatedAt) {
+  if (!entry || !entry.lockUpdatedAt) return 'unknown';
+  if (!serverUpdatedAt) return 'unknown';
+  var a = Date.parse(String(entry.lockUpdatedAt)), b = Date.parse(String(serverUpdatedAt));
+  if (isNaN(a) || isNaN(b)) return 'unknown';
+  return b > a ? 'stale' : 'pending';
+}
+
+function archiveFailedSaveEntry(type, savedAt, meta) {
+  var key = type === 'customer' ? 'dah_failed_customer_saves' : 'dah_failed_saves';
+  var akey = key + '_archive';
+  try {
+    var arr = JSON.parse(localStorage.getItem(key) || '[]');
+    var hit = null;
+    arr.forEach(function (e) { if (!hit && e.savedAt === savedAt) hit = e; });
+    if (!hit) return false;
+    var arch = [];
+    try { arch = JSON.parse(localStorage.getItem(akey) || '[]'); } catch (e2) {}
+    var copy = {}; Object.keys(hit).forEach(function (k) { copy[k] = hit[k]; });
+    copy.archivedAt = new Date().toISOString();
+    copy.archiveReason = '서버가 백업 이후 이미 저장됨(서버가 더 새로움)';
+    copy.serverUpdatedAt = meta && meta.serverUpdatedAt || '';
+    arch.push(copy);
+    localStorage.setItem(akey, JSON.stringify(arch));
+    localStorage.setItem(key, JSON.stringify(arr.filter(function (e) { return e.savedAt !== savedAt; })));
+    return true;
+  } catch (e) { return false; }
+}
+
+var _failedSaveReconcileRunning = false;
+function reconcileFailedSaves(done) {
+  var result = { archived: 0, pending: 0, unknown: 0 };
+  if (_failedSaveReconcileRunning) { if (done) done(null); return; }
+  _failedSaveReconcileRunning = true;
+  var list = getFailedSaveEntries();
+  var i = 0;
+  function finish() { _failedSaveReconcileRunning = false; if (done) done(result); }
+  function next() {
+    if (i >= list.length) { finish(); return; }
+    var entry = list[i++];
+    var id = entry.type === 'customer' ? entry.customerId : entry.estDbId;
+    if (!id || !entry.lockUpdatedAt) { result.unknown++; next(); return; }
+    var table = entry.type === 'customer' ? 'customers' : 'estimates';
+    sbXHR('GET', table + '?id=eq.' + encodeURIComponent(id) + '&select=id,updated_at', null, function (err, rows) {
+      var serverAt = (!err && rows && rows[0]) ? rows[0].updated_at : '';
+      var verdict = judgeFailedSaveEntry(entry, serverAt);
+      if (verdict === 'stale') {
+        if (archiveFailedSaveEntry(entry.type, entry.savedAt, { serverUpdatedAt: serverAt })) result.archived++; else result.unknown++;
+      } else if (verdict === 'pending') result.pending++;
+      else result.unknown++;
+      next();
+    });
+  }
+  next();
+}
+
 function renderFailedSavesBanner() {
   var existing = document.getElementById('failed-saves-banner');
   if (existing) existing.remove();

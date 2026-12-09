@@ -41,6 +41,8 @@ const ALLOWLIST = {
   'dah_estimate_draft': '입력 중인 임시저장(아직 저장 안 한 초안) - 기기 전용이 정상, 저장하면 서버로 감',
   'dah_failed_customer_saves': '저장 실패시 이 기기에 남는 긴급 백업 - 서버 저장이 안 됐을 때의 최후 수단이라 기기 전용이 맞음',
   'dah_failed_saves': '위와 동일 계열',
+  'dah_failed_customer_saves_archive': '서버가 이미 더 새로워 낡은 것으로 판정된 백업을 지우지 않고 옮겨 둔 보관함 - 기기 전용이 맞음(로그아웃 때 삭제)',
+  'dah_failed_saves_archive': '위와 동일 계열',
   '__diag_test__': '자가진단용 임시 테스트 키',
   'dah_lead_stale_days': '이 화면에서만 쓰는 표시 설정(며칠 지나면 강조할지) - 개인 UI 취향, 서버 동기화 불필요',
   'dah_webhook_url': '읽기는 서버(app_settings)에서 오고 로컬은 캐시 - sbSyncSetting으로 쓰기 동기화됨(코드 내 확인됨)',

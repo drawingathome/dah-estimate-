@@ -85,6 +85,7 @@ function clearCustomerDataCache() {
     localStorage.removeItem('dah_customers');
     localStorage.removeItem('dah_kakao_log');
     localStorage.removeItem('dah_failed_customer_saves');
+    localStorage.removeItem('dah_failed_customer_saves_archive'); // N-275 3단계: 고객 백업 보관함도 로그아웃 때 같이 지움(고객 개인정보)
     var toRemove = [];
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
