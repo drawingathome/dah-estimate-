@@ -46,7 +46,7 @@
 <script src="/dash-ui-helpers.js?v=e0de91a7a0c2"></script>
 <script src="/dash-core.js?v=ec98338fb51c"></script>
 <script src="/dash-render.js?v=39230f34c6bc"></script>
-<script src="/dash-failed-saves.js?v=843481ce2f14"></script>
+<script src="/dash-failed-saves.js?v=9d00ee3b4810"></script>
 <script src="/dash-integrity-watch.js?v=0b7f0ebdc1c1"></script>
 <script src="/dash-render-est.js?v=136e5c8d8380"></script>
 <script src="/dash-render-search.js?v=24d121a87620"></script>
@@ -69,7 +69,7 @@
 <script src="/dash-customer-estimates.js?v=25d301dd7d5c"></script>
 <script src="/dash-customer-add.js?v=d02c428de301"></script>
 <script src="/dash-auth.js?v=cee5d4ee2b89"></script>
-<script src="/dash-settings.js?v=0e3c35ef89ab"></script>
+<script src="/dash-settings.js?v=f24150dd5878"></script>
 <script src="/dash-settings-sections.js?v=2936cf8f32e4"></script>
 <script src="/dash-reconcile.js?v=da92ff51b5a6"></script>
 <script src="/dash-tax-export.js?v=7a6a3866436e"></script>
@@ -556,7 +556,7 @@
     있어서 결과적으로 직원 계정엔 로그아웃할 방법이 아예 없어져 버렸음(의도치
     않은 부작용). 설정 화면 접근권한과 무관하게, 로그아웃만 따로 직원도 쓸 수
     있는 버튼으로 분리함. -->
-    <button class="hd-btn hd-btn-sub staff-logout-btn" onclick="if(confirm('로그아웃 하시겠습니까?')) logout();" aria-label="로그아웃" style="padding:0 10px;display:none" title="로그아웃">
+    <button class="hd-btn hd-btn-sub staff-logout-btn" onclick="if(typeof dahConfirmLogout==='function'?dahConfirmLogout():confirm('로그아웃 하시겠습니까?')) logout();" aria-label="로그아웃" style="padding:0 10px;display:none" title="로그아웃">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
     </button>
     <button class="hd-btn hd-btn-new" id="btn-add-customer" onclick="openAdd()">+ 고객</button>

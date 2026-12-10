@@ -650,6 +650,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['failed-save-reconcile-check.js', []]); // 2026-12-09 N-275 3단계: 낡은 저장 실패 백업을 서버와 대조해 보관함으로 옮김(판정불가는 그대로)
   scripts.push(['failed-save-archive-view-check.js', []]); // 2026-12-09 N-275 4단계: 낡은 것으로 보관된 저장 실패 백업을 읽기 전용으로 볼 수 있음
   scripts.push(['failed-save-banner-color-check.js', []]); // 2026-12-09 N-275 5단계: 빨강은 서버에 아직 없음이 확인된 백업만, 비교 못 한 건 노랑
+  scripts.push(['logout-backup-warning-check.js', []]); // 2026-12-10 N-278 B안: 로그아웃 전 확인되지 않은 저장 실패 기록 안내
   scripts.push(['failed-save-review-fixes-check.js', []]); // 2026-12-09 N-279: N-275 독립 검수 지적 수정(중복 savedAt·보관함 상한·깨진 저장값·멈춤·이스케이프·id 비교·문구)
   scripts.push(['failed-save-archive-expiry-check.js', []]); // 2026-12-09 N-275 6단계: 보관 30일 넘고 내용이 서버에 그대로 있는 것만 보관함에서 정리
   scripts.push(['est-samepc-stale-ping-check.js', []]); // 2026-12-08 N-265: 같은 PC 다른 창이 저장하면 오래된 창에 즉시 안내

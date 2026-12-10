@@ -139,7 +139,7 @@ function renderSettings() {
     wrap.appendChild(staffAcctWrap);
     var staffLogoutCard = div('background:#fff;margin-bottom:10px;border-radius:12px;border:1px solid var(--border);padding:16px', [
       btn('width:100%;padding:12px;background:#fff;color:#E4483A;border:1px solid #F3D9D5;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer', '로그아웃', function() {
-        if (confirm('로그아웃 하시겠습니까?')) logout();
+        if (typeof dahConfirmLogout === 'function' ? dahConfirmLogout() : confirm('로그아웃 하시겠습니까?')) logout();
       })
     ]);
     staffLogoutCard.className = 'settings-acc-group';
@@ -401,7 +401,7 @@ function renderSettings() {
   // 항상(접지 않고) 보이게 함
   var logoutStandalone = div('background:#fff;margin-bottom:10px;border-radius:12px;border:1px solid var(--border);padding:16px', [
     btn('width:100%;padding:12px;background:#fff;color:#E4483A;border:1px solid #F3D9D5;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer', '로그아웃', function() {
-      if (confirm('로그아웃 하시겠습니까?')) logout();
+      if (typeof dahConfirmLogout === 'function' ? dahConfirmLogout() : confirm('로그아웃 하시겠습니까?')) logout();
     })
   ]);
   wrap.appendChild(logoutStandalone);
