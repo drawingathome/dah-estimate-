@@ -159,6 +159,7 @@ if (/dah-dashboard/.test(target)) {
   scripts.push(['received-amount-single-source-check.js', []]);
   scripts.push(['kanban-expected-amount-check.js', []]);
   scripts.push(['kanban-parked-hidden-check.js', []]);
+  scripts.push(['kanban-search-archived-check.js', []]); // 2026-12-10 N-292: 진행현황 검색에 보관 고객이 섞이지 않음
   scripts.push(['home-stale-lead-alert-check.js', []]);
   scripts.push(['pay-concurrent-edit-check.js', []]);
   scripts.push(['integrity-auto-note-check.js', []]);

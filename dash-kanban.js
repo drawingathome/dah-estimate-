@@ -307,6 +307,9 @@ function renderKanbanCols(customers, kanbanWrap) {
 
 function filterPipe(q) {
   loadCustomersAsync(function(all) {
+    // 2026-12-10 N-292: 보관(삭제 처리) 고객은 검색에도 나오지 않게 뺌. loadCustomersAsync는 보관 포함 전체를 주고,
+    // 기본 화면(renderPipeKanban)만 걸러서 '김명석' 검색 시 보관된 복사 행(382번)이 카드로 한 장 더 떴음.
+    all = (all || []).filter(function(c) { return !isSoftDeleted(c); });
     var filtered = q ? all.filter(function(c) { return searchMatch(c, q); }) : all;
     var kw = document.getElementById('kanban-wrap');
     if (kw) renderKanbanCols(filtered, kw);
