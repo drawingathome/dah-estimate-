@@ -163,6 +163,8 @@ function renderPaySection(c, payBody, est) {
             bar.appendChild(retryBtn);
             payBody.insertBefore(bar, payBody.firstChild);
           } catch (eBar) { /* 경고 표시 실패는 저장 흐름에 영향 없게 */ }
+          // N-302(독립 검수 12-10): 실패했는데 아래로 이어지면 콜백이 상세를 닫고 다시 그려 위 경고가 지워지고 '저장된 것처럼' 보였음 → 여기서 멈춤(단계 이동도 하지 않음)
+          return;
         }
         // 2026-10-02(선혜님 - "시험다/시험사 결제했는데 상담에 뜨니, 쌍둥이 함수도 찾고
         // 앞으로 이런 버그 안생기게 하는 방향도 찾아" 요청으로 구조 개선): customers의
@@ -290,6 +292,17 @@ function renderPaySection(c, payBody, est) {
       sbXHR('PATCH', 'customers?id=eq.'+c.id, patchBody, function(err, data){
         if (err) {
           showToast('⚠️ 결제정보가 서버에 반영되지 않았어요' + (err.zeroRows ? '(권한 문제일 수 있어요)' : '') + ' — 새로고침해서 확인해주세요');
+          // N-307(독립 검수 12-11, N-302의 쌍둥이): 견적서 없는 고객 경로도 실패했는데 콜백(상세 재그림·단계 이동)이 이어져 경고가 사라지고 저장된 것처럼 보였음 → 화면에 남는 경고만 두고 멈춤
+          try {
+            var oldBar2 = payBody && payBody.querySelector('.pay-unsynced'); if (oldBar2) oldBar2.remove();
+            if (payBody) {
+              var bar2 = document.createElement('div'); bar2.className = 'pay-unsynced';
+              bar2.style.cssText = 'margin:8px 0;padding:10px 12px;background:#FDECEA;border:1px solid #E5A19A;border-radius:10px;font-size:12px;color:#B3261E;font-weight:600;line-height:1.5';
+              bar2.textContent = '⚠️ 방금 입력한 결제가 서버에 저장되지 않았어요. 화면을 새로고침해서 확인한 뒤 다시 입력해 주세요.';
+              payBody.insertBefore(bar2, payBody.firstChild);
+            }
+          } catch (eBar2) { /* 경고 표시 실패는 저장 흐름에 영향 없게 */ }
+          return;
         } else if (data && data[0] && data[0].updated_at) {
           // 2026-09-08(선혜님 지적 - "너가 이런데이터를 만들기만 하고
           // 방치한게 꽤 되는걸로 아는데" → 실제 client_error_logs에서

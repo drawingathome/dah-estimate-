@@ -144,11 +144,44 @@ const runSb = (page, label) => page.evaluate((lb) => new Promise((resolve) => {
       if (!btn) { resolve({ error: 'no-save-button', buttons: Array.from(host.querySelectorAll('button')).map(b => b.textContent.trim()).slice(0, 8) }); return; }
       const amt = Array.from(inputs).find(i => /선금|금액/.test((i.placeholder || '') + (i.getAttribute('aria-label') || '')) ) || inputs[0];
       if (amt) { amt.value = '500000'; amt.dispatchEvent(new Event('input', { bubbles: true })); }
+      // N-302: 저장 실패 때 상세를 닫고 다시 여는(=경고를 지우고 저장된 것처럼 다시 그리는) 호출이 없어야 함
+      window.__redraw = [];
+      window.closeDetail = function () { window.__redraw.push('close'); };
+      window.openDetail = function () { window.__redraw.push('open'); };
       btn.click();
-      setTimeout(() => { const b = host.querySelector('.pay-unsynced'); resolve({ shown: !!b, hasRetry: !!(b && Array.from(b.querySelectorAll('button')).some(x => x.textContent.trim() === '다시 저장')) }); }, 1500);
+      setTimeout(() => { const b = host.querySelector('.pay-unsynced'); resolve({ shown: !!b, hasRetry: !!(b && Array.from(b.querySelectorAll('button')).some(x => x.textContent.trim() === '다시 저장')), redraw: window.__redraw.slice() }); }, 1500);
     }));
     ok('5-1. [결제 저장 실패] 화면에 남는 경고(.pay-unsynced)와 "다시 저장" 버튼이 표시됨', bar && bar.shown === true && bar.hasRetry === true, JSON.stringify(bar));
+    ok('5-3. [N-302] 결제 저장이 서버에서 실패하면 화면을 닫고 다시 그리지 않음(경고가 사라지고 저장된 것처럼 보이는 문제)', bar && Array.isArray(bar.redraw) && bar.redraw.length === 0, JSON.stringify(bar));
     ok('5-2. [결제 저장 실패] JS 에러 없음', errors.length === 0, errors.join('; '));
+    await browser.close();
+  }
+
+  // 5b) [N-307] 견적서 없는 고객 경로: 결제 저장이 끝내 서버에 못 가면 화면에 남는 경고 + 다시 저장 버튼
+  {
+    const state = { refreshCalls: 0, refreshMode: 'ok', writeMode: 'always500', writes: [] };
+    const { browser, page, errors } = await openApp(port, state);
+    const bar = await page.evaluate(() => new Promise((resolve) => {
+      const host = document.createElement('div'); host.id = 'pay-host-test2'; document.body.appendChild(host);
+      const est = null;
+      const c = { id: 9, clientName: '결제테스트', phone: '010-0000-0000', price: 1000000, stage: '선금결제', depositAmount: 0, balanceAmount: 0 };
+      try { renderPaySection(c, host, est); } catch (e) { resolve({ error: 'render:' + e.message }); return; }
+      // 실제 화면의 "선금 저장" 버튼을 눌러 저장 경로를 그대로 탄다
+      const inputs = host.querySelectorAll('input');
+      const btn = Array.from(host.querySelectorAll('button')).find(b => /선금 저장/.test(b.textContent));
+      if (!btn) { resolve({ error: 'no-save-button', buttons: Array.from(host.querySelectorAll('button')).map(b => b.textContent.trim()).slice(0, 8) }); return; }
+      const amt = Array.from(inputs).find(i => /선금|금액/.test((i.placeholder || '') + (i.getAttribute('aria-label') || '')) ) || inputs[0];
+      if (amt) { amt.value = '500000'; amt.dispatchEvent(new Event('input', { bubbles: true })); }
+      // N-302: 저장 실패 때 상세를 닫고 다시 여는(=경고를 지우고 저장된 것처럼 다시 그리는) 호출이 없어야 함
+      window.__redraw = [];
+      window.closeDetail = function () { window.__redraw.push('close'); };
+      window.openDetail = function () { window.__redraw.push('open'); };
+      btn.click();
+      setTimeout(() => { const b = host.querySelector('.pay-unsynced'); resolve({ shown: !!b, redraw: window.__redraw.slice() }); }, 1500);
+    }));
+    ok('5b-1. [견적서 없는 고객·결제 저장 실패] 화면에 남는 경고(.pay-unsynced) 표시', bar && bar.shown === true, JSON.stringify(bar));
+    ok('5b-3. [N-307 견적서 없는 고객] 결제 저장이 서버에서 실패하면 화면을 닫고 다시 그리지 않음(경고가 사라지고 저장된 것처럼 보이는 문제)', bar && Array.isArray(bar.redraw) && bar.redraw.length === 0, JSON.stringify(bar));
+    ok('5b-2. [견적서 없는 고객·결제 저장 실패] JS 에러 없음', errors.length === 0, errors.join('; '));
     await browser.close();
   }
 
