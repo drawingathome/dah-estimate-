@@ -59,11 +59,15 @@ async function run() {
     var date = document.querySelectorAll('#detail-pay-body input[type="date"]')[0];
     var btn = Array.from(document.querySelectorAll('#detail-pay-body button, #detail-pay-body span')).find(b => b.textContent.trim() === '선금 저장');
     amt.value = '1500000'; if (date) date.value = todayStr();
+    // 2026-12-11(N-302): 결제 저장이 서버에서 실패하면 단계를 옮기지 않게 바뀜. 이 시험은 '저장 성공 시 선금결제로 넘어가는지'를 보므로 저장 요청을 성공으로 흉내 냄(실패 쪽은 auth-expiry-retry-check 5-3·5b가 검사)
+    window.__origSbXHR = window.sbXHR;
+    window.sbXHR = function (method, path, body, cb) { if (method === 'PATCH' && /^(estimates|customers)\?/.test(path) && !(body && body.stage && Object.keys(body).length === 1)) { setTimeout(function () { cb(null, null); }, 0); return; } return window.__origSbXHR.apply(this, arguments); };
     btn.click();
     // 2026-09-21: savePayData()는 sbXHR 콜백을 거치는 비동기 함수라,
     // click() 직후 곧바로 stage를 읽으면 아직 changeStage()가 실행되기
     // 전의 값을 읽어버림 - 저장/전환 완료를 기다린 뒤 읽도록 대기 추가.
     await new Promise(res => setTimeout(res, 400));
+    window.sbXHR = window.__origSbXHR;
     return loadCustomers().find(x=>x.id===5000).stage;
   });
   ok('3. 선금입금(50%) 후 선금결제 자동전환', r === '선금결제', r);
