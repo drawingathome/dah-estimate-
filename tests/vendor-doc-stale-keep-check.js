@@ -76,12 +76,13 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 170000)
   ok('1. 공간 고침·비고 두 건이 서버에 저장됨(전제)', saved().includes('고침XYZ') && saved().includes('발주비고ABC'), saved().slice(0, 300));
 
   // 2) 견적의 공간이 바뀐 뒤, 아무것도 안 고치고 닫아도 못 넣은 옛 고침이 남아야 함
-  await setSpace('거실로변경');
+  await setSpace('거실로변경'); const pNoEdit = patches;
   await open(); await wait(2000);
   const c2 = await cells();
   ok('2-0. (전제) 바뀐 줄에는 옛 고침이 화면에 안 들어감', !c2.some(t => /고침XYZ/.test(t)) && c2.some(t => /발주비고ABC/.test(t)), JSON.stringify(c2).slice(0, 200));
   await closePv(); await wait(1800);
   ok('2. 아무것도 안 고치고 닫아도 못 넣은 옛 고침(안방 고침XYZ)이 서버에 그대로 남음', saved().includes('고침XYZ'), saved().slice(0, 300));
+  ok('2a. (N-314 M-A) 아무것도 안 고치고 닫으면 서버에 다시 쓰지 않음(저장 요청 0건)', patches === pNoEdit, 'patches+' + (patches - pNoEdit));
   ok('2b. 화면에 들어갔던 비고 고침도 그대로 남음', saved().includes('발주비고ABC'), saved().slice(0, 300));
 
   // 3) 견적이 다시 안방으로 돌아오면 옛 고침이 되살아남

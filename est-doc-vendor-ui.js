@@ -395,7 +395,7 @@ function printForVendor(categoryFilter) {
   // "미지정"으로 되돌아가지 않음.
   wireVendorNameEdit(inner, precollected.groups);
   wireVendorFieldEdit(inner, precollected.groups); // 2026-11-15 N-159 ④
-  dahVendorMarkBase(inner); (/** @type {any} */ (window))._dahVendorSavedEditCount = 0; (/** @type {any} */ (window))._dahVendorKeptStale = []; (/** @type {any} */ (window))._dahVendorRestoreState = 'pending'; dahVendorRestoreEdits(inner, content); // 2026-11-28 N-233
+  dahVendorMarkBase(inner); (/** @type {any} */ (window))._dahVendorSavedEditCount = 0; (/** @type {any} */ (window))._dahVendorKeptStale = []; (/** @type {any} */ (window))._dahVendorLoadedSig = ''; (/** @type {any} */ (window))._dahVendorRestoreState = 'pending'; dahVendorRestoreEdits(inner, content); // 2026-11-28 N-233
 
   ov.appendChild(nav);
   ov.appendChild(content);
@@ -464,6 +464,9 @@ function dahVendorCollectEdits(root) {
   return items;
 }
 // 고친 칸 저장용 patch를 만든다(없으면 null). 발주완료·인쇄 버튼은 이 patch를 발주 기록과 '한 번에' 저장(2026-11-28 N-236: 두 번 나눠 쓰면 서로 덮을 수 있음)
+function dahVendorEditsSig(list) { // N-314 M-A: 서버에서 읽은 고침과 같은지 비교하는 표시(순서 무관)
+  return (list || []).map(function(it){ return [it.k || '', it.c, it.n, it.i, it.b, it.v].join('|'); }).sort().join('\n');
+}
 function dahVendorDocEditsPatch(root) {
   try {
     var items = dahVendorCollectEdits(root);
@@ -473,7 +476,7 @@ function dahVendorDocEditsPatch(root) {
     // N-314: 서버 기록을 아직 못 불러왔거나 실패했으면 고친 칸을 서버에 쓰지 않는다(옛 고침을 덮을 수 있음). 화면 값은 그대로이고 안내만 띄운다.
     var rs = (/** @type {any} */ (window))._dahVendorRestoreState;
     var curCid = window._estEditState && window._estEditState.estSaveCustomerId;
-    if (rs === 'pending' || rs === 'failed' || (curCid && curCid !== (/** @type {any} */ (window))._dahVendorRestoreCid)) { // N-314 M1: 열 때 없던 고객 번호가 나중에 생기면 서버 기록을 안 읽은 것이므로 막음
+    if (rs === 'pending' || rs === 'failed' || (curCid && String(curCid) !== String((/** @type {any} */ (window))._dahVendorRestoreCid))) { // N-314 M1: 열 때 없던 고객 번호가 나중에 생기면 서버 기록을 안 읽은 것이므로 막음
       if (items.length > 0 && typeof dahShowVendorSavedToast === 'function') { try { dahShowVendorSavedToast('서버에서 이전에 고친 내용을 아직 불러오지 못해, 이번에 고친 칸은 저장하지 않았어요. 잠시 뒤 발주서를 다시 열어 고쳐 주세요.', true); } catch (eT) {} }
       return null;
     }
@@ -487,6 +490,8 @@ function dahVendorDocEditsPatch(root) {
       });
     }
     if (items.length === 0 && had === 0) return null;
+    // N-314 M-A: 서버에 있던 고침과 완전히 같으면(고친 게 없음) 서버에 다시 쓰지 않음(마지막 수정 시각·수정자·알림이 괜히 바뀌는 것 방지)
+    if (items.length > 0 && (/** @type {any} */ (window))._dahVendorLoadedSig && dahVendorEditsSig(items) === (/** @type {any} */ (window))._dahVendorLoadedSig) return null;
     (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length;
     return { docEdits: { kind: 'vendor', items: items.slice(0, 200) } };
   } catch (e) { typeof reportClientError==='function' && reportClientError('발주서 고친 칸 모으기 실패: ' + (e && e.message || e)); return null; }
@@ -517,7 +522,7 @@ function dahVendorRestoreEdits(root, content, tries) {
         var de = os && os.orderSnap && os.orderSnap.docEdits; var items = de && de.items;
         if (cid && rows && rows.length === 0) { fail(); return; } // N-314 L2: 고객 id가 있는데 행이 안 보이면(권한·토큰 문제 가능) 완료로 보지 않음
         if (!items || !items.length || !root.isConnected) { if (root.isConnected) (/** @type {any} */ (window))._dahVendorRestoreState = 'done'; return; }
-        (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length;
+        (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length; (/** @type {any} */ (window))._dahVendorLoadedSig = dahVendorEditsSig(items);
         var cells = dahVendorEditCells(root); var stale = []; var legacyKeep = []; var structSkipped = 0; var ckeys = dahVendorCellKeys(root);
         items.forEach(function(it){
           if (it.k) {
