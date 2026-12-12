@@ -648,6 +648,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['vendor-doc-save-check.js', []]); // 2026-11-28 N-233: 발주서 고친 칸 닫기·인쇄·완료 때 저장/복원
   scripts.push(['vendor-doc-stale-keep-check.js', []]); // 2026-12-12 N-312: 견적이 바뀌어 못 넣은 옛 고침을 저장 때 지우지 않음
   scripts.push(['vendor-doc-restore-guard-check.js', []]); // 2026-12-12 N-314: 서버 기록을 못 불러온 채 발주서를 고쳐 닫아도 옛 고침을 덮지 않음
+  scripts.push(['vendor-save-failure-visible-check.js', []]); // 2026-12-12 N-326·N-327: 발주서 저장 실패를 화면에 알림·발주완료는 응답 뒤 표시·조회 실패 시 저장 안 함·고침 건수 감소 확인
   scripts.push(['vendor-doc-pairing-check.js', []]); // 2026-12-07 N-254: 발주서 공간·원단·사이즈가 견적서와 다르면 인쇄·발주완료 차단
   scripts.push(['vendor-doc-rowkey-check.js', []]); // 2026-12-07 N-261: 발주서 고친 칸이 줄 추가·삭제·이동 뒤에도 원래 줄에만 붙음
   scripts.push(['sync-queue-stale-lock-check.js', []]); // 2026-12-07 N-257: 저장 대기열의 낡은 잠금 요청이 영원히 반복되지 않고 백업·정리됨

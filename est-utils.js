@@ -561,26 +561,44 @@ function getCustomerOrderStatus(callback) {
 
 // 2026-10-25 전수표 T-01: 읽을 때 수정 시각(updated_at)도 가져와 PATCH 조건에 넣음(그 사이 다른 기기가 저장했으면 0건 → 다시 읽어 합쳐 1회 재시도).
 // 예전엔 select에 updated_at이 없어 잠금값이 항상 비어 있었고, 조건 없이 덮어썼음.
-function updateOrderStatus(updates, triesLeft, snapPatch) {
+// 2026-12-12 N-327(독립 검수): 저장이 서버에서 거절·실패하거나 서버 조회가 실패해도 화면에 아무 말이 없던 문제 — 이제 실패를 화면에 알리고 오류를 기록한다.
+//  onDone(ok)는 서버가 저장을 받았을 때 true, 실패·건너뜀(고객 번호 없음 등)이면 false로 딱 한 번 부른다(발주완료 단추가 '완료 처리됨'을 응답 뒤에 띄우는 데 씀).
+//  저장 직전 서버 조회(GET)가 정상(200대·행 1개)이 아니면 잠금 없이 덮어쓰지 않도록 저장 요청을 보내지 않는다.
+function updateOrderStatus(updates, triesLeft, snapPatch, onDone) {
   if (triesLeft === undefined) triesLeft = 1;
+  var _finDone = false;
+  var _fin = function(ok) { if (_finDone) return; _finDone = true; try { if (typeof onDone === 'function') onDone(!!ok); } catch (eFin) {} };
+  var _fail = function(msg, why) {
+    try { if (typeof showToast === 'function') showToast(msg); } catch (eT) {}
+    try { typeof reportClientError==='function' && reportClientError('발주 기록 저장 실패: ' + why); } catch (eR) {}
+    _fin(false);
+  };
+  var MSG_GET = '⚠️ 서버 기록을 읽지 못해 저장하지 않았어요 — 잠시 뒤 다시 눌러 주세요(발주서 화면 값은 그대로예요)';
+  var MSG_PATCH = '⚠️ 저장이 서버에 반영되지 않았어요 — 잠시 뒤 다시 눌러 주세요(발주서 화면 값은 그대로예요)';
   // 2026-11-28(N-231): 의뢰서에서 고친 내용만 저장할 땐 발주 상태(updates)가 비어 있고 snapPatch만 있음 — 그 경우도 저장함
-  if (!updates || (Object.keys(updates).length === 0 && !snapPatch)) return;
+  if (!updates || (Object.keys(updates).length === 0 && !snapPatch)) { _fin(true); return; }
   // 2026-11-15(N-159 ⑨): 고객이 아직 저장 전이라 고객 번호가 없으면 예전엔 아무 말 없이 건너뛰어, 발주서를 처리했는데 업무 현황판에는 기록이 안 남았음 → 이유를 알려 줌
   if (!window._estEditState.estSaveCustomerId) {
     if (typeof showToast === 'function') showToast('⚠️ 고객이 아직 저장되지 않아 업무 현황판에 발주 기록이 안 남았어요 — 견적서를 먼저 저장한 뒤 다시 눌러 주세요');
+    _fin(false);
     return;
   }
-  if (typeof SUPABASE_URL === 'undefined') return;
+  if (typeof SUPABASE_URL === 'undefined') { _fin(false); return; }
   try {
     var xhrGet = new XMLHttpRequest();
     xhrGet.open('GET', SUPABASE_URL + '/rest/v1/customers?id=eq.' + encodeURIComponent(window._estEditState.estSaveCustomerId) + '&select=order_status,updated_at', true);
     xhrGet.setRequestHeader('apikey', SUPABASE_KEY);
     xhrGet.setRequestHeader('Authorization', 'Bearer ' + (typeof getAuthToken === 'function' ? getAuthToken() : SUPABASE_KEY));
+    xhrGet.timeout = 15000;
+    xhrGet.ontimeout = function() { _fail(MSG_GET, '조회 시간 초과'); };
     xhrGet.onload = function() {
       var current = {};
       var lockBefore = null;
+      var rows = null;
+      try { rows = JSON.parse(xhrGet.responseText); } catch (e) { rows = null; }
+      // N-327: 조회가 정상(200대·행 1개)이 아니면 잠금 없이 order_status를 통째로 덮을 수 있으므로 저장하지 않는다
+      if (xhrGet.status < 200 || xhrGet.status >= 300 || !Array.isArray(rows) || rows.length !== 1) { _fail(MSG_GET, '조회 응답 이상(' + xhrGet.status + ')'); return; }
       try {
-        var rows = JSON.parse(xhrGet.responseText);
         if (rows[0] && rows[0].order_status) current = rows[0].order_status;
         if (rows[0] && rows[0].updated_at) lockBefore = rows[0].updated_at;
       } catch (e) {}
@@ -612,13 +630,18 @@ function updateOrderStatus(updates, triesLeft, snapPatch) {
         xhrPatch.setRequestHeader('Authorization', 'Bearer ' + (typeof getAuthToken === 'function' ? getAuthToken() : SUPABASE_KEY));
         xhrPatch.setRequestHeader('Content-Type', 'application/json');
         xhrPatch.setRequestHeader('Prefer', 'return=representation');
+        xhrPatch.timeout = 20000;
+        xhrPatch.ontimeout = function() { _fail(MSG_PATCH, '저장 시간 초과'); };
+        xhrPatch.onerror = function() { _fail(MSG_PATCH, '저장 네트워크 오류'); };
         xhrPatch.onload = function() {
+          if (xhrPatch.status >= 300) { _fail(MSG_PATCH, '저장 응답 ' + xhrPatch.status); return; } // N-327: 서버가 거절하면 조용히 넘어가지 않고 알린다
           // 0건 반영(그 사이 다른 기기가 먼저 저장): 다시 읽어 합쳐 1회 재시도
           try {
             if (lockBefore && xhrPatch.status < 300 && JSON.parse(xhrPatch.responseText || '[]').length === 0) {
-              if (triesLeft > 0) { updateOrderStatus(updates, triesLeft - 1, snapPatch); return; }
+              if (triesLeft > 0) { updateOrderStatus(updates, triesLeft - 1, snapPatch, onDone); return; }
               typeof reportClientError==='function' && reportClientError('업무현황 자동갱신 충돌(재시도 후에도 0건)');
               if (typeof showToast === 'function') showToast('⚠️ 업무 현황판 발주 기록이 다른 곳에서 동시에 바뀌어 저장되지 않았어요 — 대시보드에서 확인해주세요');
+              _fin(false);
               return;
             }
           } catch (eZero) { /* 응답 해석 실패는 아래 기존 흐름으로 */ }
@@ -632,15 +655,16 @@ function updateOrderStatus(updates, triesLeft, snapPatch) {
           if (xhrPatch.status < 300 && typeof showToast === 'function') {
             showToast(keptDates.length ? ('📋 이미 발주 기록이 있어요(' + keptDates.join(', ') + ') — 발주일은 그대로 두고 거래처만 갱신했어요') : '📋 업무 현황판에도 자동으로 기록됐어요');
           }
+          _fin(true);
         };
         xhrPatch.send(JSON.stringify({ order_status: merged }));
-      } catch (e) { console.warn('현황 자동갱신 실패:', e); typeof reportClientError==='function' && reportClientError('업무현황 자동갱신 실패: ' + (e && e.message || e), e && e.stack); }
+      } catch (e) { console.warn('현황 자동갱신 실패:', e); typeof reportClientError==='function' && reportClientError('업무현황 자동갱신 실패: ' + (e && e.message || e), e && e.stack); _fail(MSG_PATCH, '저장 요청 만들기 예외'); }
     };
-    xhrGet.onerror = function() { console.warn('현황 자동갱신 실패(조회 실패)'); typeof reportClientError==='function' && reportClientError('업무현황 자동갱신 실패(조회)'); };
+    xhrGet.onerror = function() { console.warn('현황 자동갱신 실패(조회 실패)'); typeof reportClientError==='function' && reportClientError('업무현황 자동갱신 실패(조회)'); _fail(MSG_GET, '조회 네트워크 오류'); };
     xhrGet.send();
-  } catch (e) { console.warn('현황 자동갱신 실패:', e); typeof reportClientError==='function' && reportClientError('업무현황 자동갱신 실패: ' + (e && e.message || e), e && e.stack); }
+  } catch (e) { console.warn('현황 자동갱신 실패:', e); typeof reportClientError==='function' && reportClientError('업무현황 자동갱신 실패: ' + (e && e.message || e), e && e.stack); _fail(MSG_GET, '조회 요청 예외'); }
 }
-function updateOrderStatusFromVendorGroups(groups, extraSnapPatch) {
+function updateOrderStatusFromVendorGroups(groups, extraSnapPatch, onDone) {
   var todayISO = dahLocalYmd(); // 2026-11-12(N-137 ⑩): 발주일이 한국시간 0~9시에 하루 전으로 저장되던 문제
   var updates = {};
   // 2026-09-10(전문업체 관점 종합 시뮬레이션으로 발견): 같은 발주
@@ -673,7 +697,7 @@ function updateOrderStatusFromVendorGroups(groups, extraSnapPatch) {
   var snapPatch = null;
   try { snapPatch = dahBuildOrderSnapPatch(groups, Object.keys(updates)); } catch (eBuild) { typeof reportClientError==='function' && reportClientError('발주 당시 값 만들기 실패: ' + (eBuild && eBuild.message || eBuild)); }
   if (extraSnapPatch) snapPatch = Object.assign({}, snapPatch || {}, extraSnapPatch); // 2026-11-28 N-236: 발주서에서 고친 칸을 발주 기록과 한 번에 저장
-  updateOrderStatus(updates, undefined, snapPatch);
+  updateOrderStatus(updates, undefined, snapPatch, onDone);
 }
 
 // 2026-11-28 N-223 1단계(선혜님 '추천대로'): 발주를 보낸 순간의 값을 order_status.orderSnap에 남김(이후 '발주 후 바뀜' 알림의 기준).

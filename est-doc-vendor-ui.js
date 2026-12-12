@@ -347,12 +347,20 @@ function printForVendor(categoryFilter) {
     var collected3 = collectVendorGroups(categoryFilter);
     if (collected3.itemCount === 0) { if (typeof showToast === 'function') showToast('완료 처리할 항목이 없어요'); return; }
     if (!vendorOrderGuard(collected3)) return;
-    updateOrderStatusFromVendorGroups(collected3.groups, dahVendorDocEditsPatch(inner)); // 2026-11-28 N-233·N-236
+    // 2026-12-12 N-327(독립 검수): 예전엔 서버 응답을 기다리지 않고 바로 '완료 처리됨'을 띄워, 저장이 실패해도 완료로 보였음 → 서버가 받은 뒤에만 '완료 처리됨', 실패하면 다시 누를 수 있게 되돌림(실패 안내는 updateOrderStatus가 띄움)
+    var _doneTimer = null; var _doneSettled = false;
+    var _doneFinish = function(ok) {
+      if (_doneSettled) return; _doneSettled = true; try { clearTimeout(_doneTimer); } catch (eC) {}
+      if (ok) { doneBtn.textContent = '✓ 완료 처리됨'; doneBtn.disabled = true; doneBtn.style.opacity = '0.6'; if (typeof renderWorkStatusCards === 'function') setTimeout(renderWorkStatusCards, 300); }
+      else { doneBtn.textContent = '✓ 발주완료 표시'; doneBtn.disabled = false; doneBtn.style.opacity = '1'; }
+    };
+    var _donePatch = dahVendorDocEditsPatch(inner); // 건수 감소 확인창(N-326)에서 취소하면 null
+    if (_donePatch === false) return;
+    doneBtn.textContent = '저장 중…'; doneBtn.disabled = true; doneBtn.style.opacity = '0.6';
+    _doneTimer = setTimeout(function(){ _doneFinish(false); }, 40000);
+    updateOrderStatusFromVendorGroups(collected3.groups, _donePatch, _doneFinish); // 2026-11-28 N-233·N-236
     dahSaveEstimateIfVendorEdited(); // 2026-11-28 N-218: 발주서에서 고친 값(마수·원단코드·손잡이 등)이 있으면 견적서도 저장
     if (typeof renderWorkStatusCards === 'function') setTimeout(renderWorkStatusCards, 800);
-    doneBtn.textContent = '✓ 완료 처리됨';
-    doneBtn.disabled = true;
-    doneBtn.style.opacity = '0.6';
   };
   doneBtn.style.cssText = 'padding:7px 14px;background:none;color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
   navBtns.appendChild(closeBtn);
@@ -490,6 +498,12 @@ function dahVendorDocEditsPatch(root) {
       });
     }
     if (items.length === 0 && had === 0) return null;
+    // 2026-12-12 N-326(독립 검수): 서버에 저장돼 있던 고침 건수보다 줄어드는 저장은 확인 없이 내보내지 않는다(12-12 장지윤 건: 8→3→0건으로 줄어든 저장이 조용히 나감). 취소하면 false를 돌려줘 서버 값을 그대로 둔다.
+    if (had > 0 && items.length < had) {
+      var okShrink = true;
+      try { okShrink = window.confirm('발주서에서 고친 내용이 서버에 저장된 ' + had + '건에서 ' + items.length + '건으로 줄어요.\n\n[확인] 줄어든 대로 저장\n[취소] 서버에 있는 고친 내용을 그대로 두고 저장 안 함'); } catch (eConf) { okShrink = false; }
+      if (!okShrink) return false;
+    }
     // N-314 M-A: 서버에 있던 고침과 완전히 같으면(고친 게 없음) 서버에 다시 쓰지 않음(마지막 수정 시각·수정자·알림이 괜히 바뀌는 것 방지)
     if (items.length > 0 && (/** @type {any} */ (window))._dahVendorLoadedSig && dahVendorEditsSig(items) === (/** @type {any} */ (window))._dahVendorLoadedSig) return null;
     (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length;
