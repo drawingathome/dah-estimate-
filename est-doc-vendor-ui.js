@@ -395,7 +395,7 @@ function printForVendor(categoryFilter) {
   // "미지정"으로 되돌아가지 않음.
   wireVendorNameEdit(inner, precollected.groups);
   wireVendorFieldEdit(inner, precollected.groups); // 2026-11-15 N-159 ④
-  dahVendorMarkBase(inner); (/** @type {any} */ (window))._dahVendorSavedEditCount = 0; (/** @type {any} */ (window))._dahVendorKeptStale = []; dahVendorRestoreEdits(inner, content); // 2026-11-28 N-233
+  dahVendorMarkBase(inner); (/** @type {any} */ (window))._dahVendorSavedEditCount = 0; (/** @type {any} */ (window))._dahVendorKeptStale = []; (/** @type {any} */ (window))._dahVendorRestoreState = 'pending'; dahVendorRestoreEdits(inner, content); // 2026-11-28 N-233
 
   ov.appendChild(nav);
   ov.appendChild(content);
@@ -470,6 +470,13 @@ function dahVendorDocEditsPatch(root) {
     var had = (/** @type {any} */ (window))._dahVendorSavedEditCount || 0;
     // 2026-12-12 N-312(선혜님: 장지윤 발주서 고친 내용이 저장했는데 사라짐): 견적이 바뀌어 화면에 못 넣은 '예전에 고친 내용'(복원 때 stale)은 지우지 않고 함께 저장한다.
     // 같은 줄·칸(k·c·n)을 이번에 새로 고쳤으면 새 값이 이기고(예전 것은 뺌), 줄 표시 없는 예전 기록은 같은 칸 번호(i)를 새로 고친 경우만 뺀다.
+    // N-314: 서버 기록을 아직 못 불러왔거나 실패했으면 고친 칸을 서버에 쓰지 않는다(옛 고침을 덮을 수 있음). 화면 값은 그대로이고 안내만 띄운다.
+    var rs = (/** @type {any} */ (window))._dahVendorRestoreState;
+    var curCid = window._estEditState && window._estEditState.estSaveCustomerId;
+    if (rs === 'pending' || rs === 'failed' || (curCid && curCid !== (/** @type {any} */ (window))._dahVendorRestoreCid)) { // N-314 M1: 열 때 없던 고객 번호가 나중에 생기면 서버 기록을 안 읽은 것이므로 막음
+      if (items.length > 0 && typeof dahShowVendorSavedToast === 'function') { try { dahShowVendorSavedToast('서버에서 이전에 고친 내용을 아직 불러오지 못해, 이번에 고친 칸은 저장하지 않았어요. 잠시 뒤 발주서를 다시 열어 고쳐 주세요.', true); } catch (eT) {} }
+      return null;
+    }
     var kept = (/** @type {any} */ (window))._dahVendorKeptStale || [];
     if (kept.length) {
       var have = {}; var haveI = {};
@@ -490,20 +497,26 @@ function dahVendorSaveDocEdits(root) {
     if (patch && typeof updateOrderStatus === 'function') updateOrderStatus({}, undefined, patch);
   } catch (e) { typeof reportClientError==='function' && reportClientError('발주서 고친 칸 저장 실패: ' + (e && e.message || e)); }
 }
-function dahVendorRestoreEdits(root, content) {
+function dahVendorRestoreEdits(root, content, tries) {
   var cid = window._estEditState && window._estEditState.estSaveCustomerId;
-  if (!cid || typeof SUPABASE_URL === 'undefined') return;
+  // 2026-12-12 N-314(N-312 검수 높음): 서버 기록을 '불러오는 중/실패'인 채 저장하면 서버의 옛 고침이 통째로 덮이므로 상태를 둔다(done일 때만 고친 칸 저장).
+  var fail = function () { if (!root.isConnected) return; if ((tries || 0) < 2) setTimeout(function(){ if (root.isConnected) dahVendorRestoreEdits(root, content, (tries || 0) + 1); }, 800); else (/** @type {any} */ (window))._dahVendorRestoreState = 'failed'; };
+  if (!tries) (/** @type {any} */ (window))._dahVendorRestoreCid = cid || ''; // N-314 M1: 열 때의 고객 번호 기억
+  if (!cid || typeof SUPABASE_URL === 'undefined') { (/** @type {any} */ (window))._dahVendorRestoreState = 'done'; return; }
   try {
     var x = new XMLHttpRequest();
     x.open('GET', SUPABASE_URL + '/rest/v1/customers?id=eq.' + encodeURIComponent(cid) + '&select=order_status', true);
     x.timeout = 6000;
     x.setRequestHeader('apikey', SUPABASE_KEY);
     x.setRequestHeader('Authorization', 'Bearer ' + (typeof getAuthToken === 'function' ? getAuthToken() : SUPABASE_KEY));
+    x.onerror = fail; x.ontimeout = fail;
     x.onload = function () {
       try {
+        if (x.status < 200 || x.status >= 300) { fail(); return; }
         var rows = JSON.parse(x.responseText || '[]'); var os = rows && rows[0] && rows[0].order_status;
         var de = os && os.orderSnap && os.orderSnap.docEdits; var items = de && de.items;
-        if (!items || !items.length || !root.isConnected) return;
+        if (cid && rows && rows.length === 0) { fail(); return; } // N-314 L2: 고객 id가 있는데 행이 안 보이면(권한·토큰 문제 가능) 완료로 보지 않음
+        if (!items || !items.length || !root.isConnected) { if (root.isConnected) (/** @type {any} */ (window))._dahVendorRestoreState = 'done'; return; }
         (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length;
         var cells = dahVendorEditCells(root); var stale = []; var legacyKeep = []; var structSkipped = 0; var ckeys = dahVendorCellKeys(root);
         items.forEach(function(it){
@@ -544,10 +557,11 @@ function dahVendorRestoreEdits(root, content) {
           if (lost.length) bar.appendChild(document.createTextNode(' (그 줄이 바뀌었거나 없어져 넣지 못한 값: ' + lost.join(', ') + ')'));
           content.insertBefore(bar, content.firstChild);
         }
-      } catch (e) {}
+        if (root.isConnected) (/** @type {any} */ (window))._dahVendorRestoreState = 'done'; // N-314 M2: 복원 처리가 끝까지 간 뒤에만 완료(중간에 예외가 나면 fail 쪽으로)
+      } catch (e) { if ((/** @type {any} */ (window))._dahVendorRestoreState !== 'done') fail(); }
     };
     x.send();
-  } catch (e) {}
+  } catch (e) { (/** @type {any} */ (window))._dahVendorRestoreState = 'failed'; }
 }
 // 2026-11-28 N-218(선혜님: "발주 때 고친 값은 저장되어야 해"): 발주서에서 견적서로 되돌려 쓴 값이 있으면((/** @type {any} */ (window))._dahVendorPendingWrites) 발주완료 때 견적서 저장을 함께 실행. 한 번 저장하면 카운트를 비움.
 function dahSaveEstimateIfVendorEdited() {
@@ -557,7 +571,7 @@ function dahSaveEstimateIfVendorEdited() {
   if (typeof saveEstimate === 'function') { try { saveEstimate(); return true; } catch (e) { console.warn('발주완료 때 견적서 저장 실패:', e); } }
   return false;
 }
-function dahShowVendorSavedToast(msg) {
+function dahShowVendorSavedToast(msg, noSaveBtn) {
   var old = document.getElementById('pv-saved-toast');
   if (old) old.remove();
   var toast = document.createElement('div');
@@ -579,7 +593,7 @@ function dahShowVendorSavedToast(msg) {
   xBtn.style.cssText = 'background:none;color:#fff;border:none;font-size:13px;cursor:pointer;padding:2px 4px;font-family:inherit';
   xBtn.onclick = function(){ toast.remove(); };
   toast.appendChild(msgSpan);
-  toast.appendChild(saveBtn);
+  if (!noSaveBtn) toast.appendChild(saveBtn); // N-314 M3: 고친 칸 저장 안내에는 '지금 저장'(견적서 저장)을 달지 않음
   toast.appendChild(xBtn);
   document.body.appendChild(toast);
 }
