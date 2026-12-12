@@ -395,7 +395,7 @@ function printForVendor(categoryFilter) {
   // "미지정"으로 되돌아가지 않음.
   wireVendorNameEdit(inner, precollected.groups);
   wireVendorFieldEdit(inner, precollected.groups); // 2026-11-15 N-159 ④
-  dahVendorMarkBase(inner); (/** @type {any} */ (window))._dahVendorSavedEditCount = 0; dahVendorRestoreEdits(inner, content); // 2026-11-28 N-233
+  dahVendorMarkBase(inner); (/** @type {any} */ (window))._dahVendorSavedEditCount = 0; (/** @type {any} */ (window))._dahVendorKeptStale = []; dahVendorRestoreEdits(inner, content); // 2026-11-28 N-233
 
   ov.appendChild(nav);
   ov.appendChild(content);
@@ -468,6 +468,17 @@ function dahVendorDocEditsPatch(root) {
   try {
     var items = dahVendorCollectEdits(root);
     var had = (/** @type {any} */ (window))._dahVendorSavedEditCount || 0;
+    // 2026-12-12 N-312(선혜님: 장지윤 발주서 고친 내용이 저장했는데 사라짐): 견적이 바뀌어 화면에 못 넣은 '예전에 고친 내용'(복원 때 stale)은 지우지 않고 함께 저장한다.
+    // 같은 줄·칸(k·c·n)을 이번에 새로 고쳤으면 새 값이 이기고(예전 것은 뺌), 줄 표시 없는 예전 기록은 같은 칸 번호(i)를 새로 고친 경우만 뺀다.
+    var kept = (/** @type {any} */ (window))._dahVendorKeptStale || [];
+    if (kept.length) {
+      var have = {}; var haveI = {};
+      items.forEach(function(it){ if (it.k) have[it.k + '|' + it.c + '|' + it.n] = 1; haveI[it.i] = 1; });
+      kept.forEach(function(it){
+        if (it.k ? have[it.k + '|' + it.c + '|' + it.n] : haveI[it.i]) return;
+        items.push(it);
+      });
+    }
     if (items.length === 0 && had === 0) return null;
     (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length;
     return { docEdits: { kind: 'vendor', items: items.slice(0, 200) } };
@@ -494,7 +505,7 @@ function dahVendorRestoreEdits(root, content) {
         var de = os && os.orderSnap && os.orderSnap.docEdits; var items = de && de.items;
         if (!items || !items.length || !root.isConnected) return;
         (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length;
-        var cells = dahVendorEditCells(root); var stale = []; var structSkipped = 0; var ckeys = dahVendorCellKeys(root);
+        var cells = dahVendorEditCells(root); var stale = []; var legacyKeep = []; var structSkipped = 0; var ckeys = dahVendorCellKeys(root);
         items.forEach(function(it){
           if (it.k) {
             // 2026-12-07 N-261: 줄 표시(k·c·n)가 같은 칸에만 넣는다 — 줄이 바뀌었거나 없어졌으면 넣지 않고 안내만
@@ -511,9 +522,10 @@ function dahVendorRestoreEdits(root, content) {
           }
           // 줄 표시 없이 저장돼 있던 예전 기록: 칸 번호만으로는 어느 줄인지 알 수 없어 자동으로 넣지 않음(아래 안내에서 확인 후 넣기)
           var el = cells[it.i];
-          if (el && /^(pspace|pname|psize)$/.test(el.getAttribute('data-ed') || '')) { structSkipped++; return; } // 2026-12-07 N-254: 공간·원단·사이즈는 견적서가 기준 — 예전에 고친 값을 자동으로 넣지 않음
+          if (el && /^(pspace|pname|psize)$/.test(el.getAttribute('data-ed') || '')) { structSkipped++; legacyKeep.push(it); return; } // 2026-12-07 N-254: 공간·원단·사이즈는 견적서가 기준 — 예전에 고친 값을 자동으로 넣지 않음
           stale.push(it);
         });
+        (/** @type {any} */ (window))._dahVendorKeptStale = stale.concat(legacyKeep); // N-312: 못 넣은 옛 고침은 다음 저장 때 지우지 않고 함께 저장
         if (structSkipped) {
           var bar2 = document.createElement('div');
           bar2.style.cssText = 'width:100%;max-width:640px;background:#FDECEA;border:1px solid #C0392B;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#8E2A1F;line-height:1.6';
