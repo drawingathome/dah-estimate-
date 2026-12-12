@@ -59,7 +59,7 @@
 |---|---|---|---|
 | 1 | `shared-staging-guard.js` | DAH 공용 — 스테이징 환경 쓰기 차단 안전장치 | 0 |
 | 2 | `est-public-view.js` | DAH 견적서 앱 — 고객용 공개보기 모드 | 5 |
-| 3 | `est-utils.js` | DAH 견적서 앱 — 유틸함수 + API 설정 | 24 |
+| 3 | `est-utils.js` | DAH 견적서 앱 — 유틸함수 + API 설정 | 25 |
 | 4 | `shared-common-utils.js` | DAH 공용 — 두 앱(대시보드/견적서)에서 완전히 동일하게 써야 하는 | 12 |
 | 5 | `shared-order-defs.js` | shared-order-defs.js — 발주 종류 '정의 한 곳' (두 앱 공용: dah-dashboard.html / dah-estimate.html) | 3 |
 | 6 | `shared-optimistic-lock.js` | DAH 공용 — 낙관적 잠금(동시저장충돌) 락값 갱신 | 5 |
@@ -80,7 +80,7 @@
 | 21 | `est-space-order.js` | est-space-order.js | 6 |
 | 22 | `est-doc-customer.js` | DAH 견적서 앱 — 고객용 견적서 문서 생성 | 3 |
 | 23 | `est-doc-vendor.js` | DAH 견적서 앱 — 거래처별 발주서 문서 생성 | 7 |
-| 24 | `est-doc-vendor-ui.js` | DAH 견적서 앱 — 발주서: 거래처 정보 입력 모달 + 발주서 선택/인쇄 | 22 |
+| 24 | `est-doc-vendor-ui.js` | DAH 견적서 앱 — 발주서: 거래처 정보 입력 모달 + 발주서 선택/인쇄 | 24 |
 | 25 | `est-doc-request.js` | DAH 견적서 앱 — 실측/시공 의뢰서 문서 생성 | 9 |
 | 26 | `est-customer-load.js` | DAH 견적서 앱 — PDF모달 / 고객불러오기 / 계약금계산 | 23 |
 | 27 | `est-misc.js` | DAH 견적서 앱 — 주소검색 / 날짜포맷 / 빈상태 / 공유 / 자동저장 | 8 |
@@ -247,6 +247,7 @@
 | `curMonthKeyLocal` | `dash-chart.js` |
 | `curtainHeightFeeWarning` | `est-calc-rules.js` |
 | `customerToDbRow` | `dash-api-data.js` |
+| `dahApplyEditedFabricInfo` | `est-utils.js` |
 | `dahBlindFieldRules` | `est-doc-vendor-ui.js` |
 | `dahBlindFieldToSource` | `est-doc-vendor-ui.js` |
 | `dahBuildOrderSnapPatch` | `est-utils.js` |
@@ -295,7 +296,9 @@
 | `dahVendorEditCells` | `est-doc-vendor-ui.js` |
 | `dahVendorEditsSig` | `est-doc-vendor-ui.js` |
 | `dahVendorHash` | `est-doc-vendor-ui.js` |
+| `dahVendorInfoCellEdits` | `est-doc-vendor-ui.js` |
 | `dahVendorMarkBase` | `est-doc-vendor-ui.js` |
+| `dahVendorPatchWithInfo` | `est-doc-vendor-ui.js` |
 | `dahVendorRestoreEdits` | `est-doc-vendor-ui.js` |
 | `dahVendorSaveDocEdits` | `est-doc-vendor-ui.js` |
 | `dashCheckCodeStale` | `dash-stale-code.js` |

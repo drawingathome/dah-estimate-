@@ -696,6 +696,10 @@ function updateOrderStatusFromVendorGroups(groups, extraSnapPatch, onDone) {
   });
   var snapPatch = null;
   try { snapPatch = dahBuildOrderSnapPatch(groups, Object.keys(updates)); } catch (eBuild) { typeof reportClientError==='function' && reportClientError('발주 당시 값 만들기 실패: ' + (eBuild && eBuild.message || eBuild)); }
+  if (extraSnapPatch && extraSnapPatch.infoCells) { // 2026-12-12 N-328 안1: 발주서에서 고친 원단정보를 발주 기록 줄(i)에 반영(맞는 줄을 확실히 알 때만)
+    try { dahApplyEditedFabricInfo(snapPatch, extraSnapPatch.infoCells); } catch (eInfo) { typeof reportClientError==='function' && reportClientError('원단정보 발주 기록 반영 실패: ' + (eInfo && eInfo.message || eInfo)); }
+    extraSnapPatch = Object.assign({}, extraSnapPatch); delete extraSnapPatch.infoCells;
+  }
   if (extraSnapPatch) snapPatch = Object.assign({}, snapPatch || {}, extraSnapPatch); // 2026-11-28 N-236: 발주서에서 고친 칸을 발주 기록과 한 번에 저장
   updateOrderStatus(updates, undefined, snapPatch, onDone);
 }
@@ -706,6 +710,25 @@ function updateOrderStatusFromVendorGroups(groups, extraSnapPatch, onDone) {
 function dahSnapClean(v) {
   var t = String(v == null ? '' : v).replace(/\s*\([\d,]+원\)\s*$/, '').replace(/\s+/g, ' ').trim();
   return (t === '—' || t === '-') ? '' : t;
+}
+// 2026-12-12 N-328 안1: infoCells = {발주처 이름표: [{b: 원래 원단정보, v: 고친 원단정보}, …(표 순서)]}.
+// 그 발주처의 제작 줄 수와 칸 수가 같고 각 칸의 원래 글자가 기록 줄의 원단정보와 같을 때만 고친 글자를 i에 넣는다(하나라도 안 맞으면 그 발주처는 건드리지 않음). 돌려주는 값 = 바꾼 줄 수.
+function dahApplyEditedFabricInfo(snapPatch, infoCells) {
+  if (!snapPatch || !snapPatch.cats || !snapPatch.cats.production || !infoCells) return 0;
+  var changed = 0;
+  Object.keys(infoCells).forEach(function(vendor){
+    var cells = infoCells[vendor]; if (!Array.isArray(cells)) return;
+    var lines = snapPatch.cats.production.filter(function(l){ return l.v === vendor; });
+    if (!lines.length || lines.length !== cells.length) return;
+    for (var k = 0; k < lines.length; k++) { if (dahSnapClean(cells[k].b) !== (lines[k].i || '')) return; }
+    for (var m = 0; m < lines.length; m++) {
+      var nv = dahSnapClean(cells[m].v);
+      if (nv === (lines[m].i || '')) continue;
+      if (nv === '') delete lines[m].i; else lines[m].i = nv;
+      changed++;
+    }
+  });
+  return changed;
 }
 function dahBuildOrderSnapPatch(groups, cats) {
   var out = { cats: {}, dates: { install: '', measure: '' } };

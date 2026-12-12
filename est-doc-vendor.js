@@ -166,7 +166,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px;text-align:center">'+(it.shapeProcess?'O':'X')+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px;text-align:center">'+escHtml(it.hemType||'—')+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px">'+escHtml(it.content)+'</td>'
-          +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px">'+escHtml(it.fabricInfo||'—')+'</td>'
+          +'<td class="pv-editable-field" contenteditable="true" data-fi="1" style="padding:6px 4px">'+escHtml(it.fabricInfo||'—')+'</td>'
           +'</tr>';
     });
     out += '</tbody></table></div>';

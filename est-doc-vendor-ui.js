@@ -321,7 +321,7 @@ function printForVendor(categoryFilter) {
           var vendor = _savedVendorName(vendorBlock); // 2026-11-14 N-137 ③: 인쇄 중 발주처를 고쳤다면 처음 이름표(미지정/기타) 대신 고친 값으로 저장 이름·폴더를 정함
           saveDocumentToDrive(vendorCategory(vendor), collected2.cName || '미지정고객', vendor, vendorBlock.outerHTML, collected2.cStaff);
         });
-        updateOrderStatusFromVendorGroups(collected2.groups, dahVendorDocEditsPatch(inner)); // 2026-11-28 N-233·N-236: 고친 칸도 같은 저장에 실음
+        updateOrderStatusFromVendorGroups(collected2.groups, dahVendorPatchWithInfo(dahVendorDocEditsPatch(inner), inner)); // 2026-11-28 N-233·N-236: 고친 칸도 같은 저장에 실음
         dahSaveEstimateIfVendorEdited(); // 2026-11-28 N-218
         // 2026-09-10(선혜님 - "예상되는 부분을 좀 더 파볼까??"로 발견):
         // 발주를 실제로 완료해도 화면의 "업무처리" 카드가 페이지를
@@ -354,7 +354,7 @@ function printForVendor(categoryFilter) {
       if (ok) { doneBtn.textContent = '✓ 완료 처리됨'; doneBtn.disabled = true; doneBtn.style.opacity = '0.6'; if (typeof renderWorkStatusCards === 'function') setTimeout(renderWorkStatusCards, 300); }
       else { doneBtn.textContent = '✓ 발주완료 표시'; doneBtn.disabled = false; doneBtn.style.opacity = '1'; }
     };
-    var _donePatch = dahVendorDocEditsPatch(inner); // 건수 감소 확인창(N-326)에서 취소하면 null
+    var _donePatch = dahVendorPatchWithInfo(dahVendorDocEditsPatch(inner), inner); // 건수 감소 확인창(N-326)에서 취소하면 null
     if (_donePatch === false) return;
     doneBtn.textContent = '저장 중…'; doneBtn.disabled = true; doneBtn.style.opacity = '0.6';
     _doneTimer = setTimeout(function(){ _doneFinish(false); }, 40000);
@@ -509,6 +509,32 @@ function dahVendorDocEditsPatch(root) {
     (/** @type {any} */ (window))._dahVendorSavedEditCount = items.length;
     return { docEdits: { kind: 'vendor', items: items.slice(0, 200) } };
   } catch (e) { typeof reportClientError==='function' && reportClientError('발주서 고친 칸 모으기 실패: ' + (e && e.message || e)); return null; }
+}
+// 2026-12-12 N-328 안1(선혜님 승인 '안1만'): 제작 발주서에서 '원단정보' 칸을 고쳤으면, 발주 기록(orderSnap)의 그 줄 원단정보(i)에도 고친 글자를 넣는다.
+// 발주 거래처 이름표(data-vendor)별로 '원래 글자(b)·고친 글자(v)'를 순서대로 모아 둔다(고친 게 하나도 없으면 null). 반영은 est-utils.js dahApplyEditedFabricInfo가 줄 수·원래 글자가 맞을 때만 함.
+function dahVendorInfoCellEdits(root) {
+  try {
+    var out = {}; var any = false;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-vendor]'), function(block){
+      var key = String(block.getAttribute('data-vendor') || '');
+      var cs = block.querySelectorAll('[data-fi="1"]'); if (!cs.length) return;
+      if (!out[key]) out[key] = [];
+      Array.prototype.forEach.call(cs, function(el){
+        var b = /** @type {any} */ (el)._pvBase; var v = String(el.innerText || '').trim();
+        if (typeof b !== 'string') b = v;
+        if (v !== b) any = true;
+        out[key].push({ b: b, v: v });
+      });
+    });
+    return any ? out : null;
+  } catch (e) { typeof reportClientError==='function' && reportClientError('발주서 원단정보 칸 모으기 실패: ' + (e && e.message || e)); return null; }
+}
+// 발주서 고친 칸 patch(없으면 null, 취소면 false)에 원단정보 고침을 덧붙인다. 취소(false)는 그대로 돌려줌.
+function dahVendorPatchWithInfo(patch, root) {
+  if (patch === false) return false;
+  var info = dahVendorInfoCellEdits(root);
+  if (!info) return patch;
+  return Object.assign({}, patch || {}, { infoCells: info });
 }
 function dahVendorSaveDocEdits(root) {
   try {
