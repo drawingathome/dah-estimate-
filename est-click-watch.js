@@ -10,6 +10,7 @@
 //  - 눌렀는데 일정 시간 안에 "저장 시작"이 없으면 press-no-start를 기록하고, 켜져 있으면(feature_flags.obs_banner) 화면 배너로 알린다(원인 불문 경보).
 //  - 로그인 덮개(showReloginPrompt) 표시, 탭 숨김/복귀/폐기 여부를 기록한다(폭주 방지 상한 있음).
 //  - 개인정보: 입력칸의 값은 절대 기록하지 않는다(id/태그/좌표/상태만).
+//  - (N-313) 입력칸을 누르거나 친 직후 1.5초 안에 화면이 300px 이상 한 번에 움직이면 scroll-jump로 칸 이름·움직인 거리·화면 크기만 기록(값 없음, 움직임은 안 바꿈).
 //  - 끄기 스위치: app_settings.feature_flags.obs_record.enabled === false 이거나 localStorage.dah_obs_off === '1' 이면 아무것도 하지 않는다.
 // ══════════════════════════════════════════════════
 (function () {
@@ -191,11 +192,41 @@
     });
   }
 
+  // ── 화면 튐 관측(N-313, 2026-12-12 선혜님: 아이패드에서 견적서 제품표 칸에 입력하면 화면이 맨 아래로 내려감, 이 환경에선 재현 못 함) ──
+  // 입력칸을 누르거나 글자를 친 직후 1.5초 안에 화면이 한 번에 300px 이상 움직이면 "어느 칸에서 얼마나/어디로" 움직였는지만 기록한다.
+  // 화면 움직임 자체는 바꾸지 않고(막지도 되돌리지도 않음), 입력한 값은 절대 기록하지 않는다(칸 이름·좌표·화면 크기만). 한 화면에 최대 15건.
+  var SJ_MAX = 15, SJ_JUMP_PX = 300, SJ_WINDOW_MS = 1500, sjCount = 0, sjBaseY = null, sjBaseAt = 0, sjTarget = null;
+  function sjY() { return Math.round(window.pageYOffset || document.documentElement.scrollTop || 0); }
+  function sjIsField(el) { return !!(el && el.tagName && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)); }
+  function sjInteract(ev) {
+    safe(function () {
+      if (off() || !sjIsField(ev.target)) return;
+      sjBaseY = sjY(); sjBaseAt = Date.now(); sjTarget = ev.target;
+    });
+  }
+  function sjOnScroll() {
+    safe(function () {
+      if (off() || sjBaseY === null || sjCount >= SJ_MAX) return;
+      var now = Date.now(); if (now - sjBaseAt > SJ_WINDOW_MS) { sjBaseY = null; return; }
+      var y = sjY(), dy = y - sjBaseY; if (Math.abs(dy) < SJ_JUMP_PX) return;
+      var vv = /** @type {any} */ (window).visualViewport, docH = document.documentElement.scrollHeight, vh = window.innerHeight;
+      var row = safe(function () { var tr = sjTarget && sjTarget.closest && sjTarget.closest('tr'); if (!tr || !tr.parentNode) return null; return Array.prototype.indexOf.call(tr.parentNode.children, tr); });
+      sjCount++;
+      record('scroll-jump', { dy: dy, from: sjBaseY, to: y, docH: docH, vh: vh, vw: window.innerWidth, atBottom: (y + vh >= docH - 4),
+        vvH: vv ? Math.round(vv.height) : null, vvTop: vv ? Math.round(vv.offsetTop) : null,
+        field: desc(sjTarget), tag: sjTarget && sjTarget.tagName, ftype: sjTarget && sjTarget.type || null, row: row, sinceMs: now - sjBaseAt,
+        active: desc(document.activeElement), orient: safe(function () { return (screen.orientation && screen.orientation.type) || null; }) });
+      sjBaseY = y; sjBaseAt = now;      // 같은 튐을 여러 번 세지 않도록 기준을 옮김
+    });
+  }
+
   // ── 시작 ──
   function init() {
     safe(function () {
       deviceId = lsGet('dah_obs_device') || ('d' + Math.random().toString(36).slice(2, 8)); lsSet('dah_obs_device', deviceId);
-      document.addEventListener('pointerdown', onPointerDown, true);             // 캡처 단계: 덮개·잠금과 무관하게 가장 먼저 받는다
+      document.addEventListener('pointerdown', onPointerDown, true);
+      document.addEventListener('focusin', sjInteract, true); document.addEventListener('input', sjInteract, true);   // 화면 튐 관측(N-313)
+      window.addEventListener('scroll', sjOnScroll, { passive: true });             // 캡처 단계: 덮개·잠금과 무관하게 가장 먼저 받는다
       document.addEventListener('visibilitychange', function () { tabEvent(document.visibilityState === 'hidden' ? 'tab-hidden' : 'tab-visible'); });
       document.addEventListener('freeze', function () { tabEvent('tab-freeze'); });
       document.addEventListener('resume', function () { tabEvent('tab-resume'); });
