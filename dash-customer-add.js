@@ -172,6 +172,8 @@ function AddCustomerModal({ editName, registerApi }) {
     if (saving) { if (typeof reportClientError === 'function') reportClientError('고객추가-버튼-이미비활성-무시'); return; }
     setSaving(true);
     setTimeout(function () { setSaving(false); }, 3000); // 콜백을 못 타는 예외상황 대비 안전장치(원본과 동일)
+    // 2026-12-12(N-311): 등록이 느린 구간을 숫자로 알기 위한 측정(서버 중복확인 대기·화면 다시 그리기). 사람이 확인창을 누르는 시간은 포함하지 않음.
+    (/** @type {any} */ (window)).__dahRegT = { t0: Date.now(), srv: null };
 
     var trimmedName = name.trim();
     var arr = loadCustomers();
@@ -205,6 +207,7 @@ function AddCustomerModal({ editName, registerApi }) {
           });
         };
         _askDup(0, function (err, rows) {
+          var _rt = /** @type {any} */ (window).__dahRegT; if (_rt) _rt.srv = Date.now() - _rt.t0;
           // 2026-11-04(N-105): 중복 확인을 못 한 채(서버 오류·끊김) 조용히 등록하면 같은 고객이 둘이 될 수 있어 본인에게 물어봄.
           if (err && !confirm('같은 연락처 고객이 이미 있는지 서버에서 확인하지 못했어요.\n그래도 새 고객으로 등록할까요? (이미 있는 고객이면 중복이 생길 수 있어요)')) { setSaving(false); return; }
           var serverMatch = (!err && Array.isArray(rows) && rows[0] && rows[0].exists_flag) ? { client_name: trimmedName, nameKnown: typeof rows[0].same_name === 'boolean', sameName: rows[0].same_name !== false, phone: finalPhone, staff_name: rows[0].staff_name, inProgress: typeof rows[0].in_progress === 'boolean' ? rows[0].in_progress : null } : null;
@@ -214,6 +217,17 @@ function AddCustomerModal({ editName, registerApi }) {
       }
       saveNewCustomerActual(trimmedName, finalPhone, arr, null);
     }
+  }
+
+  // 2026-12-12(N-311): 서버 확인 대기 또는 화면 다시 그리기가 1.5초를 넘으면 기록(단계 변경의 '화면 갱신 느림'과 같은 방식). 기록 실패는 무시.
+  function logRegTiming(kind, redrawMs) {
+    try {
+      var t = /** @type {any} */ (window).__dahRegT || {};
+      var srv = typeof t.srv === 'number' ? t.srv : null;
+      if ((srv !== null && srv > 1500) || redrawMs > 1500) {
+        if (typeof reportClientError === 'function') reportClientError('고객 등록 느림', null, { kind: kind, serverCheckMs: srv, redrawMs: redrawMs });
+      }
+    } catch (eT) { /* 기록 실패는 무시 */ }
   }
 
   function saveNewCustomerActual(nm, ph, arr, serverMatch) {
@@ -270,7 +284,7 @@ function AddCustomerModal({ editName, registerApi }) {
       arr = arr.map(function (c) { return c.id === localRow.id ? updated : c; });
       saveCustomers(arr);
       saveCustomerToDb(updated, function (err) { if (err && !err.rejected && typeof showToast === 'function') showToast('⚠️ 고객정보: 로컬엔 저장됨(서버 재시도 대기)'); });
-      closeAdd(); renderHome(true); openDetail(nm, updated.id);
+      var _rd1 = Date.now(); closeAdd(); renderHome(true); openDetail(nm, updated.id); logRegTiming('재구매', Date.now() - _rd1);
       showToast('기존 고객 정보를 업데이트했습니다(재구매)');
       return;
     }
@@ -285,7 +299,7 @@ function AddCustomerModal({ editName, registerApi }) {
         try { var cur = loadCustomers().filter(function (c) { return c !== newCustomer && !(c.clientName === newCustomer.clientName && !c.id); }); saveCustomers(cur); if (typeof renderHome === 'function') renderHome(true); } catch (eR) {}
       }
     });
-    closeAdd(); renderHome(true); openDetail(nm, newCustomer.id);
+    var _rd2 = Date.now(); closeAdd(); renderHome(true); openDetail(nm, newCustomer.id); logRegTiming('신규', Date.now() - _rd2);
     showToast('고객이 추가됐습니다');
   }
 
@@ -356,7 +370,7 @@ function AddCustomerModal({ editName, registerApi }) {
         e('label', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--sub)', letterSpacing: '1px', textTransform: 'uppercase', display: 'block', marginBottom: '8px' } }, '공간 (선택)'),
         e('input', { className: 'form-input', id: 'add-space', 'aria-label': '공간', placeholder: '예: 거실, 안방 (견적서 저장 시 자동으로 채워져요)', value: space, onChange: function (ev) { setSpace(ev.target.value); }, style: inputStyle })
       ),
-      e('button', { id: 'add-save-btn', disabled: saving, onClick: handleSave, style: { width: '100%', padding: '14px', background: 'var(--terra)', color: '#fff', border: 'none', fontSize: '12px', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', borderRadius: '10px', marginBottom: '16px', letterSpacing: '0.5px', opacity: saving ? 0.6 : 1 } }, '저장하기'),
+      e('button', { id: 'add-save-btn', disabled: saving, onClick: handleSave, style: { width: '100%', padding: '14px', background: 'var(--terra)', color: '#fff', border: 'none', fontSize: '12px', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', borderRadius: '10px', marginBottom: '16px', letterSpacing: '0.5px', opacity: saving ? 0.6 : 1 } }, saving ? '확인 중…' : '저장하기'),
       // 화면엔 안 보이지만 원본(정적 HTML 시절)과 같은 DOM 인터페이스를 유지 - 다른 코드가 참조할 수 있음
       e('input', { type: 'hidden', id: 'add-memo', value: memo, readOnly: true }),
       e('input', { type: 'hidden', id: 'add-stage', value: stage, readOnly: true }),
