@@ -352,6 +352,7 @@ if (/dah-dashboard/.test(target)) {
   scripts.push(['obs-click-watch-check.js', []]);
   scripts.push(['est-scroll-jump-obs-check.js', []]);
   scripts.push(['est-diag-switch-check.js', []]);
+  scripts.push(['est-touch-total-bar-check.js', []]);
   // 2026-10-06(선혜님 - 칸반엔 100만원만 받았다고 뜨는데 결제 탭은 완납, 여러 번 전달): 로그인 토큰 만료 순간에 저장하면 401로 거절돼 서버에 안 닿던 문제 -
   // 401 재시도 / 요청 전 갱신 / 동시 갱신 합치기 / 갱신 실패 시 무한 루프 없음 / 결제 저장 실패 경고를 실제 화면에서 검증.
   scripts.push(['auth-expiry-retry-check.js', []]);

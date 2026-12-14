@@ -18,7 +18,7 @@ function ok(label, cond, detail) { console.log((cond ? '✅ ' : '❌ ') + label 
 
 async function probe(browser, port, qs) {
   const page = await browser.newPage();
-  await page.setViewport({ width: 1366, height: 992, hasTouch: true });
+  await page.setViewport({ width: 1366, height: 992, hasTouch: false }); // 데스크톱 기준(터치 기기에선 N-333으로 합계 바가 기본 꺼짐)
   page.on('dialog', async d => { try { await d.accept(); } catch (e) {} });
   await setupRealisticLogin(page);
   await page.setRequestInterception(true);

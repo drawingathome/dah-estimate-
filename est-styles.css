@@ -1836,3 +1836,8 @@ html.diag-nobar #sticky-total-bar{display:none!important}
 html.diag-nosticky #curtain-table td,html.diag-nosticky #curtain-table th,
 html.diag-nosticky #blind-table td,html.diag-nosticky #blind-table th{position:static!important}
 }
+
+/* 2026-12-15(N-333): 터치 기기(아이패드·폰)에서는 맨 아래 고정 '합계 바'를 끔. 아이패드 WebKit에서 입력칸을 누를 때마다 화면이 이 바 때문에 아래로 ~230px씩 밀리는 것을 재현·확인(바를 끄면 0px). 합계는 맨 아래 TOTAL ESTIMATE 블록에서 그대로 보임. */
+@media (hover:none) and (pointer:coarse){
+#sticky-total-bar{display:none!important}
+}
