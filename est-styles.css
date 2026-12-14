@@ -1829,3 +1829,10 @@ button[onclick*="search"][onclick*="addr"]:hover {
   opacity: 0.4 !important;
   cursor: not-allowed !important;
 }
+
+/* 2026-12-14(N-335): 아이패드 화면 튐·검은 띠 원인 확정용 시험 스위치. 주소에 ?diag=a|b|c 가 있을 때만 dah-estimate.html 맨 위 스크립트가 html에 클래스를 붙임. 평소엔 적용 안 됨. */
+html.diag-nobar #sticky-total-bar{display:none!important}
+@media (min-width:641px){
+html.diag-nosticky #curtain-table td,html.diag-nosticky #curtain-table th,
+html.diag-nosticky #blind-table td,html.diag-nosticky #blind-table th{position:static!important}
+}
