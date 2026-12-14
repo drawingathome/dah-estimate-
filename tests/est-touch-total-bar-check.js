@@ -5,6 +5,7 @@
 //  1) 터치 기기: #sticky-total-bar 가 보이지 않음 (옛 코드에서 실패)
 //  2) 터치 기기: 합계 블록(#sum-total)·계산 함수는 그대로 있음 (보존)
 //  3) 데스크톱: 합계 바가 그대로 보임 (보존, 옛 코드에서도 통과)
+//  4) (N-338) 터치 기기: 제품표 단가 칸(td)이 sticky 아님 (옛 코드에서 실패)  5) 데스크톱: 단가 칸 sticky 그대로 (보존)
 // 사용법: node tests/est-touch-total-bar-check.js
 const { launchBrowser, startServer, setupRealisticLogin, assertEstimatePageUsable } = require('./_helpers');
 const path = require('path');
@@ -28,9 +29,12 @@ async function probe(browser, port, touch) {
   await page.goto(`http://localhost:${port}/dah-estimate.html`, { waitUntil: 'domcontentloaded', timeout: 15000 });
   await sleep(2600);
   await assertEstimatePageUsable(page);
+  await page.evaluate(() => { try { addCurtainRow(); } catch (e) {} });
+  await sleep(300);
   const r = await page.evaluate(() => {
+    const cp = document.querySelector('#curtain-body .cprice'); const cpTd = cp && cp.closest('td');
     const bar = document.getElementById('sticky-total-bar');
-    return { coarse: matchMedia('(hover:none) and (pointer:coarse)').matches, barShown: !!bar && getComputedStyle(bar).display !== 'none', hasSum: !!document.getElementById('sum-total'), hasCalc: typeof calcTotal === 'function' };
+    return { coarse: matchMedia('(hover:none) and (pointer:coarse)').matches, barShown: !!bar && getComputedStyle(bar).display !== 'none', hasSum: !!document.getElementById('sum-total'), priceTdPos: cpTd ? getComputedStyle(cpTd).position : 'none', hasCalc: typeof calcTotal === 'function' };
   });
   await page.close();
   return r;
@@ -44,8 +48,10 @@ async function probe(browser, port, touch) {
     if (!t.coarse) { console.log('⚠️ 이 크롬 시험 환경은 터치를 coarse로 인식하지 않음 — 시험 무효: ' + JSON.stringify(t)); failed++; }
     ok('1) 터치 기기: 합계 바가 꺼짐', t.barShown === false, JSON.stringify(t));
     ok('2) 터치 기기: 합계 블록·계산 함수는 그대로', t.hasSum && t.hasCalc, JSON.stringify(t));
+    ok('4) 터치 기기: 단가 칸 고정(sticky) 풀림', t.priceTdPos === 'static', JSON.stringify(t));
     const d = await probe(browser, port, false);
     ok('3) 데스크톱: 합계 바 그대로 보임', d.barShown === true && d.coarse === false, JSON.stringify(d));
+    ok('5) 데스크톱: 단가 칸 고정(sticky) 그대로', d.priceTdPos === 'sticky', JSON.stringify(d));
   } catch (e) { console.log('❌ 시험 오류: ' + e.message); failed++; }
   await browser.close(); server.close && server.close();
   console.log(failed ? `\n❌ 실패 ${failed}건` : '\n✅ 전부 통과');
