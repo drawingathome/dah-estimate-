@@ -220,12 +220,65 @@ function AddCustomerModal({ editName, registerApi }) {
   }
 
   // 2026-12-12(N-311): 서버 확인 대기 또는 화면 다시 그리기가 1.5초를 넘으면 기록(단계 변경의 '화면 갱신 느림'과 같은 방식). 기록 실패는 무시.
-  function logRegTiming(kind, redrawMs) {
+  // 2026-12-14(N-331, 선혜님 '너무 오래 걸린다' + 운영 첫 측정 redrawMs 4,140ms): 느린 구간을 가려내려고 '창 닫기·홈 그리기·상세 열기 호출' 시간과
+  // 홈 그리기 중 getAllEstPays(견적서 저장본 전체를 매번 읽는 함수) 호출 횟수·누적 시간, 견적서 저장본 크기·고객 수를 함께 기록한다. 기록만 하며 동작은 바꾸지 않는다.
+  function timedRedraw(nm, id, kind) {
+    var parts = { closeMs: 0, homeMs: 0, detailMs: 0, estPaysCalls: 0, estPaysMs: 0, totalMs: 0 };
+    var orig = null, wrapped = false;
+    try {
+      orig = /** @type {any} */ (window).getAllEstPays;
+      if (typeof orig === 'function') {
+        /** @type {any} */ (window).getAllEstPays = function () {
+          var _t = Date.now();
+          try { return orig.apply(this, arguments); } finally { parts.estPaysCalls++; parts.estPaysMs += Date.now() - _t; }
+        };
+        wrapped = true;
+      }
+    } catch (eW) { wrapped = false; }
+    // 상세는 견적서를 서버에서 다시 받은 뒤에야 실제로 그려진다(dash-customer-detail.js openDetail → openDetailInner). 선혜님이 느끼는 '버튼 누른 뒤 상세가 열릴 때까지'를
+    // 재려고 openDetailInner가 처음 불리는 순간을 한 번만 기록하고 바로 원래 함수로 되돌린다(30초 안에 안 불려도 되돌림). 동작은 바꾸지 않는다.
+    var _oi = null, _oiWrapped = null;
+    try {
+      _oi = /** @type {any} */ (window).openDetailInner;
+      if (typeof _oi === 'function') {
+        _oiWrapped = function () {
+          try { if (/** @type {any} */ (window).openDetailInner === _oiWrapped) /** @type {any} */ (window).openDetailInner = _oi; } catch (eU) { /* 무시 */ }
+          try {
+            var _rt = /** @type {any} */ (window).__dahRegT || {};
+            var _since = typeof _rt.t0 === 'number' ? Date.now() - _rt.t0 : null;
+            if (_since !== null && _since > 1500 && typeof reportClientError === 'function') reportClientError('고객 등록 상세 열림 느림', null, { kind: kind, sinceClickMs: _since, serverCheckMs: typeof _rt.srv === 'number' ? _rt.srv : null });
+          } catch (eM) { /* 기록 실패는 무시 */ }
+          return _oi.apply(this, arguments);
+        };
+        /** @type {any} */ (window).openDetailInner = _oiWrapped;
+        setTimeout(function () { try { if (/** @type {any} */ (window).openDetailInner === _oiWrapped) /** @type {any} */ (window).openDetailInner = _oi; } catch (eU2) { /* 무시 */ } }, 30000);
+      }
+    } catch (eO) { _oiWrapped = null; }
+    var t0 = Date.now(), t1 = t0, t2 = t0, t3 = t0;
+    try {
+      closeAdd(); t1 = Date.now();
+      renderHome(true); t2 = Date.now();
+      openDetail(nm, id); t3 = Date.now();
+    } finally {
+      if (wrapped) { try { /** @type {any} */ (window).getAllEstPays = orig; } catch (eR) { /* 복원 실패는 무시 */ } }
+      parts.closeMs = t1 - t0; parts.homeMs = t2 - t1; parts.detailMs = t3 - t2; parts.totalMs = t3 - t0;
+    }
+    return parts;
+  }
+
+  function logRegTiming(kind, redrawMs, parts) {
     try {
       var t = /** @type {any} */ (window).__dahRegT || {};
       var srv = typeof t.srv === 'number' ? t.srv : null;
       if ((srv !== null && srv > 1500) || redrawMs > 1500) {
-        if (typeof reportClientError === 'function') reportClientError('고객 등록 느림', null, { kind: kind, serverCheckMs: srv, redrawMs: redrawMs });
+        var x = { kind: kind, serverCheckMs: srv, redrawMs: redrawMs };
+        if (parts) {
+          x.closeMs = parts.closeMs; x.homeMs = parts.homeMs; x.detailMs = parts.detailMs;
+          x.estPaysCalls = parts.estPaysCalls; x.estPaysMs = parts.estPaysMs;
+          try { x.savedKB = Math.round(String(localStorage.getItem('dah_saved') || '').length / 1024); } catch (eS) { x.savedKB = null; }
+          try { x.customerCount = loadCustomers().length; } catch (eC) { x.customerCount = null; }
+        }
+        if (typeof reportClientError === 'function') reportClientError('고객 등록 느림', null, x);
       }
     } catch (eT) { /* 기록 실패는 무시 */ }
   }
@@ -284,7 +337,7 @@ function AddCustomerModal({ editName, registerApi }) {
       arr = arr.map(function (c) { return c.id === localRow.id ? updated : c; });
       saveCustomers(arr);
       saveCustomerToDb(updated, function (err) { if (err && !err.rejected && typeof showToast === 'function') showToast('⚠️ 고객정보: 로컬엔 저장됨(서버 재시도 대기)'); });
-      var _rd1 = Date.now(); closeAdd(); renderHome(true); openDetail(nm, updated.id); logRegTiming('재구매', Date.now() - _rd1);
+      var _rd1 = Date.now(); var _pt1 = timedRedraw(nm, updated.id, '재구매'); logRegTiming('재구매', Date.now() - _rd1, _pt1);
       showToast('기존 고객 정보를 업데이트했습니다(재구매)');
       return;
     }
@@ -299,7 +352,7 @@ function AddCustomerModal({ editName, registerApi }) {
         try { var cur = loadCustomers().filter(function (c) { return c !== newCustomer && !(c.clientName === newCustomer.clientName && !c.id); }); saveCustomers(cur); if (typeof renderHome === 'function') renderHome(true); } catch (eR) {}
       }
     });
-    var _rd2 = Date.now(); closeAdd(); renderHome(true); openDetail(nm, newCustomer.id); logRegTiming('신규', Date.now() - _rd2);
+    var _rd2 = Date.now(); var _pt2 = timedRedraw(nm, newCustomer.id, '신규'); logRegTiming('신규', Date.now() - _rd2, _pt2);
     showToast('고객이 추가됐습니다');
   }
 
