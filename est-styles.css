@@ -1841,9 +1841,3 @@ html.diag-nosticky #blind-table td,html.diag-nosticky #blind-table th{position:s
 @media (hover:none) and (pointer:coarse){
 #sticky-total-bar{display:none!important}
 }
-
-/* 2026-12-15(N-338): 터치 기기(아이패드)에서는 제품표 오른쪽 '고정(sticky) 열'(단가·금액 등)을 풀음. 아이패드 WebKit에서 합계 바를 꺼도 단가 칸을 누르면 화면이 229px 밀리고, 고정 열을 풀면 0px인 것을 재현·확인. 대가: 표를 옆으로 밀 때 이 칸들이 오른쪽에 붙지 않고 같이 밀림. */
-@media (hover:none) and (pointer:coarse) and (min-width:641px){
-#curtain-table td,#curtain-table th,
-#blind-table td,#blind-table th{position:static!important}
-}
