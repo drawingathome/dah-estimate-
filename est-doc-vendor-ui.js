@@ -726,6 +726,29 @@ function wireVendorFieldEdit(container, groups) {
         dahShowVendorSavedToast('✅ "' + (item.space || '') + '" 원단 ' + (fIsQty ? '마수' : '원단코드') + '를 견적서에 반영했어요. 저장을 눌러야 확정돼요.');
         return;
       }
+      // 2026-12-15 N-342(선혜님: "원단정보 칸 끝의 마수를 고치면 원단 발주서·견적서 원단량도 같이 바뀌게"): 제작 발주서 원단정보 칸 끝의 'N마'를 견적서 원단량(.c-yardage)에 되돌려 씀. 끝이 숫자+마가 아니면 메모로만 두고, 그 사이 견적서 값이 바뀌었으면 덮어쓰지 않고 노랗게 표시(N-218과 같은 안전장치).
+      if (field === 'pinfo') {
+        var pInput = /** @type {HTMLInputElement|null} */ (item.infoRow && item.infoRow.querySelector(item.infoYardageField));
+        var pRaw = String(item.rawYardage == null ? '' : item.rawYardage);
+        var pNow = String(now).replace(/\s+/g, ' ').trim();
+        if (pNow === orig.replace(/\s+/g, ' ').trim()) { markDiff(td, false); return; }
+        var pm = /(\d+(?:\.\d+)?)\s*마\s*$/.exec(pNow);
+        if (!pm || !pInput) { markDiff(td, false); return; }
+        var pVal = pm[1] + '마';
+        if (pVal === pRaw) { markDiff(td, false); return; }
+        if (String(pInput.value || '') !== pRaw) {
+          markDiff(td, true, '그 사이 견적서의 원단량이 바뀌어서 덮어쓰지 않았어요 — 이 칸 글자만 바뀝니다');
+          dahShowVendorSavedToast('⚠️ 견적서의 원단량이 그 사이 바뀌어서 마수는 원본에 저장하지 않았어요(이 칸 글자만 바뀜).');
+          return;
+        }
+        pInput.value = pVal;
+        item.rawYardage = pVal;
+        td.setAttribute('data-orig', now);
+        markDiff(td, false);
+        (/** @type {any} */ (window))._dahVendorPendingWrites = ((/** @type {any} */ (window))._dahVendorPendingWrites || 0) + 1;
+        dahShowVendorSavedToast('✅ "' + (item.space || '') + '" 원단량을 ' + pVal + '(으)로 견적서에 반영했어요. 저장을 눌러야 확정돼요.');
+        return;
+      }
       if (B_FIELDS[field]) {
         markDiff(td, now.trim() !== orig.trim(), '견적서 원본과 다르게 인쇄돼요 (저장 안 됨) — 사이즈·수량·원단명은 견적서에서 고쳐 주세요');
         dahRefreshStructBanner(container); // 2026-12-07 N-261 3단계: 화면 캡처로 보내도 보이게 문서 맨 위에 항상 표시

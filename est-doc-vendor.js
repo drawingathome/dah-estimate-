@@ -166,7 +166,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px;text-align:center">'+(it.shapeProcess?'O':'X')+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px;text-align:center">'+escHtml(it.hemType||'—')+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px">'+escHtml(it.content)+'</td>'
-          +'<td class="pv-editable-field" contenteditable="true" data-fi="1" style="padding:6px 4px">'+escHtml(it.fabricInfo||'—')+'</td>'
+          +'<td class="pv-editable-field" contenteditable="true" data-fi="1"'+(it.infoRow ? ' data-ed="pinfo" data-ed-idx="'+idx+'"' : '')+' style="padding:6px 4px">'+escHtml(it.fabricInfo||'—')+'</td>'
           +'</tr>';
     });
     out += '</tbody></table></div>';
@@ -533,7 +533,9 @@ function collectVendorGroups(categoryFilter) {
         orderCategory: 'production',
         hemType: hemType || '—',
         shapeProcess: shapeProcess,
-        fabricInfo: [vendor||'캔', fabric, yardage].filter(Boolean).join(' ') || '—'
+        fabricInfo: [vendor||'캔', fabric, yardage].filter(Boolean).join(' ') || '—',
+        // 2026-12-15 N-342(선혜님 승인 '맞아요, 같이 바뀌게'): 제작 발주서 원단정보 칸 끝의 'N마'를 고치면 견적서 원단량(.c-yardage)에도 되돌려 쓰기 위한 원본 행·값(그 사이 바뀌었는지 비교용). sourceRow는 거래처 편집용이라 따로 둠.
+        infoRow: tr, infoYardageField: '.c-yardage', rawYardage: yardage
         // 2026-09-11: 캔가공소(제작) 거래처는 견적서 행마다 고르는 게 아니라
         // 거래처 설정에서 등록한 전역 값(getAutoProductionVendorName)이라
         // sourceRow를 안 붙임 - 문서에서 편집해도 어느 행을 고쳐야 할지
