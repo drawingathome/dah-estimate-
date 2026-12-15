@@ -674,6 +674,12 @@ function dahBlindFieldToSource(field, text, item) {
   }
   return t; // cord / bar
 }
+// 2026-12-15 N-347(N-346 쌍둥이 점검): 발주서 칸 글자는 textContent가 아니라 '보이는 글자'(innerText)로 읽는다. textContent는 줄바꿈(<br>·<div>)으로 적은 칸의 줄 사이를 붙여서
+// 'KR217'↵'10.2마'가 '21710.2마'가 되는 식으로 견적서에 잘못 되돌려 써졌음. 줄바꿈은 공백 하나로 바꾼다(줄바꿈이 없는 칸은 예전과 똑같은 글자).
+function dahCellText(td) {
+  var t = td && td.innerText; if (t == null) t = td ? td.textContent : '';
+  return String(t || '').replace(/\s*\n+\s*/g, ' ');
+}
 function wireVendorFieldEdit(container, groups) {
   var RULES = dahBlindFieldRules();
   var B_FIELDS = { name: 1, size: 1, qty: 1, pspace: 1, pname: 1, psize: 1 }; // 2026-12-07 N-254: 캔가공소 표의 공간·원단·제작사이즈도 포함
@@ -688,14 +694,14 @@ function wireVendorFieldEdit(container, groups) {
     else { td.removeAttribute('data-diff'); td.removeAttribute('title'); }
   }
   container.querySelectorAll('td[data-ed]').forEach(function(td){
-    td.setAttribute('data-orig', td.textContent || '');
+    td.setAttribute('data-orig', dahCellText(td));
     td.addEventListener('focusout', function(){
       var block = td.closest('[data-vendor]');
       if (!block) return;
       var groupItems = groups[block.getAttribute('data-vendor')];
       var item = groupItems && groupItems[parseInt(td.getAttribute('data-ed-idx'), 10)];
       var field = td.getAttribute('data-ed');
-      var now = td.textContent || '';
+      var now = dahCellText(td);
       var orig = td.getAttribute('data-orig') || '';
       if (!item) return;
       // 2026-11-28 N-218(선혜님: "마수·원단코드는 발주 때마다 고치는데 저장은 되어야 해"): 원단 발주서 표의 마수(수량)·원단코드(원단명)는 견적서의 '원단량'·'원단코드' 칸에 되돌려 씀. 폭수(견적 수량)·금액 계산과 무관한 칸.
@@ -798,7 +804,7 @@ function dahStructDiffCells(container) {
   var out = [];
   if (!container) return out;
   container.querySelectorAll('td[data-ed="pspace"],td[data-ed="pname"],td[data-ed="psize"]').forEach(function(td){
-    if ((td.textContent || '').trim() !== String(td.getAttribute('data-orig') || '').trim()) out.push(td);
+    if (dahCellText(td).trim() !== String(td.getAttribute('data-orig') || '').trim()) out.push(td);
   });
   return out;
 }

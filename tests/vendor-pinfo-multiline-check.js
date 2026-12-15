@@ -82,6 +82,14 @@ setTimeout(() => { console.log("timeout"); process.exit(1); }, 150000);
   await setCell('[data-fi="1"]', '다른업체 아무개 12마');
   ok('H1 업체가 다르면 원단코드는 그대로', (await code()) === 'SRB-08 KR217', await code());
   ok('H2 마수는 12마로 반영', (await yard()) === '12마', await yard());
+  // I 쌍둥이(N-347): 원단 발주서 원단명·마수 칸도 줄바꿈으로 적으면 줄 사이가 붙지 않아야 함
+  await closePv(); await wait(500);
+  await page.evaluate(() => { var tr = document.querySelector('.row-curtain'); tr.querySelector('.c-yardage').value = '10마'; tr.querySelector('.c-fabric').value = 'AB-1001'; });
+  await openCat('fabric'); await wait(1800);
+  await setCell('td[data-ed="fname"]', 'KR217\n베이지');
+  ok('I1 원단 발주서 원단명 줄바꿈이 붙지 않음(KR217 베이지)', (await code()) === 'KR217 베이지', await code());
+  await setCell('td[data-ed="fqty"]', '12\n마');
+  ok('I2 원단 발주서 마수 줄바꿈도 공백으로(12 마)', (await yard()) === '12 마', await yard());
   ok('페이지 오류 없음', errs.length === 0, errs.join('|'));
   await browser.close(); server.kill && server.kill();
   console.log(fail ? ('❌ 실패 ' + fail) : '✅ 전부 통과'); process.exit(fail ? 1 : 0);
