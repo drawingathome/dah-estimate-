@@ -728,31 +728,39 @@ function wireVendorFieldEdit(container, groups) {
       }
       // 2026-12-15 N-342(선혜님: "원단정보 칸 끝의 마수를 고치면 원단 발주서·견적서 원단량도 같이 바뀌게"): 제작 발주서 원단정보 칸 끝의 'N마'를 견적서 원단량(.c-yardage)에 되돌려 씀. 끝이 숫자+마가 아니면 메모로만 두고, 그 사이 견적서 값이 바뀌었으면 덮어쓰지 않고 노랗게 표시(N-218과 같은 안전장치).
       if (field === 'pinfo') {
+        // 2026-12-15 N-346(선혜님 실사용: 업체↵제품명↵마수 줄바꿈으로 적으니 원단량이 '21710.2마'처럼 붙어 저장됨 — textContent는 줄바꿈 칸의 줄 사이를 붙임): 칸 글자는 보이는 대로(innerText) 읽고 줄바꿈은 공백 하나로 바꾼다.
+        // 형식 '업체 원단명 마수'(견적서가 자동으로 조립하는 순서 그대로)면 원단명은 견적서 원단코드 칸에, 마수는 원단량 칸에 되돌려 쓴다(원단 발주서에도 같이 나옴).
         var pInput = /** @type {HTMLInputElement|null} */ (item.infoRow && item.infoRow.querySelector(item.infoYardageField));
+        var pCode = /** @type {HTMLInputElement|null} */ (item.infoRow && item.infoRow.querySelector('.c-fabric'));
         var pRaw = String(item.rawYardage == null ? '' : item.rawYardage);
-        var pNow = String(now).replace(/\s+/g, ' ').trim();
+        var pRawCode = String(item.rawFabric == null ? '' : item.rawFabric);
+        var pNow = String(td.innerText || '').replace(/\s+/g, ' ').trim();
         if (pNow === orig.replace(/\s+/g, ' ').trim()) { markDiff(td, false); return; }
         var pm = /(\d+(?:\.\d+)?)\s*마\s*$/.exec(pNow);
         if (!pm || !pInput) { markDiff(td, false); return; }
         var pVal = pm[1] + '마';
-        if (pVal === pRaw) { markDiff(td, false); return; }
-        if (String(pInput.value || '') !== pRaw) {
-          markDiff(td, true, '그 사이 견적서의 원단량이 바뀌어서 덮어쓰지 않았어요 — 이 칸 글자만 바뀝니다');
-          dahShowVendorSavedToast('⚠️ 견적서의 원단량이 그 사이 바뀌어서 마수는 원본에 저장하지 않았어요(이 칸 글자만 바뀜).');
+        // 원단명(가운데 글자): 맨 앞이 이 줄의 업체 이름과 같고 가운데에 글자가 있을 때만 인식
+        var pVendor = String(item.infoVendor || '캔');
+        var pHead = pNow.slice(0, pm.index).trim();
+        var pCodeNew = null;
+        if (pCode && pHead.indexOf(pVendor + ' ') === 0) { var mid = pHead.slice(pVendor.length).trim(); if (mid) pCodeNew = mid; }
+        var qtyChange = pVal !== pRaw; var codeChange = pCodeNew !== null && pCodeNew !== pRawCode;
+        if (!qtyChange && !codeChange) { markDiff(td, false); return; }
+        if ((qtyChange && String(pInput.value || '') !== pRaw) || (codeChange && String(pCode.value || '') !== pRawCode)) {
+          markDiff(td, true, '그 사이 견적서의 값이 바뀌어서 덮어쓰지 않았어요 — 이 칸 글자만 바뀝니다');
+          dahShowVendorSavedToast('⚠️ 견적서의 값이 그 사이 바뀌어서 원단명·마수는 원본에 저장하지 않았어요(이 칸 글자만 바뀜).');
           return;
         }
-        // 2026-12-15 N-345(선혜님: "업체+제품명+마수로 적고 닫았다 다시 열면 일부만 남아"): 견적서 원단량이 바뀌면 다시 열 때 이 줄의 '처음 글자'(자동 조립 글자)도 새 마수로 바뀐다.
-        // 저장된 고침은 '처음 글자가 같은 줄'에만 되살리므로, 처음 글자(_pvBase)를 새 마수 기준으로 미리 바꿔 두어야 다시 열 때 적은 글자가 그대로 복원된다.
-        var pBase0 = String(/** @type {any} */ (td)._pvBase == null ? '' : /** @type {any} */ (td)._pvBase);
-        var pOld = String(item.rawYardage == null ? '' : item.rawYardage);
-        var pBase1 = (pOld && pBase0.slice(-pOld.length) === pOld) ? pBase0.slice(0, pBase0.length - pOld.length) + pVal : (pBase0 && pBase0 !== '—' ? pBase0 + ' ' + pVal : pVal);
-        /** @type {any} */ (td)._pvBase = pBase1;
-        pInput.value = pVal;
-        item.rawYardage = pVal;
+        // 2026-12-15 N-345(선혜님: "업체+제품명+마수로 적고 닫았다 다시 열면 일부만 남아"): 견적서 값이 바뀌면 다시 열 때 이 줄의 '처음 글자'(자동 조립 글자)도 바뀌어, 저장된 고침이 '견적이 바뀜'으로 버려진다.
+        // 처음 글자(_pvBase)를 새 값 기준(견적서가 자동 조립하는 방식 그대로)으로 미리 바꿔 두어야 다시 열 때 적은 글자가 그대로 복원된다.
+        var newCode = codeChange ? pCodeNew : pRawCode;
+        /** @type {any} */ (td)._pvBase = [pVendor, newCode, pVal].filter(Boolean).join(' ');
+        if (qtyChange) { pInput.value = pVal; item.rawYardage = pVal; }
+        if (codeChange) { pCode.value = pCodeNew; item.rawFabric = pCodeNew; }
         td.setAttribute('data-orig', now);
         markDiff(td, false);
         (/** @type {any} */ (window))._dahVendorPendingWrites = ((/** @type {any} */ (window))._dahVendorPendingWrites || 0) + 1;
-        dahShowVendorSavedToast('✅ "' + (item.space || '') + '" 원단량을 ' + pVal + '(으)로 견적서에 반영했어요. 저장을 눌러야 확정돼요.');
+        dahShowVendorSavedToast('✅ "' + (item.space || '') + '" ' + (codeChange ? '원단명 ' + pCodeNew + ' · ' : '') + '원단량 ' + pVal + '을(를) 견적서에 반영했어요. 저장을 눌러야 확정돼요.');
         return;
       }
       if (B_FIELDS[field]) {
