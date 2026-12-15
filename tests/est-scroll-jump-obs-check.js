@@ -63,6 +63,12 @@ const FOCUS = `(function(){ var i = document.querySelector('#curtain-body tr .sp
     ok('1-1 입력칸 포커스 직후 화면이 300px 넘게 움직이면 scroll-jump 기록', j.length === 1, JSON.stringify(j.map(x => x.d)).slice(0, 200));
     ok('1-2 기록에 칸 이름·움직인 거리·화면 크기', j[0] && j[0].d.field === 'probe-in' && j[0].d.dy >= 1400 && j[0].d.vh > 0 && j[0].d.vw === 1024 && typeof j[0].d.atBottom === 'boolean', String(JSON.stringify(j[0] && j[0].d)).slice(0, 300));
     ok('1-2b N-348: 칸의 누른 순간 화면 위치(ft0/fb0)·키보드 크기(kbd)·고정 칸 여부(stk)가 함께 기록됨', j[0] && typeof j[0].d.ft0 === 'number' && typeof j[0].d.fb0 === 'number' && 'kbd' in j[0].d && typeof j[0].d.stk === 'boolean', JSON.stringify(j[0] && j[0].d).slice(0, 300));
+    await sleep(1000);
+    const allR = (await ring(page)) || [];
+    const smp = allR.filter(e => e.k === 'focus-sample'), late = allR.filter(e => e.k === 'scroll-jump-late');
+    ok('1-2c N-349: 안 튄 경우 비교용 표본(focus-sample)에 늦은 측정값(vvH1·scale1·kbd1·ft1)이 남음', smp.length >= 1 && smp[0].d && 'vvH1' in smp[0].d && 'scale1' in smp[0].d && 'kbd1' in smp[0].d && typeof smp[0].d.ft1 === 'number', String(JSON.stringify(smp[0] && smp[0].d)).slice(0, 300));
+    ok('1-2d N-349: 튄 경우에도 늦은 측정(scroll-jump-late)이 남음', late.length >= 1 && late[0].d && 'scale' in late[0].d && 'vvH' in late[0].d, String(JSON.stringify(late[0] && late[0].d)).slice(0, 200));
+    ok('1-2e N-349: 같은 칸 표본은 2번까지만(한 화면 최대 14건)', smp.length <= 14);
     const y1 = await page.evaluate(() => Math.round(scrollY));
     ok('1-3 화면 움직임을 막거나 되돌리지 않음(실제로 움직여 있음)', y1 >= 1400, 'y=' + y1);
     // 5) 개인정보: 친 글자가 없음

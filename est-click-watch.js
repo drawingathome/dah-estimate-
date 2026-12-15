@@ -196,8 +196,32 @@
   // 입력칸을 누르거나 글자를 친 직후 1.5초 안에 화면이 한 번에 300px 이상 움직이면 "어느 칸에서 얼마나/어디로" 움직였는지만 기록한다.
   // 화면 움직임 자체는 바꾸지 않고(막지도 되돌리지도 않음), 입력한 값은 절대 기록하지 않는다(칸 이름·좌표·화면 크기만). 한 화면에 최대 15건.
   var SJ_MAX = 15, SJ_JUMP_PX = 300, SJ_WINDOW_MS = 1500, sjCount = 0, sjBaseY = null, sjBaseAt = 0, sjTarget = null;
-  var sjRect0 = null, sjEvt0 = null, sjTouchAgo = null, sjLastPtr = 0;
-  document.addEventListener('pointerdown', function () { sjLastPtr = Date.now(); }, true);
+  var sjRect0 = null, sjEvt0 = null, sjTouchAgo = null, sjLastPtr = 0, sjPtrY = null, sjPtrYAt = null;
+  document.addEventListener('pointerdown', function () { sjLastPtr = Date.now(); sjPtrYAt = sjY(); }, true);
+  // 2026-12-15 N-349(전문업체 평가 B1·B2·B3): 튄 것만 기록하면 '안 튄 경우'와 비교할 수 없어 원인을 못 가림 → 칸 종류마다 처음 1~2번은 튀지 않아도 800ms 뒤의 변화·키보드·확대 값을 표본으로 남긴다.
+  // 키보드 크기·확대(scale)는 눌린 직후엔 아직 안 올라와 있을 수 있어 늦게(800ms) 잰다. 글자·값은 기록하지 않음. 한 화면에 최대 SMP_MAX건.
+  var SMP_MAX = 14, smpCount = 0, smpSeen = {};
+  function vvInfo() {
+    var vv = /** @type {any} */ (window).visualViewport;
+    return { vvH: vv ? Math.round(vv.height) : null, vvTop: vv ? Math.round(vv.offsetTop) : null, vvLeft: vv ? Math.round(vv.offsetLeft) : null, scale: vv ? Math.round(vv.scale * 100) / 100 : null, innerH: window.innerHeight, innerW: window.innerWidth };
+  }
+  function wrapInfo(el) { return safe(function () { var w = el.closest && el.closest('.tbl-wrap'); return w ? { wl: Math.round(w.scrollLeft), wt: Math.round(w.scrollTop) } : null; }); }
+  function sjSample(el, y0) {
+    safe(function () {
+      if (off() || smpCount >= SMP_MAX || !sjIsField(el)) return;
+      var key = desc(el); smpSeen[key] = (smpSeen[key] || 0) + 1; if (smpSeen[key] > 2) return;
+      smpCount++;
+      var r0 = el.getBoundingClientRect(), pre = vvInfo(), ptrY = sjPtrYAt;
+      setTimeout(function () {
+        safe(function () {
+          var r1 = el.getBoundingClientRect(), post = vvInfo(), y1 = sjY();
+          record('focus-sample', { field: key, tag: el.tagName, dy: y1 - y0, from: y0, to: y1, ptrY: ptrY, ft0: Math.round(r0.top), fb0: Math.round(r0.bottom), ft1: Math.round(r1.top),
+            vvH0: pre.vvH, vvTop0: pre.vvTop, vvH1: post.vvH, vvTop1: post.vvTop, vvLeft1: post.vvLeft, scale1: post.scale, innerH0: pre.innerH, innerH1: post.innerH,
+            kbd1: post.innerH && post.vvH ? post.innerH - post.vvH : null, wrap: wrapInfo(el), active: desc(document.activeElement) });
+        });
+      }, 800);
+    });
+  }
   function sjY() { return Math.round(window.pageYOffset || document.documentElement.scrollTop || 0); }
   function sjIsField(el) { return !!(el && el.tagName && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)); }
   function sjInteract(ev) {
@@ -207,6 +231,8 @@
       // 2026-12-15 N-348: 튕김의 진짜 원인(키보드에 가려질 칸을 사파리가 화면 가운데로 올리는지, 앱·고정 칸 때문인지)을 가리려고 '누른 순간 칸의 화면 위치'를 함께 기록(값·글자는 기록 안 함)
       sjRect0 = safe(function () { var r = sjTarget.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left) }; });
       sjEvt0 = ev.type; sjTouchAgo = (Date.now() - sjLastPtr);
+      sjPtrY = sjPtrYAt;                       // N-349 B5: 손가락이 닿은 순간의 화면 위치(포커스 시점보다 앞)
+      if (ev.type === 'focusin') sjSample(ev.target, sjBaseY);
     });
   }
   function sjOnScroll() {
@@ -223,6 +249,9 @@
         ft0: sjRect0 && sjRect0.t, fb0: sjRect0 && sjRect0.b, fl0: sjRect0 && sjRect0.l, evt: sjEvt0, touchAgoMs: sjTouchAgo, kbd: vv ? Math.round(vh - vv.height) : null,
         ft1: safe(function () { return Math.round(sjTarget.getBoundingClientRect().top); }), stk: safe(function () { var c = sjTarget.closest && sjTarget.closest('td,th'); return !!(c && getComputedStyle(c).position === 'sticky'); }),
         active: desc(document.activeElement), orient: safe(function () { return (screen.orientation && screen.orientation.type) || null; }) });
+      (function (el, y0) {
+        setTimeout(function () { safe(function () { var v = vvInfo(); record('scroll-jump-late', { field: desc(el), from: y0, to: sjY(), ft1: Math.round(el.getBoundingClientRect().top), vvH: v.vvH, vvTop: v.vvTop, scale: v.scale, innerH: v.innerH, kbd: v.innerH && v.vvH ? v.innerH - v.vvH : null, wrap: wrapInfo(el), ptrY: sjPtrY }); }); }, 800);
+      })(sjTarget, sjBaseY);
       sjBaseY = y; sjBaseAt = now;      // 같은 튐을 여러 번 세지 않도록 기준을 옮김
     });
   }
