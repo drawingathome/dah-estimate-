@@ -196,12 +196,17 @@
   // 입력칸을 누르거나 글자를 친 직후 1.5초 안에 화면이 한 번에 300px 이상 움직이면 "어느 칸에서 얼마나/어디로" 움직였는지만 기록한다.
   // 화면 움직임 자체는 바꾸지 않고(막지도 되돌리지도 않음), 입력한 값은 절대 기록하지 않는다(칸 이름·좌표·화면 크기만). 한 화면에 최대 15건.
   var SJ_MAX = 15, SJ_JUMP_PX = 300, SJ_WINDOW_MS = 1500, sjCount = 0, sjBaseY = null, sjBaseAt = 0, sjTarget = null;
+  var sjRect0 = null, sjEvt0 = null, sjTouchAgo = null, sjLastPtr = 0;
+  document.addEventListener('pointerdown', function () { sjLastPtr = Date.now(); }, true);
   function sjY() { return Math.round(window.pageYOffset || document.documentElement.scrollTop || 0); }
   function sjIsField(el) { return !!(el && el.tagName && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)); }
   function sjInteract(ev) {
     safe(function () {
       if (off() || !sjIsField(ev.target)) return;
       sjBaseY = sjY(); sjBaseAt = Date.now(); sjTarget = ev.target;
+      // 2026-12-15 N-348: 튕김의 진짜 원인(키보드에 가려질 칸을 사파리가 화면 가운데로 올리는지, 앱·고정 칸 때문인지)을 가리려고 '누른 순간 칸의 화면 위치'를 함께 기록(값·글자는 기록 안 함)
+      sjRect0 = safe(function () { var r = sjTarget.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom), l: Math.round(r.left) }; });
+      sjEvt0 = ev.type; sjTouchAgo = (Date.now() - sjLastPtr);
     });
   }
   function sjOnScroll() {
@@ -215,6 +220,8 @@
       record('scroll-jump', { dy: dy, from: sjBaseY, to: y, docH: docH, vh: vh, vw: window.innerWidth, atBottom: (y + vh >= docH - 4),
         vvH: vv ? Math.round(vv.height) : null, vvTop: vv ? Math.round(vv.offsetTop) : null,
         field: desc(sjTarget), tag: sjTarget && sjTarget.tagName, ftype: sjTarget && sjTarget.type || null, row: row, sinceMs: now - sjBaseAt,
+        ft0: sjRect0 && sjRect0.t, fb0: sjRect0 && sjRect0.b, fl0: sjRect0 && sjRect0.l, evt: sjEvt0, touchAgoMs: sjTouchAgo, kbd: vv ? Math.round(vh - vv.height) : null,
+        ft1: safe(function () { return Math.round(sjTarget.getBoundingClientRect().top); }), stk: safe(function () { var c = sjTarget.closest && sjTarget.closest('td,th'); return !!(c && getComputedStyle(c).position === 'sticky'); }),
         active: desc(document.activeElement), orient: safe(function () { return (screen.orientation && screen.orientation.type) || null; }) });
       sjBaseY = y; sjBaseAt = now;      // 같은 튐을 여러 번 세지 않도록 기준을 옮김
     });

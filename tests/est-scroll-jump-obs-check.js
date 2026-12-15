@@ -62,6 +62,7 @@ const FOCUS = `(function(){ var i = document.querySelector('#curtain-body tr .sp
     let j = await jumps(page);
     ok('1-1 입력칸 포커스 직후 화면이 300px 넘게 움직이면 scroll-jump 기록', j.length === 1, JSON.stringify(j.map(x => x.d)).slice(0, 200));
     ok('1-2 기록에 칸 이름·움직인 거리·화면 크기', j[0] && j[0].d.field === 'probe-in' && j[0].d.dy >= 1400 && j[0].d.vh > 0 && j[0].d.vw === 1024 && typeof j[0].d.atBottom === 'boolean', String(JSON.stringify(j[0] && j[0].d)).slice(0, 300));
+    ok('1-2b N-348: 칸의 누른 순간 화면 위치(ft0/fb0)·키보드 크기(kbd)·고정 칸 여부(stk)가 함께 기록됨', j[0] && typeof j[0].d.ft0 === 'number' && typeof j[0].d.fb0 === 'number' && 'kbd' in j[0].d && typeof j[0].d.stk === 'boolean', JSON.stringify(j[0] && j[0].d).slice(0, 300));
     const y1 = await page.evaluate(() => Math.round(scrollY));
     ok('1-3 화면 움직임을 막거나 되돌리지 않음(실제로 움직여 있음)', y1 >= 1400, 'y=' + y1);
     // 5) 개인정보: 친 글자가 없음
