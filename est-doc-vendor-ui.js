@@ -741,6 +741,12 @@ function wireVendorFieldEdit(container, groups) {
           dahShowVendorSavedToast('⚠️ 견적서의 원단량이 그 사이 바뀌어서 마수는 원본에 저장하지 않았어요(이 칸 글자만 바뀜).');
           return;
         }
+        // 2026-12-15 N-345(선혜님: "업체+제품명+마수로 적고 닫았다 다시 열면 일부만 남아"): 견적서 원단량이 바뀌면 다시 열 때 이 줄의 '처음 글자'(자동 조립 글자)도 새 마수로 바뀐다.
+        // 저장된 고침은 '처음 글자가 같은 줄'에만 되살리므로, 처음 글자(_pvBase)를 새 마수 기준으로 미리 바꿔 두어야 다시 열 때 적은 글자가 그대로 복원된다.
+        var pBase0 = String(/** @type {any} */ (td)._pvBase == null ? '' : /** @type {any} */ (td)._pvBase);
+        var pOld = String(item.rawYardage == null ? '' : item.rawYardage);
+        var pBase1 = (pOld && pBase0.slice(-pOld.length) === pOld) ? pBase0.slice(0, pBase0.length - pOld.length) + pVal : (pBase0 && pBase0 !== '—' ? pBase0 + ' ' + pVal : pVal);
+        /** @type {any} */ (td)._pvBase = pBase1;
         pInput.value = pVal;
         item.rawYardage = pVal;
         td.setAttribute('data-orig', now);
