@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/est-styles.css?v=d549580557e8">
+<link rel="stylesheet" href="/est-styles.css?v=e69ed40841f4">
 </style>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -49,6 +49,10 @@
     if (k === 'a' || k === 'c') cl.add('diag-nobar');
     if (k === 'b' || k === 'c') cl.add('diag-nosticky');
   } catch (e) {}
+})();
+/* 2026-12-15 N-343(선혜님 아이패드 실기록: 합계 바를 끈 뒤에도 똑같이 761로 튕김): 아이패드에 키보드/트랙패드가 붙어 있거나 '데스크톱 사이트'로 열리면 (hover:none)·(pointer:coarse) 조건이 안 맞아 바가 안 꺼짐 → 화면 조건 대신 '터치 점 수'(maxTouchPoints)로 터치 기기를 알아봐 html에 dah-touch 표시를 붙임. */
+(function () {
+  try { if (((navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window) && /Macintosh|iPad|iPhone|Android/.test(navigator.userAgent || '')) document.documentElement.classList.add('dah-touch'); } catch (e) {} /* Mac 컴퓨터는 터치가 없고, 윈도우 PC는 대상 아님 */
 })();
 </script>
 

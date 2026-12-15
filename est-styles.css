@@ -1841,3 +1841,6 @@ html.diag-nosticky #blind-table td,html.diag-nosticky #blind-table th{position:s
 @media (hover:none) and (pointer:coarse){
 #sticky-total-bar{display:none!important}
 }
+
+/* 2026-12-15 N-343: 위 터치 조건이 안 맞는 아이패드(키보드·트랙패드 연결, 데스크톱 사이트)에서도 합계 바를 끔 — 터치 점이 있는 기기면 html.dah-touch */
+html.dah-touch #sticky-total-bar{display:none!important}
