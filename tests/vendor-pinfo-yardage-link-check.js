@@ -2,12 +2,12 @@
 // (옛 N-328 설명) N-328 안1(2026-12-12, 선혜님 승인): 제작 발주서의 '원단정보' 칸을 고치면 발주 기록(orderSnap.production.lines[].i)에도 고친 글자가 들어가는지 확인(가짜 서버·가짜 고객).
 //  A) 고친 원단정보가 발주완료 때 기록 i에 들어감  B) 안 고치면 i는 원래 값 그대로  C) 줄 수·원래 글자가 안 맞으면 건드리지 않음(단위)  D) '—'로 비우면 i가 빠짐  E) 화면 오류 없음
 const path = require('path');
-const { launchBrowser, startServer, setupValidSession } = require('/home/claude/dah-estimate-/tests/_helpers');
+const { launchBrowser, startServer, setupValidSession } = require('./_helpers');
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 let fail = 0; const ok = (l, c, d) => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — ' + (d || ''))); if (!c) fail++; };
 setTimeout(() => { console.log("timeout"); process.exit(1); }, 150000);
 (async () => {
-  const port = 28761; const server = await startServer('/home/claude/dah-estimate-', port); const browser = await launchBrowser();
+  const port = 28761; const server = await startServer(require('path').join(__dirname, '..'), port); const browser = await launchBrowser();
   const page = await browser.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
   const dialogs = []; let shrinkAnswer = true; page.on('dialog', async d => { dialogs.push(d.message()); try { if (/줄어/.test(d.message()) && !shrinkAnswer) await d.dismiss(); else await d.accept(); } catch (e) {} });
   let db = { order_status: {}, updated_at: 'T0' }; let hang = 0; let failFirst = 0; let emptyRows = 0; let patches = 0; let patchMode = 'ok'; let patchDelay = 0; let getUpdMode = 'ok';
