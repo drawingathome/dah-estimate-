@@ -1844,3 +1844,8 @@ html.diag-nosticky #blind-table td,html.diag-nosticky #blind-table th{position:s
 
 /* 2026-12-15 N-343: 위 터치 조건이 안 맞는 아이패드(키보드·트랙패드 연결, 데스크톱 사이트)에서도 합계 바를 끔 — 터치 점이 있는 기기면 html.dah-touch */
 html.dah-touch #sticky-total-bar{display:none!important}
+
+/* 2026-12-15 N-350(선혜님 승인 '아이패드에서만 16px로 해 보세요'): 입력칸 글자가 16px 미만이면 iOS 사파리가 칸을 누를 때 화면을 확대·이동시키는 경우가 있어, 터치 기기(html.dah-touch)에서만 16px로 올려 시험. 컴퓨터는 15px 그대로. 효과 없으면 되돌림(이 규칙 한 줄 삭제). */
+html.dah-touch input, html.dah-touch select, html.dah-touch textarea { font-size: 16px !important; }
+/* 2026-12-15 N-350: 제품표 안 입력칸(가로·세로·제품명·단가 등)은 id 규칙으로 13px라 위 규칙이 안 닿음 → 같은 시험을 위해 터치 기기에서 16px로(실제로 튕긴다고 하신 칸들). 칸 잘림·줄 높이 변화 없음을 확인(WebKit 아이패드 설정). 효과 없으면 이 두 규칙 삭제. */
+html.dah-touch #curtain-body input, html.dah-touch #blind-body input, html.dah-touch #other-body input { font-size: 16px !important; }
