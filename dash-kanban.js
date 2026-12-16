@@ -207,12 +207,13 @@ var _kanbanDoneShown = KANBAN_DONE_LIMIT;
 // N-354(독립 검수 지적): 방금 시공완료로 옮긴 고객은 updatedAt이 옛 값 그대로라 30장 밖으로 밀려 '사라진 것처럼' 보일 수 있음
 // → 이 화면을 연 동안 시공완료로 옮긴 고객 번호를 기억해 항상 맨 앞에 보이게 함(숨기지 않음).
 var _kanbanPinnedDone = {};
-function kanbanDoneMore() { _kanbanDoneShown += KANBAN_DONE_LIMIT; var kw = document.getElementById('kanban-wrap'); if (kw && window._kanbanLast) renderKanbanCols(window._kanbanLast.customers, kw, window._kanbanLast.opts); }
+var _kanbanLastArgs = null;
+function kanbanDoneMore() { _kanbanDoneShown += KANBAN_DONE_LIMIT; var kw = document.getElementById('kanban-wrap'); if (kw && _kanbanLastArgs) renderKanbanCols(_kanbanLastArgs.customers, kw, _kanbanLastArgs.opts); }
 
 function renderKanbanCols(customers, kanbanWrap, opts) {
   kanbanWrap.innerHTML = '';
   opts = opts || {};
-  window._kanbanLast = { customers: customers, opts: opts };
+  _kanbanLastArgs = { customers: customers, opts: opts };
   // 2026-11-03 N-83: 대기 리드(lead_parked)는 보드에서 숨김 — 홈·고객목록은 이미 숨기는데 보드만 그대로 보여서 "대시보드에 남아 있다"는 문제.
   // 지우는 게 아니라 고객목록 [보관]에서 볼 수 있고, 복귀하면 다시 나타남.
   customers = (customers || []).filter(function(c) { return !c.leadParked; });
