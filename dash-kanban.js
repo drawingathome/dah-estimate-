@@ -359,6 +359,8 @@ function filterPipe(q) {
     // 2026-12-10 N-292: 보관(삭제 처리) 고객은 검색에도 나오지 않게 뺌. loadCustomersAsync는 보관 포함 전체를 주고,
     // 기본 화면(renderPipeKanban)만 걸러서 '김명석' 검색 시 보관된 복사 행(382번)이 카드로 한 장 더 떴음.
     all = (all || []).filter(function(c) { return !isSoftDeleted(c); });
+    // 2026-12-17 N-357: 기본 화면(renderPipe)과 같은 실장 권한 필터 — 검색 경로만 빠져 있었음(마스터는 전체 그대로)
+    all = filterForStaffWithUnassigned(all, currentUser);
     var filtered = q ? all.filter(function(c) { return searchMatch(c, q); }) : all;
     var kw = document.getElementById('kanban-wrap');
     if (kw) renderKanbanCols(filtered, kw, { noLimit: !!q });
