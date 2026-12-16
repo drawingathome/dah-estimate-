@@ -49,7 +49,7 @@
 - **화면 흐름**: 마스터는 비밀번호로, 스태프는 이름 선택 후 비밀번호 1회 입력으로 로그인합니다(둘 다 화면상 UI는 기존 방식 유지).
 - **실제 인증**: 화면 뒤에서는 **Supabase Auth(이메일+비밀번호)**로 진짜 로그인 세션을 발급·검증합니다(`dash-supabase-auth.js`, 대시보드·견적서 앱 공용). 모든 Supabase API 호출의 `Authorization` 헤더는 anon key가 아니라 이 로그인 토큰을 사용합니다. 세션 만료/토큰 갱신도 이 파일에서 처리합니다.
 - **`staff_profiles` 테이블**: `id`(auth.users와 연결), `display_name`, `role`(`master`/`staff`)로 구성. 마스터/스태프 판별과 RLS 정책의 기준이 됩니다.
-- **RLS(행 단위 보안) — 실제 적용됨**: `customers`/`estimates` 테이블의 SELECT/UPDATE는 "로그인한 사람이 마스터이거나, `staff_name` 컬럼 값이 본인의 `staff_profiles.display_name`과 일치할 때만" 허용됩니다. 즉 **스태프는 본인이 담당하는 고객만 조회·수정 가능**하고, 다른 스태프의 고객 정보는 개발자도구로도 접근할 수 없습니다. DELETE는 마스터만 가능합니다.
+- **RLS(행 단위 보안) — 실제 적용됨**: `customers`/`estimates` 테이블의 SELECT/UPDATE는 "로그인한 사람이 마스터이거나, `staff_name` 컬럼 값이 본인의 `staff_profiles.display_name`과 일치할 때만" 허용됩니다. 즉 **스태프는 본인이 담당하는 고객만 조회·수정 가능**하고, 다른 스태프의 고객 정보는 개발자도구로도 접근할 수 없습니다. DELETE도 같은 규칙이라 마스터이거나 본인 담당(`staff_name` 일치)인 고객·견적은 실장도 삭제할 수 있습니다(운영 DB 규칙 직접 확인, 2026-12-17). 단 `customers`의 조회·수정은 담당자가 `미배정`인 고객도 허용하고, `estimates`는 허용하지 않습니다.
 - **⚠️ 남은 주의사항**: 신규 스태프 계정을 만들 때는 (1) Supabase Auth에 이메일+비밀번호 계정 생성, (2) `staff_profiles`에 `display_name`을 등록하는데 이 값이 `customers.staff_name`에 저장된 값과 **정확히 일치**해야 합니다(다르면 본인 고객도 못 봄). (3) 설정탭에서 로그인 이메일을 등록해야 합니다.
 
 ## 4. Supabase 스키마
