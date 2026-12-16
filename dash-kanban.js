@@ -199,13 +199,25 @@ function renderPipeKanban(customers) {
   renderKanbanCols(customers, kanbanWrap);
 }
 
-function renderKanbanCols(customers, kanbanWrap) {
+// 2026-12-16 N-353(선혜님 승인 '최근 30건만 + 더 보기'): 시공완료 칸이 수백 장으로 끝없이 길어져 기본 30장만 그림.
+// 숨기기만 하고 고객 데이터·매출·미수금·검색은 그대로(검색 중에는 전체를 그림). 더 보기를 누르면 30장씩 늘어남.
+var KANBAN_DONE_LIMIT = 30;
+var _kanbanDoneShown = KANBAN_DONE_LIMIT;
+function kanbanDoneMore() { _kanbanDoneShown += KANBAN_DONE_LIMIT; var kw = document.getElementById('kanban-wrap'); if (kw && window._kanbanLast) renderKanbanCols(window._kanbanLast.customers, kw, window._kanbanLast.opts); }
+
+function renderKanbanCols(customers, kanbanWrap, opts) {
   kanbanWrap.innerHTML = '';
+  opts = opts || {};
+  window._kanbanLast = { customers: customers, opts: opts };
   // 2026-11-03 N-83: 대기 리드(lead_parked)는 보드에서 숨김 — 홈·고객목록은 이미 숨기는데 보드만 그대로 보여서 "대시보드에 남아 있다"는 문제.
   // 지우는 게 아니라 고객목록 [보관]에서 볼 수 있고, 복귀하면 다시 나타남.
   customers = (customers || []).filter(function(c) { return !c.leadParked; });
   PIPE_STAGES.forEach(function(stage) {
     var stageCustomers = customers.filter(function(c) { return c.stage === stage.key; });
+    var totalInStage = stageCustomers.length;
+    if (stage.key === '시공완료' && !opts.noLimit && totalInStage > _kanbanDoneShown) {
+      stageCustomers = stageCustomers.slice().sort(function(a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); }).slice(0, _kanbanDoneShown);
+    }
 
     var col = document.createElement('div');
     col.className = 'kanban-col';
@@ -215,7 +227,7 @@ function renderKanbanCols(customers, kanbanWrap) {
     head.className = 'kanban-head';
     head.innerHTML = '<div class="kanban-dot" style="background:' + stage.dot + '"></div>' +
       '<span class="kanban-label">' + stage.key + '</span>' +
-      '<span class="kanban-count">' + stageCustomers.length + '</span>';
+      '<span class="kanban-count">' + (stageCustomers.length < totalInStage ? stageCustomers.length + ' / ' + totalInStage : stageCustomers.length) + '</span>';
     col.appendChild(head);
 
     // 드래그앤드롭 (2026-07-21 신규 — PC 마우스 드래그로 카드를 다른 단계 컬럼에 놓으면
@@ -300,6 +312,15 @@ function renderKanbanCols(customers, kanbanWrap) {
         item.addEventListener('dragend', function() { item.style.opacity = '1'; });
         col.appendChild(item);
       });
+      if (stageCustomers.length < totalInStage) {
+        var more = document.createElement('button');
+        more.className = 'kanban-more';
+        more.type = 'button';
+        more.style.cssText = 'width:100%;padding:10px;margin-top:6px;border:1px solid var(--border,#ddd);border-radius:8px;background:#fff;font-size:13px;cursor:pointer';
+        more.textContent = '나머지 ' + (totalInStage - stageCustomers.length) + '명 더 보기';
+        more.addEventListener('click', kanbanDoneMore);
+        col.appendChild(more);
+      }
     }
     kanbanWrap.appendChild(col);
   });
@@ -312,7 +333,7 @@ function filterPipe(q) {
     all = (all || []).filter(function(c) { return !isSoftDeleted(c); });
     var filtered = q ? all.filter(function(c) { return searchMatch(c, q); }) : all;
     var kw = document.getElementById('kanban-wrap');
-    if (kw) renderKanbanCols(filtered, kw);
+    if (kw) renderKanbanCols(filtered, kw, { noLimit: !!q });
   });
 }
 
