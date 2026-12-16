@@ -23,12 +23,15 @@ function ok(c, m) { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fail++; }
       for (var k = 0; k < 5; k++) list.push({ id: 3000 + k, clientName: '가견' + k, staffName: '마스터', stage: '가견적', price: 1000 });
       var wrap = document.createElement('div'); wrap.id = 'kanban-wrap'; document.body.appendChild(wrap);
       _kanbanShown = {}; _kanbanPinnedDone = {};
+      var logged = []; window.logEvent = function (t, d) { logged.push({ t: t, d: d }); }; _kanbanViewLogAt = 0;
+      renderKanbanCols(list, wrap);
       renderKanbanCols(list, wrap);
       var cols;
       function col(label) { return Array.from(wrap.querySelectorAll('.kanban-col')).filter(function (c) { return c.querySelector('.kanban-label').textContent === label; })[0]; }
       function n(label) { return col(label).querySelectorAll('.kanban-item').length; }
       function nameList(label) { return Array.from(col(label).querySelectorAll('.kanban-item-name')).map(function (x) { return x.textContent; }); }
       var out = {};
+      out.logN = logged.length; out.logShown = logged[0] && logged[0].d.shown['시공완료']; out.logCount = logged[0] && logged[0].d.count['시공완료']; out.logHasName = JSON.stringify(logged).indexOf('완료00') >= 0;
       out.done1 = n('시공완료'); out.talk1 = n('상담'); out.pre = n('가견적');
       out.doneCount = col('시공완료').querySelector('.kanban-count').textContent;
       out.preMore = !!col('가견적').querySelector('.kanban-more');
@@ -61,6 +64,7 @@ function ok(c, m) { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fail++; }
     ok(r.search === 70 && r.searchTalk === 40, '검색(noLimit)에는 전체: ' + r.search + ', ' + r.searchTalk);
     ok(!r.oldShownBefore, '가장 오래 수정된 고객은 처음 10장에 안 보임(정렬 기준 확인): ' + r.oldName);
     ok(r.pinnedFirst && r.stillTen, JSON.stringify([r.pinnedFirst, r.stillTen]) + ' 방금 옮긴 고객은 10장 밖이어도 맨 앞에 고정(N-354), 장수는 10 유지');
+    ok(r.logN === 1 && r.logShown === 10 && r.logCount === '10 / 70' && !r.logHasName, '실제 그려진 장수를 운영 기록(kanban_view)으로 1분에 1번 남김, 고객 이름은 안 담음: ' + r.logN + ',' + r.logShown + ',' + r.logCount);
     ok(errs.length === 0, '자바스크립트 오류 없음' + (errs.length ? ': ' + errs[0] : ''));
   } finally { await browser.close(); server.kill(); }
   process.exit(fail ? 1 : 0);

@@ -208,6 +208,7 @@ var _kanbanShown = {}; // 단계별로 지금 몇 장까지 보이는지
 // → 이 화면을 연 동안 단계를 옮긴 고객 번호를 기억해 그 칸 맨 앞에 보이게 함(숨기지 않음).
 var _kanbanPinnedDone = {};
 var _kanbanLastArgs = null;
+var _kanbanViewLogAt = 0;
 function kanbanStageMore(stageKey) { _kanbanShown[stageKey] = (_kanbanShown[stageKey] || KANBAN_DONE_LIMIT) + KANBAN_DONE_LIMIT; var kw = document.getElementById('kanban-wrap'); if (kw && _kanbanLastArgs) renderKanbanCols(_kanbanLastArgs.customers, kw, _kanbanLastArgs.opts); }
 
 function renderKanbanCols(customers, kanbanWrap, opts) {
@@ -334,6 +335,23 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
     }
     kanbanWrap.appendChild(col);
   });
+  // N-359(선혜님 "흉내 말고 직접 확인해"): 실제 기기에서 진행현황이 몇 장씩 그려졌는지 기록(화면·동작 불변, 고객 이름·금액 없음).
+  // 그래서 선혜님 아이패드/휴대폰이 진행현황을 열면 운영 기록(analytics_events 'kanban_view')으로 실제 그려진 장수를 읽어 확인할 수 있음. 1분에 1번만.
+  try {
+    var _now = Date.now();
+    if (!opts.noLimit && typeof logEvent === 'function' && (!_kanbanViewLogAt || _now - _kanbanViewLogAt > 60000)) {
+      _kanbanViewLogAt = _now;
+      var _shown = {}, _tot = {};
+      kanbanWrap.querySelectorAll('.kanban-col').forEach(function(cEl) {
+        var lb = cEl.querySelector('.kanban-label'), ct = cEl.querySelector('.kanban-count');
+        if (!lb) return;
+        _shown[lb.textContent] = cEl.querySelectorAll('.kanban-item').length;
+        _tot[lb.textContent] = ct ? ct.textContent : '';
+      });
+      var _ua = navigator.userAgent || '';
+      logEvent('kanban_view', { shown: _shown, count: _tot, more: kanbanWrap.querySelectorAll('.kanban-more').length, w: window.innerWidth, touch: navigator.maxTouchPoints || 0, ua: (_ua.match(/iPad|iPhone|Macintosh|Android/) || [''])[0] + ' ' + ((_ua.match(/Version\/[0-9.]+/) || [''])[0]) });
+    }
+  } catch (eLog) { /* 기록 실패가 화면에 영향 주면 안 됨 */ }
 }
 
 function filterPipe(q) {
