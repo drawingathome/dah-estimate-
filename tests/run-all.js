@@ -114,6 +114,7 @@ if (/dah-dashboard/.test(target)) {
   // 잡아냄(tests/typecheck-check.js 상단 설명 참고). target과 무관하게
   // 항상 같은 결과이므로 두 앱 어느 쪽으로 실행해도 동일하게 동작.
   scripts.push(['typecheck-check.js', []]);
+  scripts.push(['no-new-debt-check.js', []]); // 2026-12-16 N-363: 새 전역 속성·최상위 변수·onclick이 늘면 실패(기준선 tests/debt-baseline.json)
   // 2026-09-21(선혜님 - "전문업체라면 어떻게 하겠니? 제대로 좀 해봐"
   // 요청으로 전체 스키마 재점검 중 발견한 심각한 회귀를 계기로 신설):
   // 코드가 estimates/customers에 쓰는 필드명이 실제 DB 컬럼과 일치하는지

@@ -1,0 +1,337 @@
+{
+ "dah-dashboard.html": {
+  "win": 4,
+  "topVar": 0,
+  "onclick": 44
+ },
+ "dah-estimate.html": {
+  "win": 18,
+  "topVar": 0,
+  "onclick": 38
+ },
+ "dash-api-data.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "dash-api-settings.js": {
+  "win": 0,
+  "topVar": 2,
+  "onclick": 0
+ },
+ "dash-api-writes.js": {
+  "win": 10,
+  "topVar": 2,
+  "onclick": 0
+ },
+ "dash-api.js": {
+  "win": 1,
+  "topVar": 7,
+  "onclick": 0
+ },
+ "dash-auth.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 1
+ },
+ "dash-calendar.js": {
+  "win": 0,
+  "topVar": 3,
+  "onclick": 0
+ },
+ "dash-chart.js": {
+  "win": 2,
+  "topVar": 5,
+  "onclick": 1
+ },
+ "dash-core.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "dash-customer-add.js": {
+  "win": 0,
+  "topVar": 1,
+  "onclick": 0
+ },
+ "dash-customer-alim.js": {
+  "win": 0,
+  "topVar": 2,
+  "onclick": 2
+ },
+ "dash-customer-as.js": {
+  "win": 0,
+  "topVar": 2,
+  "onclick": 0
+ },
+ "dash-customer-detail-tabs.js": {
+  "win": 0,
+  "topVar": 2,
+  "onclick": 0
+ },
+ "dash-customer-detail.js": {
+  "win": 0,
+  "topVar": 10,
+  "onclick": 2
+ },
+ "dash-customer-estimates.js": {
+  "win": 1,
+  "topVar": 1,
+  "onclick": 1
+ },
+ "dash-customer-order.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 1
+ },
+ "dash-customer-pay.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 1
+ },
+ "dash-export.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "dash-extra-pay.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 2
+ },
+ "dash-failed-saves.js": {
+  "win": 0,
+  "topVar": 6,
+  "onclick": 8
+ },
+ "dash-integrity-watch.js": {
+  "win": 0,
+  "topVar": 2,
+  "onclick": 3
+ },
+ "dash-kanban.js": {
+  "win": 0,
+  "topVar": 9,
+  "onclick": 1
+ },
+ "dash-memo.js": {
+  "win": 0,
+  "topVar": 1,
+  "onclick": 0
+ },
+ "dash-pay-history.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "dash-realtime.js": {
+  "win": 0,
+  "topVar": 4,
+  "onclick": 0
+ },
+ "dash-reconcile.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "dash-refund.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 3
+ },
+ "dash-render-est.js": {
+  "win": 0,
+  "topVar": 1,
+  "onclick": 0
+ },
+ "dash-render-search.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "dash-render.js": {
+  "win": 5,
+  "topVar": 0,
+  "onclick": 13
+ },
+ "dash-search.js": {
+  "win": 0,
+  "topVar": 2,
+  "onclick": 0
+ },
+ "dash-settings-sections.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "dash-settings.js": {
+  "win": 0,
+  "topVar": 2,
+  "onclick": 0
+ },
+ "dash-stale-code.js": {
+  "win": 0,
+  "topVar": 2,
+  "onclick": 2
+ },
+ "dash-supabase-auth.js": {
+  "win": 0,
+  "topVar": 2,
+  "onclick": 0
+ },
+ "dash-sync-queue.js": {
+  "win": 0,
+  "topVar": 1,
+  "onclick": 1
+ },
+ "dash-tax-export.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "dash-ui-helpers.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 1
+ },
+ "dash-utils.js": {
+  "win": 0,
+  "topVar": 7,
+  "onclick": 0
+ },
+ "dash-whats-new.js": {
+  "win": 0,
+  "topVar": 3,
+  "onclick": 1
+ },
+ "est-calc-blind.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 4
+ },
+ "est-calc-curtain.js": {
+  "win": 1,
+  "topVar": 0,
+  "onclick": 6
+ },
+ "est-calc-rules.js": {
+  "win": 0,
+  "topVar": 6,
+  "onclick": 0
+ },
+ "est-calc-svc.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 5
+ },
+ "est-click-watch.js": {
+  "win": 2,
+  "topVar": 0,
+  "onclick": 1
+ },
+ "est-customer-load.js": {
+  "win": 3,
+  "topVar": 1,
+  "onclick": 1
+ },
+ "est-doc-customer.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 3
+ },
+ "est-doc-request.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 5
+ },
+ "est-doc-vendor-ui.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 11
+ },
+ "est-doc-vendor.js": {
+  "win": 2,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "est-form-controls.js": {
+  "win": 1,
+  "topVar": 4,
+  "onclick": 3
+ },
+ "est-misc.js": {
+  "win": 1,
+  "topVar": 1,
+  "onclick": 0
+ },
+ "est-product-calc.js": {
+  "win": 0,
+  "topVar": 0,
+  "onclick": 0
+ },
+ "est-public-view.js": {
+  "win": 1,
+  "topVar": 0,
+  "onclick": 1
+ },
+ "est-save-diff.js": {
+  "win": 0,
+  "topVar": 1,
+  "onclick": 0
+ },
+ "est-save-stages.js": {
+  "win": 1,
+  "topVar": 0,
+  "onclick": 3
+ },
+ "est-save.js": {
+  "win": 19,
+  "topVar": 3,
+  "onclick": 3
+ },
+ "est-space-order.js": {
+  "win": 0,
+  "topVar": 5,
+  "onclick": 0
+ },
+ "est-stale-watch.js": {
+  "win": 0,
+  "topVar": 5,
+  "onclick": 4
+ },
+ "est-survey.js": {
+  "win": 0,
+  "topVar": 1,
+  "onclick": 0
+ },
+ "est-sync-queue.js": {
+  "win": 8,
+  "topVar": 1,
+  "onclick": 1
+ },
+ "est-utils.js": {
+  "win": 2,
+  "topVar": 7,
+  "onclick": 0
+ },
+ "shared-common-utils.js": {
+  "win": 0,
+  "topVar": 5,
+  "onclick": 1
+ },
+ "shared-optimistic-lock.js": {
+  "win": 0,
+  "topVar": 1,
+  "onclick": 0
+ },
+ "shared-order-defs.js": {
+  "win": 0,
+  "topVar": 1,
+  "onclick": 0
+ },
+ "shared-staging-guard.js": {
+  "win": 1,
+  "topVar": 0,
+  "onclick": 0
+ }
+}

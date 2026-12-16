@@ -14,6 +14,7 @@ run 코드지도 node scripts/gen-code-map.js --check
 run 파일등록 node tests/file-registration-check.js
 run 개념등록 node tests/concept-registry-check.js
 run 타입체크 node tests/typecheck-check.js
+run 새전역온클릭 node tests/no-new-debt-check.js
 run 앱스크립트린트 node tests/apps-script-lint-check.js
 run 앱스크립트실행 node tests/apps-script-run-check.js
 run 설문스크립트 node tests/survey-to-customer-script-check.js

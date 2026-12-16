@@ -25,6 +25,9 @@ jobs:
       - name: 타입체크 (신규 오류 없는지)
         run: node tests/typecheck-check.js
 
+      - name: 새 전역·onclick 늘었는지 (코드 구조 기준선)
+        run: node tests/no-new-debt-check.js
+
       - name: 대시보드 회귀 테스트
         run: |
           mkdir -p ci-logs
