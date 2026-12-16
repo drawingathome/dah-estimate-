@@ -34,6 +34,7 @@ function changeStageByName(customerName, newStage, id) {
 
     var oldStage = customers[idx].stage;
     customers[idx].stage = newStage;
+    if (newStage === '시공완료' && customers[idx].id) _kanbanPinnedDone[String(customers[idx].id)] = true; // N-354
     // 2026-09-06(선혜님 지시 - "비슷한 오루 더 찾아"로 발견, "김 은" 사례와
     // 정확히 같은 근본원인의 쌍둥이): 예전엔 여기서 updatedAt을 현재시각으로
     // 직접 덮어쓴 뒤, saveCustomerToDb()를 거치지 않고 자체 sbXHR('PATCH')를
@@ -203,6 +204,9 @@ function renderPipeKanban(customers) {
 // 숨기기만 하고 고객 데이터·매출·미수금·검색은 그대로(검색 중에는 전체를 그림). 더 보기를 누르면 30장씩 늘어남.
 var KANBAN_DONE_LIMIT = 30;
 var _kanbanDoneShown = KANBAN_DONE_LIMIT;
+// N-354(독립 검수 지적): 방금 시공완료로 옮긴 고객은 updatedAt이 옛 값 그대로라 30장 밖으로 밀려 '사라진 것처럼' 보일 수 있음
+// → 이 화면을 연 동안 시공완료로 옮긴 고객 번호를 기억해 항상 맨 앞에 보이게 함(숨기지 않음).
+var _kanbanPinnedDone = {};
 function kanbanDoneMore() { _kanbanDoneShown += KANBAN_DONE_LIMIT; var kw = document.getElementById('kanban-wrap'); if (kw && window._kanbanLast) renderKanbanCols(window._kanbanLast.customers, kw, window._kanbanLast.opts); }
 
 function renderKanbanCols(customers, kanbanWrap, opts) {
@@ -216,7 +220,11 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
     var stageCustomers = customers.filter(function(c) { return c.stage === stage.key; });
     var totalInStage = stageCustomers.length;
     if (stage.key === '시공완료' && !opts.noLimit && totalInStage > _kanbanDoneShown) {
-      stageCustomers = stageCustomers.slice().sort(function(a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); }).slice(0, _kanbanDoneShown);
+      stageCustomers = stageCustomers.slice().sort(function(a, b) {
+        var pa = _kanbanPinnedDone[String(a.id)] ? 1 : 0, pb = _kanbanPinnedDone[String(b.id)] ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+        return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+      }).slice(0, _kanbanDoneShown);
     }
 
     var col = document.createElement('div');
