@@ -19,55 +19,48 @@ function ok(c, m) { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fail++; }
     const r = await page.evaluate(() => {
       var list = [];
       for (var i = 0; i < 70; i++) list.push({ id: 1000 + i, clientName: '완료' + String(i).padStart(2, '0'), staffName: '마스터', stage: '시공완료', price: 1000, updatedAt: '2026-01-' + String(1 + (i % 28)).padStart(2, '0') + 'T00:00:00Z' });
-      for (var j = 0; j < 40; j++) list.push({ id: 2000 + j, clientName: '상담' + j, staffName: '마스터', stage: '상담', price: 1000 });
+      for (var j = 0; j < 40; j++) list.push({ id: 2000 + j, clientName: '상담' + String(j).padStart(2, '0'), staffName: '마스터', stage: '상담', price: 1000, updatedAt: '2026-02-01T00:00:00Z' });
+      for (var k = 0; k < 5; k++) list.push({ id: 3000 + k, clientName: '가견' + k, staffName: '마스터', stage: '가견적', price: 1000 });
       var wrap = document.createElement('div'); wrap.id = 'kanban-wrap'; document.body.appendChild(wrap);
+      _kanbanShown = {}; _kanbanPinnedDone = {};
       renderKanbanCols(list, wrap);
-      var cols = Array.from(wrap.querySelectorAll('.kanban-col'));
-      function col(label) { return cols.filter(function (c) { return c.querySelector('.kanban-label').textContent === label; })[0]; }
+      var cols;
+      function col(label) { return Array.from(wrap.querySelectorAll('.kanban-col')).filter(function (c) { return c.querySelector('.kanban-label').textContent === label; })[0]; }
+      function n(label) { return col(label).querySelectorAll('.kanban-item').length; }
+      function nameList(label) { return Array.from(col(label).querySelectorAll('.kanban-item-name')).map(function (x) { return x.textContent; }); }
       var out = {};
-      out.done1 = col('시공완료').querySelectorAll('.kanban-item').length;
+      out.done1 = n('시공완료'); out.talk1 = n('상담'); out.pre = n('가견적');
       out.doneCount = col('시공완료').querySelector('.kanban-count').textContent;
-      out.talk = col('상담').querySelectorAll('.kanban-item').length;
-      out.talkMore = !!col('상담').querySelector('.kanban-more');
-      var btn = col('시공완료').querySelector('.kanban-more');
-      out.btnText = btn ? btn.textContent : '';
-      btn.click();
-      out.done2 = wrap.querySelectorAll('.kanban-col')[8] ? 0 : 0;
-      cols = Array.from(wrap.querySelectorAll('.kanban-col'));
-      out.done2 = col('시공완료').querySelectorAll('.kanban-item').length;
+      out.preMore = !!col('가견적').querySelector('.kanban-more');
+      out.btnText = col('시공완료').querySelector('.kanban-more').textContent;
       col('시공완료').querySelector('.kanban-more').click();
-      cols = Array.from(wrap.querySelectorAll('.kanban-col'));
-      out.done3 = col('시공완료').querySelectorAll('.kanban-item').length;
-      out.moreGone = !col('시공완료').querySelector('.kanban-more');
-      // N-354: 정렬(최근 수정 먼저)·방금 옮긴 고객 고정
-      _kanbanDoneShown = 30;
+      out.done2 = n('시공완료'); out.talk2 = n('상담');
+      for (var c = 0; c < 5; c++) { var b = col('시공완료').querySelector('.kanban-more'); if (b) b.click(); }
+      out.done3 = n('시공완료'); out.moreGone = !col('시공완료').querySelector('.kanban-more');
+      _kanbanShown = {};
       renderKanbanCols(list, wrap);
-      cols = Array.from(wrap.querySelectorAll('.kanban-col'));
-      var names = Array.from(col('시공완료').querySelectorAll('.kanban-item-name')).map(function (n) { return n.textContent; });
-      out.firstUpd = names[0];
+      var names = nameList('시공완료');
       var oldOne = list.filter(function (c) { return c.stage === '시공완료'; }).sort(function (a, b) { return a.updatedAt.localeCompare(b.updatedAt); })[0];
       out.oldName = oldOne.clientName;
-      out.oldShownBefore = names.some(function (n) { return n.endsWith(oldOne.clientName); });
+      out.oldShownBefore = names.some(function (x) { return x.endsWith(oldOne.clientName); });
       _kanbanPinnedDone[String(oldOne.id)] = true;
       renderKanbanCols(list, wrap);
-      cols = Array.from(wrap.querySelectorAll('.kanban-col'));
-      var names2 = Array.from(col('시공완료').querySelectorAll('.kanban-item-name')).map(function (n) { return n.textContent; });
+      var names2 = nameList('시공완료');
       out.pinnedFirst = names2[0].endsWith(oldOne.clientName);
-      out.stillThirty = names2.length === 30;
+      out.stillTen = names2.length === 10;
       renderKanbanCols(list, wrap, { noLimit: true });
-      cols = Array.from(wrap.querySelectorAll('.kanban-col'));
-      out.search = col('시공완료').querySelectorAll('.kanban-item').length;
+      out.search = n('시공완료'); out.searchTalk = n('상담');
       return out;
     });
-    ok(r.done1 === 30, '시공완료 칸은 처음에 30장만: ' + r.done1);
-    ok(r.doneCount === '30 / 70', '칸 숫자는 표시/전체로 보임: ' + r.doneCount);
-    ok(r.talk === 40 && !r.talkMore, '다른 칸(상담 40명)은 제한 없음: ' + r.talk);
-    ok(/나머지 40명/.test(r.btnText), '더 보기 버튼에 남은 인원: ' + r.btnText);
-    ok(r.done2 === 60, '더 보기 1번 → 60장: ' + r.done2);
-    ok(r.done3 === 70 && r.moreGone, '더 보기 2번 → 70장 전부, 버튼 사라짐: ' + r.done3);
-    ok(r.search === 70, '검색(noLimit)에는 전체 70장: ' + r.search);
-    ok(!r.oldShownBefore, '가장 오래 수정된 고객은 처음 30장에 안 보임(정렬 기준 확인): ' + r.oldName);
-    ok(r.pinnedFirst && r.stillThirty, JSON.stringify([r.pinnedFirst,r.stillThirty]) + ' '+ '방금 시공완료로 옮긴 고객은 30장 밖이어도 맨 앞에 고정(N-354), 장수는 30 유지');
+    ok(r.done1 === 10 && r.talk1 === 10, '시공완료·상담 칸은 처음에 10장만: ' + r.done1 + ', ' + r.talk1);
+    ok(r.doneCount === '10 / 70', '칸 숫자는 표시/전체로 보임: ' + r.doneCount);
+    ok(r.pre === 5 && !r.preMore, '10명 이하인 칸(가견적 5명)은 전부 보이고 더 보기 없음: ' + r.pre);
+    ok(/나머지 60명/.test(r.btnText), '더 보기 버튼에 남은 인원: ' + r.btnText);
+    ok(r.done2 === 20 && r.talk2 === 10, '시공완료 더 보기 1번 → 20장, 다른 칸(상담)은 그대로 10장: ' + r.done2 + ', ' + r.talk2);
+    ok(r.done3 === 70 && r.moreGone, '더 보기를 끝까지 누르면 70장 전부, 버튼 사라짐: ' + r.done3);
+    ok(r.search === 70 && r.searchTalk === 40, '검색(noLimit)에는 전체: ' + r.search + ', ' + r.searchTalk);
+    ok(!r.oldShownBefore, '가장 오래 수정된 고객은 처음 10장에 안 보임(정렬 기준 확인): ' + r.oldName);
+    ok(r.pinnedFirst && r.stillTen, JSON.stringify([r.pinnedFirst, r.stillTen]) + ' 방금 옮긴 고객은 10장 밖이어도 맨 앞에 고정(N-354), 장수는 10 유지');
     ok(errs.length === 0, '자바스크립트 오류 없음' + (errs.length ? ': ' + errs[0] : ''));
   } finally { await browser.close(); server.kill(); }
   process.exit(fail ? 1 : 0);

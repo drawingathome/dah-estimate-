@@ -34,7 +34,7 @@ function changeStageByName(customerName, newStage, id) {
 
     var oldStage = customers[idx].stage;
     customers[idx].stage = newStage;
-    if (newStage === '시공완료' && customers[idx].id) _kanbanPinnedDone[String(customers[idx].id)] = true; // N-354
+    if (customers[idx].id) _kanbanPinnedDone[String(customers[idx].id)] = true; // N-354
     // 2026-09-06(선혜님 지시 - "비슷한 오루 더 찾아"로 발견, "김 은" 사례와
     // 정확히 같은 근본원인의 쌍둥이): 예전엔 여기서 updatedAt을 현재시각으로
     // 직접 덮어쓴 뒤, saveCustomerToDb()를 거치지 않고 자체 sbXHR('PATCH')를
@@ -200,15 +200,15 @@ function renderPipeKanban(customers) {
   renderKanbanCols(customers, kanbanWrap);
 }
 
-// 2026-12-16 N-353(선혜님 승인 '최근 30건만 + 더 보기'): 시공완료 칸이 수백 장으로 끝없이 길어져 기본 30장만 그림.
-// 숨기기만 하고 고객 데이터·매출·미수금·검색은 그대로(검색 중에는 전체를 그림). 더 보기를 누르면 30장씩 늘어남.
-var KANBAN_DONE_LIMIT = 30;
-var _kanbanDoneShown = KANBAN_DONE_LIMIT;
-// N-354(독립 검수 지적): 방금 시공완료로 옮긴 고객은 updatedAt이 옛 값 그대로라 30장 밖으로 밀려 '사라진 것처럼' 보일 수 있음
-// → 이 화면을 연 동안 시공완료로 옮긴 고객 번호를 기억해 항상 맨 앞에 보이게 함(숨기지 않음).
+// 2026-12-16 N-353(선혜님 승인 '최근 30건만 + 더 보기') → N-358(선혜님 '모든 칸 10장 + 더 보기', 한눈에 보이게):
+// 칸마다 처음에 10장만 그리고 '나머지 N명 더 보기'로 10장씩 늘림. 숨기기만 하고 고객 데이터·매출·미수금·검색은 그대로(검색 중에는 전체를 그림).
+var KANBAN_DONE_LIMIT = 10;
+var _kanbanShown = {}; // 단계별로 지금 몇 장까지 보이는지
+// N-354(독립 검수 지적): 방금 다른 단계로 옮긴 고객은 updatedAt이 옛 값 그대로라 밖으로 밀려 '사라진 것처럼' 보일 수 있음
+// → 이 화면을 연 동안 단계를 옮긴 고객 번호를 기억해 그 칸 맨 앞에 보이게 함(숨기지 않음).
 var _kanbanPinnedDone = {};
 var _kanbanLastArgs = null;
-function kanbanDoneMore() { _kanbanDoneShown += KANBAN_DONE_LIMIT; var kw = document.getElementById('kanban-wrap'); if (kw && _kanbanLastArgs) renderKanbanCols(_kanbanLastArgs.customers, kw, _kanbanLastArgs.opts); }
+function kanbanStageMore(stageKey) { _kanbanShown[stageKey] = (_kanbanShown[stageKey] || KANBAN_DONE_LIMIT) + KANBAN_DONE_LIMIT; var kw = document.getElementById('kanban-wrap'); if (kw && _kanbanLastArgs) renderKanbanCols(_kanbanLastArgs.customers, kw, _kanbanLastArgs.opts); }
 
 function renderKanbanCols(customers, kanbanWrap, opts) {
   kanbanWrap.innerHTML = '';
@@ -220,12 +220,13 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
   PIPE_STAGES.forEach(function(stage) {
     var stageCustomers = customers.filter(function(c) { return c.stage === stage.key; });
     var totalInStage = stageCustomers.length;
-    if (stage.key === '시공완료' && !opts.noLimit && totalInStage > _kanbanDoneShown) {
+    var shownLimit = _kanbanShown[stage.key] || KANBAN_DONE_LIMIT;
+    if (!opts.noLimit && totalInStage > shownLimit) {
       stageCustomers = stageCustomers.slice().sort(function(a, b) {
         var pa = _kanbanPinnedDone[String(a.id)] ? 1 : 0, pb = _kanbanPinnedDone[String(b.id)] ? 1 : 0;
         if (pa !== pb) return pb - pa;
         return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
-      }).slice(0, _kanbanDoneShown);
+      }).slice(0, shownLimit);
     }
 
     var col = document.createElement('div');
@@ -327,7 +328,7 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
         more.type = 'button';
         more.style.cssText = 'width:100%;padding:10px;margin-top:6px;border:1px solid var(--border,#ddd);border-radius:8px;background:#fff;font-size:13px;cursor:pointer';
         more.textContent = '나머지 ' + (totalInStage - stageCustomers.length) + '명 더 보기';
-        more.addEventListener('click', kanbanDoneMore);
+        more.addEventListener('click', function() { kanbanStageMore(stage.key); });
         col.appendChild(more);
       }
     }

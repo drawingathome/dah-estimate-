@@ -479,7 +479,7 @@
 | `isSoftDeleted` | `dash-utils.js` |
 | `joinCustomerPresence` | `dash-realtime.js` |
 | `judgeFailedSaveEntry` | `dash-failed-saves.js` |
-| `kanbanDoneMore` | `dash-kanban.js` |
+| `kanbanStageMore` | `dash-kanban.js` |
 | `labelDiv` | `dash-settings.js` |
 | `leaveCustomerPresence` | `dash-realtime.js` |
 | `loadAppSettingsAsync` | `dash-api.js` |
