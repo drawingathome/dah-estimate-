@@ -7,7 +7,10 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  # 2026-12-17 N-373(코드 구조 5단계): 예전엔 한 줄로 약 45분(대시보드 시험 26분 + 견적서 시험 19분 + 앞 검사).
+  # 지금은 세 묶음이 동시에 돌아 가장 긴 것(대시보드)만 기다린다. 워크플로 이름('Run Tests')은 그대로라
+  # Deploy(workflow_run)와 scripts/wait-ci.sh는 바뀌지 않고, 세 묶음이 모두 초록일 때만 'Run Tests'가 초록이다.
+  static:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,11 +31,45 @@ jobs:
       - name: 새 전역·onclick 늘었는지 (코드 구조 기준선)
         run: node tests/no-new-debt-check.js
 
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 의존성 설치 (Puppeteer + TypeScript)
+        run: npm install
+
       - name: 대시보드 회귀 테스트
         run: |
           mkdir -p ci-logs
           set -o pipefail
           node tests/run-all.js dah-dashboard.html 2>&1 | tee ci-logs/dashboard.log
+      - name: 실패 시 원인 줄을 주석으로 남김 (H-32, 로그 파일을 못 내려받아도 API로 읽기)
+        if: failure()
+        run: bash scripts/ci-failure-annotate.sh ci-logs
+      - name: 실패 시 시험 출력 저장 (원인 확인용, H-25)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-logs-dashboard
+          path: ci-logs/
+          retention-days: 14
+
+  estimate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 의존성 설치 (Puppeteer + TypeScript)
+        run: npm install
 
       - name: 견적서 앱 회귀 테스트
         run: |
@@ -46,6 +83,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-logs
+          name: ci-logs-estimate
           path: ci-logs/
           retention-days: 14
