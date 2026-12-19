@@ -646,6 +646,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['master-vs-staff-feature-check.js', []]);
   scripts.push(['est-editing-state-reset-check.js', [target]]);
   scripts.push(['est-final-tab-unconfirmed-check.js', [target]]);
+  scripts.push(['est-top-buttons-listener-check.js', []]); // 2026-12-19 N-375: 상단 5개 버튼 인라인 onclick 없이 클릭 동작(코드 구조 2단계 첫 시험)
   scripts.push(['customer-doc-svc-lines-sum-check.js', [target]]);
   scripts.push(['customer-doc-discount-detail-check.js', []]); // 2026-11-28 N-225: 고객용 견적서 할인 항목별 표시
   scripts.push(['rebuy-cache-match-check.js', []]); // 2026-11-28 N-226: 재구매가 옛 시공완료 고객에 붙지 않게

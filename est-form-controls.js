@@ -475,3 +475,11 @@ function renderConfirmBadge() {
 // 2026-08-19(선혜님 확인): 견적 내용을 수정해도 "확정" 표시가 자동으로 취소되지
 // 않도록 함 — 예전엔 사이즈/금액 입력이 바뀌면 확정이 조용히 풀렸는데, 선혜님이
 // "수정해도 확정 표시 그대로 유지"로 확정하셔서 이 감시 로직 자체를 제거함.
+
+// 2026-12-19 N-375 (코드 구조 2단계 첫 시험 대상): 견적서 상단 가견적/최종·고객유형 5개 버튼의 인라인 onclick을 없애고 여기서 한 번에 연결.
+// 버튼은 html에 이미 있고(이 파일은 body 아래쪽에서 로드됨) 동작은 예전과 같다(setStatus/setCustType 호출).
+(function () {
+  [['status-ga', function () { setStatus('ga'); }], ['status-final', function () { setStatus('final'); }],
+   ['type-new', function () { setCustType('new'); }], ['type-rebuy', function () { setCustType('rebuy'); }], ['type-as', function () { setCustType('as'); }]
+  ].forEach(function (p) { var el = document.getElementById(p[0]); if (el) el.addEventListener('click', p[1]); });
+})();
