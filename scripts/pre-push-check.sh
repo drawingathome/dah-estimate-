@@ -3,9 +3,13 @@
 # 사용: bash scripts/pre-push-check.sh   (실패하면 0이 아닌 값으로 끝나 푸시를 막는다)
 set -e
 cd "$(dirname "$0")/.."
-echo "1/3 캐시버전 정합성";  node scripts/bump-cache-versions.js --check
-echo "2/3 시험 등록 확인";   node tests/registration-check.js
-echo "3/3 코드 지도 최신 여부"; node scripts/gen-code-map.js >/dev/null && git diff --quiet CODE_MAP.md || { echo "❌ CODE_MAP.md가 최신이 아니에요 — 커밋에 포함하세요"; exit 1; }
+echo "1/4 캐시버전 정합성";  node scripts/bump-cache-versions.js --check
+echo "2/4 시험 등록 확인";   node tests/registration-check.js
+echo "3/4 코드 지도 최신 여부"; node scripts/gen-code-map.js >/dev/null && git diff --quiet CODE_MAP.md || { echo "❌ CODE_MAP.md가 최신이 아니에요 — 커밋에 포함하세요"; exit 1; }
 # F-54(2026-12-15): 새 시험 파일에 내 작업 폴더 절대경로(/home/claude/dah-estimate-)가 박혀 CI에서 "Cannot find module"로 실패한 사고 재발 방지
 if git ls-files tests | grep -v "^tests/run-all.js$" | xargs grep -ln "/home/claude/dah-estimate-" 2>/dev/null | grep . ; then echo "❌ 위 시험 파일에 작업 폴더 절대경로가 있어요 — require('./_helpers') / path.join(__dirname,'..') 같은 상대경로로 바꾸세요"; exit 1; fi
-echo "✅ 푸시 전 점검 통과 (타입검사·전체 시험은 CI에서)"
+# F-57·F-62(2026-12-19): 타입 오류로 CI 첫 단계가 두 번 실패(window._kanbanLast, est-form-controls 배열 묶기) — 푸시 전에 같은 검사를 돌린다.
+# CI와 같은 타입스크립트(package-lock 5.9.3)가 필요해서 node_modules가 없으면 먼저 설치한다(크롬 내려받기는 건너뜀, 약 1분).
+[ -x node_modules/.bin/tsc ] || PUPPETEER_SKIP_DOWNLOAD=1 PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=1 npm ci --silent
+echo "4/4 타입 검사(CI와 같은 방식)"; node tests/typecheck-check.js >/tmp/typecheck-prepush.log 2>&1 || { grep -E "예시|새로 생긴" /tmp/typecheck-prepush.log | head -12; echo "❌ 새 타입 오류 — CI 첫 단계에서 실패합니다. 위 줄을 고치세요"; exit 1; }
+echo "✅ 푸시 전 점검 통과 (전체 시험은 CI에서)"

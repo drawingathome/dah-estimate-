@@ -479,7 +479,10 @@ function renderConfirmBadge() {
 // 2026-12-19 N-375 (코드 구조 2단계 첫 시험 대상): 견적서 상단 가견적/최종·고객유형 5개 버튼의 인라인 onclick을 없애고 여기서 한 번에 연결.
 // 버튼은 html에 이미 있고(이 파일은 body 아래쪽에서 로드됨) 동작은 예전과 같다(setStatus/setCustType 호출).
 (function () {
-  [['status-ga', function () { setStatus('ga'); }], ['status-final', function () { setStatus('final'); }],
-   ['type-new', function () { setCustType('new'); }], ['type-rebuy', function () { setCustType('rebuy'); }], ['type-as', function () { setCustType('as'); }]
-  ].forEach(function (p) { var el = document.getElementById(p[0]); if (el) el.addEventListener('click', p[1]); });
+  function bindTop(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
+  bindTop('status-ga', function () { setStatus('ga'); });
+  bindTop('status-final', function () { setStatus('final'); });
+  bindTop('type-new', function () { setCustType('new'); });
+  bindTop('type-rebuy', function () { setCustType('rebuy'); });
+  bindTop('type-as', function () { setCustType('as'); });
 })();
