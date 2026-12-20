@@ -165,7 +165,8 @@ function AddCustomerModal({ editName, registerApi }) {
     if (nameResult.ok && phoneResult.ok) {
       var dupCheck = checkDuplicate(name, finalPhone);
       var isEditingSelf = editingCustomerName && dupCheck.customer && dupCheck.customer.clientName === editingCustomerName;
-      if (dupCheck.isDup && !isEditingSelf) {
+      // 2026-12-20(N-384 선혜님 '예'): 같은 이름·다른 연락처(type 'name')는 아래(서버 확인 뒤)에서 '연락처가 보이는' 확인창을 한 번 더 띄우므로 여기서는 묻지 않음(같은 질문이 연달아 2번 뜨던 것 정리). 같은 연락처(type 'phone')와 '고객 정보 수정(이름을 다른 고객과 같게 바꿈)'은 예전대로 여기서 확인(수정 경로에는 아래 확인창이 없음).
+      if (dupCheck.isDup && !isEditingSelf && !(dupCheck.type === 'name' && !editingCustomerName)) {
         if (!confirm(dupCheck.msg)) return;
       }
     }
