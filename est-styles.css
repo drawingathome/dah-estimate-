@@ -805,11 +805,18 @@ td.amt{
   border:1px solid #EEE6DC
 }
 .pv-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* N-385: 침구(기타) 수량 '폰 전용 한 줄'은 기본 숨김. 폰 화면(아래 max-width:600px 블록)에서만 켜고, 카톡공유 PDF·인쇄는 폭 칸에 '수량 N'이 나오므로 항상 숨김.
+   주의: 아래 폰 블록 안에 pdf-capture·print 규칙이 중첩돼 있어서(기존 구조) 이 규칙들은 블록 밖(여기)에 둬야 PC에서도 적용됨 */
+.pv-prod-table .pv-qty-m{display:none}
+.pv-pdf-capture .pv-prod-table .pv-qty-m,.pv-pdf-capture .pv-qty-m{display:none!important}
+@media print{ .pv-prod-table .pv-qty-m,.pv-qty-m{display:none!important} }
 @media (max-width:600px){
   .pv-table-scroll{width:100%}
   .pv-table-scroll .pv-prod-table{width:100%!important}
   /* 2026-10-29(N-49): 폰에서는 폭·단가 칸을 숨겨 공간·사이즈·제품명·금액이 한 화면에 다 보이게 함(금액이 옆으로 잘리던 문제) */
   .pv-prod-table .pv-hide-m{display:none}
+  /* N-385: 폰에서는 폭 칸이 숨겨지므로 침구(기타) 수량을 제품명 아래 한 줄로 */
+  .pv-table-scroll .pv-prod-table .pv-qty-m{display:block}
   .pv-prod6 col:nth-child(1){width:13%!important}.pv-prod6 col:nth-child(2){width:23%!important}.pv-prod6 col:nth-child(3){width:42%!important}.pv-prod6 col:nth-child(6){width:22%!important}
   .pv-header{flex-direction:column;align-items:flex-start;gap:10px;padding:18px 20px 14px}
   .pv-header-right{align-items:flex-start}

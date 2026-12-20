@@ -42,8 +42,6 @@ function buildCustomerHTML() {
   // 견적서도 상세주소를 안 보여주고 있었음 - 완전성을 위해 동일하게 합침.
   var cAddrDetailForCust = (document.getElementById('c-addr2')?.value||'').trim();
   if (cAddrDetailForCust) cAddr = (cAddr ? cAddr+' ' : '') + escHtml(cAddrDetailForCust);
-  var measureDate = document.getElementById('c-measure')?.value||'';
-  var installDate = document.getElementById('c-install')?.value||'';
   var cNo         = document.getElementById('c-no')?.value||'';
   var cStaff      = escHtml(document.getElementById('c-staff')?.value||'장선혜');
   var sumCurtain  = document.getElementById('sum-curtain')?.textContent||'0원';
@@ -203,8 +201,10 @@ function buildCustomerHTML() {
       var html = '<tr'+(isFirst?' class="pv-group-first"':'')+'>'
         +spaceCell
         +'<td class="sz">'+(r.mw?r.mw+'×'+r.mh:(r.sizeText||'—'))+'</td>'
-        +'<td class="name">'+title+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')+'</td>'
-        +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.pnum?r.pnum:'—')+'</td>'
+        +'<td class="name">'+title+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')
+        // 2026-12-20(N-385 선혜님 '수량이 없는 견적서는 누락'): 침구 등 기타 품목은 폰에서 숨겨지는 '폭' 칸에 수량이 들어 있어 폰에는 수량이 안 보였음 → 폰 전용 한 줄로 수량 표시(PC·인쇄·PDF는 폭 칸에 '수량 N')
+        +(r.type==='other'?'<div class="pv-cell-sub pv-qty-m">수량 '+escHtml(String(r.pnum||'1'))+'개</div>':'')+'</td>'
+        +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.pnum?(r.type==='other'?'수량 '+escHtml(String(r.pnum)):r.pnum):'—')+'</td>'
         +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.price?r.price.toLocaleString():'—')+'</td>'
         +'<td class="amt">'+r.amt+'</td>'
         +'</tr>';
@@ -307,7 +307,6 @@ function buildCustomerHTML() {
   }
 
   
-  var hasSchedule = measureDate || installDate;
 
   
   var processHTML = '';
@@ -395,14 +394,8 @@ function buildCustomerHTML() {
       +'</div>';
 
   
-  if(hasSchedule){
-    out += '<div class="pv-schedule-bar">';
-    if(measureDate) out += '<div class="pv-sch-item"><div class="pv-sch-label">실측 예정</div><div class="pv-sch-val">'+fmtDate2(measureDate)+'</div></div>';
-    if(installDate) out += '<div class="pv-sch-item"><div class="pv-sch-label">시공 예정</div><div class="pv-sch-val">'+fmtDate2(installDate)+'</div></div>';
-    out += '</div>';
-  }
+  // 2026-12-20(선혜님 '상단에 실측 시공일은 없어도 되잖아'): 고객용 견적서 상단의 '실측 예정/시공 예정' 줄은 표시하지 않음(일정은 실측·시공요청서·대시보드에 있음)
 
-  
   if(prodHTML){
     // 2026-09-15(기타 품목 신설): 침구/러그만 있는 견적인데 헤더가 "커튼 ·
     // 블라인드"라고 고정돼 있으면 어색함 - 실제 들어있는 종류에 맞게 문구 조정.

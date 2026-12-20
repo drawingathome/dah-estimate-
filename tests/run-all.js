@@ -741,6 +741,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['save-roundtrip-real-flow-check.js', []]);
   scripts.push(['doc-space-order-check.js', []]);
   scripts.push(['customer-doc-mobile-layout-check.js', []]);
+  scripts.push(['customer-doc-qty-schedule-check.js', []]);
   scripts.push(['doc-nav-title-check.js', []]);
   scripts.push(['public-view-mobile-check.js', []]);
   scripts.push(['public-view-slow-network-check.js', []]);
