@@ -80,9 +80,10 @@ function _handleRealtimeCustomerChange(payload) {
       var _arr0 = (typeof loadCustomers === 'function') ? loadCustomers() : [];
       var _i0 = _arr0.findIndex(function(c) { return c.id === changedCustomer.id; });
       if (_i0 >= 0) { _arr0.splice(_i0, 1); if (typeof saveCustomers === 'function') saveCustomers(_arr0); }
-      if (typeof _otherStaffCustomers !== 'undefined') {
-        _otherStaffCustomers = _otherStaffCustomers.filter(function(c) { return c.id !== changedCustomer.id; });
-        if (payload.eventType !== 'DELETE') _otherStaffCustomers.push(changedCustomer);
+      if (typeof getOtherStaffCustomers === 'function') {
+        var _oth = getOtherStaffCustomers().filter(function(c) { return c.id !== changedCustomer.id; });
+        if (payload.eventType !== 'DELETE') _oth.push(changedCustomer);
+        setOtherStaffCustomers(_oth);
       }
       _reRenderVisibleListScreen();
       return;

@@ -71,18 +71,28 @@ function _estAskPhoneDuplicate(name, phone, cb) {
   ask(true);
 }
 
+// 2026-12-20(N-404, 선혜님 'B-전체' 결정으로 실장이 다른 담당자 고객을 DB에서 '읽을' 수 있게 됨): 이 조회들은 예전엔 DB 조회 규칙이 남의 고객을 걸러 줬다는 전제였다.
+// 이제는 실장 계정이면 '내 담당 또는 미배정' 행만 '내가 이어 저장할 수 있는 고객'으로 인정한다(남의 고객이면 '이미 있어요' 안내 쪽으로 간다). 마스터·로그인 정보 없음은 예전 그대로.
+function _estRowIsMine(r) {
+  try {
+    var u = window._estCurrentUser;
+    if (!u || u.role !== 'staff') return true;
+    var s = (r && r.staff_name) || '마스터';
+    return s === u.name || s === '미배정';
+  } catch (e) { return true; }
+}
 // 내 화면(조회 규칙)에서 보이는, 같은 이름·같은 연락처의 보관 안 된 '시공완료가 아닌' 고객 1명을 찾음. 없거나 조회 실패면 null.
 function _estFindVisibleActiveCustomer(name, digits, cb) {
   try {
     var gx = new XMLHttpRequest();
-    gx.open('GET', SUPABASE_URL + '/rest/v1/customers?select=id,client_name,phone,stage&is_archived=eq.false&client_name=eq.' + encodeURIComponent(name), true);
+    gx.open('GET', SUPABASE_URL + '/rest/v1/customers?select=id,client_name,phone,stage,staff_name&is_archived=eq.false&client_name=eq.' + encodeURIComponent(name), true);
     gx.timeout = 10000;
     gx.setRequestHeader('apikey', SUPABASE_KEY);
     gx.setRequestHeader('Authorization', 'Bearer ' + (typeof getAuthToken === 'function' ? getAuthToken() : SUPABASE_KEY));
     var once = false; function fin(h) { if (once) return; once = true; cb(h); }
     gx.onload = function () {
       var rows = []; try { rows = JSON.parse(gx.responseText || '[]'); } catch (eG) {}
-      var hit = (gx.status >= 200 && gx.status < 300 && Array.isArray(rows) ? rows : []).filter(function (r) { return String(r.phone || '').replace(/\D/g, '') === digits && r.stage !== '시공완료'; })[0];
+      var hit = (gx.status >= 200 && gx.status < 300 && Array.isArray(rows) ? rows : []).filter(function (r) { return String(r.phone || '').replace(/\D/g, '') === digits && r.stage !== '시공완료' && _estRowIsMine(r); })[0];
       fin(hit && hit.id ? hit : null);
     };
     gx.onerror = function () { fin(null); }; gx.ontimeout = function () { fin(null); };
@@ -226,7 +236,7 @@ function proceed(otherEstGrand, otherEstPerf, sumFailed, thisEstPaid, otherPaidC
         logSaveStage('고객저장-중복거절409', { status: 409 });
         try {
           var gx = new XMLHttpRequest();
-          gx.open('GET', SUPABASE_URL+'/rest/v1/customers?select=id,client_name,phone,stage&is_archived=eq.false&client_name=eq.'+encodeURIComponent(name), true);
+          gx.open('GET', SUPABASE_URL+'/rest/v1/customers?select=id,client_name,phone,stage,staff_name&is_archived=eq.false&client_name=eq.'+encodeURIComponent(name), true);
           gx.timeout = 10000;
           gx.setRequestHeader('apikey', SUPABASE_KEY);
           gx.setRequestHeader('Authorization', 'Bearer '+(typeof getAuthToken === 'function' ? getAuthToken() : SUPABASE_KEY));
@@ -234,7 +244,7 @@ function proceed(otherEstGrand, otherEstPerf, sumFailed, thisEstPaid, otherPaidC
           gx.onload = function(){
             var rows = []; try { rows = JSON.parse(gx.responseText || '[]'); } catch (eG) {}
             var d = String(phone || '').replace(/\D/g, '');
-            var hit = (Array.isArray(rows) ? rows : []).filter(function(r){ return String(r.phone || '').replace(/\D/g, '') === d && r.stage !== '시공완료'; })[0];
+            var hit = (Array.isArray(rows) ? rows : []).filter(function(r){ return String(r.phone || '').replace(/\D/g, '') === d && r.stage !== '시공완료' && _estRowIsMine(r); })[0];
             if (gx.status >= 200 && gx.status < 300 && hit && hit.id) {
               window._estEditState.estSaveCustomerId = hit.id;
               // 이 기기의 고객 목록(dah_customers)에도 그 고객을 넣어줘야 함 — 안 그러면 localStorage 저장 단계가 id를 비워서 다시 '새 고객'으로 만들려 함.

@@ -753,6 +753,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['customer-family-phone-check.js', []]);
   scripts.push(['zero-price-save-check.js', []]);
   scripts.push(['est-dup-409-check.js', []]);
+  scripts.push(['est-save-other-staff-customer-check.js', []]); // 2026-12-20 N-404: 실장이 다른 담당자 고객을 DB에서 읽게 돼도 견적서 앱이 남의 고객에 이어 저장하지 않음
   scripts.push(['dash-dup-409-check.js', []]);
   scripts.push(['dash-save-stage-patch-check.js', []]); // 2026-11-07 N-142 ②⑤ 저장 후 서버가 옮긴 단계 반영 + 수정 409 처리
   scripts.push(['estimate-delete-rejected-keeps-local-check.js', []]); // 2026-11-07 N-144 ⓐ 서버가 삭제를 거절하면 로컬 목록 유지

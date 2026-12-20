@@ -11,7 +11,8 @@ if git ls-files tests | grep -v "^tests/run-all.js$" | xargs grep -ln "/home/cla
 # F-57·F-62(2026-12-19): 타입 오류로 CI 첫 단계가 두 번 실패(window._kanbanLast, est-form-controls 배열 묶기) — 푸시 전에 같은 검사를 돌린다.
 # CI와 같은 타입스크립트(package-lock 5.9.3)가 필요해서 node_modules가 없으면 먼저 설치한다(크롬 내려받기는 건너뜀, 약 1분).
 [ -x node_modules/.bin/tsc ] || PUPPETEER_SKIP_DOWNLOAD=1 PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=1 npm ci --silent
-echo "4/5 타입 검사(CI와 같은 방식)"; node tests/typecheck-check.js >/tmp/typecheck-prepush.log 2>&1 || { grep -E "예시|새로 생긴" /tmp/typecheck-prepush.log | head -12; echo "❌ 새 타입 오류 — CI 첫 단계에서 실패합니다. 위 줄을 고치세요"; exit 1; }
+echo "4/5 새 전역변수·onclick 빚 검사 + 타입 검사(CI와 같은 방식)"; node tests/no-new-debt-check.js >/tmp/nodebt-prepush.log 2>&1 || { tail -6 /tmp/nodebt-prepush.log; echo "❌ 새 전역 변수·onclick이 늘었어요(F-64: 12-20 CI 첫 단계 실패) — 함수 속성·모듈 변수로 바꾸세요"; exit 1; }
+echo "   타입 검사"; node tests/typecheck-check.js >/tmp/typecheck-prepush.log 2>&1 || { grep -E "예시|새로 생긴" /tmp/typecheck-prepush.log | head -12; echo "❌ 새 타입 오류 — CI 첫 단계에서 실패합니다. 위 줄을 고치세요"; exit 1; }
 # F-63·N-388(2026-12-20): 고객용 견적서·저장 화면을 바꿨는데 '저장 기록(골든마스터)' 시험을 안 돌리고 푸시해 CI 두 번째 단계에서 실패한 사고 재발 방지 — 5개 약 2.5분.
 # 크롬 경로(DAH_PUPPETEER_PATH, DAH_CHROME_PATH)가 없으면 건너뛰되 건너뛴 사실을 크게 표시한다(건너뛰면 CI에서 처음 알게 될 수 있음).
 if [ -n "$DAH_PUPPETEER_PATH" ] && [ -n "$DAH_CHROME_PATH" ]; then

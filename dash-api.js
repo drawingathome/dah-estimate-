@@ -95,8 +95,6 @@ function logEvent(eventType, detail) {
 }
 
 var _customerCache = [];
-// 2026-12-20(N-399~401): 실장이 '볼 수만' 있는 다른 담당자 고객. 화면 목록·매출·알림 계산에는 절대 섞지 않고(메모리에만, 저장 안 함) 검색의 읽기 전용 줄에만 쓴다.
-var _otherStaffCustomers = [];
 var _customerCacheTime = 0;
 var _estimateCacheTime = 0;
 var CACHE_FRESH_MS = 8000; // 8초 이내 재요청은 재조회 생략(2026-08-04, 탭 빠르게 전환할때 불필요한 중복조회 방지)

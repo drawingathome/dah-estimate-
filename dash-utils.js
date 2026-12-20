@@ -375,7 +375,10 @@ function isCustomerInMyScope(c, user) {
   var s = (c && c.staffName) || '마스터';
   return s === user.name || s === '미배정';
 }
-function getOtherStaffCustomers() { return (typeof _otherStaffCustomers !== 'undefined' && _otherStaffCustomers) ? _otherStaffCustomers : []; }
+// 실장이 '볼 수만' 있는 다른 담당자 고객 목록 — 메모리에만 두고(저장 안 함) 화면 목록·매출·알림 계산에는 절대 섞지 않으며 검색의 읽기 전용 줄에만 쓴다.
+// 전역 변수를 늘리지 않으려고(no-new-debt) 함수 속성에 보관한다. setOtherStaffCustomers(배열)로 교체, getOtherStaffCustomers()로 읽기.
+function setOtherStaffCustomers(arr) { /** @type {any} */ (getOtherStaffCustomers).list = Array.isArray(arr) ? arr : []; }
+function getOtherStaffCustomers() { return /** @type {any} */ (getOtherStaffCustomers).list || []; }
 function filterForStaffWithUnassigned(allCustomers, currentUser) {
   if (!currentUser || currentUser.role !== 'staff') return allCustomers;
   var unassignedPool = allCustomers.filter(function(c) { return c.staffName === '미배정'; });

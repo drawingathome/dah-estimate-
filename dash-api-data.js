@@ -315,8 +315,8 @@ function loadCustomersAsync(callback, force) {
       if (typeof isCustomerInMyScope === 'function' && typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'staff') {
         var _mine = [], _others = [];
         fresh.forEach(function(c) { (isCustomerInMyScope(c) ? _mine : _others).push(c); });
-        fresh = _mine; _otherStaffCustomers = _others;
-      } else { _otherStaffCustomers = []; }
+        fresh = _mine; setOtherStaffCustomers(_others);
+      } else if (typeof setOtherStaffCustomers === 'function') { setOtherStaffCustomers([]); }
       _customerCache = fresh; _customerCacheTime = Date.now();
       try { localStorage.setItem('dah_customers', JSON.stringify(_customerCache)); } catch(e) {}
     }
