@@ -109,6 +109,7 @@ if (/dah-dashboard/.test(target)) {
   // 그리고 의도적으로 그대로 둔 곳(칸반 컬럼헤더)은 정확히 그것만
   // 남았는지 종단간으로 검증.
   scripts.push(['delivery-stage-label-check.js', []]);
+  scripts.push(['delivery-only-line-check.js', []]);
   // 2026-09-16(선혜님 - "4번 하자"): 가벼운 타입체크(tsc --noEmit) -
   // 기존 코드 노이즈는 베이스라인으로 스냅샷 떠두고, 새로 생기는 오류만
   // 잡아냄(tests/typecheck-check.js 상단 설명 참고). target과 무관하게

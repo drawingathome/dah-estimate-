@@ -350,12 +350,16 @@ function _deliveryOnlyMapFromEstimates() {
   _dslCache = { raw: raw, map: map };
   return map;
 }
+// 2026-12-20(N-389~395 배송 전용 정리): '배송 전용 고객(실측·시공 없음)' 판정을 한 곳에 둔다 — 단계 이름(getDisplayStageLabel)·홈 안내·발송 대기 문구·알림톡이 모두 이 함수 하나를 쓴다.
+function isDeliveryOnlyCustomer(customer) {
+  if (!customer) return false;
+  return customer.deliveryOnly === true || (customer.id != null && _deliveryOnlyMapFromEstimates()[customer.id] === true);
+}
 function getDisplayStageLabel(customer, stageOverride) {
   if (!customer) return '';
   var stage = stageOverride || customer.stage;
   if (!DELIVERY_STAGE_LABELS[stage]) return stage;
-  var delivery = customer.deliveryOnly === true || (customer.id != null && _deliveryOnlyMapFromEstimates()[customer.id] === true);
-  return delivery ? DELIVERY_STAGE_LABELS[stage] : stage;
+  return isDeliveryOnlyCustomer(customer) ? DELIVERY_STAGE_LABELS[stage] : stage;
 }
 
 // 2026-09-15(선혜님 - "쌍둥이함수까지 다 본거야??"로 점검 중 발견): 미배정

@@ -190,7 +190,11 @@ function renderEstList() {
       try {
         var waitCust = loadCustomers().find(function(x){ return e.clientId ? x.id === e.clientId : x.clientName === e.clientName; });
         var waitLabels = getOrderWaitLabels(waitCust);
-        if (waitLabels.length > 0) {
+        // 2026-12-20(N-390): 배송 전용은 시공일 대신 '발송 처리(단계 직접 이동)'를 기다림
+        if (waitCust && typeof isDeliveryOnlyCustomer === 'function' && isDeliveryOnlyCustomer(waitCust)) {
+          waitNote = el('div', {class:'est-wait-note', style:'font-size:11px;color:var(--terra);margin-top:4px;line-height:1.4'});
+          waitNote.textContent = '입금은 완료 · 발송 처리 대기: 발송하면 고객 단계를 ' + getDisplayStageLabel(waitCust, '시공준비중') + ' → ' + getDisplayStageLabel(waitCust, '시공완료') + '로 직접 옮겨 주세요';
+        } else if (waitLabels.length > 0) {
           waitNote = el('div', {class:'est-wait-note', style:'font-size:11px;color:var(--terra);margin-top:4px;line-height:1.4'});
           waitNote.textContent = '입금은 완료 · 시공준비중 대기: ' + waitLabels.join(', ');
         }

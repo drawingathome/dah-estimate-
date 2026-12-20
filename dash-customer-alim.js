@@ -69,6 +69,10 @@ function getAlimSentMap(c) {
 // 키 목록(트리거감지 적용됨)을 만들어주는 공용 함수.
 function getDueAlimKeys(c) {
   var recommendedKeys = STAGE_ALIM[c.stage] || [];
+  // 2026-12-20(N-393): 배송 전용(실측·시공 없음) 고객에게는 일정확정·방문 전날(실측·시공 안내) 알림톡을 '지금 할 일'로 올리지 않음(배송 안내 문구는 카카오 심사 뒤 추가 예정, docs/DELIVERY_ONLY_FLOW.md)
+  if (typeof isDeliveryOnlyCustomer === 'function' && isDeliveryOnlyCustomer(c)) {
+    recommendedKeys = recommendedKeys.filter(function(k){ return k !== 'tB_schedule_confirm' && k !== 'tA_visit_dday'; });
+  }
   var sentMap = getAlimSentMap(c);
   var now = new Date();
   return recommendedKeys.filter(function(k){ return isAlimDueNow(k, c, sentMap[k], now); });
@@ -232,7 +236,9 @@ function guessContextVars(c) {
     amount = (typeof getLatestEstPay === 'function') ? getLatestEstPay(c).depositAmount : c.depositAmount;
   }
 
-  refundNote = (['실측준비중','확정견적','잔금결제','시공준비중','시공완료'].indexOf(stage) >= 0 && c.measureDate)
+  // 2026-12-20(N-393): 배송 전용은 '실측 수수료 10만원' 안내를 붙이지 않음(실측이 없는 주문)
+  var _deliv = (typeof isDeliveryOnlyCustomer === 'function') && isDeliveryOnlyCustomer(c);
+  refundNote = (!_deliv && ['실측준비중','확정견적','잔금결제','시공준비중','시공완료'].indexOf(stage) >= 0 && c.measureDate)
     ? '실측 진행 후 취소의 경우 실측 수수료 10만원을 제외한 금액을 환불해드려요.'
     : '계약금 전액을 환불해드릴게요.';
 

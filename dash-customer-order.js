@@ -116,6 +116,8 @@ function getUrgentOrderInfo(c, todayYmd) {
 // N-164 이후 DB 규칙 = 입금 완료 + 시공일 지정(미정 아님). 원단·제작·자재·블라인드 발주 체크는 단계를 막지 않는 참고 기록이므로 여기 사유에 넣지 않는다.
 function getOrderWaitLabels(c) {
   if (!c) return [];
+  // 2026-12-20(N-390): 배송 전용(실측·시공 없음)은 시공일이 없는 게 정상 — '시공일 입력 필요'라고 하면 안 됨(발송 처리는 담당자가 직접 단계를 옮김, 홈·견적서 목록 안내 참고)
+  if (typeof isDeliveryOnlyCustomer === 'function' && isDeliveryOnlyCustomer(c)) return [];
   return isInstallDateSet(c) ? [] : ['시공일 입력 필요'];
 }
 
