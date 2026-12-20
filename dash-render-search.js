@@ -83,7 +83,7 @@ function renderSearch() {
       ? '<div class="empty-state-emoji">🔍</div><div class="empty-state-title">검색 결과가 없습니다</div><div class="empty-state-desc">다른 이름으로 검색해보세요</div>'
       : '<div class="empty-state-emoji">📋</div><div class="empty-state-title">등록된 고객이 없습니다</div><div class="empty-state-desc">+ 고객 버튼으로<br>첫 고객을 등록해보세요</div>';
     listEl.appendChild(_emp);
-  })(); return; }
+  })(); renderOtherStaffReadOnlyRows(q, listEl); return; }
   customers.forEach(function(c) {
     var row = el('div', {class:'cust-item'});
     var left = el('div', {class:'ci-left'});
@@ -163,6 +163,33 @@ function renderSearch() {
     }
     row.appendChild(left); row.appendChild(right);
     (function(name, id) { row.addEventListener('click', function() { openDetail(name, id); }); })(c.clientName, c.id);
+    listEl.appendChild(row);
+  });
+  renderOtherStaffReadOnlyRows(q, listEl);
+}
+
+// 2026-12-20(N-399~401, 선혜님 'B-전체'): 실장이 검색할 때 다른 담당자 고객이 있으면 '읽기 전용' 줄로 보여 준다(누가 담당인지·단계·금액).
+// 열기·수정·입금·발주·알림톡 버튼은 없다(수정은 DB 규칙이 본인 담당만 허용). 검색어가 있을 때만 보여 목록이 길어지지 않게 한다.
+function renderOtherStaffReadOnlyRows(q, listEl) {
+  if (!q || !currentUser || currentUser.role !== 'staff' || !listEl) return;
+  var others = getOtherStaffCustomers().filter(function(c) { return !isSoftDeleted(c) && searchMatch(c, q); });
+  if (!others.length) return;
+  var head = el('div', {class:'other-staff-head', style:'margin:14px 4px 6px;font-size:12px;font-weight:700;color:var(--sub)'});
+  head.textContent = '다른 담당자 고객 ' + others.length + '건 (보기만 가능)';
+  listEl.appendChild(head);
+  others.forEach(function(c) {
+    var row = el('div', {class:'other-staff-row', style:'display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:0 0 6px;border:1px dashed var(--line,#ddd);border-radius:10px;background:#FAFAFA;color:var(--sub)'});
+    var left = el('div', {});
+    var nm = el('div', {style:'font-weight:700;color:var(--dark)'}); nm.textContent = c.clientName;
+    var sub = el('div', {style:'font-size:11px;margin-top:2px'}); sub.textContent = [c.phone, c.space, (c.staffName || '마스터') + ' 담당'].filter(Boolean).join(' · ');
+    left.appendChild(nm); left.appendChild(sub);
+    var right = el('div', {style:'text-align:right;font-size:11px'});
+    var st = el('div', {}); st.textContent = getDisplayStageLabel(c);
+    var money = el('div', {style:'margin-top:2px'});
+    var got = (Number(c.depositAmount) || 0) + (Number(c.balanceAmount) || 0);
+    money.textContent = fmt(c.price) + (got > 0 ? ' · 받은 ' + got.toLocaleString() + '원' : '');
+    right.appendChild(st); right.appendChild(money);
+    row.appendChild(left); row.appendChild(right);
     listEl.appendChild(row);
   });
 }

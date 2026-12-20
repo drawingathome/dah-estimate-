@@ -311,6 +311,12 @@ function loadCustomersAsync(callback, force) {
           });
         }
       }
+      // 2026-12-20(N-399~401): 실장 계정이면 다른 담당자 고객은 화면용 목록·기기 저장소에 넣지 않고 따로(메모리) 둔다 — DB가 전체 조회를 허용해도 홈·칸반·캘린더·매출·알림에는 본인 담당만 나오게.
+      if (typeof isCustomerInMyScope === 'function' && typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'staff') {
+        var _mine = [], _others = [];
+        fresh.forEach(function(c) { (isCustomerInMyScope(c) ? _mine : _others).push(c); });
+        fresh = _mine; _otherStaffCustomers = _others;
+      } else { _otherStaffCustomers = []; }
       _customerCache = fresh; _customerCacheTime = Date.now();
       try { localStorage.setItem('dah_customers', JSON.stringify(_customerCache)); } catch(e) {}
     }

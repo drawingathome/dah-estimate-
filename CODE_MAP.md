@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 1 | `shared-staging-guard.js` | DAH 공용 — 스테이징 환경 쓰기 차단 안전장치 | 0 |
 | 2 | `shared-order-defs.js` | shared-order-defs.js — 발주 종류 '정의 한 곳' (두 앱 공용: dah-dashboard.html / dah-estimate.html) | 3 |
-| 3 | `dash-utils.js` | DAH 대시보드 — 순수 유틸리티 함수 모음 | 33 |
+| 3 | `dash-utils.js` | DAH 대시보드 — 순수 유틸리티 함수 모음 | 35 |
 | 4 | `dash-api.js` | DAH 대시보드 — 데이터 접근 계층 (Supabase / localStorage) | 4 |
 | 5 | `dash-api-settings.js` | DAH 대시보드 — 설정 접근자 (담당자/거래처/리드기준/지역비/쿠폰/담당자 이메일) | 18 |
 | 6 | `dash-api-data.js` | DAH 대시보드 — 데이터 변환·로딩 (DB행↔화면 객체, 고객/견적 불러오기) | 9 |
@@ -27,7 +27,7 @@
 | 16 | `dash-failed-saves.js` | DAH 대시보드 — 저장 실패 백업 확인/복구 화면 | 23 |
 | 17 | `dash-integrity-watch.js` | 데이터 점검 카드 (2026-10-11, 선혜님 "전문업체 기준 보완" 요청) | 6 |
 | 18 | `dash-render-est.js` | 견적서 탭(가견적/확정견적 목록) 렌더링 | 2 |
-| 19 | `dash-render-search.js` | 고객목록(검색) 탭 렌더링 | 1 |
+| 19 | `dash-render-search.js` | 고객목록(검색) 탭 렌더링 | 2 |
 | 20 | `dash-memo.js` | DAH 대시보드 — 빠른 메모 문구 기능 | 2 |
 | 21 | `dash-chart.js` | DAH 대시보드 — 매출 차트 기능 | 25 |
 | 22 | `dash-calendar.js` | DAH 대시보드 — 일정(캘린더) 기능 | 5 |
@@ -435,6 +435,7 @@
 | `getOrCreateCustomerSheet` | `apps-script-automation-hub.js` |
 | `getOrderWaitLabels` | `dash-customer-order.js` |
 | `getOrigStaffName` | `dash-utils.js` |
+| `getOtherStaffCustomers` | `dash-utils.js` |
 | `getPayStatus` | `dash-utils.js` |
 | `getPendingSyncQueue` | `dash-sync-queue.js` |
 | `getPriceVal` | `est-utils.js` |
@@ -469,6 +470,7 @@
 | `isAlimDueNow` | `dash-customer-alim.js` |
 | `isArchived` | `dash-utils.js` |
 | `isContractedCustomer` | `dash-utils.js` |
+| `isCustomerInMyScope` | `dash-utils.js` |
 | `isDeliveryOnlyCustomer` | `dash-utils.js` |
 | `isInstallDateSet` | `dash-customer-order.js` |
 | `isLegacyNoPaymentRecord` | `dash-chart.js` |
@@ -596,6 +598,7 @@
 | `renderMonthlySalesTable` | `dash-chart.js` |
 | `renderOrderSection` | `dash-customer-order.js` |
 | `renderOrigStaffTag` | `dash-utils.js` |
+| `renderOtherStaffReadOnlyRows` | `dash-render-search.js` |
 | `renderPaySection` | `dash-customer-pay.js` |
 | `renderPipe` | `dash-kanban.js` |
 | `renderPipeKanban` | `dash-kanban.js` |

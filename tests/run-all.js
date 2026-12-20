@@ -166,6 +166,7 @@ if (/dah-dashboard/.test(target)) {
   scripts.push(['kanban-done-limit-check.js', []]);
   scripts.push(['kanban-search-archived-check.js', []]); // 2026-12-10 N-292: 진행현황 검색에 보관 고객이 섞이지 않음
   scripts.push(['kanban-search-staff-filter-check.js', []]); // 2026-12-17 N-357: 진행현황 검색에도 실장 권한 필터(남의 고객 안 보임)
+  scripts.push(['staff-other-customers-readonly-check.js', []]); // 2026-12-20 N-399~401: 실장 '다른 담당자 고객 보기만' — 화면용 목록·저장소엔 본인 담당만, 검색에만 읽기 전용 줄
   scripts.push(['kanban-more-search-stage-check.js', []]); // 2026-12-17 N-356: 검색 지우면 10장 복귀, 더 보기 뒤 단계 변경 시 칸 상태 유지(보호형·관찰형)
   scripts.push(['home-stale-lead-alert-check.js', []]);
   scripts.push(['pay-concurrent-edit-check.js', []]);

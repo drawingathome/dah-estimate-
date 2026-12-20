@@ -367,6 +367,15 @@ function getDisplayStageLabel(customer, stageOverride) {
 // 캘린더/칸반보드 4곳에 각각 따로 복사돼 있었음 - 오늘 claimCustomer를
 // 공용함수로 합쳤던 것과 같은 이유로 여기도 합침. 나중에 5번째 화면이
 // 필요해지거나 "미배정" 문자열 자체가 바뀔 때, 한 곳만 고치면 되게 함.
+// 2026-12-20(N-399~401, 선혜님 'B-전체' 결정): 실장은 DB에서 다른 담당자 고객까지 '읽을' 수 있게 되지만, 화면·매출·알림은 지금처럼 본인 담당+미배정만 쓴다.
+// 이 판정 한 곳으로 고객 목록 받아오기(loadCustomersAsync)와 실시간 반영(dash-realtime)이 '내 범위'와 '볼 수만 있는 고객'을 나눈다.
+function isCustomerInMyScope(c, user) {
+  user = user || (typeof currentUser !== 'undefined' ? currentUser : null);
+  if (!user || user.role !== 'staff') return true;
+  var s = (c && c.staffName) || '마스터';
+  return s === user.name || s === '미배정';
+}
+function getOtherStaffCustomers() { return (typeof _otherStaffCustomers !== 'undefined' && _otherStaffCustomers) ? _otherStaffCustomers : []; }
 function filterForStaffWithUnassigned(allCustomers, currentUser) {
   if (!currentUser || currentUser.role !== 'staff') return allCustomers;
   var unassignedPool = allCustomers.filter(function(c) { return c.staffName === '미배정'; });

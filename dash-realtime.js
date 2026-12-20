@@ -75,6 +75,18 @@ function _handleRealtimeCustomerChange(payload) {
     if (!changedRow || !changedRow.id) return;
     var changedCustomer = (typeof dbRowToCustomer === 'function') ? dbRowToCustomer(changedRow) : changedRow;
 
+    // 2026-12-20(N-399~401): 실장 계정에서 내 범위 밖 고객(다른 담당자)의 변경이면 화면용 목록에는 넣지 않는다(내 목록에 있던 고객이 다른 담당으로 옮겨진 경우는 목록에서 뺀다).
+    if (typeof isCustomerInMyScope === 'function' && !isCustomerInMyScope(changedCustomer)) {
+      var _arr0 = (typeof loadCustomers === 'function') ? loadCustomers() : [];
+      var _i0 = _arr0.findIndex(function(c) { return c.id === changedCustomer.id; });
+      if (_i0 >= 0) { _arr0.splice(_i0, 1); if (typeof saveCustomers === 'function') saveCustomers(_arr0); }
+      if (typeof _otherStaffCustomers !== 'undefined') {
+        _otherStaffCustomers = _otherStaffCustomers.filter(function(c) { return c.id !== changedCustomer.id; });
+        if (payload.eventType !== 'DELETE') _otherStaffCustomers.push(changedCustomer);
+      }
+      _reRenderVisibleListScreen();
+      return;
+    }
     // 1) 로컬 배열에 안전하게 병합 (전체 덮어쓰기 절대 금지 — 해당 id 레코드만 갱신/추가)
     var arr = (typeof loadCustomers === 'function') ? loadCustomers() : [];
     var idx = arr.findIndex(function(c) { return c.id === changedCustomer.id; });
