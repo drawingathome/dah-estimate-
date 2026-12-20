@@ -27,6 +27,15 @@ alter policy integrity_acks_insert on public.integrity_acks with check (
     exists (select 1 from public.staff_profiles p where p.id = (select auth.uid()) and p.role = 'master')
     or ((customer_id is not null) and exists (select 1 from public.customers c where c.id = integrity_acks.customer_id))));
 
+do $$
+declare d text; old_l text; new_l text;
+begin
+  d := pg_get_functiondef('public.staff_permission_selftest()'::regprocedure);
+  new_l := '[''see_master_customers'',   ''select * from public.customers where staff_name = 마스터''],';
+  old_l := '[''see_master_estimates'',   ''select * from public.estimates where staff_name = 마스터''],';
+  execute replace(d, old_l, new_l);
+end $$;
+
 drop function if exists public.dah_can_manage_customer(bigint);
 
 commit;

@@ -40,4 +40,15 @@ alter policy integrity_acks_insert on public.integrity_acks with check (
 alter policy customers_select on public.customers using (
   ((select auth.uid()) is not null) and exists (select 1 from public.staff_profiles p where p.id = (select auth.uid())));
 
+-- 매일 06:55 실장 권한 자동시험: '실장이 마스터 고객을 보면 실패' 항목은 이제 의도한 동작이라 '실장이 마스터 견적서를 보면 실패'(견적서 규칙은 그대로)로 바꾼다. 안 바꾸면 매일 빨간 경고가 난다.
+do $$
+declare d text; old_l text; new_l text;
+begin
+  d := pg_get_functiondef('public.staff_permission_selftest()'::regprocedure);
+  old_l := '[''see_master_customers'',   ''select * from public.customers where staff_name = 마스터''],';
+  new_l := '[''see_master_estimates'',   ''select * from public.estimates where staff_name = 마스터''],';
+  if position(old_l in d) = 0 then raise exception '자동시험 문장을 못 찾음 - 중단'; end if;
+  execute replace(d, old_l, new_l);
+end $$;
+
 commit;
