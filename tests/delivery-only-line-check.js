@@ -49,6 +49,32 @@ const { launchBrowser, startServer, loginAs, blockRealNetwork } = require('./_he
   ok('7. 배송 전용은 일정확정·방문 전날 알림톡이 "지금 할 일"에 없음', r.dueD.indexOf('tB_schedule_confirm') === -1 && r.dueD.indexOf('tA_visit_dday') === -1, r.dueD);
   ok('8. 배송 전용은 결제 안내(tC_payment)는 그대로 남음', r.dueD.indexOf('tC_payment') !== -1, r.dueD);
   ok('9. 일반 고객 환불 안내에는 실측 수수료 10만원이 있고(대조군), 배송 전용에는 없음', r.refundN.indexOf('수수료') !== -1 && r.refundD.indexOf('수수료') === -1, [r.refundN, r.refundD]);
+  // 11~14(N-395, 2026-12-20): 판정의 가장자리 경우 + 견적서 목록 '발송 처리 대기' 문구(그동안 시험 없음)
+  const r2 = await page.evaluate(() => {
+    localStorage.setItem('dah_saved', JSON.stringify([
+      { id: 'a1', clientId: 9611, clientName: '옛시공새배송', region: '서울', deliveryOnly: false, isArchived: false, savedAt: '2026-11-01T01:00:00Z' },
+      { id: 'a2', clientId: 9611, clientName: '옛시공새배송', region: '', deliveryOnly: true, isArchived: false, savedAt: '2026-12-01T01:00:00Z' },
+      { id: 'b1', clientId: 9612, clientName: '옛배송새시공', region: '', deliveryOnly: true, isArchived: false, savedAt: '2026-11-01T01:00:00Z' },
+      { id: 'b2', clientId: 9612, clientName: '옛배송새시공', region: '서울', deliveryOnly: false, isArchived: false, savedAt: '2026-12-01T01:00:00Z' },
+      { id: 'c1', clientId: 9613, clientName: '보관된새배송', region: '서울', deliveryOnly: false, isArchived: false, savedAt: '2026-11-01T01:00:00Z' },
+      { id: 'c2', clientId: 9613, clientName: '보관된새배송', region: '', deliveryOnly: true, isArchived: true, savedAt: '2026-12-01T01:00:00Z' },
+      { id: 'e9601', clientId: 9601, clientName: '배송시험', region: '', deliveryOnly: true, isArchived: false, savedAt: '2026-12-01T01:00:00Z' },
+      { id: 'e9602', clientId: 9602, clientName: '시공시험', region: '서울', deliveryOnly: false, isArchived: false, savedAt: '2026-12-01T01:00:00Z' }]));
+    const base = { stage: '잔금결제', date: todayStr(), price: 215000, depositAmount: 215000, balanceAmount: 0, staffName: '마스터', measureDate: '2026-12-10' };
+    saveCustomers([9601, 9602, 9611, 9612, 9613].map(id => Object.assign({ id, clientName: { 9601: '배송시험', 9602: '시공시험', 9611: '옛시공새배송', 9612: '옛배송새시공', 9613: '보관된새배송' }[id], phone: '0100000' + id }, base)));
+    const cs = loadCustomers(); const g = id => cs.find(c => c.id === id);
+    const out = { newerDelivery: isDeliveryOnlyCustomer(g(9611)), newerInstall: isDeliveryOnlyCustomer(g(9612)), archivedIgnored: isDeliveryOnlyCustomer(g(9613)) };
+    try { renderEstList(); } catch (e) { out.err = String(e); }
+    const body = document.getElementById('est-list-body');
+    out.listText = body ? body.textContent : null;
+    out.rows = body ? Array.from(body.querySelectorAll('.est-wait-note')).map(n => { let p = n; while (p.parentElement && p.parentElement !== body && p.parentElement.querySelectorAll('.est-wait-note').length === 1) p = p.parentElement; return p.textContent; }) : [];
+    return out;
+  });
+  ok('11. 가장 최근 견적서가 배송이면(옛 시공 → 새 배송) 배송 전용', r2.newerDelivery === true, r2);
+  ok('12. 가장 최근 견적서가 시공이면(옛 배송 → 새 시공) 배송 전용 아님', r2.newerInstall === false, r2);
+  ok('13. 보관(숨김) 처리된 새 배송 견적서는 판정에서 무시', r2.archivedIgnored === false, r2);
+  const rowD = (r2.rows || []).filter(t => t.indexOf('배송시험') !== -1), rowN = (r2.rows || []).filter(t => t.indexOf('시공시험') !== -1);
+  ok('14. 견적서 목록: 배송 고객 줄에는 "발송 처리 대기"(시공준비중 대기 없음), 일반 고객 줄에는 "시공준비중 대기"(발송 문구 없음)', rowD.length === 1 && rowD[0].indexOf('발송 처리 대기') !== -1 && rowD[0].indexOf('시공준비중 대기') === -1 && rowN.length === 1 && rowN[0].indexOf('시공준비중 대기') !== -1 && rowN[0].indexOf('발송 처리 대기') === -1, { err: r2.err, d: rowD.map(t => t.slice(0, 120)), n: rowN.map(t => t.slice(0, 120)), all: (r2.rows || []).length });
   ok('10. 화면 오류 없음', errs.length === 0, errs);
   await browser.close(); server.kill();
   log.forEach(l => console.log(l));
