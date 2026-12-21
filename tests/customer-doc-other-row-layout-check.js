@@ -66,11 +66,17 @@ async function render(browser, vp, mode) {
         const szTextRight = sz ? Math.max.apply(null, textRect(sz).map(r => r.right)) : 0;
         const heads = [...ov.querySelectorAll('.pv-prod-table thead th')].filter(vis).map(t => t.textContent.trim());
         const widthCells = [...ov.querySelectorAll('.pv-prod-table td.pv-hide-m')].filter(vis).map(e => e.textContent.trim());
-        return { found: !!(sz && nm), overlap, spill: sz ? szTextRight - szR.right : 0, szTextRight, nameLeft: nmR ? nmR.left : 0, heads, widthCells, hasLong: sz && sz.textContent.indexOf(LONG) !== -1 };
+        function tr0(el) { const rg = document.createRange(); rg.selectNodeContents(el); const rs = [...rg.getClientRects()]; return { l: Math.min.apply(null, rs.map(r => r.left)), r: Math.max.apply(null, rs.map(r => r.right)) }; }
+        const subLbl = [...ov.querySelectorAll('.pv-sum-table td')].find(t => t.textContent.trim() === '제품 소계');
+        const subVal = subLbl && subLbl.parentElement.querySelector('td.sum-val');
+        const totLbl = ov.querySelector('.pv-total-label'), totVal = ov.querySelector('.pv-total-value');
+        const align = (subLbl && subVal && totLbl && totVal) ? { lblDx: tr0(totLbl).l - tr0(subLbl).l, valDx: tr0(totVal).r - tr0(subVal).r } : null;
+        return { align, found: !!(sz && nm), overlap, spill: sz ? szTextRight - szR.right : 0, szTextRight, nameLeft: nmR ? nmR.left : 0, heads, widthCells, hasLong: sz && sz.textContent.indexOf(LONG) !== -1 };
       }, LONG);
       ok(label + ' [' + mode + '] 긴 사이즈 글자가 표에 있다', m.found && m.hasLong, JSON.stringify(m));
       ok(label + ' [' + mode + '] 사이즈 글자와 제품명 글자가 겹치지 않는다', m.found && !m.overlap, JSON.stringify({ overlap: m.overlap }));
       ok(label + ' [' + mode + '] 사이즈 글자가 칸 밖으로 넘치지 않는다(넘침 ' + Math.round(m.spill) + 'px)', m.found && m.spill <= 1 && m.szTextRight <= m.nameLeft + 1, JSON.stringify({ spill: m.spill, szTextRight: m.szTextRight, nameLeft: m.nameLeft }));
+      if (mode === 'onlyother') ok(label + ' 합계 줄 \'최종 견적\' 글자·금액이 위 \'제품 소계\' 줄과 같은 좌우 선에 맞는다(왼쪽 ' + (m.align ? Math.round(m.align.lblDx) : '?') + 'px·오른쪽 ' + (m.align ? Math.round(m.align.valDx) : '?') + 'px 차이)', !!m.align && Math.abs(m.align.lblDx) <= 2 && Math.abs(m.align.valDx) <= 2, JSON.stringify(m.align));
       if (label.indexOf('폰') === -1) {
         const want = mode === 'onlyother' ? '수량' : '폭·수량';
         ok(label + ' [' + mode + '] 수량 칸 제목이 \'' + want + '\'', m.heads.indexOf(want) !== -1 && m.heads.indexOf('폭') === -1, JSON.stringify(m.heads));
