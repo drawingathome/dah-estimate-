@@ -911,6 +911,8 @@ td.amt{
   font-size:11px;color:#756E62;white-space:nowrap
 }
 .pv-prod-table tbody td.name{font-weight:600;color:#282828;width:auto}
+/* 2026-12-21(F-65·N-413): 침구 등 기타 품목의 긴 사이즈 글자('퀸사이즈 (스커트 컬러 선택)')가 줄바꿈 없이 제품명 칸을 침범하던 것 → 기타 품목 줄만 칸 안에서 줄바꿈 */
+.pv-prod-table tbody td.sz.sz-wrap{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
 .pv-prod-table tbody td.spec-col{font-size:11px;color:var(--sub)}
 .pv-prod-table tbody td.r{text-align:right}
 .pv-prod-table .sub-head td{background:#fff;color:#282828;font-size:11px;font-weight:900;letter-spacing:3px;border-top:1.5px solid #282828;border-bottom:1px solid #EEE6DC}

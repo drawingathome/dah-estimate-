@@ -50,11 +50,11 @@ const ROOT = path.resolve(__dirname, '..');
     if (label.indexOf('폰') !== -1) {
       ok(label + ' — 폰: 침구 줄마다 수량이 제품명 아래에 보임(수량 1개, 수량 2개)', m.qtyLines.length === 2 && m.qtyLines[0] === '수량 1개' && m.qtyLines[1] === '수량 2개', JSON.stringify(m.qtyLines));
     } else {
-      ok(label + ' — PC: 폭 칸에 \'수량 N\'으로 표시되고 폰 전용 한 줄은 중복으로 안 나옴', m.widthCells.indexOf('수량 1') !== -1 && m.widthCells.indexOf('수량 2') !== -1 && m.qtyLines.length === 0, JSON.stringify(m));
+      ok(label + ' — PC: 수량 칸에 \'N개\'로 표시되고 폰 전용 한 줄은 중복으로 안 나옴(F-65: 예전 \'수량 N\' 표기 변경)', m.widthCells.indexOf('1개') !== -1 && m.widthCells.indexOf('2개') !== -1 && m.qtyLines.length === 0, JSON.stringify(m));
     }
     await page.emulateMediaType('print');
     const pr = await page.evaluate(() => { const ov = document.getElementById('pv-overlay'); const vis = e => e && e.offsetParent !== null && getComputedStyle(e).display !== 'none'; return { q: [...ov.querySelectorAll('.pv-qty-m')].filter(vis).length, w: [...ov.querySelectorAll('.pv-prod-table td.pv-hide-m')].filter(vis).map(e => e.textContent.trim()) }; });
-    ok(label + ' — 인쇄/PDF: 폭 칸에 수량이 나오고 폰 전용 한 줄은 숨김(중복 없음)', pr.q === 0 && pr.w.indexOf('수량 2') !== -1, JSON.stringify(pr));
+    ok(label + ' — 인쇄/PDF: 폭 칸에 수량이 나오고 폰 전용 한 줄은 숨김(중복 없음)', pr.q === 0 && pr.w.indexOf('2개') !== -1, JSON.stringify(pr));
     await page.close();
   }
   await browser.close(); server.kill ? server.kill() : server.close && server.close();

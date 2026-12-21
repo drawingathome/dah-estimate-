@@ -170,9 +170,12 @@ function buildCustomerHTML() {
   var allRows = curtainRows.concat(blindRows).concat(otherRows);
   var prodHTML = '';
   if(allRows.length) {
+    // 2026-12-21(F-65·N-413 선혜님 '폭에 수량 1이 되어있네'): 이 칸은 커튼은 '폭 수', 침구 등 기타 품목은 '수량'이 들어가므로 칸 제목을 내용에 맞춘다.
+    var _hasOtherRow = otherRows.length > 0, _hasWidthRow = (curtainRows.length + blindRows.length) > 0;
+    var qtyHeadLabel = _hasOtherRow ? (_hasWidthRow ? '폭·수량' : '수량') : '폭';
     prodHTML += '<div class="pv-table-scroll-wrap pv-prod6-wrap"><div class="pv-table-scroll"><table class="pv-prod-table pv-prod6">';
     prodHTML += '<colgroup><col style="width:13%"><col style="width:14%"><col style="width:35%"><col class="pv-hide-m" style="width:9%"><col class="pv-hide-m" style="width:13%"><col style="width:16%"></colgroup>';
-    prodHTML += '<thead><tr><th style="text-align:left">공간</th><th style="text-align:left">사이즈(cm)</th><th style="text-align:left">제품명</th><th class="r pv-hide-m">폭</th><th class="r pv-hide-m">단가</th><th class="r">금액</th></tr></thead><tbody>';
+    prodHTML += '<thead><tr><th style="text-align:left">공간</th><th style="text-align:left">사이즈(cm)</th><th style="text-align:left">제품명</th><th class="r pv-hide-m">'+qtyHeadLabel+'</th><th class="r pv-hide-m">단가</th><th class="r">금액</th></tr></thead><tbody>';
 
     // 고객용 견적서는 "공간"(거실/안방/자녀방 등) 기준으로 묶어서 보여줌 —
     // 입력화면(내부관리)에서는 커튼/블라인드로 나눠 작성하지만, 고객이 받는 문서는
@@ -200,11 +203,11 @@ function buildCustomerHTML() {
       var spaceCell = isFirst ? '<td class="space-cell" rowspan="'+groupSize+'"><span class="space-cell-text">'+(r.space||'')+'</span></td>' : '';
       var html = '<tr'+(isFirst?' class="pv-group-first"':'')+'>'
         +spaceCell
-        +'<td class="sz">'+(r.mw?r.mw+'×'+r.mh:(r.sizeText||'—'))+'</td>'
+        +'<td class="sz'+(r.type==='other'?' sz-wrap':'')+'">'+(r.mw?r.mw+'×'+r.mh:(r.sizeText||'—'))+'</td>'
         +'<td class="name">'+title+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')
         // 2026-12-20(N-385 선혜님 '수량이 없는 견적서는 누락'): 침구 등 기타 품목은 폰에서 숨겨지는 '폭' 칸에 수량이 들어 있어 폰에는 수량이 안 보였음 → 폰 전용 한 줄로 수량 표시(PC·인쇄·PDF는 폭 칸에 '수량 N')
         +(r.type==='other'?'<div class="pv-cell-sub pv-qty-m">수량 '+escHtml(String(r.pnum||'1'))+'개</div>':'')+'</td>'
-        +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.pnum?(r.type==='other'?'수량 '+escHtml(String(r.pnum)):r.pnum):'—')+'</td>'
+        +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.pnum?(r.type==='other'?escHtml(String(r.pnum))+'개':r.pnum):'—')+'</td>'
         +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.price?r.price.toLocaleString():'—')+'</td>'
         +'<td class="amt">'+r.amt+'</td>'
         +'</tr>';
