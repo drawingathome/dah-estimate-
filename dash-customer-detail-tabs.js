@@ -179,8 +179,12 @@ function renderDetailInfoSection(c, body) {
   // 날짜 3개 가로 배열 — 실측예정/시공예정은 클릭하면 바로 날짜를 고쳐 저장할 수 있음
   // (기존엔 전체 "수정" 모달을 열어야만 했음 — 선혜님 피드백으로 원클릭 편집 추가)
   var dateGrid = div('display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px', []);
+  // 2026-12-21(N-412 선혜님 '상담일은 왜 수정이 안되지' → B안 '마스터·실장 모두'): 상담일도 눌러서 바로 고친다.
+  // 마스터는 모든 고객, 실장은 본인 담당(또는 미배정) 고객만(서버 권한도 같은 기준이라 남의 고객은 저장이 막힘).
+  var _canEditConsultDate = !!(typeof currentUser !== 'undefined' && currentUser &&
+    (currentUser.role !== 'staff' || (c.staffName || '마스터') === currentUser.name || c.staffName === '미배정'));
   var dateFields = [
-    {label:'상담일', value:c.date||'—', key:null},
+    {label:'상담일', value:c.date||'—', key:(_canEditConsultDate ? 'date' : null)},
     {label:'실측 예정', value:c.measureDate||'—', key:'measureDate'},
     {label:'시공 예정', value:c.installDate||'—', key:'installDate'}
   ];
@@ -189,7 +193,28 @@ function renderDetailInfoSection(c, body) {
       el('div',{style:'font-size:11px;color:var(--sub);letter-spacing:0.8px;margin-bottom:var(--sp-1)',text:item.label}),
       el('div',{style:'font-size:12px;font-weight:700;color:'+(item.value==='—'?'var(--light)':'var(--dark)'),text:item.value})
     ]);
-    if (item.key) {
+    if (item.key === 'date') {
+      // 상담일 전용 저장: 실측·시공처럼 견적서에 옮기지 않음(견적서에는 상담일 칸이 없음). 비울 수 없음(전환율·매출 월 배정 기준).
+      box.addEventListener('click', function(){
+        openCustomDatePicker(box, c.date || null, function(newVal){
+          if (!newVal) { showToast('상담일은 비울 수 없어요. 바꿀 날짜를 골라 주세요'); return; }
+          var chk = validateDate(newVal);
+          if (!chk.ok) { showToast(chk.msg); return; }
+          if (newVal === c.date) return;
+          var valueDiv = box.children[1];
+          var arr = loadCustomers();
+          var target = findCurrentDetailCustomer(arr);
+          if (!target) { showToast('고객을 찾지 못했어요. 새로고침 후 다시 시도해 주세요'); return; }
+          target.date = newVal;
+          saveCustomers(arr);
+          valueDiv.textContent = newVal;
+          valueDiv.style.color = 'var(--dark)';
+          saveCustomerFieldsToDb(target, { date: newVal }, function(err){
+            showToast(err ? '⚠️ 상담일: 로컬엔 저장됨(서버 재시도 대기)' : '상담일이 저장됐습니다');
+          });
+        });
+      });
+    } else if (item.key) {
       box.addEventListener('click', function(){
         openCustomDatePicker(box, c[item.key] || null, function(newVal){
           var valueDiv = box.children[1];
