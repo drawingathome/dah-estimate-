@@ -11,7 +11,8 @@ function addBlindRow() {
   if (typeof unfreezeEstimateIfEditing === 'function') unfreezeEstimateIfEditing();
   var tbody = document.getElementById('blind-body');
   var tbl = document.getElementById('blind-table');
-  if(tbl) tbl.style.display = 'table';
+  // 2026-12-22 N-417: 'table'으로 강제하면 폰 카드형 규칙(display:block)을 인라인이 덮어써서 블라인드 줄이 170px로 쪼그라들었음 → 인라인을 비워 CSS(PC=표, 폰=카드)가 정하게 함.
+  if(tbl) tbl.style.display = '';
   var tr = document.createElement('tr');
   tr.innerHTML =
     '<td data-label="공간"><input type="text" class="space-inp" placeholder="공간" style="'+INP+';cursor:pointer;caret-color:transparent" readonly onclick="openSpacePicker(this)"></td>'+

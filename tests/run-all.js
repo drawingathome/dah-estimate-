@@ -749,6 +749,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['customer-doc-mobile-layout-check.js', []]);
   scripts.push(['customer-doc-qty-schedule-check.js', []]);
   scripts.push(['customer-doc-other-row-layout-check.js', []]); // 2026-12-21 F-65·N-413: 고객용 견적서 기타 품목 — 사이즈/제품명 글자 겹침 없음·수량 칸 제목·'N개' 표기(PC·태블릿·폰)
+  scripts.push(['est-mobile-row-fit-check.js', []]); // 2026-12-22 N-417: 폰 360·390·430px — 커튼·블라인드 줄 버튼이 카드 밖으로 안 나감·블라인드 줄 폭=커튼 줄 폭·'맞추기' 한 줄
   scripts.push(['doc-nav-title-check.js', []]);
   scripts.push(['public-view-mobile-check.js', []]);
   scripts.push(['public-view-slow-network-check.js', []]);

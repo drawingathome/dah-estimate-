@@ -590,13 +590,16 @@ td.amt{
      단가/금액과 같은 줄에 넣어서 한 줄 통째로 절약함.
      블라인드는 단가칸 안에 "옵션추가금" 입력까지 2줄로 들어있어서 좁은
      칸에 넣으면 겹침 - 단가만 전체폭 유지, 금액+액션만 합침. */
-  #curtain-body td[data-label="단가"]{order:6;width:38%;box-sizing:border-box}
-  #curtain-body td.amt{order:6;width:32%;box-sizing:border-box;text-align:right!important}
-  #curtain-body td:last-child{order:6;width:30%;box-sizing:border-box;text-align:right;padding-top:8px!important}
+  /* 2026-12-22 N-417: 줄 오른쪽 버튼 3개(🏢·복사·삭제=약 102px)가 30% 칸(95px)에 안 들어가 ✕가 카드·화면 밖으로 나갔음.
+     버튼 칸은 내용만큼(auto), 금액 칸도 내용만큼, 남는 폭은 단가 칸이 가지게 함(단가 입력칸은 줄어들 수 있음). */
+  #curtain-body td[data-label="단가"]{order:6;flex:1 1 0;width:auto;min-width:0;box-sizing:border-box}
+  #curtain-body td.amt{order:6;flex:0 0 auto;width:auto;box-sizing:border-box;text-align:right!important}
+  #curtain-body td:last-child{order:6;flex:0 0 auto;width:auto;box-sizing:border-box;text-align:right;white-space:nowrap;padding-top:8px!important}
 
   #blind-body td[data-label="단가"]{order:6;width:100%;box-sizing:border-box}
-  #blind-body td.amt{order:7;width:60%;box-sizing:border-box;text-align:right!important}
-  #blind-body td:last-child{order:7;width:40%;box-sizing:border-box;text-align:right;padding-top:8px!important}
+  /* 2026-12-22 N-417: 블라인드도 버튼 칸(🏢·끌기·복사·삭제=약 136px)이 40% 칸(115px)보다 커서 삐져나갔음 → 버튼 칸은 내용만큼, 금액 칸이 나머지 */
+  #blind-body td.amt{order:7;flex:1 1 0;width:auto;min-width:0;box-sizing:border-box;text-align:right!important}
+  #blind-body td:last-child{order:7;flex:0 0 auto;width:auto;box-sizing:border-box;text-align:right;white-space:nowrap;padding-top:8px!important}
 
   /* 2026-08-26 추가(선혜님 지적 - "빈 카드와 채워진 카드가 구분이 안 됨"):
      제품명이 아직 비어있는(placeholder만 보이는) 카드는 점선 테두리 +
@@ -1859,3 +1862,6 @@ html.dah-touch #sticky-total-bar{display:none!important}
 html.dah-touch input, html.dah-touch select, html.dah-touch textarea { font-size: 16px !important; }
 /* 2026-12-15 N-350: 제품표 안 입력칸(가로·세로·제품명·단가 등)은 id 규칙으로 13px라 위 규칙이 안 닿음 → 같은 시험을 위해 터치 기기에서 16px로(실제로 튕긴다고 하신 칸들). 칸 잘림·줄 높이 변화 없음을 확인(WebKit 아이패드 설정). 효과 없으면 이 두 규칙 삭제. */
 html.dah-touch #curtain-body input, html.dah-touch #blind-body input, html.dah-touch #other-body input { font-size: 16px !important; }
+
+/* 2026-12-22 N-417: 폰(360~390px)에서 '맞추기' 버튼이 34~43px로 눌려 글자가 세로 3줄로 꺾였음 */
+#btn-target-total{white-space:nowrap;flex-shrink:0}
