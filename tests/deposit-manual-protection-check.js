@@ -29,7 +29,8 @@ async function run() {
     calcCurtainRow(tr.querySelector('.mw'));
     tr.querySelector('.mh').value = 250;
     calcCurtainRow(tr.querySelector('.mh'));
-    tr.querySelector('.cprice').value = 100000;
+    // 2026-12-22 N-418: 계약금은 합계를 넘으면 합계로 맞춰지므로(선혜님 선택) 75만원을 넣어도 유지되려면 합계가 75만원보다 커야 함 — 단가만 올림(시험 목적은 그대로)
+    tr.querySelector('.cprice').value = 200000;
     calcCurtainRow(tr.querySelector('.cprice'));
 
     var depInp = document.getElementById('deposit-input');

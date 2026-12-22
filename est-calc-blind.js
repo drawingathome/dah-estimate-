@@ -109,6 +109,8 @@ function moveNumericOptToExtra(optEl) {
 
 function calcBlindRow(el) {
   var tr = el.closest('tr');
+  // 2026-12-22 N-418: 가로·높이가 0이면 칸을 빨갛게(저장 막기는 validateEstimate) — 블라인드 칸은 마이너스가 입력 단계에서 지워지므로 0만 해당
+  ['.bmw', '.bmh'].forEach(function (q) { var d = tr.querySelector(q); if (d) d.classList.toggle('dim-bad', d.value !== '' && !(Number(String(d.value).replace(/,/g, '')) > 0)); });
   var bw = Math.max(0, parseFloat(tr.querySelector('.bmw')?.value)||0);
   var bh = Math.max(0, parseFloat(tr.querySelector('.bmh')?.value)||0);
   var kind = tr.querySelector('.blind-kind')?.value||'';

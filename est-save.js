@@ -164,6 +164,20 @@ function showFieldError(fieldId, msg) {
   el.focus();
 }
 
+// 2026-12-22 N-418: 가로·높이가 0 이하로 적힌 커튼·블라인드 줄(빈 칸은 제외) — 저장 전에 막기 위해 찾는다.
+function estBadDimRows() {
+  var bad = [];
+  document.querySelectorAll('#curtain-body tr, #blind-body tr').forEach(function (tr) {
+    var isBlind = !!tr.closest('#blind-body');
+    var space = (/** @type {HTMLInputElement|null} */ (tr.querySelector('.space-inp'))?.value || '').trim() || (isBlind ? '블라인드' : '커튼');
+    ['.mw', '.mh', '.bmw', '.bmh'].forEach(function (q) {
+      var d = /** @type {HTMLInputElement|null} */ (tr.querySelector(q));
+      if (d && d.value !== '' && !(Number(String(d.value).replace(/,/g, '')) > 0)) { d.classList.add('dim-bad'); if (bad.indexOf(space) < 0) bad.push(space); }
+    });
+  });
+  return bad;
+}
+
 function validateEstimate() {
   // 2026-09-22(선혜님 - "오류를 모두 확인한거 맞니 누락 없이 개선을
   // 해야지" - 실제 프로덕션 로그 조회 중 발견: 오지은 실장이 "시험서"
@@ -172,7 +186,12 @@ function validateEstimate() {
   // 검증 실패 지점마다 화면에 보여주는 것과 똑같은 이유를 이 변수에도
   // 남겨서, 다음에 이런 일이 또 생기면 로그만 보고도 바로 원인을 알 수
   // 있게 함.
-  window._lastValidationFailReason = null;
+  var _badDims = estBadDimRows();
+  window._lastValidationFailReason = _badDims.length ? '치수 0이하: ' + _badDims.join(', ') : null;
+  if (_badDims.length) {
+    showToast('⚠️ ' + _badDims.join(', ') + ' 가로·높이가 0 이하예요. 확인 후 다시 저장해주세요');
+    return false;
+  }
   var name = document.getElementById('c-name')?.value?.trim();
   if (!name) { showFieldError('c-name', '고객명을 입력해주세요'); window._lastValidationFailReason = '고객명 없음'; return false; }
   // 2026-08-29(선혜님 지적 - "이게 중복이 생기는거는 심각한데", 시험아

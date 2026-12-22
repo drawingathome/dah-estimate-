@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/est-styles.css?v=c0090a0dde49">
+<link rel="stylesheet" href="/est-styles.css?v=c59bee0efdf2">
 </style>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -798,7 +798,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
       <span class="val deposit-inp-wrap">
         <input type="text" inputmode="numeric" id="deposit-input"
           placeholder="금액 입력"
-          oninput="fmtPrice(this);calcDeposit()"
+          oninput="this.value=this.value.replace(/[^0-9,]/g,'');fmtPrice(this);calcDeposit()"
           style="width:110px;padding:4px 8px;border:1.5px solid #EEE6DC;border-radius:8px;font-size:11px;font-family:inherit;text-align:right;outline:none;background:#FAF7F5">
         <button onclick="setDepositAuto(50)" style="padding:8px 12px;min-height:32px;font-size:11px;background:#FAF7F5;border:1px solid #EEE6DC;border-radius:4px;cursor:pointer;font-family:inherit;margin-left:4px">50%</button>
 
@@ -958,12 +958,12 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/dash-supabase-auth.js?v=70d0fe31c31d"></script>
 <script src="/est-form-controls.js?v=fca40b0ab0c9"></script>
 <script src="/est-calc-rules.js?v=feb384a5c006"></script>
-<script src="/est-product-calc.js?v=95a76af05118"></script>
-<script src="/est-calc-curtain.js?v=d1ece64ca605"></script>
-<script src="/est-calc-blind.js?v=929cd2afcbcc"></script>
+<script src="/est-product-calc.js?v=37b400bd2279"></script>
+<script src="/est-calc-curtain.js?v=2312b883d695"></script>
+<script src="/est-calc-blind.js?v=e9a37d937668"></script>
 <script src="/est-calc-svc.js?v=ce0f5bb387f9"></script>
 <script src="/est-survey.js?v=7e192ae24bb3"></script>
-<script src="/est-save.js?v=9c2d45a3e363"></script>
+<script src="/est-save.js?v=ccbb339c42e6"></script>
 <script src="/est-click-watch.js?v=2d39bad29db7"></script>
 <script src="/est-save-diff.js?v=8e7bc14a30a2"></script>
 <script src="/est-save-stages.js?v=348364ccdec4"></script>
@@ -973,7 +973,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/est-doc-vendor.js?v=c467bf6715f8"></script>
 <script src="/est-doc-vendor-ui.js?v=475029b0f038"></script>
 <script src="/est-doc-request.js?v=21e8e1a77ce0"></script>
-<script src="/est-customer-load.js?v=903466e6e370"></script>
+<script src="/est-customer-load.js?v=e79c3f5d161b"></script>
 <script src="/est-misc.js?v=d89d80289736"></script>
 <script>
 var currentTab = 'ga';

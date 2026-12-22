@@ -213,6 +213,10 @@ function calcTotal() {
         '<span>'+d.label+'</span><span>-'+d.amount.toLocaleString()+'원</span></div>';
     }).join('');
   }
+  // 2026-12-22 N-418(선혜님 선택 '경고만'): 직접 입력 할인이 %인데 100을 넘으면 제품금액보다 더 깎여 시공비·합계까지 줄어듦 — 계산은 그대로 두고 빨간 안내만 붙임.
+  if (breakdownEl && discType === 'pct' && discInput > 100) {
+    breakdownEl.innerHTML += '<div class="disc-over-warn" style="font-size:12px;color:#C0392B;padding:4px 0;font-weight:600">⚠️ 할인이 100%를 넘었어요 — 제품금액보다 더 깎여서 시공비·합계까지 줄어요</div>';
+  }
   var depInp=document.getElementById('deposit-input');
   var depRaw=getPriceVal(depInp)||0;
   // 계약금 비율(커튼/블라인드 있으면 50%, 침구/러그만이면 100%)과 그 이유는 est-calc-rules.js의 calcDepositRatio에 있음.

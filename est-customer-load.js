@@ -746,6 +746,12 @@ function calcDeposit() {
   var totalEl = document.getElementById('sum-total');
   var grand = parseInt((totalEl?.textContent||'0').replace(/[^0-9]/g,''))||0;
   var dep = getPriceVal(depInp)||0;
+  // 2026-12-22 N-418(선혜님 선택 '합계까지만'): 직접 넣은 계약금이 합계보다 크면 합계로 맞춤 — 잔금이 마이너스로 나오던 것 방지(calcTotal 쪽 calcDepositAndBalance와 같은 규칙).
+  if (grand > 0 && dep > grand) {
+    dep = grand;
+    if (depInp) { /** @type {HTMLInputElement} */ (depInp).value = grand.toLocaleString(); depInp.setAttribute('data-raw', String(grand)); }
+    showToast('계약금은 합계(' + grand.toLocaleString() + '원)까지만 넣을 수 있어요');
+  }
   var bal = grand - dep;
   var balEl = document.getElementById('sum-balance');
   if(balEl) balEl.textContent = bal.toLocaleString()+'원';

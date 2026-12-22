@@ -93,6 +93,8 @@ function addCurtainRow() {
 
 function calcCurtainRow(el, skipPnumReset) {
   var tr = el.closest('tr');
+  // 2026-12-22 N-418(선혜님 선택 '빨간 표시 + 저장 막기'): 가로·높이에 0 이하를 넣으면 칸을 빨갛게(저장 막기는 validateEstimate)
+  ['.mw', '.mh'].forEach(function (q) { var d = tr.querySelector(q); if (d) d.classList.toggle('dim-bad', d.value !== '' && Number(d.value) <= 0); });
   // 2026-08-24(선혜님 발견 — "폭수를 한 폭 줄이거나 늘릴 때도 있는데 수정이
   // 안 된다"): 폭수(.pnum) 칸 자체를 직접 고쳐도, 곧바로 아래 자동계산 로직이
   // "수동으로 안 고쳤다"고 판단해서 그 값을 도로 자동계산값으로 덮어쓰고
