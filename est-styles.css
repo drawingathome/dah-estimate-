@@ -1038,7 +1038,7 @@ td.amt{
 .pv-step-desc{font-size:11px;color:var(--sub);line-height:1.6;display:block}
 
  
-.pv-section-title{padding:12px 20px 8px;font-size:17px;font-weight:700;color:#282828;letter-spacing:0.5px;display:flex;align-items:center}
+.pv-section-title{padding:12px 0 8px;/* N-419: 좌우 20px 때문에 표보다 22px 안쪽으로 들어가 보였음 */font-size:17px;font-weight:700;color:#282828;letter-spacing:0.5px;display:flex;align-items:center}
 
 /* 최종견적 독립 강조블록 */
 /* 2026-12-21(N-414 선혜님 캡처 '최종 견적' 글자가 왼쪽 끝에 붙어 잘려 보임): 좌우 여백을 위 '제품 소계' 줄(td 28px)과 같게 */

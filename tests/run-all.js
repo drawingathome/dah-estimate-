@@ -751,6 +751,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['customer-doc-other-row-layout-check.js', []]); // 2026-12-21 F-65·N-413: 고객용 견적서 기타 품목 — 사이즈/제품명 글자 겹침 없음·수량 칸 제목·'N개' 표기(PC·태블릿·폰)
   scripts.push(['est-mobile-row-fit-check.js', []]); // 2026-12-22 N-417: 폰 360·390·430px — 커튼·블라인드 줄 버튼이 카드 밖으로 안 나감·블라인드 줄 폭=커튼 줄 폭·'맞추기' 한 줄
   scripts.push(['est-money-input-guards-check.js', []]); // 2026-12-22 N-418: 할인 %>100 경고·계약금>합계 시 합계로·계약금 숫자만·가로/높이 0 이하 빨강+저장 막기
+  scripts.push(['customer-doc-heading-align-check.js', []]); // 2026-12-22 N-419: 고객용 견적서 구역 제목 왼쪽 끝이 표와 맞음(PC·폰·인쇄)
   scripts.push(['doc-nav-title-check.js', []]);
   scripts.push(['public-view-mobile-check.js', []]);
   scripts.push(['public-view-slow-network-check.js', []]);
