@@ -1864,4 +1864,4 @@ html.dah-touch input, html.dah-touch select, html.dah-touch textarea { font-size
 html.dah-touch #curtain-body input, html.dah-touch #blind-body input, html.dah-touch #other-body input { font-size: 16px !important; }
 
 /* 2026-12-22 N-417: 폰(360~390px)에서 '맞추기' 버튼이 34~43px로 눌려 글자가 세로 3줄로 꺾였음 */
-#btn-target-total{white-space:nowrap;flex-shrink:0}
+#btn-target-total{white-space:nowrap;flex-shrink:0;min-height:32px} /* N-417: 한 줄이 되면서 높이가 25px로 줄어 폰 터치 최소 32px 시험(touch-target-check)에 걸림 — 높이 보장 */
