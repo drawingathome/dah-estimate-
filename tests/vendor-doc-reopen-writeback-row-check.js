@@ -32,10 +32,10 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     window.__mk = function (i, space) { var rr = window.__rows[i];
       return { space: space, product: '(틀매입) L모드 암막 아이보리', color: '—', size: '120×200', kind: '콤비', handle: rr.querySelector('.handle-dir').value + '잡이', cordLength: rr.querySelector('.b-cord-length').value || '—', bottomBar: '—', comment: '—', qty: '1개', vendor: '윈텍', orderCategory: 'blind', sourceRow: rr, vendorField: '.b-vendor', vendorIsSelect: true,
         rawHandle: rr.querySelector('.handle-dir').value, rawCord: rr.querySelector('.b-cord-length').value, rawBar: '', rawComment: '', rawOpt: '' }; };
-    window.__open = function () { var old = document.getElementById('__box'); if (old) old.remove();
+    window.__vn = '윈텍'; window.__open = function () { var old = document.getElementById('__box'); if (old) old.remove();
       var items = [window.__mk(0, '거실'), window.__mk(1, '안방')];
-      var box = document.createElement('div'); box.id = '__box'; box.innerHTML = buildVendorDocForOne('윈텍', items, '홍길동', '오지은 실장', null, '2026-12-22', '2026-12-26', '서울');
-      document.body.appendChild(box); wireVendorFieldEdit(box, { '윈텍': items }); dahVendorMarkBase(box); window.__items = items; return box; };
+      var box = document.createElement('div'); box.id = '__box'; box.innerHTML = buildVendorDocForOne(window.__vn, items, '홍길동', '오지은 실장', null, '2026-12-22', '2026-12-26', '서울');
+      document.body.appendChild(box); wireVendorFieldEdit(box, { [window.__vn]: items }); dahVendorMarkBase(box); window.__items = items; return box; };
     window._estEditState = window._estEditState || {}; window._estEditState.estSaveCustomerId = 416;
   });
   // 1) 첫 열기: 거실 줄 원단명 + 끈길이 고침
@@ -61,8 +61,18 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
   ok('2b. 거실 줄 끈길이는 100', second.cord0 === '100', JSON.stringify(second));
   ok('2c. 안방 줄은 건드리지 않음(원단명 그대로, 끈길이 —)', !/AL25/.test(second.name1) && second.cord1 === '—', JSON.stringify(second));
   ok('2d. "견적이 바뀌어 넣지 못했다" 안내가 뜨지 않음', second.banner === false, JSON.stringify(second));
+  // 2-2) 쌍둥이: 거래처를 바꿔(견적서로 되돌려 씀) 다른 거래처 블록으로 옮겨간 줄도 원단명 수정이 따라감
+  db.order_status = { orderSnap: { docEdits: { kind: 'vendor', items: first.items } } };
+  const moved = await page.evaluate(async () => {
+    window.__vn = '다른거래처'; var box = window.__open(); var content = document.createElement('div'); box.parentNode.insertBefore(content, box); content.appendChild(box);
+    dahVendorRestoreEdits(box, content, 0); await new Promise(r => setTimeout(r, 1500));
+    function cell(idx, f) { return box.querySelector('td[data-ed="' + f + '"][data-ed-idx="' + idx + '"]'); }
+    window.__vn = '윈텍';
+    return { name0: cell(0, 'name').innerText.trim(), name1: cell(1, 'name').innerText.trim() };
+  });
+  ok('2e. 거래처가 바뀐 줄도 원단명 수정이 따라가고 다른 줄엔 안 들어감', /AL25-8275L/.test(moved.name0) && !/AL25/.test(moved.name1), JSON.stringify(moved));
   // 3) 예전 기록(k2 없음, 끈길이 되돌린 뒤 저장된 것)도 거실 원단명이 딱 한 칸이면 복원
-  const legacyItems = first.items.map(it => { const c = Object.assign({}, it); delete c.k2; delete c.n2; return c; });
+  const legacyItems = first.items.map(it => { const c = Object.assign({}, it); delete c.k2; delete c.n2; delete c.k3; delete c.n3; return c; });
   db.order_status = { orderSnap: { docEdits: { kind: 'vendor', items: legacyItems } } };
   const third = await page.evaluate(async () => {
     var box = window.__open(); var content = document.createElement('div'); box.parentNode.insertBefore(content, box); content.appendChild(box);

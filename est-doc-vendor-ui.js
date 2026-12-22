@@ -440,7 +440,7 @@ function dahVendorHash(str) {
 }
 // 각 고칠 수 있는 칸의 줄 표시: {k: 줄 표시(문서 칸 + 줄 안 처음 글자 해시), c: 줄 안 칸 순서, n: 같은 줄이 여러 개일 때 몇 번째}
 function dahVendorCellKeys(root) {
-  var cells = dahVendorEditCells(root); var seen = {}; var seen2 = {};
+  var cells = dahVendorEditCells(root); var seen = {}; var seen2 = {}; var seen3 = {};
   // 2026-12-22 N-415(선혜님: 블라인드 발주서에서 원단명(노란 칸)+끈길이를 고쳤는데 다시 열면 끈길이만 남음): 끈길이·손잡이·하단바·코멘트·원단 마수/원단코드처럼
   // 견적서로 되돌려 쓰는 칸은 저장 뒤 '처음 글자'가 바뀐다. 줄 표시(k)에 그 글자가 들어 있으면 다시 열 때 줄 표시가 달라져 같은 줄의 다른 고침(원단명)이 못 붙었다.
   // 그래서 되돌려 쓰는 칸을 뺀 줄 표시(k2)를 함께 저장하고, k가 안 맞으면 k2로 찾는다.
@@ -450,7 +450,7 @@ function dahVendorCellKeys(root) {
     var blk = el.closest('[data-vendor]'); var vname = blk ? String(blk.getAttribute('data-vendor') || '') : '';
     if (!tr) { // 표 밖의 자유 글 칸(발주 비고 문구 등): 줄이 없으므로 '발주처 + 칸 종류 + 몇 번째'로 구분
       var fk = dahVendorHash(vname + '#free#' + String(el.className || '')); var fs = fk + ':-1'; seen[fs] = (seen[fs] || 0) + 1;
-      return { k: fk, c: -1, n: seen[fs], k2: fk, n2: seen[fs] };
+      return { k: fk, c: -1, n: seen[fs], k2: fk, n2: seen[fs], k3: fk, n3: seen[fs] };
     }
     var parts = []; var parts2 = [];
     Array.prototype.forEach.call(tr.children, function(td){
@@ -466,7 +466,10 @@ function dahVendorCellKeys(root) {
     var k2 = dahVendorHash(vname + '#' + parts2.join('|'));
     var sk = k + ':' + c; seen[sk] = (seen[sk] || 0) + 1;
     var sk2 = k2 + ':' + c; seen2[sk2] = (seen2[sk2] || 0) + 1;
-    return { k: k, c: c, n: seen[sk], k2: k2, n2: seen2[sk2] };
+    // 2026-12-22 N-415 쌍둥이: 발주서에서 '거래처'를 바꾸면(견적서로 되돌려 씀) 그 줄이 다른 거래처 블록으로 옮겨가 줄 표시가 달라진다 → 거래처 이름도 뺀 k3
+    var k3 = dahVendorHash('#' + parts2.join('|'));
+    var sk3 = k3 + ':' + c; seen3[sk3] = (seen3[sk3] || 0) + 1;
+    return { k: k, c: c, n: seen[sk], k2: k2, n2: seen2[sk2], k3: k3, n3: seen3[sk3] };
   });
 }
 function dahVendorCollectEdits(root) {
@@ -475,7 +478,7 @@ function dahVendorCollectEdits(root) {
     var b = /** @type {any} */ (el)._pvBase; var v = String(el.innerText || '').trim();
     if (typeof b === 'string' && v !== b && v.length <= 2000) {
       var it = { i: i, b: b, v: v }; var kk = keys[i];
-      if (kk) { it.k = kk.k; it.c = kk.c; it.n = kk.n; it.k2 = kk.k2; it.n2 = kk.n2; }
+      if (kk) { it.k = kk.k; it.c = kk.c; it.n = kk.n; it.k2 = kk.k2; it.n2 = kk.n2; it.k3 = kk.k3; it.n3 = kk.n3; }
       items.push(it);
     }
   });
@@ -581,6 +584,7 @@ function dahVendorRestoreEdits(root, content, tries) {
             for (var q = 0; q < cells.length; q++) { var ck = ckeys[q]; if (ck && ck.k === it.k && ck.c === it.c && ck.n === it.n) { idx = q; break; } }
             // 2026-12-22 N-415: 되돌려 쓴 칸(끈길이 등)의 글자가 바뀌어 k가 안 맞으면, 되돌려 쓰는 칸을 뺀 k2로 같은 줄을 찾는다
             if (idx < 0 && it.k2) { for (var q2 = 0; q2 < cells.length; q2++) { var ck2 = ckeys[q2]; if (ck2 && ck2.k2 === it.k2 && ck2.c === it.c && ck2.n2 === it.n2) { idx = q2; break; } } }
+            if (idx < 0 && it.k3) { for (var q4 = 0; q4 < cells.length; q4++) { var ck4 = ckeys[q4]; if (ck4 && ck4.k3 === it.k3 && ck4.c === it.c && ck4.n3 === it.n3) { idx = q4; break; } } }
             // 예전에 저장된 기록(k2 없음): 같은 칸 위치(c)에서 처음 글자(b)가 같은 칸이 문서에 딱 하나일 때만 같은 칸으로 본다(여럿이면 엉뚱한 줄 방지로 안내만)
             if (idx < 0 && !it.k2) { var hits = []; for (var q3 = 0; q3 < cells.length; q3++) { var ck3 = ckeys[q3]; if (ck3 && ck3.c === it.c && it.c >= 0 && /** @type {any} */ (cells[q3])._pvBase === it.b) hits.push(q3); } if (hits.length === 1) idx = hits[0]; }
             var el2 = idx >= 0 ? cells[idx] : null;
