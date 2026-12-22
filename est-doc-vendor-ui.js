@@ -440,23 +440,33 @@ function dahVendorHash(str) {
 }
 // 각 고칠 수 있는 칸의 줄 표시: {k: 줄 표시(문서 칸 + 줄 안 처음 글자 해시), c: 줄 안 칸 순서, n: 같은 줄이 여러 개일 때 몇 번째}
 function dahVendorCellKeys(root) {
-  var cells = dahVendorEditCells(root); var seen = {};
+  var cells = dahVendorEditCells(root); var seen = {}; var seen2 = {};
+  // 2026-12-22 N-415(선혜님: 블라인드 발주서에서 원단명(노란 칸)+끈길이를 고쳤는데 다시 열면 끈길이만 남음): 끈길이·손잡이·하단바·코멘트·원단 마수/원단코드처럼
+  // 견적서로 되돌려 쓰는 칸은 저장 뒤 '처음 글자'가 바뀐다. 줄 표시(k)에 그 글자가 들어 있으면 다시 열 때 줄 표시가 달라져 같은 줄의 다른 고침(원단명)이 못 붙었다.
+  // 그래서 되돌려 쓰는 칸을 뺀 줄 표시(k2)를 함께 저장하고, k가 안 맞으면 k2로 찾는다.
+  var WB = /^(handle|cord|bar|comment|fname|fqty|pinfo)$/;
   return cells.map(function(el){
     var tr = el.closest ? el.closest('tr') : null;
     var blk = el.closest('[data-vendor]'); var vname = blk ? String(blk.getAttribute('data-vendor') || '') : '';
     if (!tr) { // 표 밖의 자유 글 칸(발주 비고 문구 등): 줄이 없으므로 '발주처 + 칸 종류 + 몇 번째'로 구분
       var fk = dahVendorHash(vname + '#free#' + String(el.className || '')); var fs = fk + ':-1'; seen[fs] = (seen[fs] || 0) + 1;
-      return { k: fk, c: -1, n: seen[fs] };
+      return { k: fk, c: -1, n: seen[fs], k2: fk, n2: seen[fs] };
     }
-    var parts = Array.prototype.map.call(tr.children, function(td){
-      if (td.querySelector && td.querySelector('select,input,button')) return '';
+    var parts = []; var parts2 = [];
+    Array.prototype.forEach.call(tr.children, function(td){
+      if (td.querySelector && td.querySelector('select,input,button')) { parts.push(''); parts2.push(''); return; }
       var b = /** @type {any} */ (td)._pvBase;
-      return typeof b === 'string' ? b : String(td.textContent || '').trim();
+      var t = typeof b === 'string' ? b : String(td.textContent || '').trim();
+      parts.push(t);
+      var ed = td.getAttribute ? String(td.getAttribute('data-ed') || '') : '';
+      parts2.push(WB.test(ed) ? '' : t);
     });
     var c = Array.prototype.indexOf.call(tr.children, el);
     var k = dahVendorHash(vname + '#' + parts.join('|'));
+    var k2 = dahVendorHash(vname + '#' + parts2.join('|'));
     var sk = k + ':' + c; seen[sk] = (seen[sk] || 0) + 1;
-    return { k: k, c: c, n: seen[sk] };
+    var sk2 = k2 + ':' + c; seen2[sk2] = (seen2[sk2] || 0) + 1;
+    return { k: k, c: c, n: seen[sk], k2: k2, n2: seen2[sk2] };
   });
 }
 function dahVendorCollectEdits(root) {
@@ -465,7 +475,7 @@ function dahVendorCollectEdits(root) {
     var b = /** @type {any} */ (el)._pvBase; var v = String(el.innerText || '').trim();
     if (typeof b === 'string' && v !== b && v.length <= 2000) {
       var it = { i: i, b: b, v: v }; var kk = keys[i];
-      if (kk) { it.k = kk.k; it.c = kk.c; it.n = kk.n; }
+      if (kk) { it.k = kk.k; it.c = kk.c; it.n = kk.n; it.k2 = kk.k2; it.n2 = kk.n2; }
       items.push(it);
     }
   });
@@ -569,7 +579,13 @@ function dahVendorRestoreEdits(root, content, tries) {
             // 2026-12-07 N-261: 줄 표시(k·c·n)가 같은 칸에만 넣는다 — 줄이 바뀌었거나 없어졌으면 넣지 않고 안내만
             var idx = -1;
             for (var q = 0; q < cells.length; q++) { var ck = ckeys[q]; if (ck && ck.k === it.k && ck.c === it.c && ck.n === it.n) { idx = q; break; } }
+            // 2026-12-22 N-415: 되돌려 쓴 칸(끈길이 등)의 글자가 바뀌어 k가 안 맞으면, 되돌려 쓰는 칸을 뺀 k2로 같은 줄을 찾는다
+            if (idx < 0 && it.k2) { for (var q2 = 0; q2 < cells.length; q2++) { var ck2 = ckeys[q2]; if (ck2 && ck2.k2 === it.k2 && ck2.c === it.c && ck2.n2 === it.n2) { idx = q2; break; } } }
+            // 예전에 저장된 기록(k2 없음): 같은 칸 위치(c)에서 처음 글자(b)가 같은 칸이 문서에 딱 하나일 때만 같은 칸으로 본다(여럿이면 엉뚱한 줄 방지로 안내만)
+            if (idx < 0 && !it.k2) { var hits = []; for (var q3 = 0; q3 < cells.length; q3++) { var ck3 = ckeys[q3]; if (ck3 && ck3.c === it.c && it.c >= 0 && /** @type {any} */ (cells[q3])._pvBase === it.b) hits.push(q3); } if (hits.length === 1) idx = hits[0]; }
             var el2 = idx >= 0 ? cells[idx] : null;
+            // 견적서에 이미 같은 값이 들어 있으면(끈길이처럼 되돌려 쓴 칸) 넣을 것도 안내할 것도 없다
+            if (el2 && String(el2.innerText || '').trim() === it.v && it.v !== it.b) return;
             // 2026-12-08 N-268(선혜님 '저거는 저장도 안 되는 상황'): 줄 표시(k·c·n)까지 정확히 같은 공간·원단·사이즈 칸은 고친 값을 되살린다(줄이 바뀌었으면 위에서 못 찾아 stale 안내). 노란 칸 표시도 다시 켬.
             if (el2 && String(el2.innerText || '').trim() === it.b && it.b === /** @type {any} */ (el2)._pvBase) {
               el2.innerText = it.v;
