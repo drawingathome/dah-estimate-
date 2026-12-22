@@ -322,7 +322,7 @@ function renderSvcSummary() {
   var card = document.getElementById('svc-summary-card');
   if (!card) return;
   var rows = Array.from(document.querySelectorAll('#svc-body tr'));
-  if (rows.length === 0) { card.innerHTML = '<div style="font-size:11px;color:#B0A99F">레일/시공비/기타 항목이 없습니다</div>'; return; }
+  if (rows.length === 0) { card.innerHTML = '<div style="font-size:11px;color:#6F685E">레일/시공비/기타 항목이 없습니다</div>'; return; }
 
   // 그룹 분류/합계/상세내역 계산은 est-calc-rules.js의 summarizeSvcGroups 한 곳에만 있음
   // (2026-09-22 사건: est-doc-customer.js가 이 계산을 따로 복붙해서 서로 다른 결과를 냈던 것 - 재발 방지)
@@ -339,12 +339,12 @@ function renderSvcSummary() {
   groupSummaries.forEach(function(g) {
     html += '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 0">'
       + '<div><span style="font-size:12px;font-weight:700;color:#282828">' + escHtml(g.label) + '</span>'
-      + (g.detailText ? '<div style="font-size:11px;color:#B0A99F;margin-top:1px">' + escHtml(g.detailText) + '</div>' : '')
+      + (g.detailText ? '<div style="font-size:11px;color:#6F685E;margin-top:1px">' + escHtml(g.detailText) + '</div>' : '')
       + '</div>'
       + '<span style="font-size:13px;font-weight:700;color:#282828;white-space:nowrap">' + g.sum.toLocaleString() + '원</span>'
       + '</div>';
   });
-  card.innerHTML = html || '<div style="font-size:11px;color:#B0A99F">레일/시공비/기타 항목이 없습니다</div>';
+  card.innerHTML = html || '<div style="font-size:11px;color:#6F685E">레일/시공비/기타 항목이 없습니다</div>';
 }
 
 // 2026-09-19(선혜님 - "레일이 여러개면 묶어서 정리가 안되니 너무

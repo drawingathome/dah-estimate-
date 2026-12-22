@@ -366,7 +366,7 @@ function buildCustomerHTML() {
   out += '<div class="pv-header">'
       +'<div>'
       +'<img class="pv-logo" style="height:36px;display:block;object-fit:contain" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈">'
-      +'<div class="pv-supplier-line" style="margin-top:9px;margin-bottom:0;color:#B0A99F">드로잉엣홈 · 사업자 120-11-39858 · 대표 장선혜 · info@drawingathome.co.kr · 서울 서초구 사평대로 53길 64 1층</div>'
+      +'<div class="pv-supplier-line" style="margin-top:9px;margin-bottom:0;color:#6F685E">드로잉엣홈 · 사업자 120-11-39858 · 대표 장선혜 · info@drawingathome.co.kr · 서울 서초구 사평대로 53길 64 1층</div>'
       +'</div>'
       +'<div class="pv-header-right">'
       +''

@@ -63,7 +63,7 @@
 
 <!-- 2026-08-20: 화면 구석에 작은 버전 표시 - 스크린샷 한 장으로 최신버전인지
      바로 확인 가능하게(캐시 문제 진단용). 인쇄물엔 안 나오게 처리. -->
-<div class="print-hide" id="dah-build-badge" style="position:fixed;bottom:4px;right:6px;font-size:11px;color:#B0A99F;z-index:999999;pointer-events:none;font-family:monospace;"></div>
+<div class="print-hide" id="dah-build-badge" style="position:fixed;bottom:4px;right:6px;font-size:11px;color:#6F685E;z-index:999999;pointer-events:none;font-family:monospace;"></div>
 <script>document.getElementById('dah-build-badge').textContent = 'v' + (window.DAH_BUILD||'?') + (window.DAH_DIAG ? ' 시험' + window.DAH_DIAG.toUpperCase() : '');</script>
 <button id="self-diag-btn" class="print-hide" onclick="runSelfDiagnosis()" style="position:fixed;bottom:22px;right:6px;z-index:999999;background:#fff;border:1px solid #E5E1DA;border-radius:20px;padding:6px 10px;min-height:32px;font-size:11px;box-shadow:0 2px 6px rgba(0,0,0,0.1);cursor:pointer;">🔍 진단</button>
 
@@ -585,10 +585,10 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
       <input type="text" id="as-photo-memo" placeholder="사진 수량, 특이사항 등" style="width:100%;border:none;border-bottom:1.5px solid #EEE6DC;font-size:11px;font-family:inherit;outline:none;padding:4px 0;background:transparent">
     </div>
     <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #EEE6DC;display:flex;align-items:center;gap:16px">
-      <span style="font-size:11px;font-weight:700;color:#B0A99F;letter-spacing:0.8px;text-transform:uppercase">AS 비용</span>
+      <span style="font-size:11px;font-weight:700;color:#6F685E;letter-spacing:0.8px;text-transform:uppercase">AS 비용</span>
       <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#282828;cursor:pointer"><input type="radio" name="as-fee" value="free" checked onchange="setAsFee(this)"> 무상 (하자)</label>
       <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#282828;cursor:pointer"><input type="radio" name="as-fee" value="paid" onchange="setAsFee(this)"> 유상 (고객 변심)</label>
-      <span id="as-fee-note" style="font-size:11px;color:#B0A99F">무상 처리</span>
+      <span id="as-fee-note" style="font-size:11px;color:#6F685E">무상 처리</span>
     </div>
   </div>
 
@@ -691,7 +691,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
     <!-- 빈 상태 안내 -->
     <div id="empty-hint" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;gap:10px">
       <div style="font-size:22px;opacity:0.25">🪟</div>
-      <div style="font-size:11px;font-weight:700;color:#B0A99F;letter-spacing:0.3px">아래 버튼으로 제품을 추가해주세요</div>
+      <div style="font-size:11px;font-weight:700;color:#6F685E;letter-spacing:0.3px">아래 버튼으로 제품을 추가해주세요</div>
     </div>
     <div class="add-row-btns print-hide">
       <button class="add-btn" onclick="addCurtainRow()">+ 커튼 추가</button>
@@ -823,7 +823,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
          먼저·크게 보이던 순서를 뒤집음 - 핵심 동작을 위로, 네비게이션은
          아래로. -->
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
-      <span style="font-size:11px;color:#B0A99F;letter-spacing:-0.2px">✔ 출력 시 내부 정보 자동 제거</span>
+      <span style="font-size:11px;color:#6F685E;letter-spacing:-0.2px">✔ 출력 시 내부 정보 자동 제거</span>
       <button id="load-draft-btn" onclick="loadDraft()" style="display:none;padding:4px 10px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">
         💾 임시저장 불러오기
       </button>
@@ -875,7 +875,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <!-- 공간 선택 팝업 -->
 <div id="space-picker" onclick="closeSpacePicker(event)">
   <div id="space-picker-box" onclick="event.stopPropagation()">
-    <div style="font-size:11px;font-weight:700;color:#B0A99F;letter-spacing:0.5px;margin-bottom:12px">공간 선택</div>
+    <div style="font-size:11px;font-weight:700;color:#6F685E;letter-spacing:0.5px;margin-bottom:12px">공간 선택</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="space-btns"></div>
     <!-- 2026-09-04(선혜님 지시 - "내가 추가로 쓸 수 있게 되었으면 하는데"):
          고정 버튼(거실/안방/자녀방/서재/주방/욕실/기타)에 없는 공간(드레스룸,
@@ -961,7 +961,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/est-product-calc.js?v=37b400bd2279"></script>
 <script src="/est-calc-curtain.js?v=2312b883d695"></script>
 <script src="/est-calc-blind.js?v=e9a37d937668"></script>
-<script src="/est-calc-svc.js?v=ce0f5bb387f9"></script>
+<script src="/est-calc-svc.js?v=eec95afd395d"></script>
 <script src="/est-survey.js?v=7e192ae24bb3"></script>
 <script src="/est-save.js?v=ccbb339c42e6"></script>
 <script src="/est-click-watch.js?v=2d39bad29db7"></script>
@@ -969,7 +969,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/est-save-stages.js?v=348364ccdec4"></script>
 <script src="/est-stale-watch.js?v=f318e803ad70"></script>
 <script src="/est-space-order.js?v=20180ff6de71"></script>
-<script src="/est-doc-customer.js?v=0791b01033ad"></script>
+<script src="/est-doc-customer.js?v=69528c2a5b90"></script>
 <script src="/est-doc-vendor.js?v=c467bf6715f8"></script>
 <script src="/est-doc-vendor-ui.js?v=475029b0f038"></script>
 <script src="/est-doc-request.js?v=21e8e1a77ce0"></script>
