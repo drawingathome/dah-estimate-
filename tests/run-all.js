@@ -753,6 +753,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['est-money-input-guards-check.js', []]); // 2026-12-22 N-418: 할인 %>100 경고·계약금>합계 시 합계로·계약금 숫자만·가로/높이 0 이하 빨강+저장 막기
   scripts.push(['customer-doc-heading-align-check.js', []]); // 2026-12-22 N-419: 고객용 견적서 구역 제목 왼쪽 끝이 표와 맞음(PC·폰·인쇄)
   scripts.push(['text-contrast-check.js', []]); // 2026-12-22 N-420: 안내 문구 글자 대비 4.5:1 이상(버전표시·고객용 견적서 사업자 줄)
+  scripts.push(['save-network-resilience-check.js', []]); // 2026-12-22 N-421: 저장 연타·끊김·끊긴 뒤 재시도 때 중복 저장/영구 잠김 없음(가짜 서버)
   scripts.push(['doc-nav-title-check.js', []]);
   scripts.push(['public-view-mobile-check.js', []]);
   scripts.push(['public-view-slow-network-check.js', []]);
