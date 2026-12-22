@@ -727,6 +727,8 @@ function _showRequestPreview(kind, label, extraNote) {
   saveBtn.style.cssText = 'padding:7px 18px;background:#C9A66B;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
   printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
   navBtns.appendChild(closeBtn);
+  // 2026-12-22 N-416(선혜님 '예'): 실측·시공 의뢰서는 인쇄하지 않으므로 '인쇄 / PDF 저장' 단추는 화면에서 숨긴다(코드는 유지 — 되살리려면 display만 지우면 됨)
+  printBtn.style.display = 'none';
   navBtns.appendChild(saveBtn);
   navBtns.appendChild(printBtn);
   nav.appendChild(navLabel);

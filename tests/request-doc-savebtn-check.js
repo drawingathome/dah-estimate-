@@ -51,6 +51,8 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 150000)
   ok('0. 미리보기가 열림', /안방/.test(await edited() || ''));
   const hasBtn = await page.evaluate(() => !!document.getElementById('pv-request-save-btn'));
   ok('1. 미리보기 위쪽에 "💾 저장" 단추가 있음', hasBtn);
+  const printHidden = await page.evaluate(() => { var o = document.getElementById('pv-overlay'); var b = Array.from(o.querySelectorAll('button')).find(x => /인쇄/.test(x.textContent)); return !!b && getComputedStyle(b).display === 'none'; });
+  ok('1b. 인쇄 / PDF 저장 단추는 화면에서 숨겨짐', printHidden);
   await page.evaluate(() => { var e = document.getElementById('pv-request-editable'); e.innerHTML += '<div>고친내용XYZ</div>'; document.getElementById('pv-request-save-btn').click(); });
   await wait(1800);
   const st = await page.evaluate(() => ({ pdf: window.__pdf, drive: window.__drive, toast: window.__toast, open: !!document.getElementById('pv-overlay') }));
@@ -61,7 +63,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 150000)
   ok('6. 저장 뒤에도 미리보기는 열려 있음', st.open);
   await page.evaluate(() => { var o = document.getElementById('pv-overlay'); var b = Array.from(o.querySelectorAll('button')).find(x => /인쇄/.test(x.textContent)); b.click(); }); await wait(800);
   const st2 = await page.evaluate(() => ({ pdf: window.__pdf, drive: window.__drive.length }));
-  ok('7. 인쇄/PDF 단추는 예전처럼 저장하고 인쇄 창을 엶', st2.pdf === 1 && st2.drive === 2, JSON.stringify(st2));
+  ok('7. 숨겨진 인쇄/PDF 단추 코드는 그대로 저장하고 인쇄 창을 엶(복원 대비)', st2.pdf === 1 && st2.drive === 2, JSON.stringify(st2));
   ok('8. 화면 오류 없음', errs.length === 0, errs.join(';'));
   await browser.close(); server.close && server.close();
   console.log(fail ? '❌ 실패 ' + fail + '건' : '✅ 모두 통과'); process.exit(fail ? 1 : 0);
