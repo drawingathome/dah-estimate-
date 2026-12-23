@@ -1276,6 +1276,22 @@ body.preview-open #dah-build-badge { display:none!important; }
   .pv-prod-table tbody td.name .pv-cell-sub:not(.pv-qty-m) { display:inline!important; margin:0 0 0 6px!important; }
   .pv-prod-table tbody td.space-cell .space-cell-text { top:0!important; }
   .pv-tail-group { padding-top:4mm!important; }
+
+  /* 2026-12-23 N-424(디자이너 시각 점검 A~D):
+     A 고객 이름을 크고 굵게(문서 주인공)  B 합계·결제 영역 왼쪽 시작선을 표와 맞춤(전엔 90px 안쪽)
+     C 작은 글씨 9px→10px, 연한 회색→진한 회색  D 합계 주황을 인쇄에서 진하게(#F06E2D→#C24A14) */
+  .pv-recipient-name { font-family:inherit!important; font-size:22px!important; font-weight:800!important; letter-spacing:-0.5px!important; }
+  .pv-recipient-info { font-size:11px!important; color:#5C5648!important; }
+  .pv-meta { color:#5C5648!important; }
+  .pv-supplier-line { font-size:10px!important; color:#5C5648!important; }
+  .pv-table th, .pv-prod-table th { font-size:10px!important; color:#5C5648!important; }
+  .pv-prod-table tbody td.space-cell, .pv-prod-table tbody td.sz { color:#5C5648!important; }
+  .pv-prod-table tbody td.space-cell { border-right-color:#8A8378!important; }
+  .pv-cell-sub { font-size:10px!important; color:#5C5648!important; }
+  .pv-notes-title, .pv-process-title, .pv-payment-sub { font-size:10px!important; color:#5C5648!important; }
+  .pv-sum-indent, .pv-total-block, .pv-payment-split { margin-left:0!important; width:100%!important; }
+  .pv-total-block { box-sizing:border-box!important; }
+  #pv-overlay .pv-total-value { color:#C24A14!important; }
 }
 
  

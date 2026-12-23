@@ -30,10 +30,12 @@ async function pagesFor(browser, nC, nB) {
   }, nC, nB);
   await new Promise(r => setTimeout(r, 1200)); await page.emulateMediaType('print');
   const rows = await page.evaluate(() => document.querySelectorAll('#pv-overlay .pv-prod-table tbody tr').length);
+  const look = await page.evaluate(() => { const ov = document.getElementById('pv-overlay'); const L = sel => { const e = ov.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().left) : null; };
+    return { tableLeft: L('.pv-prod-table'), totalLeft: L('.pv-total-block'), sumLeft: L('.pv-sum-table'), nameSize: parseFloat(getComputedStyle(ov.querySelector('.pv-recipient-name')).fontSize), totalColor: getComputedStyle(ov.querySelector('.pv-total-value')).color }; });
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   if (SAVE) fs.writeFileSync(path.join(SAVE, 'doc_' + nC + '_' + nB + '.pdf'), Buffer.from(pdf));
   const pages = Math.max(0, ...(Buffer.from(pdf).toString('latin1').match(/\/Count\s+\d+/g) || []).map(x => +x.replace(/\D/g, ''))); // PDF 목차의 총 쪽수
-  await page.close(); return { rows, pages };
+  await page.close(); return { rows, pages, look };
 }
 (async () => {
   const server = await startServer(ROOT, 9993); const browser = await launchBrowser();
@@ -41,5 +43,9 @@ async function pagesFor(browser, nC, nB) {
     const r = await pagesFor(browser, nC, nB);
     ok('표 ' + r.rows + '줄(커튼 ' + nC + '+블라인드 ' + nB + ') → A4 ' + max + '장 이내', r.pages <= max, '실제 ' + r.pages + '장');
   }
+  const L = (await pagesFor(browser, 4, 0)).look;
+  ok('N-424 B: 합계·소계 왼쪽 시작선이 표와 맞음(4px 이내)', Math.abs(L.totalLeft - L.tableLeft) <= 4 && Math.abs(L.sumLeft - L.tableLeft) <= 4, JSON.stringify(L));
+  ok('N-424 A: 고객 이름이 크게(20px 이상)', L.nameSize >= 20, JSON.stringify(L));
+  ok('N-424 D: 합계 금액 색이 진한 주황(빨강 성분 ≤ 200)', +/\d+/.exec(L.totalColor)[0] <= 200, L.totalColor);
   await browser.close(); server.close && server.close(); console.log(failed ? '❌ 실패 ' + failed : '✅ 전부 통과'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });
