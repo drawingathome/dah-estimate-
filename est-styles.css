@@ -1258,6 +1258,24 @@ body.preview-open #dah-build-badge { display:none!important; }
 
   .pv-total-box { background:#fff!important; border:none!important; }
   .pv-bank { background:#fff!important; }
+
+  /* 2026-12-23 N-423(선혜님 3번 선택 — 가견적서가 2장으로 나옴): 상단을 줄이고 표를 촘촘하게.
+     ① 수신: '수신' 글자는 숨기고 이름·연락처·주소를 한 줄로  ② 머리글/메타/섹션 여백 축소
+     ③ 표: 줄 높이 줄임(상품 부가설명을 이름 옆으로)  ④ 안내문 위 여백 10mm→4mm
+     결과(제 환경 측정): 13줄까지 1장. 파일 위쪽 규칙보다 뒤에 있어야 이기므로 블록 맨 끝에 둠. */
+  .pv-header { margin-bottom:6px!important; }
+  .pv-meta { margin-bottom:6px!important; }
+  .pv-recipient { display:flex!important; align-items:baseline!important; flex-wrap:wrap!important; column-gap:12px!important; margin-bottom:6px!important; }
+  .pv-recipient-label { display:none!important; }
+  .pv-recipient-name { font-size:16px!important; margin-bottom:0!important; }
+  .pv-supplier-line { margin-bottom:4px!important; }
+  .pv-section-title { padding-top:6px!important; margin-bottom:5px!important; }
+  .pv-prod-table td { padding:3px 4px!important; }
+  .pv-prod-table tr.pv-group-first td { padding-top:4px!important; }
+  .pv-prod-table tbody tr:first-child.pv-group-first td { padding-top:3px!important; }
+  .pv-prod-table tbody td.name .pv-cell-sub { display:inline!important; margin:0 0 0 6px!important; }
+  .pv-prod-table tbody td.space-cell .space-cell-text { top:0!important; }
+  .pv-tail-group { padding-top:4mm!important; }
 }
 
  

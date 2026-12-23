@@ -752,6 +752,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['est-mobile-row-fit-check.js', []]); // 2026-12-22 N-417: 폰 360·390·430px — 커튼·블라인드 줄 버튼이 카드 밖으로 안 나감·블라인드 줄 폭=커튼 줄 폭·'맞추기' 한 줄
   scripts.push(['est-money-input-guards-check.js', []]); // 2026-12-22 N-418: 할인 %>100 경고·계약금>합계 시 합계로·계약금 숫자만·가로/높이 0 이하 빨강+저장 막기
   scripts.push(['customer-doc-heading-align-check.js', []]); // 2026-12-22 N-419: 고객용 견적서 구역 제목 왼쪽 끝이 표와 맞음(PC·폰·인쇄)
+  scripts.push(['customer-doc-print-pages-check.js', []]); // 2026-12-23 N-423: 가견적서 A4 인쇄 — 13줄까지 1장, 빈 장·안내문만 단독 장 없음
   scripts.push(['text-contrast-check.js', []]); // 2026-12-22 N-420: 안내 문구 글자 대비 4.5:1 이상(버전표시·고객용 견적서 사업자 줄)
   scripts.push(['save-network-resilience-check.js', []]); // 2026-12-22 N-421: 저장 연타·끊김·끊긴 뒤 재시도 때 중복 저장/영구 잠김 없음(가짜 서버)
   scripts.push(['orange-button-contrast-check.js', []]); // 2026-12-22 N-422: 주황 바탕 흰 글자 버튼 글자 대비 4.5:1 이상(선혜님 선택)
