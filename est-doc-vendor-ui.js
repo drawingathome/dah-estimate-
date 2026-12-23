@@ -584,9 +584,11 @@ function dahVendorRestoreEdits(root, content, tries) {
             for (var q = 0; q < cells.length; q++) { var ck = ckeys[q]; if (ck && ck.k === it.k && ck.c === it.c && ck.n === it.n) { idx = q; break; } }
             // 2026-12-22 N-415: 되돌려 쓴 칸(끈길이 등)의 글자가 바뀌어 k가 안 맞으면, 되돌려 쓰는 칸을 뺀 k2로 같은 줄을 찾는다
             if (idx < 0 && it.k2) { for (var q2 = 0; q2 < cells.length; q2++) { var ck2 = ckeys[q2]; if (ck2 && ck2.k2 === it.k2 && ck2.c === it.c && ck2.n2 === it.n2) { idx = q2; break; } } }
-            if (idx < 0 && it.k3) { for (var q4 = 0; q4 < cells.length; q4++) { var ck4 = ckeys[q4]; if (ck4 && ck4.k3 === it.k3 && ck4.c === it.c && ck4.n3 === it.n3) { idx = q4; break; } } }
+            // 2026-12-27 N-429(독립 검수 [4]): 거래처 이름 없는 k3는 블록을 가로질러 같을 수 있으므로 '문서에 딱 한 칸'일 때만 같은 줄로 본다(여럿이면 안내만)
+            if (idx < 0 && it.k3) { var h3 = []; for (var q4 = 0; q4 < cells.length; q4++) { var ck4 = ckeys[q4]; if (ck4 && ck4.k3 === it.k3 && ck4.c === it.c) h3.push(q4); } if (h3.length === 1) idx = h3[0]; }
+            // 2026-12-27 N-429 [3]: 아래 예전 기록 fallback은 공간·원단·사이즈 칸을 제외한다(N-254 규칙과 같게)
             // 예전에 저장된 기록(k2 없음): 같은 칸 위치(c)에서 처음 글자(b)가 같은 칸이 문서에 딱 하나일 때만 같은 칸으로 본다(여럿이면 엉뚱한 줄 방지로 안내만)
-            if (idx < 0 && !it.k2) { var hits = []; for (var q3 = 0; q3 < cells.length; q3++) { var ck3 = ckeys[q3]; if (ck3 && ck3.c === it.c && it.c >= 0 && /** @type {any} */ (cells[q3])._pvBase === it.b) hits.push(q3); } if (hits.length === 1) idx = hits[0]; }
+            if (idx < 0 && !it.k2) { var hits = []; for (var q3 = 0; q3 < cells.length; q3++) { var ck3 = ckeys[q3]; if (ck3 && ck3.c === it.c && it.c >= 0 && /** @type {any} */ (cells[q3])._pvBase === it.b && !/^(pspace|pname|psize)$/.test(cells[q3].getAttribute('data-ed') || '')) hits.push(q3); } if (hits.length === 1) idx = hits[0]; }
             var el2 = idx >= 0 ? cells[idx] : null;
             // 견적서에 이미 같은 값이 들어 있으면(끈길이처럼 되돌려 쓴 칸) 넣을 것도 안내할 것도 없다
             if (el2 && String(el2.innerText || '').trim() === it.v && it.v !== it.b) return;

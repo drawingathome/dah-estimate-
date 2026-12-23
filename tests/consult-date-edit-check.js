@@ -132,6 +132,15 @@ async function run() {
     ok('④ [실장·남의 담당] 상담일 칸을 눌러도 달력이 안 뜬다', r.found && !r.popup && !(await page.evaluate(() => !!document.getElementById('custom-date-picker-popup'))), JSON.stringify(r));
     ok('④ [실장·남의 담당] 서버로 아무것도 안 간다', captured.length === 0);
     await page.close();
+    // ⑤ N-430 [7] 화면을 연 뒤 저장소의 상담일이 바뀐 경우, 옛 화면값이 아니라 최신 값과 비교한다
+    ({ page, captured } = await newPage('master'));
+    await openAndGetBox(page, { id: 9603, clientName: '가짜상담일고객3', phone: '01000009603', stage: '상담', staffName: '마스터', date: '2026-12-05' });
+    await page.evaluate(() => { var a = loadCustomers(); a[0].date = '2026-12-17'; saveCustomers(a); }); // 다른 곳에서 바뀐 상황
+    await clickConsultBox(page); await wait(200);
+    await pickDay(page, '5'); await wait(700);
+    const c5 = captured.filter(c => c.url.includes('/customers?'));
+    ok('⑤ [7] 최신 상담일(17일)과 다른 날(5일)을 고르면 서버로 {date:"2026-12-05"}가 간다', c5.length === 1 && c5[0].body.date === '2026-12-05', JSON.stringify(c5.map(c => c.body)));
+    await page.close();
   } finally {
     console.log(log.join('\n'));
     console.log(errs.length ? 'JS 에러: ' + errs.join('\n') : 'JS 에러 없음');

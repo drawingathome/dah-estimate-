@@ -9,7 +9,8 @@ const path = require('path');
 const { launchBrowser, startServer, loginAs } = require('./_helpers');
 
 function setupNetwork(page, captured) {
-  const SRV = { id: 9701, client_name: '가짜완료고객', phone: '01000009701', staff_name: '마스터', stage: '시공준비중', date: '2026-11-01', measure_date: '2026-11-23', install_date: '2026-12-02', deposit_amount: 1000000, price: 3000000, order_status: { production: { done: true } } };
+  captured.srvRef = null;
+  const SRV = { id: 9701, client_name: '가짜완료고객', phone: '01000009701', staff_name: '마스터', stage: '시공준비중', date: '2026-11-01', measure_date: '2026-11-23', install_date: '2026-12-02', deposit_amount: 1000000, price: 3000000, order_status: { production: { done: true } } }; captured.srvRef = SRV;
   return page.setRequestInterception(true).then(() => {
     page.on('request', (req) => {
       const url = req.url(); const method = req.method();
@@ -26,7 +27,8 @@ function setupNetwork(page, captured) {
         if (method === 'PATCH') {
           let body; try { body = JSON.parse(req.postData()); } catch (e) { body = {}; }
           captured.push({ url, body });
-          Object.assign(SRV, body); SRV.updated_at = new Date().toISOString(); req.respond({ status: 200, contentType: 'application/json', headers: H, body: JSON.stringify([SRV]) });
+          if (captured.zero) { req.respond({ status: 200, contentType: 'application/json', headers: H, body: '[]' }); return; }
+        Object.assign(SRV, body); SRV.updated_at = new Date().toISOString(); req.respond({ status: 200, contentType: 'application/json', headers: H, body: JSON.stringify([SRV]) });
           return;
         }
         if (method === 'GET' && url.includes('/rest/v1/customers') && url.includes('select=order_status')) { req.respond({ status: 200, contentType: 'application/json', headers: H, body: JSON.stringify([{ order_status: SRV.order_status, updated_at: '2026-12-01T00:00:00.000Z' }]) }); return; }
@@ -114,6 +116,29 @@ async function run() {
     await page.evaluate(() => { var b = Array.from(document.querySelectorAll('[data-fd-act]')).find(function (x) { return x.getAttribute('data-fd-id') === '9701'; }); b.click(); }); await wait(1500);
     pp = custPatches(captured);
     ok('⑤ 홈 단추: 시공 완료 기록 + 단계 시공완료 PATCH', pp.some(x => x.body.order_status && x.body.order_status.fieldDone && x.body.order_status.fieldDone.install) && pp.some(x => x.body.stage === '시공완료'), JSON.stringify(pp.map(x => x.body)).slice(0, 300));
+    await page.close();
+
+    // N-428 (독립 검수 [1][2][5])
+    ({ page, captured } = await newPage('master'));
+    await page.evaluate((c) => { saveCustomers([c]); openDetail(c.clientName, c.id); }, BASE); await wait(500);
+    captured.srvRef.stage = '잔금결제'; // 그 사이 서버 단계가 바뀐 상황
+    await page.evaluate(() => document.querySelector('[data-fd-kind="install"]:not([data-fd-home])').click()); await wait(1500);
+    pp = custPatches(captured);
+    ok('[1] 그 사이 서버 단계가 바뀌었으면 완료만 기록하고 단계 PATCH는 보내지 않는다(덮어쓰기 방지)', pp.some(x => x.body.order_status && x.body.order_status.fieldDone && x.body.order_status.fieldDone.install) && !pp.some(x => x.body.stage), JSON.stringify(pp.map(x => x.body)).slice(0, 300));
+    ok('[1] 서버가 바꾼 단계(잔금결제)가 화면 저장소에도 그대로', (await page.evaluate(() => loadCustomers()[0].stage)) === '잔금결제');
+    await page.close();
+    ({ page, captured } = await newPage('master'));
+    await page.evaluate((c) => { saveCustomers([Object.assign({}, c, { orderStatus: { fieldDone: { install: { at: '2026-12-03', by: '마스터', d: '2026-12-02' } } } })]); }, BASE);
+    const same = await page.evaluate(() => !!getFieldDone(loadCustomers()[0], 'install'));
+    const moved = await page.evaluate(() => { var c = loadCustomers()[0]; c.installDate = '2026-12-30'; return !!getFieldDone(c, 'install'); });
+    ok('[2] 같은 예정일이면 완료 기록 인정', same === true);
+    ok('[2] 시공 예정일이 바뀌면 옛 완료 기록은 무시(알림이 다시 살아남)', moved === false);
+    await page.close();
+    ({ page, captured } = await newPage('master'));
+    await page.evaluate((c) => { saveCustomers([c]); openDetail(c.clientName, c.id); }, BASE); await wait(500);
+    captured.zero = true;
+    await page.evaluate(() => document.querySelector('[data-fd-kind="measure"]:not([data-fd-home])').click()); await wait(1500);
+    ok('[5] 서버가 0건 반영(권한·충돌)이면 화면의 완료 기록도 되돌린다', (await page.evaluate(() => !!getFieldDone(loadCustomers()[0], 'measure'))) === false);
     await page.close();
 
     // ⑦ 실장 남의 고객

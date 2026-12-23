@@ -197,11 +197,13 @@ function renderDetailInfoSection(c, body) {
     if (item.key === 'date') {
       // 상담일 전용 저장: 실측·시공처럼 견적서에 옮기지 않음(견적서에는 상담일 칸이 없음). 비울 수 없음(전환율·매출 월 배정 기준).
       box.addEventListener('click', function(){
-        openCustomDatePicker(box, c.date || null, function(newVal){
+        // 2026-12-27 N-430(독립 검수 [7]): 화면을 연 뒤 고친 값이 c에 반영되지 않으므로 비교·초기값은 저장소의 최신 값을 쓴다
+        var _curConsult = function(){ var _t = findCurrentDetailCustomer(loadCustomers()); return (_t && _t.date) || c.date; };
+        openCustomDatePicker(box, _curConsult() || null, function(newVal){
           if (!newVal) { showToast('상담일은 비울 수 없어요. 바꿀 날짜를 골라 주세요'); return; }
           var chk = validateDate(newVal);
           if (!chk.ok) { showToast(chk.msg); return; }
-          if (newVal === c.date) return;
+          if (newVal === _curConsult()) return;
           var valueDiv = box.children[1];
           var arr = loadCustomers();
           var target = findCurrentDetailCustomer(arr);

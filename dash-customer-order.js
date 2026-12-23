@@ -381,7 +381,11 @@ function renderOrderSection(c, orderBody) {
 // 시공 완료를 기록하면 단계도 '시공완료'로 옮긴다(돈 데이터는 건드리지 않음). 홈 알림은 이 기록이 없을 때만 '시공일 지남'을 띄운다.
 function getFieldDone(c, kind) {
   var os = c && c.orderStatus; var f = os && os.fieldDone; var v = f && f[kind];
-  return (v && v.at) ? v : null;
+  if (!(v && v.at)) return null;
+  // 2026-12-27 N-428(독립 검수 [2]): 기록할 때의 예정일(d)과 지금 예정일이 다르면(날짜 변경·재구매) 옛 기록으로 보고 무시한다
+  var cur = kind === 'install' ? c.installDate : c.measureDate;
+  if (v.d && cur && String(v.d) !== String(cur)) return null;
+  return v;
 }
 function dahFieldDoneCanAct(c) {
   if (!c || !c.id) return false;
@@ -407,7 +411,8 @@ function dahFieldDoneAction(id, kind, undo, fromHome) {
   var msg = undo ? (label + ' 완료 기록을 취소할까요? (단계는 그대로예요)')
     : (t.clientName + ' — ' + label + ' 완료로 기록' + (moveStage ? '하고 단계도 "시공완료"로 옮길까요?' : '할까요?'));
   if (!confirm(msg)) return;
-  var rec = undo ? null : { at: todayStr(), by: (currentUser && currentUser.name) || '' };
+  var rec = undo ? null : { at: todayStr(), by: (currentUser && currentUser.name) || '', d: String((kind === 'install' ? t.installDate : t.measureDate) || '') };
+  var stageBefore = t.stage; var osBefore = t.orderStatus; // 2026-12-27 N-428 [1][5]: 화면에서 본 단계·이전 기록을 기억해 둔다
   var os = Object.assign({}, t.orderStatus || {}); var fd = Object.assign({}, os.fieldDone || {});
   if (rec) fd[kind] = rec; else delete fd[kind];
   os.fieldDone = fd; t.orderStatus = os;
@@ -417,11 +422,18 @@ function dahFieldDoneAction(id, kind, undo, fromHome) {
     try { if (!fromHome && typeof openDetail === 'function') openDetail(t.clientName, t.id); } catch (e2) {}
   };
   saveOrderItemGuarded(t, 'fieldDone', fd, function(err) {
+    if (err && err.zeroRows) { // 권한·충돌로 0건 반영: 재시도 큐가 없으므로 화면 기록을 되돌린다(서버와 어긋난 채 남지 않게)
+      t.orderStatus = osBefore; saveCustomers(arr);
+      showToast('⚠️ ' + label + ' 완료가 서버에 저장되지 않았어요(권한 또는 다른 곳에서 먼저 바뀜). 새로고침 후 다시 눌러 주세요'); refresh(); return;
+    }
     if (err) { showToast('⚠️ ' + label + ' 완료 기록: 로컬엔 저장됨(서버 재시도 대기)'); refresh(); return; }
+    if (moveStage && t.stage !== stageBefore) { // 그 사이 서버 단계가 바뀜: 완료 기록만 남기고 단계는 건드리지 않는다
+      showToast('✅ ' + label + ' 완료는 기록했어요. 단, 그 사이 단계가 "' + t.stage + '"(으)로 바뀌어 있어 단계는 그대로 두었어요'); refresh(); return;
+    }
     if (!moveStage) { showToast(undo ? ('↩️ ' + label + ' 완료 기록을 취소했어요') : ('✅ ' + label + ' 완료로 기록됐어요')); refresh(); return; }
-    var from = t.stage; t.stage = '시공완료'; saveCustomers(arr);
+    var from = stageBefore; t.stage = '시공완료'; saveCustomers(arr);
     patchStageGuarded(t, from, { stage: '시공완료' }, function(err2) {
-      if (err2 && err2.stageConflict) { showToast('다른 곳에서 단계가 먼저 바뀌었어요. 새로고침 후 확인해 주세요'); }
+      if (err2 && err2.stageConflict) { /* patchStageGuarded가 이미 안내함 */ }
       else if (err2) { showToast('⚠️ 시공 완료는 기록됐지만 단계 이동은 서버에 저장되지 않았어요'); }
       else showToast('✅ 시공 완료로 기록하고 단계를 "시공완료"로 옮겼어요');
       refresh();
