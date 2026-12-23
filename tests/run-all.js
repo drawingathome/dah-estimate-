@@ -669,6 +669,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['vendor-doc-rowkey-check.js', []]); // 2026-12-07 N-261: 발주서 고친 칸이 줄 추가·삭제·이동 뒤에도 원래 줄에만 붙음
   scripts.push(['vendor-doc-reopen-writeback-row-check.js', []]); // 2026-12-22 N-415: 끈길이처럼 견적서로 되돌려 쓴 칸을 고친 뒤 다시 열어도 같은 줄의 원단명 수정이 복원됨
   scripts.push(['request-doc-savebtn-check.js', []]); // 2026-12-22 N-416: 실측·시공 의뢰서에 인쇄 없이 '💾 저장' 단추
+  scripts.push(['field-done-check.js', []]); // 2026-12-23 N-426: 실측·시공 완료 기록 + 홈 알림 연결 + 색 3단계
   scripts.push(['sync-queue-stale-lock-check.js', []]); // 2026-12-07 N-257: 저장 대기열의 낡은 잠금 요청이 영원히 반복되지 않고 백업·정리됨
   scripts.push(['failed-save-retry-lock-check.js', []]); // 2026-12-09 N-275 1단계: '이 내용 그대로 다시 저장'이 서버 최신을 낡은 백업으로 덮어쓰지 않음
   scripts.push(['failed-save-reconcile-check.js', []]); // 2026-12-09 N-275 3단계: 낡은 저장 실패 백업을 서버와 대조해 보관함으로 옮김(판정불가는 그대로)

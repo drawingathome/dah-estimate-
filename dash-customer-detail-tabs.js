@@ -193,6 +193,7 @@ function renderDetailInfoSection(c, body) {
       el('div',{style:'font-size:11px;color:var(--sub);letter-spacing:0.8px;margin-bottom:var(--sp-1)',text:item.label}),
       el('div',{style:'font-size:12px;font-weight:700;color:'+(item.value==='—'?'var(--light)':'var(--dark)'),text:item.value})
     ]);
+    if (item.key === 'measureDate' || item.key === 'installDate') { try { dahAppendFieldDoneUI(box, c, item.key === 'installDate' ? 'install' : 'measure'); } catch (eFd) {} } // 2026-12-23 N-426
     if (item.key === 'date') {
       // 상담일 전용 저장: 실측·시공처럼 견적서에 옮기지 않음(견적서에는 상담일 칸이 없음). 비울 수 없음(전환율·매출 월 배정 기준).
       box.addEventListener('click', function(){

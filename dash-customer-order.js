@@ -373,3 +373,74 @@ function renderOrderSection(c, orderBody) {
   }
 
 }
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2026-12-23 N-426(선혜님: '실측·시공은 저장이 따로 안 돼서 관리가 안 됐다', '예'): 실측·시공이 실제로 끝났는지 기록한다.
+// 저장 위치: customers.order_status.fieldDone = { measure:{at,by}, install:{at,by} } (DB 칸 추가 없음, 운영 DB 되돌림 예행으로 단계·다른 기록 불변 확인).
+// 시공 완료를 기록하면 단계도 '시공완료'로 옮긴다(돈 데이터는 건드리지 않음). 홈 알림은 이 기록이 없을 때만 '시공일 지남'을 띄운다.
+function getFieldDone(c, kind) {
+  var os = c && c.orderStatus; var f = os && os.fieldDone; var v = f && f[kind];
+  return (v && v.at) ? v : null;
+}
+function dahFieldDoneCanAct(c) {
+  if (!c || !c.id) return false;
+  if (typeof currentUser === 'undefined' || !currentUser) return false;
+  if (currentUser.role === 'staff' && (c.staffName || '마스터') !== currentUser.name) return false;
+  return true;
+}
+// 이 고객에게 '완료' 단추를 보여 줄지: 계약한 고객 + 그 날짜가 정해져 있음 + 시공완료 단계 전 + 아직 기록 없음
+function dahFieldDoneShowBtn(c, kind) {
+  if (!dahFieldDoneCanAct(c) || getFieldDone(c, kind)) return false;
+  if (typeof isContractedCustomer === 'function' && !isContractedCustomer(c)) return false;
+  if (c.stage === '시공완료') return false;
+  return !!(kind === 'install' ? c.installDate : c.measureDate);
+}
+// undo=true면 기록 취소(단계는 그대로). fromHome=true면 홈을 다시 그린다.
+function dahFieldDoneAction(id, kind, undo, fromHome) {
+  var arr = loadCustomers();
+  var t = arr.find(function(c) { return String(c.id) === String(id); });
+  if (!t) { showToast('고객을 찾지 못했어요. 새로고침 후 다시 시도해 주세요'); return; }
+  if (!dahFieldDoneCanAct(t)) { showToast('본인 담당 고객만 바꿀 수 있어요'); return; }
+  var label = kind === 'install' ? '시공' : '실측';
+  var moveStage = (!undo && kind === 'install' && t.stage === '시공준비중');
+  var msg = undo ? (label + ' 완료 기록을 취소할까요? (단계는 그대로예요)')
+    : (t.clientName + ' — ' + label + ' 완료로 기록' + (moveStage ? '하고 단계도 "시공완료"로 옮길까요?' : '할까요?'));
+  if (!confirm(msg)) return;
+  var rec = undo ? null : { at: todayStr(), by: (currentUser && currentUser.name) || '' };
+  var os = Object.assign({}, t.orderStatus || {}); var fd = Object.assign({}, os.fieldDone || {});
+  if (rec) fd[kind] = rec; else delete fd[kind];
+  os.fieldDone = fd; t.orderStatus = os;
+  saveCustomers(arr);
+  var refresh = function() {
+    try { if (typeof renderHome === 'function') renderHome(true); } catch (e) {}
+    try { if (!fromHome && typeof openDetail === 'function') openDetail(t.clientName, t.id); } catch (e2) {}
+  };
+  saveOrderItemGuarded(t, 'fieldDone', fd, function(err) {
+    if (err) { showToast('⚠️ ' + label + ' 완료 기록: 로컬엔 저장됨(서버 재시도 대기)'); refresh(); return; }
+    if (!moveStage) { showToast(undo ? ('↩️ ' + label + ' 완료 기록을 취소했어요') : ('✅ ' + label + ' 완료로 기록됐어요')); refresh(); return; }
+    var from = t.stage; t.stage = '시공완료'; saveCustomers(arr);
+    patchStageGuarded(t, from, { stage: '시공완료' }, function(err2) {
+      if (err2 && err2.stageConflict) { showToast('다른 곳에서 단계가 먼저 바뀌었어요. 새로고침 후 확인해 주세요'); }
+      else if (err2) { showToast('⚠️ 시공 완료는 기록됐지만 단계 이동은 서버에 저장되지 않았어요'); }
+      else showToast('✅ 시공 완료로 기록하고 단계를 "시공완료"로 옮겼어요');
+      refresh();
+    });
+  });
+}
+// 고객 상세의 실측/시공 칸 안에 '✓ 완료' 단추 또는 '✅ 완료 날짜' 표시(누르면 취소)를 붙인다
+function dahAppendFieldDoneUI(box, c, kind) {
+  var rec = getFieldDone(c, kind);
+  if (!rec && !dahFieldDoneShowBtn(c, kind)) return;
+  var b = document.createElement('button'); b.type = 'button';
+  b.setAttribute('data-fd-act', rec ? 'undo' : 'do'); b.setAttribute('data-fd-kind', kind); b.setAttribute('data-fd-id', String(c.id));
+  b.textContent = rec ? ('✅ 완료 ' + String(rec.at).slice(5)) : '✓ 완료';
+  b.style.cssText = 'margin-top:6px;padding:4px 10px;min-height:26px;border-radius:8px;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer;border:1px solid ' + (rec ? '#2F6690;background:#EAF2F8;color:#2F6690' : 'var(--terra);background:#fff;color:var(--terra)');
+  box.appendChild(b);
+}
+document.addEventListener('click', function(e) {
+  var _et = /** @type {any} */ (e.target); var b = _et && _et.closest ? _et.closest('[data-fd-act]') : null;
+  if (!b) return;
+  e.stopPropagation();
+  dahFieldDoneAction(b.getAttribute('data-fd-id'), b.getAttribute('data-fd-kind'), b.getAttribute('data-fd-act') === 'undo', b.getAttribute('data-fd-home') === '1');
+}, true);

@@ -267,7 +267,8 @@ function renderHome(skipServerFetch) {
       var _todayYmd = _today.getFullYear() + '-' + String(_today.getMonth() + 1).padStart(2, '0') + '-' + String(_today.getDate()).padStart(2, '0'); // (이 함수 안에 todayStr 이름의 지역 변수가 있어 공용 함수를 못 씀)
       // 2026-11-09(N-148): 시공일이 지났는데 아직 '시공준비중'이면 시공완료 처리를 놓쳤을 수 있다(규칙은 시공완료로 자동 이동하지 않음 — 시공 여부는 담당자만 안다).
       // 시공일이 '미정'이거나 오늘 이후면 안 띄운다.
-      if (c.stage === '시공준비중' && typeof isInstallDateSet === 'function' && isInstallDateSet(c) && String(c.installDate) < _todayYmd) {
+      // 2026-12-23 N-426: 시공 완료 기록(order_status.fieldDone.install)이 있으면 더는 띄우지 않는다
+      if (c.stage === '시공준비중' && typeof isInstallDateSet === 'function' && isInstallDateSet(c) && String(c.installDate) < _todayYmd && !(typeof getFieldDone === 'function' && getFieldDone(c, 'install'))) {
         reasons.push('시공일(' + c.installDate + ') 지남 — 시공이 끝났으면 시공완료로 옮겨 주세요');
       }
       if (DAH_PRE_CONTRACT_STAGES.indexOf(c.stage) >= 0 && !c.leadParked) {
@@ -486,7 +487,13 @@ function renderHome(skipServerFetch) {
                 if (r.indexOf('발주 필요') >= 0 || r.indexOf('발주정보 확인 필요') >= 0) return 3;
                 return 4;
               }
-              function reasonColor(u) { return u < 3 ? '#C0392B' : (u < 4 ? 'var(--terra)' : '#8A8378'); }
+              // 2026-12-23 N-426: 빨강은 '오늘 안 하면 문제'만. 시공일 지남은 주황(확인 필요), 진행 중인 정상 미수금은 회색(참고).
+              function reasonColor(u, text, c) {
+                var t = String(text || '');
+                if (t.indexOf('시공일(') >= 0 && t.indexOf('지남') >= 0) return '#D9822B';
+                if (t.indexOf('미수금') === 0 && c && c.stage !== '시공완료') return '#8A8378';
+                return u < 3 ? '#C0392B' : (u < 4 ? 'var(--terra)' : '#8A8378');
+              }
               var mergedItems = [], leadItems = [];
               needAction.forEach(function(item){
                 var main = item.reasons.filter(function(r){ return !groupOf(r).park; });
@@ -500,11 +507,13 @@ function renderHome(skipServerFetch) {
               function renderMerged(it) {
                 var c = it.customer, top = it.rs[0];
                 var lines = it.rs.map(function(x){
-                  var col = reasonColor(x.u);
-                  return '<div style="font-size:11px;font-weight:700;color:' + col + ';margin-top:3px;line-height:1.4;word-break:keep-all">' + (String(x.text).indexOf(x.g.title) === 0 ? '' : '<span style="font-size:10px;background:#F0F0F0;color:var(--sub);padding:0 5px;border-radius:5px;margin-right:5px">' + x.g.title + '</span>') + escHtml(x.text) + '</div>';
+                  var col = reasonColor(x.u, x.text, c);
+                  var _fdBtn = (String(x.text).indexOf('시공일(') >= 0 && String(x.text).indexOf('지남') >= 0 && typeof dahFieldDoneCanAct === 'function' && dahFieldDoneCanAct(c))
+                    ? '<button type="button" data-fd-act="do" data-fd-kind="install" data-fd-home="1" data-fd-id="' + escHtml(c.id || '') + '" style="margin-left:6px;padding:3px 9px;min-height:24px;border-radius:8px;border:1px solid #D9822B;background:#fff;color:#D9822B;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer">시공 완료</button>' : '';
+                  return '<div style="font-size:11px;font-weight:700;color:' + col + ';margin-top:3px;line-height:1.4;word-break:keep-all">' + (String(x.text).indexOf(x.g.title) === 0 ? '' : '<span style="font-size:10px;background:#F0F0F0;color:var(--sub);padding:0 5px;border-radius:5px;margin-right:5px">' + x.g.title + '</span>') + escHtml(x.text) + _fdBtn + '</div>';
                 }).join('');
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + top.g.tab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'style="padding:10px 20px;border-top:1px solid var(--ivory2);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer"><div style="width:6px;height:6px;border-radius:50%;background:' + reasonColor(it.u) + ';flex-shrink:0"></div>' +
+                  'style="padding:10px 20px;border-top:1px solid var(--ivory2);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer"><div style="width:6px;height:6px;border-radius:50%;background:' + reasonColor(it.u, top.text, c) + ';flex-shrink:0"></div>' +
                   '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px">' +
                     '<span style="font-size:12px;font-weight:700;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
                     '<span style="font-size:10px;font-weight:700;color:var(--sub);background:#F0F0F0;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
