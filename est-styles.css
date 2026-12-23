@@ -1273,7 +1273,7 @@ body.preview-open #dah-build-badge { display:none!important; }
   .pv-prod-table td { padding:3px 4px!important; }
   .pv-prod-table tr.pv-group-first td { padding-top:4px!important; }
   .pv-prod-table tbody tr:first-child.pv-group-first td { padding-top:3px!important; }
-  .pv-prod-table tbody td.name .pv-cell-sub { display:inline!important; margin:0 0 0 6px!important; }
+  .pv-prod-table tbody td.name .pv-cell-sub:not(.pv-qty-m) { display:inline!important; margin:0 0 0 6px!important; }
   .pv-prod-table tbody td.space-cell .space-cell-text { top:0!important; }
   .pv-tail-group { padding-top:4mm!important; }
 }
