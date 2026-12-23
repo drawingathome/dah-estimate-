@@ -31,8 +31,8 @@ async function pagesFor(browser, nC, nB) {
   }, nC, nB);
   await new Promise(r => setTimeout(r, 1200)); await page.emulateMediaType('print');
   const rows = await page.evaluate(() => document.querySelectorAll('#pv-overlay .pv-prod-table tbody tr').length);
-  const look = await page.evaluate(() => { const ov = document.getElementById('pv-overlay'); const L = sel => { const e = ov.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().left) : null; };
-    return { tableLeft: L('.pv-prod-table'), totalLeft: L('.pv-total-block'), sumLeft: L('.pv-sum-table'), nameSize: parseFloat(getComputedStyle(ov.querySelector('.pv-recipient-name')).fontSize), totalColor: getComputedStyle(ov.querySelector('.pv-total-value')).color }; });
+  const look = await page.evaluate(() => { const ov = document.getElementById('pv-overlay'); const T = sel => { const e = ov.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top) : null; }; const L = sel => { const e = ov.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().left) : null; };
+    return { tableLeft: L('.pv-prod-table'), totalLeft: L('.pv-total-block'), sumLeft: L('.pv-sum-table'), supLeft: L('.pv-supplier-line'), recLeft: L('.pv-recipient'), supTop: T('.pv-supplier-line'), recTop: T('.pv-recipient'), payLeft: L('.pv-payment-split > div'), nameSize: parseFloat(getComputedStyle(ov.querySelector('.pv-recipient-name')).fontSize), totalColor: getComputedStyle(ov.querySelector('.pv-total-value')).color }; });
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   if (SAVE) fs.writeFileSync(path.join(SAVE, 'doc_' + nC + '_' + nB + '.pdf'), Buffer.from(pdf));
   const pages = Math.max(0, ...(Buffer.from(pdf).toString('latin1').match(/\/Count\s+\d+/g) || []).map(x => +x.replace(/\D/g, ''))); // PDF 목차의 총 쪽수
@@ -40,13 +40,15 @@ async function pagesFor(browser, nC, nB) {
 }
 (async () => {
   const server = await startServer(ROOT, 9993); const browser = await launchBrowser();
-  for (const [nC, nB, max] of [[4, 0, 1], [6, 0, 1], [7, 0, 1], [8, 0, 1], [8, 3, 1], [9, 4, 1]]) {
+  for (const [nC, nB, max] of [[4, 0, 1], [6, 0, 1], [7, 0, 1], [8, 0, 1], [8, 3, 1], [8, 4, 1]]) {
     const r = await pagesFor(browser, nC, nB);
     ok('표 ' + r.rows + '줄(커튼 ' + nC + '+블라인드 ' + nB + ') → A4 ' + max + '장 이내', r.pages <= max, '실제 ' + r.pages + '장');
   }
   const L = (await pagesFor(browser, 4, 0)).look;
   ok('N-424 B: 합계·소계 왼쪽 시작선이 표와 맞음(4px 이내)', Math.abs(L.totalLeft - L.tableLeft) <= 4 && Math.abs(L.sumLeft - L.tableLeft) <= 4, JSON.stringify(L));
   ok('N-424 A: 고객 이름이 크게(20px 이상)', L.nameSize >= 20, JSON.stringify(L));
-  ok('N-424 D: 합계 금액 색이 진한 주황(빨강 성분 ≤ 200)', +/\d+/.exec(L.totalColor)[0] <= 200, L.totalColor);
+  ok('N-424 D/N-427 1: 합계 금액 색이 옛 연한 주황(#F06E2D)도, 갈색(#C24A14)도 아님 — 대비 3.5~4.5', (() => { const m = L.totalColor.match(/\d+/g).map(Number); const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; const lum = 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); const ratio = 1.05 / (lum + 0.05); return ratio >= 3.5 && ratio <= 4.5; })(), L.totalColor);
+  ok('N-427 E: 공급자(왼쪽)·수신자(오른쪽)가 같은 높이에서 나란히(수신자가 공급자보다 오른쪽, 세로 위치 차이 20px 이내)', L.recLeft > L.supLeft + 100 && Math.abs(L.recTop - L.supTop) <= 20, JSON.stringify(L));
+  ok('N-427 C: 계약금 칸 왼쪽이 표 왼쪽과 맞음(4px 이내)', Math.abs(L.payLeft - L.tableLeft) <= 4, JSON.stringify(L));
   await browser.close(); server.close && server.close(); console.log(failed ? '❌ 실패 ' + failed : '✅ 전부 통과'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

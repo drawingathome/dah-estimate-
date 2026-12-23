@@ -370,7 +370,6 @@ function buildCustomerHTML() {
   out += '<div class="pv-header">'
       +'<div>'
       +'<img class="pv-logo" style="height:36px;display:block;object-fit:contain" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈">'
-      +'<div class="pv-supplier-line" style="margin-top:9px;margin-bottom:0;color:#6F685E">드로잉엣홈 · 사업자 120-11-39858 · 대표 장선혜 · info@drawingathome.co.kr · 서울 서초구 사평대로 53길 64 1층</div>'
       +'</div>'
       +'<div class="pv-header-right">'
       +''
@@ -388,18 +387,30 @@ function buildCustomerHTML() {
       +'<span>No. <strong>'+(cNo||'—')+'</strong></span>'
       +'<span>발행일 <strong>'+formatKoreanDate()+'</strong></span>'
       +'<span>담당자 <strong>'+(cStaff||'장선혜')+'</strong></span>'
-      +(measureDate?'<span>실측 <strong>'+escHtml(fmtDate2(measureDate))+'</strong></span>':'')
-      +(installDate?'<span>시공 <strong>'+escHtml(fmtDate2(installDate))+'</strong></span>':'')
+      +(measureDate?'<span class="pv-meta-sch pv-meta-sch-first">실측 <strong>'+escHtml(fmtDate2(measureDate))+'</strong></span>':'')
+      +(installDate?'<span class="pv-meta-sch'+(measureDate?'':' pv-meta-sch-first')+'">시공 <strong>'+escHtml(fmtDate2(installDate))+'</strong></span>':'')
       +'</div>';
 
   // 2026-08-15: 공급자/수신자를 나란히 비교하는 2열 구조를 폐기(선혜님
   // 피드백 — "간격이 안 맞다": 공급자는 항상 4줄, 수신자는 최대 2줄이라
   // 구조적으로 항상 불균형했음). 수신자(고객)를 중심에 크게, 공급자
   // 고정정보는 문서 하단으로 이동해 컴팩트한 한 줄로 처리.
-  out += '<div class="pv-recipient">'
-      +'<div class="pv-recipient-label">수신</div>'
+  // 2026-12-23(N-427, 선혜님 '공급자·수신자 나란히' 선택 — 사진 속 옛 견적서 방식): 왼쪽 공급자 / 오른쪽 수신자 2열.
+  // (8/15에 '간격이 안 맞는다'며 없앴던 구조라, 양쪽 모두 라벨+같은 줄 간격으로 맞춤. 폰에서는 위아래 1열)
+  out += '<div class="pv-parties">'
+      +'<div class="pv-side pv-supplier-line">'
+      +'<div class="pv-side-label">공급자</div>'
+      +'<div class="pv-side-name">드로잉엣홈</div>'
+      +'<div>사업자 120-11-39858 · 대표 장선혜</div>'
+      +'<div>info@drawingathome.co.kr</div>'
+      +'<div>서울 서초구 사평대로 53길 64 1층</div>'
+      +'</div>'
+      +'<div class="pv-side pv-recipient">'
+      +'<div class="pv-recipient-label pv-side-label">수신자</div>'
       +'<div class="pv-recipient-name">'+cName+' 님</div>'
-      +(function(){ var bits=[]; if(cPhone) bits.push(cPhone); if(cAddr) bits.push(cAddr); return bits.length ? '<div class="pv-recipient-info">'+bits.join(' · ')+'</div>' : ''; })()
+      +(cPhone?'<div class="pv-recipient-info">'+cPhone+'</div>':'')
+      +(cAddr?'<div class="pv-recipient-info">'+cAddr+'</div>':'')
+      +'</div>'
       +'</div>';
 
   
