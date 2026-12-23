@@ -42,6 +42,10 @@ function buildCustomerHTML() {
   // 견적서도 상세주소를 안 보여주고 있었음 - 완전성을 위해 동일하게 합침.
   var cAddrDetailForCust = (document.getElementById('c-addr2')?.value||'').trim();
   if (cAddrDetailForCust) cAddr = (cAddr ? cAddr+' ' : '') + escHtml(cAddrDetailForCust);
+  // 2026-12-23(N-425, 선혜님 '실측 시공일 없어도 된다는 건 배송일 때'): 시공 지역을 고른(=실측·시공이 있는) 견적서에만 상단 번호 줄 끝에 날짜를 보여줌. '시공 안함(배송)'이면 숨김.
+  var _hasInstall = !!(/** @type {HTMLInputElement|null} */ (document.getElementById('c-region'))?.value||'');
+  var measureDate = _hasInstall ? (/** @type {HTMLInputElement|null} */ (document.getElementById('c-measure'))?.value||'') : '';
+  var installDate = _hasInstall ? (/** @type {HTMLInputElement|null} */ (document.getElementById('c-install'))?.value||'') : '';
   var cNo         = document.getElementById('c-no')?.value||'';
   var cStaff      = escHtml(document.getElementById('c-staff')?.value||'장선혜');
   var sumCurtain  = document.getElementById('sum-curtain')?.textContent||'0원';
@@ -384,6 +388,8 @@ function buildCustomerHTML() {
       +'<span>No. <strong>'+(cNo||'—')+'</strong></span>'
       +'<span>발행일 <strong>'+formatKoreanDate()+'</strong></span>'
       +'<span>담당자 <strong>'+(cStaff||'장선혜')+'</strong></span>'
+      +(measureDate?'<span>실측 <strong>'+escHtml(fmtDate2(measureDate))+'</strong></span>':'')
+      +(installDate?'<span>시공 <strong>'+escHtml(fmtDate2(installDate))+'</strong></span>':'')
       +'</div>';
 
   // 2026-08-15: 공급자/수신자를 나란히 비교하는 2열 구조를 폐기(선혜님

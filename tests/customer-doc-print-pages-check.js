@@ -26,6 +26,7 @@ async function pagesFor(browser, nC, nB) {
     if (typeof addBlindRow === 'function') for (let i = 0; i < nB; i++) { addBlindRow(); const tr = document.querySelector('#blind-body tr:last-child'); if (!tr) break;
       const s = tr.querySelector('.space-inp'); if (s) s.value = sp[(i + 5) % sp.length]; const w = tr.querySelector('.bmw'), h = tr.querySelector('.bmh');
       if (w) { w.value = 120; if (typeof calcBlindRow === 'function') calcBlindRow(w); } if (h) { h.value = 150; if (typeof calcBlindRow === 'function') calcBlindRow(h); } }
+    document.getElementById('c-region').value = '서울'; document.getElementById('c-measure').value = '2026-09-22'; document.getElementById('c-install').value = '2026-10-29'; // 실측·시공 날짜가 번호 줄에 붙는 가장 긴 경우로 시험(N-425)
     calcTotal(); printForCustomer(); const g = document.getElementById('est-auth-gate'); if (g) g.style.display = 'none';
   }, nC, nB);
   await new Promise(r => setTimeout(r, 1200)); await page.emulateMediaType('print');
