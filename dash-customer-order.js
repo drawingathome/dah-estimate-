@@ -438,7 +438,7 @@ function dahAppendFieldDoneUI(box, c, kind) {
   b.style.cssText = 'margin-top:6px;padding:4px 10px;min-height:26px;border-radius:8px;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer;border:1px solid ' + (rec ? '#2F6690;background:#EAF2F8;color:#2F6690' : 'var(--terra);background:#fff;color:var(--terra)');
   box.appendChild(b);
 }
-document.addEventListener('click', function(e) {
+if (typeof document !== 'undefined') document.addEventListener('click', function(e) {
   var _et = /** @type {any} */ (e.target); var b = _et && _et.closest ? _et.closest('[data-fd-act]') : null;
   if (!b) return;
   e.stopPropagation();
