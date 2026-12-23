@@ -58,7 +58,7 @@ const ROOT = path.resolve(__dirname, '..');
         lastHeadVisible: lastR.right <= scR.right + 1, overlap, bVisible, badgeHitsText,
         navTruncated: navLabel ? navLabel.scrollWidth > navLabel.clientWidth + 1 : null,
         docOverflow: document.documentElement.scrollWidth > vw + 1,
-        metaClipped: (() => { const wr = ov.querySelector('.pv-wrap').getBoundingClientRect().right; return [...ov.querySelectorAll('.pv-meta span')].some(e => e.getBoundingClientRect().right > wr + 1); })()
+        metaClipped: (() => { const wr = ov.querySelector('.pv-wrap').getBoundingClientRect().right; return [...ov.querySelectorAll('.pv-meta span, .pv-recipient-meta span')].some(e => e.getBoundingClientRect().right > wr + 1); })()
       };
     });
     console.log(label, JSON.stringify(m));

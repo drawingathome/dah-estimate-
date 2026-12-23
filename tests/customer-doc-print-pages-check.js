@@ -36,13 +36,17 @@ async function pagesFor(browser, nC, nB) {
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   if (SAVE) fs.writeFileSync(path.join(SAVE, 'doc_' + nC + '_' + nB + '.pdf'), Buffer.from(pdf));
   const pages = Math.max(0, ...(Buffer.from(pdf).toString('latin1').match(/\/Count\s+\d+/g) || []).map(x => +x.replace(/\D/g, ''))); // PDF 목차의 총 쪽수
-  await page.close(); return { rows, pages, look };
+  // N-431: 2장 이상이면 2장째가 '빈 장'이 아니어야 함(글자 100자 이상). pdftotext가 없는 환경에서는 이 확인만 건너뜀.
+  let page2Chars = null;
+  if (pages > 1) { const tmp = path.join(require('os').tmpdir(), 'dah-pages-' + process.pid + '.pdf'); fs.writeFileSync(tmp, Buffer.from(pdf)); const r = require('child_process').spawnSync('pdftotext', ['-f', '2', '-l', '2', tmp, '-']); if (!r.error && r.status === 0) page2Chars = r.stdout.toString().replace(/\s+/g, '').length; try { fs.unlinkSync(tmp); } catch (e) {} }
+  await page.close(); return { rows, pages, look, page2Chars };
 }
 (async () => {
   const server = await startServer(ROOT, 9993); const browser = await launchBrowser();
-  for (const [nC, nB, max] of [[4, 0, 1], [6, 0, 1], [7, 0, 1], [8, 0, 1], [8, 3, 1], [8, 4, 1]]) {
+  for (const [nC, nB, max] of [[4, 0, 1], [6, 0, 1], [7, 0, 1], [8, 0, 1], [8, 3, 1], [8, 4, 1], [9, 4, 1], [10, 4, 1], [11, 4, 1], [12, 4, 2], [13, 4, 2], [14, 4, 2]]) {
     const r = await pagesFor(browser, nC, nB);
     ok('표 ' + r.rows + '줄(커튼 ' + nC + '+블라인드 ' + nB + ') → A4 ' + max + '장 이내', r.pages <= max, '실제 ' + r.pages + '장');
+    if (r.page2Chars !== null) ok('   └ 2장째가 빈 장이 아님(글자 ' + r.page2Chars + '자)', r.page2Chars >= 100, '빈 장');
   }
   const L = (await pagesFor(browser, 4, 0)).look;
   ok('N-424 B: 합계·소계 왼쪽 시작선이 표와 맞음(4px 이내)', Math.abs(L.totalLeft - L.tableLeft) <= 4 && Math.abs(L.sumLeft - L.tableLeft) <= 4, JSON.stringify(L));

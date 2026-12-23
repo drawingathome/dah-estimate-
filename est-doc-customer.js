@@ -383,12 +383,10 @@ function buildCustomerHTML() {
   // 2026-08-15: 시그니처(주름 패턴) 제거 - 너무 미묘해서 있으나마나 하다는
   // 선혜님 판단. 억지로 살리기보다 깔끔하게 없애기로 함.
 
+  // 2026-12-23(N-431, 선혜님 '수신자 칸에 담당자·실측·시공 넣기'): 번호 줄은 No.·발행일만 남기고, 담당자·실측·시공은 오른쪽 수신자 칸으로 옮겨 양쪽 높이를 맞춤(폰에서 번호 줄이 잘리던 문제도 함께 해소).
   out += '<div class="pv-meta">'
       +'<span>No. <strong>'+(cNo||'—')+'</strong></span>'
       +'<span>발행일 <strong>'+formatKoreanDate()+'</strong></span>'
-      +'<span>담당자 <strong>'+(cStaff||'장선혜')+'</strong></span>'
-      +(measureDate?'<span class="pv-meta-sch pv-meta-sch-first">실측 <strong>'+escHtml(fmtDate2(measureDate))+'</strong></span>':'')
-      +(installDate?'<span class="pv-meta-sch'+(measureDate?'':' pv-meta-sch-first')+'">시공 <strong>'+escHtml(fmtDate2(installDate))+'</strong></span>':'')
       +'</div>';
 
   // 2026-08-15: 공급자/수신자를 나란히 비교하는 2열 구조를 폐기(선혜님
@@ -410,6 +408,11 @@ function buildCustomerHTML() {
       +'<div class="pv-recipient-name">'+cName+' 님</div>'
       +(cPhone?'<div class="pv-recipient-info">'+cPhone+'</div>':'')
       +(cAddr?'<div class="pv-recipient-info">'+cAddr+'</div>':'')
+      +'<div class="pv-recipient-info pv-recipient-meta">'
+      +'<span>담당자 <strong>'+(cStaff||'장선혜')+'</strong></span>'
+      +(measureDate?'<span>실측 <strong>'+escHtml(fmtDate2(measureDate))+'</strong></span>':'')
+      +(installDate?'<span>시공 <strong>'+escHtml(fmtDate2(installDate))+'</strong></span>':'')
+      +'</div>'
       +'</div>'
       +'</div>';
 

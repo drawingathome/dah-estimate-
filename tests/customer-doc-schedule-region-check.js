@@ -24,7 +24,7 @@ async function build(browser, region, withDates) {
     document.getElementById('c-region').value = region;
     document.getElementById('c-measure').value = withDates ? '2026-09-22' : ''; document.getElementById('c-install').value = withDates ? '2026-10-29' : '';
     calcTotal(); printForCustomer(); const g = document.getElementById('est-auth-gate'); if (g) g.style.display = 'none';
-    const meta = document.querySelector('#pv-overlay .pv-meta'); return meta ? meta.textContent.replace(/\s+/g, ' ') : '(meta 없음)';
+    const meta = document.querySelector('#pv-overlay .pv-recipient'); return meta ? meta.textContent.replace(/\s+/g, ' ') : '(meta 없음)';
   }, region, withDates);
   await page.close(); return r;
 }
