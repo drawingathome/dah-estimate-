@@ -100,6 +100,33 @@ function openVendorInfoInputModal() {
     card.appendChild(row);
   }
 
+  // 2026-12-24(선혜님 - "발주정보 빼자"): 제품 줄의 '발주정보' 버튼을 없애고 그 칸들을 이 창에서 입력.
+  // 값은 지금까지와 똑같이 제품 줄의 숨은 칸에 저장되므로, 전에 적은 값이 그대로 보이고 저장·발주서 동작은 같음.
+  function addExtras(tr, defs) {
+    var grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 12px';
+    defs.forEach(function(d) {
+      var real = tr.querySelector('.' + d[0]);
+      if (!real) return;
+      var lab = document.createElement('label');
+      lab.style.cssText = 'font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:3px;min-width:0';
+      lab.appendChild(document.createTextNode(d[1]));
+      var el = document.createElement('input');
+      if (real.type === 'checkbox') {
+        el.type = 'checkbox'; el.checked = real.checked;
+        el.style.cssText = 'width:22px;height:22px;margin:8px 0;accent-color:#2E2A26';
+      } else {
+        el.type = 'text'; el.value = real.value;
+        if (real.getAttribute('list')) el.setAttribute('list', real.getAttribute('list'));
+        el.style.cssText = 'width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box';
+      }
+      el.setAttribute('data-extra', d[0]);
+      lab.appendChild(el); grid.appendChild(lab);
+      rowInputs.push({ tr: tr, field: d[0], input: el, onlyIfChanged: true });
+    });
+    card.appendChild(grid);
+  }
+
   if (curtainRows.length > 0) {
     addSectionTitle('커튼 — 원단 거래처 (항목마다 다를 수 있어요)');
     curtainRows.forEach(function(tr) {
@@ -116,6 +143,7 @@ function openVendorInfoInputModal() {
       input.value = currentVendor;
       addRow(labelHtml, input);
       rowInputs.push({ tr: tr, field: 'c-vendor', input: input });
+      addExtras(tr, [['c-fabric','원단명'],['c-color','컬러'],['c-yardage','원단량'],['c-fabric-unit-price','마당 단가'],['c-rail-vendor','레일·부자재 거래처'],['c-shape-process','형상가공']]);
     });
   }
 
@@ -141,6 +169,7 @@ function openVendorInfoInputModal() {
       if (currentVendor) select.value = currentVendor;
       addRow(labelHtml, select);
       rowInputs.push({ tr: tr, field: 'b-vendor', input: select });
+      addExtras(tr, [['b-fabric','원단명'],['b-color','컬러'],['b-comment','코멘트']]);
     });
   }
 
@@ -155,6 +184,14 @@ function openVendorInfoInputModal() {
     rowInputs.forEach(function(ri) {
       var realInput = ri.tr.querySelector('.' + ri.field);
       if (realInput) {
+        if (ri.onlyIfChanged) {
+          var isBox = realInput.type === 'checkbox';
+          if (isBox ? realInput.checked === ri.input.checked : realInput.value === ri.input.value) return;
+          if (isBox) realInput.checked = ri.input.checked; else realInput.value = ri.input.value;
+          realInput.dispatchEvent(new Event('input', { bubbles: true }));
+          realInput.dispatchEvent(new Event('change', { bubbles: true }));
+          return;
+        }
         realInput.value = ri.input.value;
         realInput.dispatchEvent(new Event('change', { bubbles: true }));
       }

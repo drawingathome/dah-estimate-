@@ -188,7 +188,7 @@ function fmtPhone(el) {
 // 지음 - 고객정보/커튼·블라인드/레일·시공비/AS폼 섹션 전체의 입력창·
 // 선택창·버튼(추가/복사/삭제 등)을 disabled 처리.
 function lockEstimateForm(locked) {
-  var lockableIds = ['lockable-customer-info', 'lockable-products', 'lockable-rail-svc', 'as-form-section'];
+  var lockableIds = ['lockable-customer-info', 'lockable-products', 'lockable-rail-svc', 'est-summary', 'as-form-section'];
   lockableIds.forEach(function(id) {
     var section = document.getElementById(id);
     if (!section) return;
@@ -213,6 +213,8 @@ function lockEstimateForm(locked) {
       el.disabled = false;
     });
   });
+  // 2026-12-24: 끈길이·하단바를 '발주정보' 묶음에서 제품 줄로 옮겼으므로, 전처럼 확정 뒤에도 고칠 수 있게 함
+  document.querySelectorAll('.b-cord-length, .b-bottom-bar').forEach(function(el) { (/** @type {HTMLInputElement} */ (el)).disabled = false; });
   // 2026-09-11(선혜님 지적 - "고객이 확정된 뒤에 시공일자를 바꾸면
   // 견적서에는 수정이 또 안되네"): 실측/시공 예정일도 원단/거래처와
   // 정확히 같은 이유(계약 확정 후에도 실제 일정은 얼마든지 바뀔 수

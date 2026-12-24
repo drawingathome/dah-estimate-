@@ -1,0 +1,166 @@
+/* 2026-12-24 작성 화면 새 디자인(선혜님 승인: A 배치 + B 색). 화면 전용이며 .container 안에만 적용 - 인쇄 문서(#pv-overlay)는 건드리지 않음. */
+@media screen {
+body:has(> #est-side){background:#EFEDEA}
+:is(.container,#lockable-rail-svc,#est-side){--orange:#2E2A26;--terra:#2E2A26;--terra-dark:#2E2A26;--dark:#2E2A26;--ivory1:#F4F3F1;--ivory2:#F4F3F1;--border:#E3E0DC;--sub:#625D57;--mid:#625D57;--light:#625D57;--bg-org:#F4F3F1;color:#2E2A26}
+:is(.container,#lockable-rail-svc,#est-side) .doc-header{background:#fff;border-radius:16px;margin-bottom:14px}
+:is(.container,#lockable-rail-svc,#est-side) .doc-header,:is(.container,#lockable-rail-svc,#est-side) .doc-header *:not(.cust-type-btn):not(.cust-type-btn *){color:#2E2A26!important}
+:is(.container,#lockable-rail-svc,#est-side) .doc-header img,:is(.container,#lockable-rail-svc,#est-side) .doc-header-logo svg{filter:brightness(0)}
+:is(.container,#lockable-rail-svc,#est-side) .doc-header-divider{background:#E3E0DC}
+:is(.container,#lockable-rail-svc,#est-side) .est-status-btn.on{border-bottom-color:#C1F525!important}
+:is(.container,#lockable-rail-svc,#est-side) .cust-type-btn{background:#F4F3F1;border:1px solid #E3E0DC;color:#5C5751;min-height:40px;border-radius:8px}
+:is(.container,#lockable-rail-svc,#est-side) .cust-type-btn.on{background:#2E2A26;border-color:#2E2A26;color:#fff}
+:is(.container,#lockable-rail-svc,#est-side) .section{border:0;border-radius:16px;box-shadow:none;margin-bottom:14px;padding:20px}
+:is(.container,#lockable-rail-svc,#est-side) .sec-title{font-size:17px;letter-spacing:0;color:#2E2A26;text-transform:none}
+:is(.container,#lockable-rail-svc,#est-side) .info-item{border-bottom:0}
+:is(.container,#lockable-rail-svc,#est-side) .info-item label,:is(.container,#lockable-rail-svc,#est-side) .region-row label{font-size:13px;letter-spacing:0;color:#625D57;font-weight:600}
+:is(.container,#lockable-rail-svc,#est-side) .info-item input:not([type=checkbox]),:is(.container,#lockable-rail-svc,#est-side) .info-item select,:is(.container,#lockable-rail-svc,#est-side) .region-row select,:is(.container,#lockable-rail-svc,#est-side) .region-row input{background-color:#F4F3F1;border:1px solid transparent;border-radius:8px;min-height:44px;padding-left:12px;padding-right:12px;box-sizing:border-box}
+:is(.container,#lockable-rail-svc,#est-side) .info-item input:focus,:is(.container,#lockable-rail-svc,#est-side) .region-row select:focus{border-color:#2E2A26}
+:is(.container,#lockable-rail-svc,#est-side) .info-grid.schedule-fields,:is(.container,#lockable-rail-svc,#est-side) .region-row,:is(.container,#lockable-rail-svc,#est-side) .info-toggle{border-top:1px solid #E3E0DC!important}
+:is(.container,#lockable-rail-svc,#est-side) .load-cust-btn{border-radius:8px;min-height:40px;border-color:#D9D6D3}
+:is(.container,#lockable-rail-svc,#est-side) .load-cust-btn,:is(.container,#lockable-rail-svc,#est-side) .action-bar button,:is(.container,#lockable-rail-svc,#est-side) #c-addr + button{filter:grayscale(1)}
+
+/* 제품 한 건 = 두 줄 (641px 이상). 표의 tr·td 구조는 그대로 두고 배치만 바꿈 */
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body input:not([type=checkbox]),:is(.container,#lockable-rail-svc,#est-side) #curtain-body select,:is(.container,#lockable-rail-svc,#est-side) #blind-body input:not([type=checkbox]),:is(.container,#lockable-rail-svc,#est-side) #blind-body select{background-color:#F4F3F1!important;border:1px solid transparent!important;border-radius:8px!important;min-height:44px;padding-left:10px;box-sizing:border-box;width:100%}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body input:focus,:is(.container,#lockable-rail-svc,#est-side) #blind-body input:focus{border-color:#2E2A26!important}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body input.dim-bad,:is(.container,#lockable-rail-svc,#est-side) #blind-body input.dim-bad{border-color:#C0392B!important}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body .height-adjust{width:52px!important;text-align:center;padding:0}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="보정"] button{min-height:44px!important;min-width:44px!important;border-radius:8px!important}
+/* 자동 계산된 폭 = 글자만. 직접 고치면(data-manual) 네모칸 */
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body input.pnum:not([data-manual]):not(:focus){background-color:transparent!important;font-weight:700;padding-left:2px}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td.amt,:is(.container,#lockable-rail-svc,#est-side) #blind-body td.amt{font-size:15px;font-weight:700;white-space:nowrap}
+/* 발주정보 버튼은 빼고 입력은 발주서의 '발주 정보 입력' 창에서 */
+:is(.container,#lockable-rail-svc,#est-side) .inner-toggle-btn{display:none!important}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body .inner-fields,:is(.container,#lockable-rail-svc,#est-side) #blind-body .inner-fields{display:none!important}
+/* 복사·삭제 = 아이콘 */
+:is(.container,#lockable-rail-svc,#est-side) .copy-btn,:is(.container,#lockable-rail-svc,#est-side) .del-btn{font-size:0!important;width:44px;height:44px;border:1px solid #D9D6D3;border-radius:8px;background:#fff;vertical-align:middle}
+:is(.container,#lockable-rail-svc,#est-side) .copy-btn::before,:is(.container,#lockable-rail-svc,#est-side) .del-btn::before{content:'';display:inline-block;width:18px;height:18px;background:#2E2A26;vertical-align:middle;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+:is(.container,#lockable-rail-svc,#est-side) .copy-btn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V5a1 1 0 011-1h10'/%3E%3C/svg%3E")}
+:is(.container,#lockable-rail-svc,#est-side) .del-btn{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5'/%3E%3C/svg%3E")}
+:is(.container,#lockable-rail-svc,#est-side) .del-btn::before{background:#C0392B}
+
+.container #blind-body td[data-label="단가"] > *{width:100%}
+/* 기타 품목 표: 잘리지 않게 */
+.container #other-table{min-width:0!important;width:100%}
+.container #other-body input,.container #other-body select{background-color:#F4F3F1!important;border:1px solid transparent!important;border-radius:8px!important;min-height:44px;width:100%;box-sizing:border-box}
+
+/* 총액·버튼 */
+:is(.container,#lockable-rail-svc,#est-side) .summary-total-block{background:#2E2A26;border-radius:12px}
+:is(.container,#lockable-rail-svc,#est-side) .summary-total-amount,:is(.container,#lockable-rail-svc,#est-side) .summary-sub-amount.orange{color:#C1F525}
+:is(.container,#lockable-rail-svc,#est-side) .btn-save{background:#C1F525!important;color:#2E2A26!important;border:0!important;border-radius:8px;min-height:48px;filter:none!important}
+:is(.container,#lockable-rail-svc,#est-side) .btn-print{background:#fff!important;color:#2E2A26!important;border:1px solid #D9D6D3!important;border-radius:8px;min-height:48px}
+:is(.container,#lockable-rail-svc,#est-side) .add-btn{color:#2E2A26!important;min-height:44px}
+.container .cust-type-btn.on{background:#2E2A26!important;color:#fff!important}
+.container .section,.container .section.wide-section{width:auto;max-width:none!important;margin-left:0!important;margin-right:0!important}
+
+/* 작업 서류: 큰 타일 3개 */
+#est-side .est-tiles{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}
+#est-side .est-tiles button{flex-direction:column!important;justify-content:center!important;gap:5px;padding:12px 4px!important;min-height:96px;text-align:center}
+#est-side .est-tile-name{font-size:13px}
+#est-side .est-tile-name::before{content:'';display:block;width:26px;height:26px;margin:0 auto 6px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#est-side .est-tiles .work-status{font-size:12px!important}
+#est-side .ic-box{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8'/%3E%3C/svg%3E")}
+#est-side .ic-ruler{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2'/%3E%3C/svg%3E")}
+#est-side .ic-tool{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M14 6a4 4 0 00-5 5l-6 6 4 4 6-6a4 4 0 005-5l-3 3-3-3z'/%3E%3C/svg%3E")}
+
+.est-topnav{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}
+.est-topnav button{min-height:44px;padding:0 16px;border:1px solid #D9D6D3;border-radius:8px;background:#fff;color:#2E2A26;font:700 13px inherit;font-family:inherit;cursor:pointer}
+/* 누르는 곳 44px */
+.container .cust-type-btn,.container .est-status-btn,.container #hd-confirm-badge,.container .load-cust-btn,.container #c-addr + button,.container #c-addr-manual-btn,.container #region-fee-readd,.container .add-btn{min-height:44px!important}
+.container #curtain-body select,.container #blind-body select{height:44px!important}
+.container .copy-btn,.container .del-btn{min-height:44px!important;min-width:44px!important}
+body > #lockable-rail-svc{width:calc(100% - 32px);box-sizing:border-box}
+}
+
+@media screen and (min-width:641px){
+.container #blind-body td[data-label="끈길이"],.container #blind-body td[data-label="하단바"]{order:6;width:80px!important}
+.container #blind-body td[data-label="단가"]{display:flex!important;flex-wrap:wrap;column-gap:6px;width:200px!important}
+.container #blind-body td[data-label="단가"]:before{width:100%}
+.container #blind-body td[data-label="단가"] > *{flex:1;width:0;margin-top:0!important}
+:is(.container,#lockable-rail-svc,#est-side) .tbl-wrap:has(#curtain-table),:is(.container,#lockable-rail-svc,#est-side) .tbl-wrap:has(#blind-table){overflow:visible}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-table,:is(.container,#lockable-rail-svc,#est-side) #blind-table{display:block;min-width:0!important;width:100%}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-table colgroup,:is(.container,#lockable-rail-svc,#est-side) #blind-table colgroup,:is(.container,#lockable-rail-svc,#est-side) #curtain-table thead tr:not(:first-child),:is(.container,#lockable-rail-svc,#est-side) #blind-table thead tr:not(:first-child){display:none}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-table thead,:is(.container,#lockable-rail-svc,#est-side) #blind-table thead,:is(.container,#lockable-rail-svc,#est-side) #curtain-table thead tr,:is(.container,#lockable-rail-svc,#est-side) #blind-table thead tr,:is(.container,#lockable-rail-svc,#est-side) #curtain-body,:is(.container,#lockable-rail-svc,#est-side) #blind-body{display:block}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-table thead th,:is(.container,#lockable-rail-svc,#est-side) #blind-table thead th{display:block;text-align:left;border:0;background:transparent}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body tr,:is(.container,#lockable-rail-svc,#est-side) #blind-body tr{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:6px;row-gap:8px;padding:12px 0;border-top:1px solid #E3E0DC}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td,:is(.container,#lockable-rail-svc,#est-side) #blind-body td{display:block;position:static!important;width:auto!important;border:0!important;padding:0!important;background:transparent!important;box-sizing:border-box}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label]:before,:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label]:before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:#625D57;margin-bottom:3px}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="공간"]:before,:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="제품명"]:before,:is(.container,#lockable-rail-svc,#est-side) #curtain-body td.amt:before,:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="공간"]:before,:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="제품명"]:before,:is(.container,#lockable-rail-svc,#est-side) #blind-body td.amt:before{display:none}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="폭"]:has(.pnum:not([data-manual])):before{content:'폭 · 자동'}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="폭"]:has(.pnum[data-manual]):before{content:'폭 · 직접 수정'}
+/* 윗줄: 공간 · 제품명 · 금액 · 버튼 */
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="공간"],:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="공간"]{order:1;width:92px!important;align-self:flex-start}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="제품명"],:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="제품명"]{order:2;flex:1 1 220px}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td.amt,:is(.container,#lockable-rail-svc,#est-side) #blind-body td.amt{order:3;min-width:104px;text-align:right!important;align-self:flex-start;line-height:44px}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td:last-child,:is(.container,#lockable-rail-svc,#est-side) #blind-body td:last-child{order:4;white-space:nowrap;align-self:flex-start}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body tr::after,:is(.container,#lockable-rail-svc,#est-side) #blind-body tr::after{content:'';order:5;width:100%;margin-top:-8px}
+/* 아랫줄 */
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="주름"]{order:6;width:104px!important}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="개폐"],:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="시접"]{order:6;width:80px!important}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="가로"],:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="높이"]{order:6;width:76px!important}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="폭"]{order:6;width:72px!important}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="보정"]{order:6}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="단가"]{order:6;width:100px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="종류"]{order:6;width:150px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="손잡이"]{order:6;width:92px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="가로"],:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="높이"]{order:6;width:76px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="옵션"]{order:6;width:110px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="단가"]{order:6;width:120px!important}
+}
+
+/* 넓은 화면: 총액·할인·저장을 오른쪽에 고정 */
+@media screen and (min-width:1181px){
+body:has(> #est-side){padding-right:312px}
+.container{max-width:1012px;margin:0 auto;padding:16px 16px 0}
+:is(.container,#lockable-rail-svc,#est-side) .section.wide-section{max-width:none;margin-left:0;margin-right:0}
+body > #lockable-rail-svc{max-width:980px;margin:0 auto 32px}
+#sticky-total-bar{display:none!important}
+#self-diag-btn,#dah-build-badge{right:326px!important}
+#est-side{position:fixed;top:0;right:0;bottom:0;width:312px;overflow-y:auto;background:#2E2A26;color:#fff;z-index:400;box-sizing:border-box;padding:14px 14px 24px;display:flex;flex-direction:column}
+#est-side .action-bar,#est-side .action-main,#est-side .summary-section,#est-side .summary-inner,#est-side .btn-row,#est-side .action-bar > div:first-child{display:contents!important}
+#est-side > *{flex-shrink:0}
+#est-side .summary-total-block{order:-5;padding:4px 2px 12px;margin:0}
+#est-side #btn-save-estimate{order:-4;margin-bottom:8px;flex:none!important}
+#est-side .btn-print{order:-3;margin-bottom:10px;flex:none!important}
+#est-side .action-bar span:not(.work-status):not(button span){order:2;display:block;margin:10px 2px 0;font-size:12px}
+#est-side .action-main > div{order:3}
+#est-side .discount-wrap{background:transparent!important;border-color:#4E4842!important}
+#est-side .sum-row{flex-shrink:0;flex-wrap:wrap;padding-left:2px;padding-right:2px;background:transparent;border-color:#4E4842}
+#est-side .lbl,#est-side .sum-sub,#est-side .discount-wrap,#est-side .action-bar span{color:#CFC9C1!important}
+#est-side .val,#est-side #coupon-list,#est-side #coupon-list *,#est-side #discount-breakdown{color:#fff!important}
+#est-side input:not([type=checkbox]),#est-side select{background:#47413B!important;border:1px solid #47413B!important;color:#fff!important;min-height:40px}
+#est-side input[type=checkbox]{accent-color:#C1F525}
+#est-side .summary-section button{background:transparent!important;border:1px solid #6B645C!important;color:#fff!important;min-height:40px}
+#est-side .action-bar button:not(.btn-save):not(.btn-print){background:#47413B!important;border:0!important;color:#fff!important}
+}
+/* 내부 버튼이 눌리는 크기 */
+@media screen and (max-width:640px){
+.container #other-table,.container #other-body{display:block;width:100%}
+.container #other-body tr{width:100%!important;box-sizing:border-box}
+.container #curtain-body tr,.container #blind-body tr{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;align-items:end}
+.container #curtain-body td,.container #blind-body td{display:block;width:auto!important;min-width:0;padding:0!important;border:0!important;grid-column:span 2;order:0!important;text-align:left}
+.container #curtain-body td[data-label]:before,.container #blind-body td[data-label]:before{content:attr(data-label);display:block;font-size:12px;color:#625D57;margin-bottom:3px}
+.container #curtain-body td[data-label="공간"]:before,.container #curtain-body td[data-label="제품명"]:before,.container #blind-body td[data-label="공간"]:before,.container #blind-body td[data-label="제품명"]:before,.container td.amt:before{display:none!important}
+.container #curtain-body td[data-label="폭"]:has(.pnum:not([data-manual])):before{content:'폭 · 자동'}
+.container #curtain-body td[data-label="폭"]:has(.pnum[data-manual]):before{content:'폭 · 직접 수정'}
+.container #curtain-body td[data-label="제품명"],.container #blind-body td[data-label="제품명"]{grid-column:span 4}
+.container #curtain-body td[data-label="보정"],.container #curtain-body td[data-label="단가"]{grid-column:span 3}
+.container #curtain-body td[data-label="보정"] > *{display:inline-flex;gap:4px;align-items:center}
+.container #blind-body td[data-label="종류"],.container #blind-body td[data-label="손잡이"],.container #blind-body td[data-label="단가"]{grid-column:span 3}
+.container #curtain-body td.amt,.container #blind-body td.amt{grid-column:span 3;line-height:44px}
+.container #curtain-body td:last-child,.container #blind-body td:last-child{grid-column:span 3;text-align:right;white-space:nowrap}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body tr.est-folded,:is(.container,#lockable-rail-svc,#est-side) #blind-body tr.est-folded{cursor:pointer;align-items:center}
+.container #curtain-body tr.est-folded > td:not([data-label="공간"]):not([data-label="제품명"]):not(.amt),.container #blind-body tr.est-folded > td:not([data-label="공간"]):not([data-label="제품명"]):not(.amt){display:none!important}
+:is(.container,#lockable-rail-svc,#est-side) tr.est-folded input,:is(.container,#lockable-rail-svc,#est-side) tr.est-folded select{pointer-events:none;background-color:transparent!important;min-height:32px}
+:is(.container,#lockable-rail-svc,#est-side) tr.est-folded .inner-fields{display:none!important}
+.container #curtain-body tr.est-folded td.amt,.container #blind-body tr.est-folded td.amt{grid-column:1/-1;line-height:1.4;text-align:right!important}
+}
+@media screen{
+#est-side input:not([type=checkbox]),#est-side select,#est-side .summary-section button,#lockable-rail-svc #svc-detail-toggle{min-height:44px!important}
+}
+@media screen and (max-width:400px){
+.container .info-grid > *,.container .info-item{min-width:0}
+.container .info-grid input,.container .info-grid select{max-width:100%;width:100%}
+.container .doc-header-tabbar-wrap,.container .doc-header-tabbar{min-width:0;overflow-x:auto}
+.container .info-grid.schedule-fields{grid-template-columns:1fr!important}
+}
+@media screen{ #est-side #btn-target-total{min-height:40px!important;height:40px} }

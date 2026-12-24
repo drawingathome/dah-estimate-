@@ -32,13 +32,11 @@ function addBlindRow() {
           // 2026-09-09(선혜님 지적 - "블라인드는 끈길이도 적을 수 있게
           // 해줘야 하는데 그게 안되네"): 새 필드 신설 - 실제 발주서
           // "내용" 칸에 손잡이 방향과 함께 표시됨.
-          '<input type="text" placeholder="끈길이" class="inner-inp b-cord-length" style="width:60px">'+
-          // 2026-09-11(선혜님이 실제 블라인드 거래처 발주서 양식(윈텍/덱스터)
+                    // 2026-09-11(선혜님이 실제 블라인드 거래처 발주서 양식(윈텍/덱스터)
           // 보여주심 - "넣을 부분이 보이지??": 실제 양식엔 있는데 지금 앱엔
           // 아예 없던 두 정보, "하단바"(하단감쌈 등 마감방식)와 "코멘트"
           // (원코드 원기둥형 투명 같은 자유 메모)를 신설.
-          '<input type="text" placeholder="하단바" class="inner-inp b-bottom-bar" style="width:60px">'+
-          '<input type="text" placeholder="코멘트" class="inner-inp b-comment" style="width:90px">'+
+                    '<input type="text" placeholder="코멘트" class="inner-inp b-comment" style="width:90px">'+
         '</div>'+
       '</div>'+
     '</td>'+
@@ -50,6 +48,8 @@ function addBlindRow() {
 
     '<td data-label="가로"><input type="text" inputmode="numeric" placeholder="cm" class="bmw" oninput="fmtPrice(this);calcBlindRow(this)" style="'+INP+'"></td>'+
     '<td data-label="높이"><input type="text" inputmode="numeric" placeholder="cm" class="bmh" oninput="fmtPrice(this);calcBlindRow(this)" style="'+INP+'"></td>'+
+    '<td data-label="끈길이"><input type="text" placeholder="끈길이" class="b-cord-length" style="'+INP+'"></td>'+
+    '<td data-label="하단바"><input type="text" placeholder="하단바" class="b-bottom-bar" style="'+INP+'"></td>'+
     '<td data-label="옵션"><input type="text" placeholder="옵션" class="blind-opt" onchange="moveNumericOptToExtra(this)" style="'+INP+'"></td>'+
     '<td data-label="단가">'+
       '<input type="text" inputmode="numeric" placeholder="단가(원/㎡)" class="blind-price" oninput="fmtPrice(this);calcBlindRow(this)" onfocus="fmtPriceFocus(this)" onblur="fmtPriceBlur(this);calcBlindRow(this)" style="'+INP+'">'+

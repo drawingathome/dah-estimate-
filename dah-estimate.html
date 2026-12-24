@@ -29,7 +29,8 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/est-styles.css?v=e1aa1275eb7d">
+<link rel="stylesheet" href="/est-styles.css?v=0b3b5757ad74">
+<link rel="stylesheet" href="/est-app-theme.css?v=f6f42532235f">
 </style>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -415,6 +416,10 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <div class="container">
 
   <!-- 헤더 (탭 포함) -->
+  <div class="est-topnav print-hide">
+    <button type="button" onclick="location.href='dah-dashboard.html'">← 대시보드</button>
+    <button type="button" class="btn-new" onclick="newEstimate()">새 견적서</button>
+  </div>
   <div class="doc-header">
     <!-- 좌상: 로고 -->
     <div class="doc-header-logo" style="flex-direction:column;align-items:flex-start;gap:2px">
@@ -616,7 +621,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
           <col style="min-width:28px;width:6%">
         </colgroup>
         <thead>
-          <tr><th colspan="12" style="text-align:left;padding-left:0;letter-spacing:3px;font-size:11px;color:#8E8078;padding-bottom:6px;border-bottom:1px solid #EEE6DC">CURTAIN</th></tr>
+          <tr><th colspan="12" style="text-align:left;padding-left:0;letter-spacing:3px;font-size:11px;color:#8E8078;padding-bottom:6px;border-bottom:1px solid #EEE6DC">커튼</th></tr>
           <tr>
             <th>공간</th><th>제품명</th>
             <th>주름</th><th>개폐</th><th>시접</th>
@@ -638,17 +643,19 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
           <col style="min-width:40px;width:7%">
           <col style="min-width:52px;width:9%">
           <col style="min-width:52px;width:9%">
+          <col style="min-width:52px">
+          <col style="min-width:52px">
           <col style="min-width:60px;width:11%">
           <col style="min-width:60px;width:11%">
           <col style="min-width:60px;width:12%">
           <col style="min-width:28px;width:6%">
         </colgroup>
         <thead>
-          <tr><th colspan="10" style="text-align:left;padding-left:0;letter-spacing:3px;font-size:11px;color:#8E8078;padding-bottom:6px;border-bottom:1px solid #EEE6DC">BLIND</th></tr>
+          <tr><th colspan="12" style="text-align:left;padding-left:0;letter-spacing:3px;font-size:11px;color:#8E8078;padding-bottom:6px;border-bottom:1px solid #EEE6DC">블라인드</th></tr>
           <tr>
             <th>공간</th><th>제품명</th>
             <th>종류</th><th>손잡이</th>
-            <th>가로</th><th>높이</th>
+            <th>가로</th><th>높이</th><th>끈길이</th><th>하단바</th>
             <th>옵션</th><th>단가</th><th>금액</th><th></th>
           </tr>
         </thead>
@@ -731,8 +738,12 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
     </div>
   </div>
 
+  </div><!-- /#lockable-rail-svc -->
+
+  <!-- 2026-12-24: 총액·할인·계약금·버튼 묶음. 넓은 화면에서는 오른쪽에 고정 -->
+  <div id="est-side">
   <!-- 합계 -->
-  <div class="summary-section">
+  <div class="summary-section" id="est-summary">
     <div class="summary-inner">
       <div class="sum-row">
         <span class="lbl">제품 소계</span>
@@ -836,30 +847,25 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
            함께 보여줌(id=work-*-status) - renderWorkStatusCards()가
            order_status를 조회해서 채움. 클릭 동작 자체는 기존과 동일. -->
       <div style="margin-top:14px;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.04em">업무 처리</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+      <div class="est-tiles" style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
         <button onclick="openVendorInfoInputModal()" style="padding:12px 14px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:-0.3px;display:flex;justify-content:space-between;align-items:center;width:100%">
-          <span>📦 발주서 (거래처별)</span><span class="work-status" id="work-order-status" style="font-size:11px;font-weight:600;color:var(--sub)">—</span>
+          <span class="est-tile-name ic-box">발주서</span><span class="work-status" id="work-order-status" style="font-size:11px;font-weight:600;color:var(--sub)">—</span>
         </button>
         <button onclick="printRequest('measure')" style="padding:12px 14px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:-0.3px;display:flex;justify-content:space-between;align-items:center;width:100%">
-          <span>📋 실측 의뢰서</span><span class="work-status" id="work-measure-status" style="font-size:11px;font-weight:600;color:var(--sub)">—</span>
+          <span class="est-tile-name ic-ruler">실측</span><span class="work-status" id="work-measure-status" style="font-size:11px;font-weight:600;color:var(--sub)">—</span>
         </button>
         <button onclick="printRequest('install')" style="padding:12px 14px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:-0.3px;display:flex;justify-content:space-between;align-items:center;width:100%">
-          <span>🔧 시공 의뢰서</span><span class="work-status" id="work-install-status" style="font-size:11px;font-weight:600;color:var(--sub)">—</span>
+          <span class="est-tile-name ic-tool">시공</span><span class="work-status" id="work-install-status" style="font-size:11px;font-weight:600;color:var(--sub)">—</span>
         </button>
       </div>
       <!-- 2026-09-09: "문서 자료 > 엑셀 다운로드"(전체 견적서 다운로드)
            섹션 제거 - 대시보드(dash-export.js)에 이미 완전히 동일한
            기능이 있어서, 개별 견적서 작성 화면에 있는 게 위치도 안 맞고
            중복이었음(전문업체 관점 평가로 발견). -->
-      <div style="margin-top:14px;display:flex;gap:8px">
-        <button onclick="location.href='dah-dashboard.html'"
-          style="flex:1;height:40px;background:transparent;color:#B0A99F;border:1px solid #EEE6DC;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;letter-spacing:-0.3px">
-          ← 대시보드
-        </button>
-        <button class="btn-new" onclick="newEstimate()" style="flex:1;height:40px;font-size:12px">새 견적서</button>
-      </div>
+      
       </div>
     </div>
+  </div><!-- /#est-side -->
   </div>
   <script>
     // 2026-09-09: 업무처리 카드 상태를 한 번(페이지 로드 시점) 채움 -
@@ -956,11 +962,12 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/shared-optimistic-lock.js?v=6937130d3492"></script>
 <script src="/est-sync-queue.js?v=27440060ba29"></script>
 <script src="/dash-supabase-auth.js?v=70d0fe31c31d"></script>
-<script src="/est-form-controls.js?v=fca40b0ab0c9"></script>
+<script src="/est-form-controls.js?v=427f7c8e099b"></script>
 <script src="/est-calc-rules.js?v=feb384a5c006"></script>
-<script src="/est-product-calc.js?v=37b400bd2279"></script>
+<script src="/est-product-calc.js?v=8a255c3a07d6"></script>
+<script src="/est-app-ui.js?v=e87f7ce9e4b9"></script>
 <script src="/est-calc-curtain.js?v=2312b883d695"></script>
-<script src="/est-calc-blind.js?v=e9a37d937668"></script>
+<script src="/est-calc-blind.js?v=5b37bbf8dc13"></script>
 <script src="/est-calc-svc.js?v=eec95afd395d"></script>
 <script src="/est-survey.js?v=7e192ae24bb3"></script>
 <script src="/est-save.js?v=ccbb339c42e6"></script>
@@ -971,7 +978,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/est-space-order.js?v=20180ff6de71"></script>
 <script src="/est-doc-customer.js?v=27d1b5153d58"></script>
 <script src="/est-doc-vendor.js?v=c467bf6715f8"></script>
-<script src="/est-doc-vendor-ui.js?v=e6a5c11c0da0"></script>
+<script src="/est-doc-vendor-ui.js?v=19d08d4fc4f6"></script>
 <script src="/est-doc-request.js?v=21e8e1a77ce0"></script>
 <script src="/est-customer-load.js?v=d9a36dfed0b4"></script>
 <script src="/est-misc.js?v=d89d80289736"></script>
@@ -1562,14 +1569,14 @@ window.addEventListener('load', function() {
 // 감지해서 그 시점에 플래그를 지움. c-name 자체를 다시 입력해도 이
 // 처리가 걸리므로, 이름을 고친 경우도 정확히 다시 감지됨.
 document.addEventListener('input', function(e) {
-  if (e.target && e.target.closest && e.target.closest('#lockable-customer-info, #lockable-products, #lockable-rail-svc')) {
+  if (e.target && e.target.closest && e.target.closest('#lockable-customer-info, #lockable-products, #lockable-rail-svc, #est-summary')) {
     var nameEl = document.getElementById('c-name');
     if (nameEl) delete nameEl.dataset.saved;
     window._estDirty = true; // 2026-10-06: 수정한 적이 있음(기존 견적서를 열어 보기만 한 경우와 구분)
   }
 });
 document.addEventListener('change', function(e) {
-  if (e.target && e.target.closest && e.target.closest('#lockable-customer-info, #lockable-products, #lockable-rail-svc')) {
+  if (e.target && e.target.closest && e.target.closest('#lockable-customer-info, #lockable-products, #lockable-rail-svc, #est-summary')) {
     var nameEl = document.getElementById('c-name');
     if (nameEl) delete nameEl.dataset.saved;
     window._estDirty = true;

@@ -30,6 +30,7 @@
     "est-misc.js",
     "est-calc-rules.js",
     "est-product-calc.js",
+    "est-app-ui.js",
     "est-calc-curtain.js",
     "est-calc-blind.js",
     "est-calc-svc.js",

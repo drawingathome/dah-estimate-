@@ -436,8 +436,8 @@ function makeRowDraggable(tr) {
       if (!dragging) return;
       if (lastY !== null) {
         var vh = window.innerHeight, edge = 90, speed = 0;
-        if (lastY < edge) speed = -Math.ceil((edge - lastY) / 5);
-        else if (lastY > vh - edge) speed = Math.ceil((lastY - (vh - edge)) / 5);
+        if (lastY < edge) speed = -Math.ceil((edge - lastY) / 3); // 2026-12-24: 제품 한 건이 두 줄로 커져 자동 스크롤도 조금 빠르게(5→3)
+        else if (lastY > vh - edge) speed = Math.ceil((lastY - (vh - edge)) / 3);
         if (speed) { window.scrollBy(0, speed); place(lastY); }
       }
       rafId = requestAnimationFrame(autoScrollTick);

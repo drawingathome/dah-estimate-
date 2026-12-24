@@ -22,10 +22,13 @@ function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — '
   const hbox = (body, i) => page.evaluate((body, i) => { const h = document.querySelectorAll('#' + body + ' tr')[i].querySelector('.row-drag-handle'); const r = h.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, body, i);
   const center = (body, i) => page.evaluate((body, i) => document.querySelectorAll('#' + body + ' tr')[i].scrollIntoView({ block: 'center' }), body, i);
 
+  // 2026-12-24: 제품 한 건이 두 줄(높은 줄)이 되어, 손잡이 아래 40px가 아니라 '대상 줄의 가운데를 지난 지점'에 놓음
+  const low = (body, i) => page.evaluate((body, i) => document.querySelectorAll('#' + body + ' tr')[i].getBoundingClientRect().bottom - 6, body, i);
+
   // ① 마우스(커튼 3줄)
   await fill('curtain-body', 'addCurtainRow', ['A', 'B', 'C']); await center('curtain-body', 1);
   let a = await hbox('curtain-body', 0), c = await hbox('curtain-body', 2);
-  await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(c.x, c.y + 40, { steps: 12 }); await page.mouse.up();
+  await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(c.x, await low('curtain-body', 2), { steps: 12 }); await page.mouse.up();
   ok('① 마우스로 끌어 순서가 바뀜(A를 맨 아래로)', JSON.stringify(await order('curtain-body')) === JSON.stringify(['B', 'C', 'A']), JSON.stringify(await order('curtain-body')));
   // ④ 저장용 목록 순서
   const li = await page.evaluate(() => { try { return (typeof collectLineItems === 'function' ? collectLineItems() : null); } catch (e) { return null; } });
@@ -38,8 +41,8 @@ function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — '
 
   // ② 터치(블라인드 3줄)
   await fill('blind-body', 'addBlindRow', ['T1', 'T2', 'T3']); await center('blind-body', 1);
-  const t0 = await hbox('blind-body', 0), t2 = await hbox('blind-body', 2);
-  await page.touchscreen.touchStart(t0.x, t0.y); for (let s = 1; s <= 10; s++) await page.touchscreen.touchMove(t2.x, t0.y + (t2.y + 40 - t0.y) * s / 10); await page.touchscreen.touchEnd();
+  const t0 = await hbox('blind-body', 0), t2 = await hbox('blind-body', 2), ty = await low('blind-body', 2);
+  await page.touchscreen.touchStart(t0.x, t0.y); for (let s = 1; s <= 10; s++) await page.touchscreen.touchMove(t2.x, t0.y + (ty - t0.y) * s / 10); await page.touchscreen.touchEnd();
   ok('② 터치(태블릿)로 끌어 순서가 바뀜', JSON.stringify(await order('blind-body')) === JSON.stringify(['T2', 'T3', 'T1']), JSON.stringify(await order('blind-body')));
 
   // ③ 50줄: 첫 줄을 맨 아래 끝까지(화면 아래 끝에서 잠시 머무르면 화면이 자동으로 내려가야 함)
@@ -47,7 +50,7 @@ function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — '
   await fill('blind-body', 'addBlindRow', names50); await page.evaluate(() => document.querySelectorAll('#blind-body tr')[0].scrollIntoView({ block: 'start' }));
   const b0 = await hbox('blind-body', 0);
   await page.mouse.move(b0.x, b0.y); await page.mouse.down(); await page.mouse.move(b0.x, 885, { steps: 20 });
-  for (let k = 0; k < 90; k++) { await new Promise(r => setTimeout(r, 100)); const o = await order('blind-body'); if (o[o.length - 1] === 'R1') break; }
+  for (let k = 0; k < 350; k++) { await new Promise(r => setTimeout(r, 100)); const o = await order('blind-body'); if (o[o.length - 1] === 'R1') break; }
   await page.mouse.up();
   let o = await order('blind-body');
   ok('③ 줄 50개: 첫 줄을 맨 아래 끝까지 옮길 수 있음(화면 자동 스크롤)', o[o.length - 1] === 'R1', 'R1 위치 ' + (o.indexOf('R1') + 1) + '/50');
@@ -55,7 +58,7 @@ function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — '
   await page.evaluate(() => document.querySelectorAll('#blind-body tr')[49].scrollIntoView({ block: 'center' }));
   const e0 = await hbox('blind-body', 49);
   await page.mouse.move(e0.x, e0.y); await page.mouse.down(); await page.mouse.move(e0.x, 25, { steps: 20 });
-  for (let k = 0; k < 90; k++) { await new Promise(r => setTimeout(r, 100)); const oo = await order('blind-body'); if (oo[0] === 'R1') break; }
+  for (let k = 0; k < 350; k++) { await new Promise(r => setTimeout(r, 100)); const oo = await order('blind-body'); if (oo[0] === 'R1') break; }
   await page.mouse.up();
   o = await order('blind-body');
   ok('③-2 줄 50개: 맨 아래 줄을 맨 위까지 옮길 수 있음', o[0] === 'R1', '맨 위 = ' + o[0]);

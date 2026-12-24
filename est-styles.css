@@ -1136,7 +1136,7 @@ body.preview-open #dah-build-badge { display:none!important; }
      body 바로 아래 있어서, 위 .container 숨김 규칙의 대상이 안 됐음
      (다른 lockable-* 섹션들은 전부 .container 안에 있어서 정상 숨겨짐 -
      이 카드만 예외였음). 명시적으로 추가해서 확실히 숨김. */
-  body.preview-open #lockable-rail-svc { display:none!important; }
+  body.preview-open #lockable-rail-svc, body.preview-open #est-side { display:none!important; }
   body.preview-open .container { display:none!important; }
   body.preview-open #pv-overlay {
     display:block!important; position:static!important; width:100%!important;
