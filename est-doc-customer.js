@@ -369,7 +369,7 @@ function buildCustomerHTML() {
   var out = '<div class="pv-wrap pv-c2'+(allRows.length>10?' pv-c2-dense':'')+'" style="max-width:720px;margin:0 auto">';
 
   out += '<div class="pv-header">'
-      +'<div><img class="pv-logo" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈"></div>'
+      +'<div><img class="pv-logo" src="'+DAH_LOGO_B64+'" style="height:36px" alt="드로잉엣홈"></div>'
       +'<div class="pv-header-right"><div class="pv-doc-title">'+docLabel+'</div></div>'
       +'</div>';
 
