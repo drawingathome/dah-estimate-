@@ -224,7 +224,7 @@ function buildCustomerHTML() {
       if (!usedKindAsTitle) subParts.push(r.kind);
       if (r.handle) subParts.push(r.handle);
       // 2026-12-24(선혜님): 면적은 제품명 옆 회색 글씨, 블라인드는 수량이 없으므로 수량 칸은 비움.
-      if (r.sqm) subParts.push(r.sqm);
+      if (r.sqm) subParts.push('<span class="pv-nowrap">'+r.sqm+'</span>');
       var subSpec = subParts.join(' · ');
       var spaceCell = isFirst ? '<td class="space-cell" rowspan="'+groupSize+'"><span class="space-cell-text">'+(r.space||'')+'</span></td>' : '';
       var html = '<tr'+(isFirst?' class="pv-group-first"':'')+'>'

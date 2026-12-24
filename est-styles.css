@@ -2131,3 +2131,11 @@ html.dah-touch #curtain-body input, html.dah-touch #blind-body input, html.dah-t
 .pv-wrap.pv-c2.pv-a4-capture>.pv-tail-group{margin-top:0!important;flex:1 0 auto;display:flex;flex-direction:column}
 .pv-wrap.pv-c2.pv-a4-capture>.pv-tail-group>.pv-supplier-line{margin-top:auto!important}
 @media print{ #pv-overlay .pv-wrap.pv-c2{min-height:263mm!important} #pv-overlay .pv-wrap.pv-c2 .pv-tail-group{break-inside:avoid} }
+/* A4 PDF 파일: 블라인드 설명이 한 줄에 들어가게 제품명 칸을 넓힘 */
+.pv-wrap.pv-c2.pv-a4-capture .pv-prod-table.pv-prod6 col:nth-child(1){width:10%!important}
+.pv-wrap.pv-c2.pv-a4-capture .pv-prod-table.pv-prod6 col:nth-child(2){width:51%!important}
+.pv-wrap.pv-c2.pv-a4-capture .pv-prod-table.pv-prod6 col:nth-child(3){width:12%!important}
+.pv-wrap.pv-c2.pv-a4-capture .pv-prod-table.pv-prod6 col:nth-child(4){width:8%!important}
+.pv-wrap.pv-c2.pv-a4-capture .pv-prod-table.pv-prod6 col:nth-child(5){width:8%!important}
+.pv-wrap.pv-c2.pv-a4-capture .pv-prod-table.pv-prod6 col:nth-child(6){width:11%!important}
+.pv-wrap.pv-c2.pv-a4-capture .pv-table-scroll .pv-prod-table.pv-prod6{width:100%!important;table-layout:fixed}

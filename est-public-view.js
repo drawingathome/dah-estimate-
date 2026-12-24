@@ -69,7 +69,9 @@ function renderPublicViewFromRow(row) {
     if (typeof calcTotal === 'function') calcTotal();
     setTimeout(function() {
       var html = buildCustomerHTML();
-      showPublicViewContent(html);
+      // 2026-12-24 선혜님 요청: 링크로 보는 고객도 계약약관을 볼 수 있게 견적서 아래에 붙임
+      var terms = (typeof buildContractTermsHTML === 'function') ? buildContractTermsHTML() + '<style>@media print{@page{size:A4;margin:13.8mm 20.3mm}#public-view-container{background:#fff!important;min-height:0!important}#public-view-container .pv-wrap.pv-c2{padding:0!important;margin:0 auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}#public-view-container .pv-terms{break-before:page;padding:0;margin:0}#public-view-container .pv-doc-title{margin-right:0!important}}</style>' : '';
+      showPublicViewContent(html + terms);
     }, 50);
   }, 250);
 }
