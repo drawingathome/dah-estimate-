@@ -408,11 +408,14 @@ function buildCustomerHTML() {
       +'<div class="pv-recipient-name">'+cName+' 님</div>'
       +(cPhone?'<div class="pv-recipient-info">'+cPhone+'</div>':'')
       +(cAddr?'<div class="pv-recipient-info">'+cAddr+'</div>':'')
-      +'<div class="pv-recipient-info pv-recipient-meta">'
+      // 2026-12-24(N-432, 선혜님 '담당자·실측·시공이 한 줄이라 눈에 안 들어온다' → '2줄로 정리' 선택): 1줄 담당자 / 2줄 실측·시공 날짜
+      +'<div class="pv-recipient-info pv-recipient-meta pv-recipient-staff">'
       +'<span>담당자 <strong>'+(cStaff||'장선혜')+'</strong></span>'
-      +(measureDate?'<span>실측 <strong>'+escHtml(fmtDate2(measureDate))+'</strong></span>':'')
-      +(installDate?'<span>시공 <strong>'+escHtml(fmtDate2(installDate))+'</strong></span>':'')
       +'</div>'
+      +((measureDate||installDate)?'<div class="pv-recipient-info pv-recipient-meta pv-recipient-dates">'
+        +(measureDate?'<span>실측 <strong>'+escHtml(fmtDate2(measureDate))+'</strong></span>':'')
+        +(installDate?'<span>시공 <strong>'+escHtml(fmtDate2(installDate))+'</strong></span>':'')
+        +'</div>':'')
       +'</div>'
       +'</div>';
 

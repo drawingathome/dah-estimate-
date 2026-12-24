@@ -1081,6 +1081,8 @@ td.amt{
 .pv-parties .pv-recipient{padding:0;border:none}
 .pv-parties .pv-supplier-line{margin:0}
 .pv-recipient-meta span{display:inline-block;white-space:nowrap;margin-right:12px}
+.pv-recipient-staff{margin-top:4px}
+.pv-recipient-dates span{margin-right:18px}
 .pv-recipient-meta strong{font-weight:700}
 .pv-parties .pv-recipient-name{font-size:22px;font-weight:800;line-height:1.3;margin-bottom:4px;font-family:inherit;letter-spacing:-0.5px}
 @media(max-width:560px){.pv-parties{grid-template-columns:1fr;row-gap:14px;padding:14px 20px}}
