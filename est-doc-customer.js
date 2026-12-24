@@ -176,7 +176,7 @@ function buildCustomerHTML() {
   if(allRows.length) {
     // 2026-12-21(F-65·N-413 선혜님 '폭에 수량 1이 되어있네'): 이 칸은 커튼은 '폭 수', 침구 등 기타 품목은 '수량'이 들어가므로 칸 제목을 내용에 맞춘다.
     var _hasOtherRow = otherRows.length > 0, _hasWidthRow = (curtainRows.length + blindRows.length) > 0;
-    var qtyHeadLabel = _hasOtherRow ? (_hasWidthRow ? '폭·수량' : '수량') : '폭';
+    var qtyHeadLabel = _hasOtherRow ? (_hasWidthRow ? '폭·수량' : '수량') : '수량(폭)'; // 2026-12-24(N-433 선혜님 '폭 열 표기 정리'): 커튼만 있을 때 '폭' → '수량(폭)'
     prodHTML += '<div class="pv-table-scroll-wrap pv-prod6-wrap"><div class="pv-table-scroll"><table class="pv-prod-table pv-prod6">';
     prodHTML += '<colgroup><col style="width:13%"><col style="width:14%"><col style="width:35%"><col class="pv-hide-m" style="width:9%"><col class="pv-hide-m" style="width:13%"><col style="width:16%"></colgroup>';
     prodHTML += '<thead><tr><th style="text-align:left">공간</th><th style="text-align:left">사이즈(cm)</th><th style="text-align:left">제품명</th><th class="r pv-hide-m">'+qtyHeadLabel+'</th><th class="r pv-hide-m">단가</th><th class="r">금액</th></tr></thead><tbody>';
@@ -330,7 +330,7 @@ function buildCustomerHTML() {
       ['시공 및 설치','약속된 일정에 시공팀이 현장을 방문하여 커튼 시공 및 설치 완료']
     ];
     processHTML = '<div class="pv-process">';
-    processHTML += '<div class="pv-process-title">PROCESS</div>';
+    processHTML += '<div class="pv-process-title">진행 순서</div>';
     processHTML += '<div class="pv-timeline">';
     steps.forEach(function(s,i){
       var isLast = (i === steps.length-1);
@@ -353,7 +353,6 @@ function buildCustomerHTML() {
   if(cMemo) noteItems.push(cMemo);
   
   noteItems.push('맞춤제작 특성상 계약 후 취소·변경이 불가합니다.');
-  noteItems.push('견적서 유효기간은 발행일로부터 7일입니다.');
   if(noteItems.length){
     notesHTML = '<div class="pv-notes">';
     notesHTML += '<div class="pv-notes-title">참고사항</div>';
@@ -387,6 +386,7 @@ function buildCustomerHTML() {
   out += '<div class="pv-meta">'
       +'<span>No. <strong>'+(cNo||'—')+'</strong></span>'
       +'<span>발행일 <strong>'+formatKoreanDate()+'</strong></span>'
+      +'<span>유효기간 <strong>발행일로부터 7일</strong></span>' // 2026-12-24(N-433): 참고사항 속에 있던 유효기간을 상단으로
       +'</div>';
 
   // 2026-08-15: 공급자/수신자를 나란히 비교하는 2열 구조를 폐기(선혜님
@@ -400,6 +400,7 @@ function buildCustomerHTML() {
       +'<div class="pv-side-label">공급자</div>'
       +'<div class="pv-side-name">드로잉엣홈</div>'
       +'<div>사업자 120-11-39858 · 대표 장선혜</div>'
+      +'<div>대표번호 02-2226-7409</div>'
       +'<div>info@drawingathome.co.kr</div>'
       +'<div>서울 서초구 사평대로 53길 64 1층</div>'
       +'</div>'
@@ -448,13 +449,17 @@ function buildCustomerHTML() {
   }
 
   
+  // 2026-12-24(N-433 선혜님 '소계·최종견적 중복 정리'): 시공 자재도 할인도 없으면 '제품 소계'와 '최종 견적'이 같은 금액이라 소계 줄을 생략
+  var _hasDiscRow = !!(sumDisc && sumDisc !== '-0원' && sumDisc !== '');
+  if(svcRows.length || _hasDiscRow){
   out += '<div class="pv-summary-divider"></div>';
   out += '<table class="pv-sum-table pv-sum-indent" style="margin-top:0">';
   out += '<colgroup><col style="width:70%"><col style="width:30%"></colgroup>';
   out += '<tr><td class="sum-lbl">제품 소계</td><td class="sum-val">'+sumCurtain+'</td></tr>';
   if(svcRows.length) out += '<tr><td class="sum-lbl">시공 자재</td><td class="sum-val">'+sumSvc+'</td></tr>';
-  if(sumDisc && sumDisc !== '-0원' && sumDisc !== '') out += dahCustomerDiscountRowsHtml(sumDisc);
+  if(_hasDiscRow) out += dahCustomerDiscountRowsHtml(sumDisc);
   out += '</table>';
+  }
 
   // 2026-08-15: "최종 견적"을 표 행에서 완전히 분리 — 그동안 모든 섹션이
   // "제목-얇은선-표" 패턴만 반복돼서 리듬감이 없다는 지적(선혜님) 반영.
@@ -477,6 +482,14 @@ function buildCustomerHTML() {
       +'</div>'
       +'</div>';
 
+  // 2026-12-24(N-433 선혜님 '입금 계좌를 계약금 칸 옆으로'): 맨 아래 작은 글씨였던 결제 계좌를 계약금·잔금 바로 아래로 올림
+  var _acctSettings = {};
+  try { _acctSettings = JSON.parse(localStorage.getItem('dah_settings') || '{}'); } catch(e){}
+  var _bankName = _acctSettings.bank || '국민은행';
+  var _acctNum = _acctSettings.account || '015401-04-258798';
+  var _holderName = _acctSettings.holder || '장선혜';
+  out += '<div class="pv-bank"><strong>결제 계좌</strong>&nbsp;&nbsp;' + _bankName + ' ' + _acctNum + '&nbsp;&nbsp;예금주: ' + _holderName + '(드로잉엣홈)</div>';
+
   // 2026-08-22(선혜님 발견): A4 표준 옵션에서 내용이 2페이지로 넘어갈 때,
   // 참고사항+PROCESS까지는 1페이지 끝에 억지로 다 들어가고 결제계좌 한 줄만
   // 뚝 떨어져서 2페이지 맨 위에 혼자 남고 나머지는 텅 비는 문제가 있었음
@@ -492,16 +505,6 @@ function buildCustomerHTML() {
 
   // 계좌정보는 설정탭에 저장된 값을 사용 — 예전엔 여기 문구가 코드에 고정되어 있어서
   // 설정탭에서 계좌번호/은행명을 바꿔도 견적서에는 전혀 반영이 안 되고 있었음
-  var _acctSettings = {};
-  try { _acctSettings = JSON.parse(localStorage.getItem('dah_settings') || '{}'); } catch(e){}
-  var _bankName = _acctSettings.bank || '국민은행';
-  var _acctNum = _acctSettings.account || '015401-04-258798';
-  var _holderName = _acctSettings.holder || '장선혜';
-
-  out += '<div class="pv-footer">'
-      +'<div style="margin-bottom:6px"><strong>결제 계좌</strong>&nbsp;&nbsp;' + _bankName + ' ' + _acctNum + '&nbsp;&nbsp;예금주: ' + _holderName + '(드로잉엣홈)</div>'
-      +''
-      +'</div>';
 
   out += '</div>'; // .pv-tail-group 닫기
 
