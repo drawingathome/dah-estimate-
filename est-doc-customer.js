@@ -178,8 +178,8 @@ function buildCustomerHTML() {
     var _hasOtherRow = otherRows.length > 0, _hasWidthRow = (curtainRows.length + blindRows.length) > 0;
     var qtyHeadLabel = _hasOtherRow ? (_hasWidthRow ? '폭·수량' : '수량') : '수량(폭)'; // 2026-12-24(N-433 선혜님 '폭 열 표기 정리'): 커튼만 있을 때 '폭' → '수량(폭)'
     prodHTML += '<div class="pv-table-scroll-wrap pv-prod6-wrap"><div class="pv-table-scroll"><table class="pv-prod-table pv-prod6">';
-    prodHTML += '<colgroup><col style="width:13%"><col style="width:14%"><col style="width:35%"><col class="pv-hide-m" style="width:9%"><col class="pv-hide-m" style="width:13%"><col style="width:16%"></colgroup>';
-    prodHTML += '<thead><tr><th style="text-align:left">공간</th><th style="text-align:left">사이즈(cm)</th><th style="text-align:left">제품명</th><th class="r pv-hide-m">'+qtyHeadLabel+'</th><th class="r pv-hide-m">단가</th><th class="r">금액</th></tr></thead><tbody>';
+    prodHTML += '<colgroup><col style="width:12%"><col style="width:37%"><col style="width:16%"><col class="pv-hide-m" style="width:9%"><col class="pv-hide-m" style="width:12%"><col style="width:14%"></colgroup>';
+    prodHTML += '<thead><tr><th style="text-align:left">공간</th><th style="text-align:left">제품명</th><th class="r c">사이즈(cm)</th><th class="r c pv-hide-m">'+qtyHeadLabel+'</th><th class="r pv-hide-m">단가</th><th class="r">금액</th></tr></thead><tbody>';
 
     // 고객용 견적서는 "공간"(거실/안방/자녀방 등) 기준으로 묶어서 보여줌 —
     // 입력화면(내부관리)에서는 커튼/블라인드로 나눠 작성하지만, 고객이 받는 문서는
@@ -201,17 +201,17 @@ function buildCustomerHTML() {
 
     function renderCurtainRow(r, isFirst, groupSize) {
       var specArr = r.spec.split(' · ');
-      var usedSpecAsTitle = !r.name;
-      var title = r.name || specArr[0] || '커튼';
-      var subSpec = (usedSpecAsTitle ? specArr.slice(1) : specArr).join(' · ');
+      // 2026-12-24(선혜님): 제품명 칸에는 제품명만. 주름·개폐·밑단은 제품명이 비어 있어도 회색 글씨로.
+      var subSpec = specArr.filter(Boolean).join(' · ');
+      var title = r.name || (subSpec ? '' : '커튼');
       var spaceCell = isFirst ? '<td class="space-cell" rowspan="'+groupSize+'"><span class="space-cell-text">'+(r.space||'')+'</span></td>' : '';
       var html = '<tr'+(isFirst?' class="pv-group-first"':'')+'>'
         +spaceCell
-        +'<td class="sz'+(r.type==='other'?' sz-wrap':'')+'">'+(r.mw?r.mw+'×'+r.mh:(r.sizeText||'—'))+'</td>'
-        +'<td class="name">'+title+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')
+        +'<td class="name">'+(title?'<span class="pv-nm">'+title+'</span>':'')+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')
         // 2026-12-20(N-385 선혜님 '수량이 없는 견적서는 누락'): 침구 등 기타 품목은 폰에서 숨겨지는 '폭' 칸에 수량이 들어 있어 폰에는 수량이 안 보였음 → 폰 전용 한 줄로 수량 표시(PC·인쇄·PDF는 폭 칸에 '수량 N')
         +(r.type==='other'?'<div class="pv-cell-sub pv-qty-m">수량 '+escHtml(String(r.pnum||'1'))+'개</div>':'')+'</td>'
-        +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.pnum?(r.type==='other'?escHtml(String(r.pnum))+'개':r.pnum):'—')+'</td>'
+        +'<td class="sz'+(r.type==='other'?' sz-wrap':'')+'">'+(r.mw?r.mw+'×'+r.mh:(r.sizeText||'—'))+'</td>'
+        +'<td class="r c pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.pnum?(r.type==='other'?escHtml(String(r.pnum))+'개':r.pnum):'—')+'</td>'
         +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.price?r.price.toLocaleString():'—')+'</td>'
         +'<td class="amt">'+r.amt+'</td>'
         +'</tr>';
@@ -223,14 +223,15 @@ function buildCustomerHTML() {
       var subParts = [];
       if (!usedKindAsTitle) subParts.push(r.kind);
       if (r.handle) subParts.push(r.handle);
+      // 2026-12-24(선혜님): 면적은 제품명 옆 회색 글씨, 블라인드는 수량이 없으므로 수량 칸은 비움.
       if (r.sqm) subParts.push(r.sqm);
       var subSpec = subParts.join(' · ');
       var spaceCell = isFirst ? '<td class="space-cell" rowspan="'+groupSize+'"><span class="space-cell-text">'+(r.space||'')+'</span></td>' : '';
       var html = '<tr'+(isFirst?' class="pv-group-first"':'')+'>'
         +spaceCell
+        +'<td class="name">'+(title?'<span class="pv-nm">'+title+'</span>':'')+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')+'</td>'
         +'<td class="sz">'+(r.bw?r.bw+'×'+r.bh:'—')+'</td>'
-        +'<td class="name">'+title+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')+'</td>'
-        +'<td class="r pv-hide-m">—</td>'
+        +'<td class="r c pv-hide-m">—</td>'
         +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.price?r.price.toLocaleString():'—')+'</td>'
         +'<td class="amt">'+r.amt+'</td>'
         +'</tr>';
@@ -325,7 +326,7 @@ function buildCustomerHTML() {
     var steps=[
       ['상담 및 제품 선택','제품을 확인하고 커튼의 종류, 디자인, 소재 등을 상담하여 선택'],
       ['계약금 결제 및 일정 확정','1차 견적 확인 후 계약금(총 금액의 50%)을 결제하며, 실측 및 시공 일정을 확정'],
-      ['실측 및 최종 결제','현장 실측 후 최종 견적 안내 및 잔금 결제. 실측 이후에는 제작이 진행되어 취소 및 변경이 불가능 합니다.'],
+      ['실측 및 최종 결제','현장 실측 후 최종 견적 안내 및 잔금 결제. 실측 후 취소 시 위약금 10만원이 부과됩니다.'],
       ['제품 제작','결제 완료 후 제품 제작 및 시공 준비가 진행'],
       ['시공 및 설치','약속된 일정에 시공팀이 현장을 방문하여 커튼 시공 및 설치 완료']
     ];
@@ -352,7 +353,7 @@ function buildCustomerHTML() {
   // 중복해서 넣지 않음.
   if(cMemo) noteItems.push(cMemo);
   
-  noteItems.push('맞춤제작 특성상 계약 후 취소·변경이 불가합니다.');
+  noteItems.push('실측 후 취소 시 위약금 10만원이 부과되며(지역에 따라 추가될 수 있음), 발주 후에는 취소할 수 없습니다.'); // 2026-12-24 선혜님 취소 규정
   if(noteItems.length){
     notesHTML = '<div class="pv-notes">';
     notesHTML += '<div class="pv-notes-title">참고사항</div>';
@@ -363,65 +364,57 @@ function buildCustomerHTML() {
   }
 
   
-  var out = '<div class="pv-wrap" style="max-width:720px;margin:0 auto">';
+  // 2026-12-24(선혜님 '문구 + 새 디자인'): 흰 바탕·가는 선 양식(pv-c2). 순서: 머리글 → 고객·실측·시공 → 합계·계좌 → 품목 → 시공 자재 → 진행 순서·참고사항 → 회사 정보.
+  // 품목이 10줄을 넘으면 간격을 좁혀(pv-c2-dense) 1장에 더 많이 담음.
+  var out = '<div class="pv-wrap pv-c2'+(allRows.length>10?' pv-c2-dense':'')+'" style="max-width:720px;margin:0 auto">';
 
-  
   out += '<div class="pv-header">'
-      +'<div>'
-      +'<img class="pv-logo" style="height:36px;display:block;object-fit:contain" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈">'
-      +'</div>'
-      +'<div class="pv-header-right">'
-      +''
-      +'<div class="pv-doc-title">'+docLabel+'</div>'
-      +'</div>'
-      +'</div>';
-  // 2026-08-15: 커튼 주름(pleat)을 추상화한 시그니처 요소 — 헤더 바로 아래
-  // 얇은 세로선을 불규칙한 간격으로 배치해 "이 문서는 커튼/블라인드 회사
-  // 것"이라는 걸 은근히 알려줌(선혜님 디자인 피드백 반영 — 뻔한 헤어라인
-  // 신문스타일에서 벗어나 브랜드 고유의 시그니처를 하나 넣음).
-  // 2026-08-15: 시그니처(주름 패턴) 제거 - 너무 미묘해서 있으나마나 하다는
-  // 선혜님 판단. 억지로 살리기보다 깔끔하게 없애기로 함.
-
-  // 2026-12-23(N-431, 선혜님 '수신자 칸에 담당자·실측·시공 넣기'): 번호 줄은 No.·발행일만 남기고, 담당자·실측·시공은 오른쪽 수신자 칸으로 옮겨 양쪽 높이를 맞춤(폰에서 번호 줄이 잘리던 문제도 함께 해소).
-  out += '<div class="pv-meta">'
-      +'<span>No. <strong>'+(cNo||'—')+'</strong></span>'
-      +'<span>발행일 <strong>'+formatKoreanDate()+'</strong></span>'
-      +'<span>유효기간 <strong>발행일로부터 7일</strong></span>' // 2026-12-24(N-433): 참고사항 속에 있던 유효기간을 상단으로
+      +'<div><img class="pv-logo" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈"></div>'
+      +'<div class="pv-header-right"><div class="pv-doc-title">'+docLabel+'</div></div>'
       +'</div>';
 
-  // 2026-08-15: 공급자/수신자를 나란히 비교하는 2열 구조를 폐기(선혜님
-  // 피드백 — "간격이 안 맞다": 공급자는 항상 4줄, 수신자는 최대 2줄이라
-  // 구조적으로 항상 불균형했음). 수신자(고객)를 중심에 크게, 공급자
-  // 고정정보는 문서 하단으로 이동해 컴팩트한 한 줄로 처리.
-  // 2026-12-23(N-427, 선혜님 '공급자·수신자 나란히' 선택 — 사진 속 옛 견적서 방식): 왼쪽 공급자 / 오른쪽 수신자 2열.
-  // (8/15에 '간격이 안 맞는다'며 없앴던 구조라, 양쪽 모두 라벨+같은 줄 간격으로 맞춤. 폰에서는 위아래 1열)
-  out += '<div class="pv-parties">'
-      +'<div class="pv-side pv-supplier-line">'
-      +'<div class="pv-side-label">공급자</div>'
-      +'<div class="pv-side-name">드로잉엣홈</div>'
-      +'<div>사업자 120-11-39858 · 대표 장선혜</div>'
-      +'<div>대표번호 02-2226-7409</div>'
-      +'<div>info@drawingathome.co.kr</div>'
-      +'<div>서울 서초구 사평대로 53길 64 1층</div>'
-      +'</div>'
-      +'<div class="pv-side pv-recipient">'
-      +'<div class="pv-recipient-label pv-side-label">수신자</div>'
+  out += '<div class="pv-who">'
+      +'<div class="pv-recipient">'
       +'<div class="pv-recipient-name">'+cName+' 님</div>'
       +(cPhone?'<div class="pv-recipient-info">'+cPhone+'</div>':'')
       +(cAddr?'<div class="pv-recipient-info">'+cAddr+'</div>':'')
-      // 2026-12-24(N-432, 선혜님 '담당자·실측·시공이 한 줄이라 눈에 안 들어온다' → '2줄로 정리' 선택): 1줄 담당자 / 2줄 실측·시공 날짜
-      +'<div class="pv-recipient-info pv-recipient-meta pv-recipient-staff">'
-      +'<span>담당자 <strong>'+(cStaff||'장선혜')+'</strong></span>'
-      +'</div>'
       +((measureDate||installDate)?'<div class="pv-recipient-info pv-recipient-meta pv-recipient-dates">'
         +(measureDate?'<span>실측 <strong>'+escHtml(fmtDate2(measureDate))+'</strong></span>':'')
         +(installDate?'<span>시공 <strong>'+escHtml(fmtDate2(installDate))+'</strong></span>':'')
         +'</div>':'')
       +'</div>'
+      +'<div class="pv-meta">'
+      +'<span>No. <strong>'+(cNo||'—')+'</strong></span>'
+      +'<span>발행일 <strong>'+formatKoreanDate()+'</strong></span>'
+      +'<span>유효기간 <strong>발행일로부터 7일</strong></span>'
+      +'<span class="pv-recipient-meta pv-recipient-staff">담당자 <strong>'+(cStaff||'장선혜')+'</strong></span>'
+      +'</div>'
       +'</div>';
 
-  
-  // 2026-12-20(선혜님 '상단에 실측 시공일은 없어도 되잖아'): 고객용 견적서 상단의 '실측 예정/시공 예정' 줄은 표시하지 않음(일정은 실측·시공요청서·대시보드에 있음)
+  var _hasDiscRow = !!(sumDisc && sumDisc !== '-0원' && sumDisc !== '');
+  var _hasSum = !!(svcRows.length || _hasDiscRow);
+  out += '<div class="pv-c2-sum'+(_hasSum?'':' pv-c2-nosum')+'">';
+  // 시공 자재도 할인도 없으면 '제품 소계'와 '최종 견적'이 같아 소계 표를 생략(N-433)
+  if(_hasSum){
+    out += '<table class="pv-sum-table">';
+    out += '<tr><td class="sum-lbl">제품 소계</td><td class="sum-val">'+sumCurtain+'</td></tr>';
+    if(svcRows.length) out += '<tr><td class="sum-lbl">시공 자재</td><td class="sum-val">'+sumSvc+'</td></tr>';
+    if(_hasDiscRow) out += dahCustomerDiscountRowsHtml(sumDisc);
+    out += '</table>';
+  }
+  out += '<div class="pv-c2-right">'
+      +'<div class="pv-total-block"><span class="pv-total-label">최종 견적</span><span class="pv-total-value">'+sumTotal+'</span></div>'
+      +'<div class="pv-payment-split">'
+      +'<div class="pv-payment-item"><div class="pv-payment-label">계약금'+_depPctLabel+' <span class="pv-payment-sub">· 계약 시 납부</span></div><div class="pv-payment-amount">'+sumDeposit+'</div></div>'
+      +'<div class="pv-payment-item"><div class="pv-payment-label">잔금'+_balPctLabel+' <span class="pv-payment-sub">· 실측 후 납부</span></div><div class="pv-payment-amount">'+sumBalance+'</div></div>'
+      +'</div></div></div>';
+
+  var _acctSettings = {};
+  try { _acctSettings = JSON.parse(localStorage.getItem('dah_settings') || '{}'); } catch(e){}
+  var _bankName = _acctSettings.bank || '국민은행';
+  var _acctNum = _acctSettings.account || '015401-04-258798';
+  var _holderName = _acctSettings.holder || '장선혜';
+  out += '<div class="pv-bank"><strong>결제 계좌</strong>&nbsp;&nbsp;' + _bankName + ' ' + _acctNum + '&nbsp;&nbsp;예금주: ' + _holderName + '(드로잉엣홈)</div>';
 
   if(prodHTML){
     // 2026-09-15(기타 품목 신설): 침구/러그만 있는 견적인데 헤더가 "커튼 ·
@@ -449,47 +442,6 @@ function buildCustomerHTML() {
   }
 
   
-  // 2026-12-24(N-433 선혜님 '소계·최종견적 중복 정리'): 시공 자재도 할인도 없으면 '제품 소계'와 '최종 견적'이 같은 금액이라 소계 줄을 생략
-  var _hasDiscRow = !!(sumDisc && sumDisc !== '-0원' && sumDisc !== '');
-  if(svcRows.length || _hasDiscRow){
-  out += '<div class="pv-summary-divider"></div>';
-  out += '<table class="pv-sum-table pv-sum-indent" style="margin-top:0">';
-  out += '<colgroup><col style="width:70%"><col style="width:30%"></colgroup>';
-  out += '<tr><td class="sum-lbl">제품 소계</td><td class="sum-val">'+sumCurtain+'</td></tr>';
-  if(svcRows.length) out += '<tr><td class="sum-lbl">시공 자재</td><td class="sum-val">'+sumSvc+'</td></tr>';
-  if(_hasDiscRow) out += dahCustomerDiscountRowsHtml(sumDisc);
-  out += '</table>';
-  }
-
-  // 2026-08-15: "최종 견적"을 표 행에서 완전히 분리 — 그동안 모든 섹션이
-  // "제목-얇은선-표" 패턴만 반복돼서 리듬감이 없다는 지적(선혜님) 반영.
-  // 유일하게 여기서만 다른 비율(가운데 정렬, 훨씬 큰 여백, 상하 이중선)을
-  // 써서 시선이 자연스럽게 멈추는 지점으로 만듦.
-  out += '<div class="pv-total-block">'
-      +'<span class="pv-total-label">최종 견적</span>'
-      +'<span class="pv-total-value">'+sumTotal+'</span>'
-      +'</div>';
-
-  
-  out += '<div class="pv-payment-split" style="border-top:none">'
-      +'<div class="pv-payment-item">'
-      +'<div class="pv-payment-label">계약금'+_depPctLabel+' <span class="pv-payment-sub">· 계약 시 납부</span></div>'
-      +'<div class="pv-payment-amount">'+sumDeposit+'</div>'
-      +'</div>'
-      +'<div class="pv-payment-item">'
-      +'<div class="pv-payment-label">잔금'+_balPctLabel+' <span class="pv-payment-sub">· 실측 후 납부</span></div>'
-      +'<div class="pv-payment-amount">'+sumBalance+'</div>'
-      +'</div>'
-      +'</div>';
-
-  // 2026-12-24(N-433 선혜님 '입금 계좌를 계약금 칸 옆으로'): 맨 아래 작은 글씨였던 결제 계좌를 계약금·잔금 바로 아래로 올림
-  var _acctSettings = {};
-  try { _acctSettings = JSON.parse(localStorage.getItem('dah_settings') || '{}'); } catch(e){}
-  var _bankName = _acctSettings.bank || '국민은행';
-  var _acctNum = _acctSettings.account || '015401-04-258798';
-  var _holderName = _acctSettings.holder || '장선혜';
-  out += '<div class="pv-bank"><strong>결제 계좌</strong>&nbsp;&nbsp;' + _bankName + ' ' + _acctNum + '&nbsp;&nbsp;예금주: ' + _holderName + '(드로잉엣홈)</div>';
-
   // 2026-08-22(선혜님 발견): A4 표준 옵션에서 내용이 2페이지로 넘어갈 때,
   // 참고사항+PROCESS까지는 1페이지 끝에 억지로 다 들어가고 결제계좌 한 줄만
   // 뚝 떨어져서 2페이지 맨 위에 혼자 남고 나머지는 텅 비는 문제가 있었음
@@ -499,12 +451,15 @@ function buildCustomerHTML() {
   // 떨어지는 대신, 참고사항부터 결제계좌까지 다음 페이지에 다 같이 나옴.
   out += '<div class="pv-tail-group">';
 
-  out += notesHTML;
-
   out += processHTML;
+
+  out += notesHTML;
 
   // 계좌정보는 설정탭에 저장된 값을 사용 — 예전엔 여기 문구가 코드에 고정되어 있어서
   // 설정탭에서 계좌번호/은행명을 바꿔도 견적서에는 전혀 반영이 안 되고 있었음
+
+  // 회사 정보는 문서 맨 아래 한 줄(pv-supplier-line)
+  out += '<div class="pv-supplier-line"><strong>드로잉엣홈</strong> · 사업자 120-11-39858 · 대표 장선혜 · 대표번호 02-2226-7409 · info@drawingathome.co.kr · 서울 서초구 사평대로 53길 64 1층</div>';
 
   out += '</div>'; // .pv-tail-group 닫기
 

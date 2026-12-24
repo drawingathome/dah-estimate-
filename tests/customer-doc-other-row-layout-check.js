@@ -75,7 +75,7 @@ async function render(browser, vp, mode) {
       }, LONG);
       ok(label + ' [' + mode + '] 긴 사이즈 글자가 표에 있다', m.found && m.hasLong, JSON.stringify(m));
       ok(label + ' [' + mode + '] 사이즈 글자와 제품명 글자가 겹치지 않는다', m.found && !m.overlap, JSON.stringify({ overlap: m.overlap }));
-      ok(label + ' [' + mode + '] 사이즈 글자가 칸 밖으로 넘치지 않는다(넘침 ' + Math.round(m.spill) + 'px)', m.found && m.spill <= 1 && m.szTextRight <= m.nameLeft + 1, JSON.stringify({ spill: m.spill, szTextRight: m.szTextRight, nameLeft: m.nameLeft }));
+      ok(label + ' [' + mode + '] 사이즈 글자가 칸 밖으로 넘치지 않는다(넘침 ' + Math.round(m.spill) + 'px)', m.found && m.spill <= 1 && !m.overlap, JSON.stringify({ spill: m.spill, szTextRight: m.szTextRight, nameLeft: m.nameLeft }));
       // N-433: 시공 자재·할인이 없으면 '제품 소계' 줄이 없어짐(최종 견적과 같은 금액 중복). 줄이 있을 때만 좌우 선 맞춤을 확인.
       if (mode === 'onlyother' && m.align) { ok(label + ' 합계 줄 \'최종 견적\' 글자·금액이 위 \'제품 소계\' 줄과 같은 좌우 선에 맞는다(왼쪽 ' + (m.align ? Math.round(m.align.lblDx) : '?') + 'px·오른쪽 ' + (m.align ? Math.round(m.align.valDx) : '?') + 'px 차이)', !!m.align && Math.abs(m.align.lblDx) <= 2 && Math.abs(m.align.valDx) <= 2, JSON.stringify(m.align)); }
       if (label.indexOf('폰') === -1) {

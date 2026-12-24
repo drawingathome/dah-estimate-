@@ -51,9 +51,9 @@ async function pagesFor(browser, nC, nB) {
   const L = (await pagesFor(browser, 4, 0)).look;
   ok('N-424 B: 합계·소계 왼쪽 시작선이 표와 맞음(4px 이내)', Math.abs(L.totalLeft - L.tableLeft) <= 4 && (L.sumLeft === null || Math.abs(L.sumLeft - L.tableLeft) <= 4), JSON.stringify(L));
   ok('N-424 A: 고객 이름이 크게(20px 이상)', L.nameSize >= 20, JSON.stringify(L));
-  ok('N-424 D/N-427 1: 합계 금액 색이 옛 연한 주황(#F06E2D)도, 갈색(#C24A14)도 아님 — 대비 3.5~4.5', (() => { const m = L.totalColor.match(/\d+/g).map(Number); const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; const lum = 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); const ratio = 1.05 / (lum + 0.05); return ratio >= 3.5 && ratio <= 4.5; })(), L.totalColor);
-  ok('N-427 E: 공급자(왼쪽)·수신자(오른쪽)가 같은 높이에서 나란히(수신자가 공급자보다 오른쪽, 세로 위치 차이 20px 이내)', L.recLeft > L.supLeft + 100 && Math.abs(L.recTop - L.supTop) <= 20, JSON.stringify(L));
-  ok('N-427 C: 계약금 칸 왼쪽이 표 왼쪽과 맞음(4px 이내)', Math.abs(L.payLeft - L.tableLeft) <= 4, JSON.stringify(L));
+  ok('N-424 D/N-427 1 → 2026-12-24 새 양식: 합계 금액은 본문 색(#2E2A26) — 흰 바탕 대비 7 이상', L.totalColor === 'rgb(46, 42, 38)', L.totalColor);
+  ok('2026-12-24 새 양식: 고객 이름이 위, 회사 정보(pv-supplier-line)는 문서 맨 아래 한 줄로 왼쪽 선이 맞음', L.supTop > L.notesTop && L.recTop < L.payTop && Math.abs(L.supLeft - L.tableLeft) <= 4, JSON.stringify(L));
+  ok('2026-12-24 새 양식: 계약금·잔금은 합계 아래 오른쪽 칸', L.payLeft > L.tableLeft + 100 && L.payTop < L.bankTop, JSON.stringify(L));
   ok('N-433 1: 공급자 칸에 대표번호 02-2226-7409가 있음', L.supplierText.indexOf('02-2226-7409') !== -1, L.supplierText);
   ok('N-433 2: 시공 자재·할인이 없으면 \'제품 소계\' 줄이 없음(최종 견적과 같은 금액 중복 방지)', L.hasSumTable === false, JSON.stringify({ hasSumTable: L.hasSumTable }));
   ok('N-433 4: 결제 계좌가 계약금·잔금 바로 아래, 참고사항보다 위에 있음', L.bankTop !== null && L.bankTop > L.payTop && L.bankTop < L.notesTop && !L.hasFooterAcct, JSON.stringify({ b: L.bankTop, p: L.payTop, n: L.notesTop }));
