@@ -6,7 +6,7 @@ let failed = 0;
 function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — ' + (d || ''))); if (!c) failed++; }
 const ROOT = path.resolve(__dirname, '..');
 const SAVE = process.env.DAH_SAVE_PDF_DIR || '';
-async function pagesFor(browser, nC, nB) {
+async function pagesFor(browser, nC, nB, terms) {
   const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 900 });
   page.on('dialog', async d => { try { await d.accept(); } catch (e) {} });
   await page.setRequestInterception(true);
@@ -17,7 +17,7 @@ async function pagesFor(browser, nC, nB) {
     else req.abort(); });
   await page.goto('http://localhost:9993/dah-estimate.html', { waitUntil: 'domcontentloaded', timeout: 20000 });
   await new Promise(r => setTimeout(r, 1200)); await loginAs(page, 'master'); await new Promise(r => setTimeout(r, 1000));
-  await page.evaluate((nC, nB) => {
+  await page.evaluate((nC, nB, terms) => {
     document.getElementById('c-name').value = '김선혜'; document.getElementById('curtain-body').innerHTML = ''; document.getElementById('blind-body').innerHTML = '';
     const sp = ['거실', '안방', '주방', '작은방', '서재', '아이방', '드레스룸', '다용도실', '현관', '베란다'];
     for (let i = 0; i < nC; i++) { addCurtainRow(); const tr = document.querySelector('#curtain-body tr:last-child');
@@ -28,7 +28,9 @@ async function pagesFor(browser, nC, nB) {
       if (w) { w.value = 120; if (typeof calcBlindRow === 'function') calcBlindRow(w); } if (h) { h.value = 150; if (typeof calcBlindRow === 'function') calcBlindRow(h); } }
     document.getElementById('c-region').value = '서울'; document.getElementById('c-measure').value = '2026-09-22'; document.getElementById('c-install').value = '2026-10-29'; // 실측·시공 날짜가 번호 줄에 붙는 가장 긴 경우로 시험(N-425)
     calcTotal(); printForCustomer(); const g = document.getElementById('est-auth-gate'); if (g) g.style.display = 'none';
-  }, nC, nB);
+    // 2026-12-24: 약관 2페이지는 따로 확인하고, 줄 수 시험은 견적서만 센다
+    if (!terms) { const c = document.getElementById('pv-terms-chk'); if (c) { c.checked = false; c.onchange(); } }
+  }, nC, nB, !!terms);
   await new Promise(r => setTimeout(r, 1200)); await page.emulateMediaType('print');
   const rows = await page.evaluate(() => document.querySelectorAll('#pv-overlay .pv-prod-table tbody tr').length);
   const look = await page.evaluate(() => { const ov = document.getElementById('pv-overlay'); const T = sel => { const e = ov.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().top) : null; }; const L = sel => { const e = ov.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().left) : null; };
@@ -47,6 +49,10 @@ async function pagesFor(browser, nC, nB) {
     const r = await pagesFor(browser, nC, nB);
     ok('표 ' + r.rows + '줄(커튼 ' + nC + '+블라인드 ' + nB + ') → A4 ' + max + '장 이내', r.pages <= max, '실제 ' + r.pages + '장');
     if (r.page2Chars !== null) ok('   └ 2장째가 빈 장이 아님(글자 ' + r.page2Chars + '자)', r.page2Chars >= 100, '빈 장');
+  }
+  for (const [nC, nB, want] of [[4, 0, 2], [10, 4, 2], [14, 4, 2]]) {
+    const r = await pagesFor(browser, nC, nB, true);
+    ok('2026-12-24 약관 켬(기본): 표 ' + r.rows + '줄 → 견적서 + 약관 1장 = ' + want + '장', r.pages === want, '실제 ' + r.pages + '장');
   }
   const L = (await pagesFor(browser, 4, 0)).look;
   ok('N-424 B: 합계·소계 왼쪽 시작선이 표와 맞음(4px 이내)', Math.abs(L.totalLeft - L.tableLeft) <= 4 && (L.sumLeft === null || Math.abs(L.sumLeft - L.tableLeft) <= 4), JSON.stringify(L));

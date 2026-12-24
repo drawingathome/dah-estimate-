@@ -2081,3 +2081,53 @@ html.dah-touch #curtain-body input, html.dah-touch #blind-body input, html.dah-t
 @media screen and (min-width:561px),print{
   .pv-wrap.pv-c2 .pv-prod6 col:nth-child(1){width:10%!important}.pv-wrap.pv-c2 .pv-prod6 col:nth-child(2){width:47%!important}.pv-wrap.pv-c2 .pv-prod6 col:nth-child(3){width:12%!important}.pv-wrap.pv-c2 .pv-prod6 col:nth-child(4){width:9%!important}.pv-wrap.pv-c2 .pv-prod6 col:nth-child(5){width:9%!important}.pv-wrap.pv-c2 .pv-prod6 col:nth-child(6){width:13%!important}
 }
+
+/* ══ 2026-12-24 계약약관(견적서 2페이지) ══ */
+.pv-terms,.pv-terms *{font-family:'DahDoc','Noto Sans KR',sans-serif!important;box-sizing:border-box}
+.pv-terms{background:#fff;color:#2E2A26;padding:24px 28px;margin-top:20px;font-size:10.4px;line-height:1.36;word-break:keep-all;display:flex;flex-direction:column}
+.pv-terms.pv-terms-off{display:none!important}
+.pv-terms p{margin:0}
+.pv-terms h3{font-size:10.4px;font-weight:700;margin:6px 0 2px}
+.pv-terms h3:first-child{margin-top:0}
+.pv-terms h2{font-size:12.7px;font-weight:600;margin:6px 0 0;padding-top:6px;border-top:1px solid #2E2A26}
+.pv-terms .pv-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2E2A26;padding:0 0 12px}
+.pv-terms .pv-logo{height:24px!important;display:block}
+.pv-terms .pv-doc-title{font-size:16px;font-weight:600;letter-spacing:6px;margin-right:-6px;white-space:nowrap}
+.pv-terms .pv-t-intro{position:relative;padding:11px 0;border-bottom:1px solid #2E2A26}
+.pv-terms .pv-t-intro::after{content:"";position:absolute;left:0;bottom:-2px;width:56px;height:4px;background:#C1F525;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pv-terms .pv-t-cols{display:flex;gap:26px;margin-top:13px}
+.pv-terms .pv-t-col{flex:1 1 0;min-width:0}
+.pv-terms .pv-t-col+.pv-t-col{border-left:1px solid #D9D6D3;padding-left:13px;margin-left:-13px}
+.pv-terms .pv-tn{padding-left:12px;text-indent:-12px}
+.pv-terms .pv-td{padding-left:18px;text-indent:-7px}
+.pv-terms .pv-t-confirm{display:flex;justify-content:space-between;align-items:center;gap:15px;border:1.2px solid #2E2A26;padding:8px 11px;margin:11px 1px 0 0}
+.pv-terms .pv-t-sign{white-space:nowrap}
+.pv-terms .pv-t-sign i{display:inline-block;width:121px;border-bottom:1px solid #2E2A26}
+.pv-terms .pv-t-agree{display:flex;gap:15px;padding-top:8px}
+.pv-terms .pv-t-end{font-weight:600;text-align:center;margin-top:8px}
+.pv-terms .pv-supplier-line{margin-top:auto;padding-top:8px;border-top:1px solid #D9D6D3;font-size:10px;line-height:1.6}
+.pv-terms .pv-supplier-line{margin-top:auto}
+.pv-terms .pv-t-end+.pv-supplier-line{margin-top:auto}
+@media screen and (max-width:560px){
+  .pv-terms:not(.pv-pdf-capture){padding:16px 14px;font-size:12px}
+  .pv-terms:not(.pv-pdf-capture) h3{font-size:12px}
+  .pv-terms:not(.pv-pdf-capture) .pv-t-cols{flex-direction:column;gap:6px}
+  .pv-terms:not(.pv-pdf-capture) .pv-t-col+.pv-t-col{border:0;padding:0;margin:0}
+  .pv-terms:not(.pv-pdf-capture) .pv-t-confirm,.pv-terms:not(.pv-pdf-capture) .pv-t-agree{flex-wrap:wrap}
+}
+/* A4 PDF 파일(카톡 공유) */
+.pv-wrap.pv-c2.pv-a4-capture{padding:0!important;margin:0!important;max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:1010px;display:flex;flex-direction:column}
+.pv-wrap.pv-c2.pv-a4-capture>.pv-tail-group{margin-top:auto!important}
+.pv-terms.pv-a4-capture{padding:0;margin:0;min-height:984px}
+@media print{
+  #pv-overlay>div:not(.print-hide),#pv-overlay>div:not(.print-hide)>div{display:block!important;max-width:none!important;width:100%!important}
+  #pv-overlay .pv-terms{break-before:page;padding:0;margin:0;height:257mm}
+  #pv-overlay .pv-terms,#pv-overlay .pv-terms *{color:#2E2A26!important}
+}
+/* 블라인드 설명(…· 2.0m² (최소))이 중간에서 끊기지 않게 */
+.pv-wrap.pv-c2 .pv-prod-table .pv-nowrap{white-space:nowrap}
+.pv-terms .pv-doc-title{letter-spacing:6px!important;margin-right:-6px!important;padding-right:0}
+.pv-wrap.pv-c2.pv-a4-capture,.pv-terms.pv-a4-capture{min-height:996px}
+.pv-wrap.pv-c2.pv-a4-capture>.pv-tail-group{margin-top:0!important;flex:1 0 auto;display:flex;flex-direction:column}
+.pv-wrap.pv-c2.pv-a4-capture>.pv-tail-group>.pv-supplier-line{margin-top:auto!important}
+@media print{ #pv-overlay .pv-wrap.pv-c2{min-height:263mm!important} #pv-overlay .pv-wrap.pv-c2 .pv-tail-group{break-inside:avoid} }

@@ -536,6 +536,18 @@ function printForCustomer() {
   shareBtn.textContent = '💬 카톡 공유';
   shareBtn.onclick = shareEstimatePDF;
   shareBtn.style.cssText = 'padding:7px 18px;background:#C24A14;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  var termsLabel = document.createElement('label');
+  termsLabel.style.cssText = 'display:flex;align-items:center;gap:4px;color:#fff;font-size:11px;white-space:nowrap;flex-shrink:0;cursor:pointer;min-height:32px';
+  var termsChk = document.createElement('input');
+  termsChk.type = 'checkbox'; termsChk.id = 'pv-terms-chk'; termsChk.checked = true;
+  termsChk.style.cssText = 'width:16px;height:16px;margin:0';
+  termsChk.onchange = function(){
+    var t = document.querySelector('#pv-overlay .pv-terms');
+    if (t) t.classList.toggle('pv-terms-off', !termsChk.checked);
+  };
+  termsLabel.appendChild(termsChk);
+  termsLabel.appendChild(document.createTextNode(window.innerWidth <= 600 ? '약관' : '약관 함께 인쇄'));
+  navBtns.appendChild(termsLabel);
   navBtns.appendChild(closeBtn);
   navBtns.appendChild(shareBtn);
   navBtns.appendChild(printBtn);
@@ -553,7 +565,9 @@ function printForCustomer() {
   content.style.cssText = 'flex:1;padding:32px 20px 60px;display:flex;justify-content:center';
   var inner = document.createElement('div');
   inner.style.cssText = 'width:100%;max-width:640px';
-  inner.innerHTML = html;
+  // 2026-12-24 선혜님 요청: 2페이지에 계약약관, A4 여백은 약관과 견적서가 같게(13.8×20.3mm). 구글드라이브 사본(html)에는 넣지 않음.
+  inner.innerHTML = html + buildContractTermsHTML()
+    + '<style>@media print{@page{size:A4;margin:13.8mm 20.3mm}}</style>';
   content.appendChild(inner);
 
   ov.appendChild(nav);
@@ -578,3 +592,9 @@ function printForCustomer() {
   });
 }
 
+
+// ── 2026-12-24 계약약관(견적서 2페이지). 문구를 바꾸려면 이 함수만 고친다. html2canvas가 다단(column-count)을 못 그려 두 칸을 직접 나눔 ──
+function buildContractTermsHTML() {
+  var h = '<div class="pv-header"><div><img class="pv-logo" src="__LOGO__" style="height:36px" alt="드로잉엣홈"></div><div class="pv-doc-title">계약약관</div></div><div class="pv-t-intro"><p>드로잉엣홈(이하 "갑"이라 칭함)과 구매 고객(이하 "을"이라 칭함)은 전면에 표시된 제품을 매매함에 있어 다음과 같이 계약을 체결합니다.</p></div><div class="pv-t-cols"><div class="pv-t-col"><h3>제1조 본 약관의 지위</h3><p>본 약관은 전면의 계약(이하 "전면 계약")의 일부를 구성하고, 전면계약에서 별도로 정하지 아니한 사항은 본 약관에 따르며, 전면 계약과 본 약관을 총칭하여 "판매계약"이라고 합니다.</p><h3>제2조 제품의 납품 등</h3><p class="pv-tn">1. "갑"은 제품을 전면계약서상 납품일까지 지정된 납품장소로 납품합니다. 단, 천재지변, 수입통관의 지연 등 특별한 사유가 있는 경우, "갑"은 "을"에게 지체 없이 이를 통지함으로써 해당 사유의 종료 이후 합리적인 시점까지 납품일을 연장할 수 있습니다.</p><div><p class="pv-td">- 맞춤제작 제품 : 실측 확정 후 영업일 기준 7~10일 이내 제작 완료하며, 설치일은 고객과 협의하여 결정합니다. 단, 수입 원단 또는 원자재 입고 지연 등 불가피한 사유 발생 시 "갑"은 "을"에게 지체 없이 통지하고, 협의하여 일정을 조정할 수 있습니다.</p></div><p class="pv-tn">2. "을"의 사정으로 인하여 납품일 또는 납품장소를 변경하고자 할 경우, "을"은 납품일의 3일 전까지 "갑"에게 변경내용을 통지하여야 합니다. 통지의 지연으로 인한 이행을 위하여 "갑"에게 추가 비용이 발생하는 경우, "을"은 "갑"에게 그 추가 비용을 지급하여야 합니다.</p><p class="pv-tn">3. "갑"의 납품에도 불구하고, "을"이 판매계약상 기타 채무를 모두 이행할 때까지 제품의 소유권은 "갑"에게 유보됩니다. 설치 완료 후 "갑"의 귀책사유 없이 발생한 제품의 멸실, 훼손, 도난 기타 손실에 대한 위험 및 손해는 "을"이 부담합니다.</p><h3>제3조 맞춤제작 제품·취소</h3><p class="pv-tn">1. 계약 체결 후 취소할 수 있습니다. 단, <b>실측 비용이 발생하므로 실측 후 취소 시에는 반드시 위약금 10만원이 부과됩니다. (지역에 따라 추가될 수 있으며, 추가 금액은 계약 시 안내합니다)</b> 실측 전 취소 시 계약금 전액을, 실측 후 발주 전 취소 시 위약금을 제외한 금액을 환불합니다.</p><p class="pv-tn">2. "을"은 제작을 위해 동의한 후, <b>발주가 들어간 제품에 대해서는 제품을 취소할 수 없습니다.</b> 단, 제조상 하자 등 관련 법령 및 제5조 2항에 해당하는 경우는 제외합니다.</p><p class="pv-tn">3. "갑"은 "을"의 대금 지급이 지연될 경우 맞춤 상품 제작을 취소, 납품을 거부할 수 있습니다.</p><p class="pv-tn">4. <b>"갑"이 실측한 치수의 오류는 "갑"이 부담합니다.</b> "을"이 직접 제공한 치수의 오류로 인한 문제는 "갑"이 책임지지 않습니다.</p><h3>제4조 A/S</h3><p class="pv-tn">1. 제품 설치 후 1년 이내 제조상 하자 발생 시 "갑"이 부담하여 처리합니다. 단, 아래의 경우는 제조상 하자로 보지 않으며 유상 처리됩니다.</p><div><p class="pv-td">- 고객의 부주의 또는 취급 부주의로 인한 손상 (오염, 찢김, 변형 등)</p><p class="pv-td">- 블라인드 줄 꼬임, 줄 끊김 등 사용 과정에서 발생한 문제</p><p class="pv-td">- 허니콤 블라인드 내부 코드 꼬임 및 작동 불량 (사용 방법 미준수 포함)</p><p class="pv-td">- 설치 환경(벽면 상태, 습기, 직사광선 등)으로 인한 변형·변색</p><p class="pv-td">- 임의 수선·수리 후 발생한 문제</p></div><p class="pv-tn">2. 제조상 하자에 따른 무상 A/S는 출장비를 청구하지 않습니다.</p><p class="pv-tn">3. 유상 A/S 비용은 출장비 + 부품비 + 작업비로 구성되며, 사전 안내 후 진행합니다.</p><p class="pv-tn">4. 특가·할인 제품의 경우 A/S 조건이 상이할 수 있으며, 계약 시 별도 안내합니다.</p><h3>제5조 반품 및 환불</h3><p class="pv-tn">1. 맞춤제작 상품의 특성상 고객 변심에 의한 교환, 반품, 환불은 불가합니다. 단, 발주 전 취소는 제3조에 따릅니다.</p><p class="pv-tn">2. 단, 아래의 경우에 한하여 수선, 재제작 또는 환불이 가능합니다.</p><div><p class="pv-td">- 제품에 제조상 결함 또는 하자가 발생한 경우</p><p class="pv-td">- 주문서에 기재된 사양(규격, 원단, 색상)과 다르게 제작된 경우</p></div></div><div class="pv-t-col"><div><p class="pv-td">- 확인한 샘플과 현저히 다른 색상·질감으로 제작된 경우</p><p class="pv-td">- 배송 또는 설치 중 파손된 경우</p></div><p class="pv-tn">3. 제품 하자는 설치 완료 시점에 기사와 함께 즉시 확인하는 것을 원칙으로 합니다. 설치 기사 퇴실 후에는 육안으로 확인 가능한 하자에 대한 이의제기가 어렵습니다. <br>단, 설치 후 발견된 제조상 숨은 하자는 설치 완료일로부터 7일 이내 사진 증빙과 함께 접수 시 수선, 재제작 또는 환불로 처리합니다. 7일 이후에 발견된 하자는 제4조에 따라 수선으로 처리하며, 수선이 불가능한 경우 관련 법령 및 소비자분쟁해결기준에 따라 재제작 또는 환불합니다. <br>처리는 수선을 우선으로 하며, 수선이 어려운 경우 재제작, 수선과 재제작이 모두 불가능한 경우 환불합니다. 다만 주문 사양과 다르게 제작된 경우는 재제작 또는 환불합니다. 단, 관련 법령이 더 긴 기간을 정한 경우에는 그 기간에 따릅니다.</p><p class="pv-tn">4. 아래의 경우는 수선, 재제작, 환불이 불가합니다. 단, 제조상 하자 및 주문 사양과 다르게 제작된 경우는 제외합니다.</p><div><p class="pv-td">- 고객이 제공한 치수 오류로 인한 불일치</p><p class="pv-td">- 샘플 확인 후 주문 확정하였으나 개인 취향 또는 변심으로 인한 경우</p><p class="pv-td">- 설치 완료 후 발생한 단순 변심</p><p class="pv-td">- 제품 사용 이후</p></div><p class="pv-tn">5. 본 계약은 맞춤제작 상품에 한하며, 소비자분쟁해결기준 및 관련 법령에 따릅니다.</p><h3>제6조 기타</h3><p class="pv-tn">1. 본 계약서의 내용 중 변경 또는 수정은 "갑"과 "을"의 쌍방 합의 후에, 문서로 남기는 경우에만 효력이 있습니다.</p><p class="pv-tn">2. 본 계약서에서 규정하지 않는 사항은 관련 법규 및 일반 상거래에 의거합니다.</p><p class="pv-tn">3. 본 계약과 관련된 분쟁이 있는 경우, 상호 협의하여 원만히 해결하도록 적극 협력하고, 해결책을 찾지 못할 경우 민사소송법에 의한 관할에 따릅니다.</p><h2>개인정보 수집·이용 동의</h2><h3>개인정보 수집 항목</h3><p>필수 정보 : 고객명(인수자 포함), 연락처, 주소(배송지)</p><p>선택 정보 : 이메일, 사업자인 경우 사업자 등록증</p><h3>개인정보 수집 목적</h3><p>제품 구매 계약에 따른 계약 체결 및 배송, 구매고객 개인 식별 및 본인 확인, 고객 상담, 고객 불만 접수 및 처리, 분쟁조정을 위한 기록 보존, 공지사항 전달, 요금 추심</p><h3>보유 기간 (필수 정보)</h3><p>원칙적으로 목적 달성 후 즉시 파기합니다. 단, 관계법령에 따라 아래 기간 보관합니다.</p><p class="pv-td">- 계약·청약철회 기록: 5년</p><p class="pv-td">- 대금결제·공급 기록: 5년</p><p class="pv-td">- 소비자 불만·분쟁 기록: 3년 (전자상거래법)</p><h3>보유 기간 (선택 정보)</h3><p>고객 성향 등 마케팅 분석, 정기 간행물 발송, 신상품·서비스 안내, 이벤트 광고 전달, 고객 설문 조사 목적으로 활용되며, 2년 보관 후 파기됩니다.</p><h3>거부 권리 및 제한사항</h3><p>귀하는 개인정보 제공 동의를 거부할 권리가 있으며, 거부에 따른 불이익은 없습니다. 다만, 필수 정보에 동의하지 않는 경우 제품 구매 계약 체결이 어려우며, 선택 정보 미동의 시 추가 고객 서비스 제공이 제한될 수 있습니다.</p></div></div><div class="pv-t-confirm"><div><p><b>주문제작 확인 [필수]</b></p><p>주문제작 상품으로, 발주 후에는 단순 변심에 의한 취소·환불이 불가함을 안내받고 동의합니다.</p></div><div class="pv-t-sign">□ 동의 &nbsp; 동의 서명: <i></i></div></div><div class="pv-t-agree"><b>개인정보 동의 여부</b><span>필수 정보 &nbsp; □ 동의 &nbsp;&nbsp; □ 비동의 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 선택 정보 &nbsp; □ 동의 &nbsp;&nbsp; □ 비동의</span></div><div class="pv-t-end">본 계약은 고객이 약관을 확인하고 계약금을 납부한 때에 성립합니다.<br>구매 제품에 대한 약관 및 개인정보 활용에 대하여 충분한 설명을 제공받았으며 이에 동의합니다.</div><div class="pv-supplier-line"><strong>드로잉엣홈</strong> · 사업자 120-11-39858 · 대표 장선혜 · 대표번호 02-2226-7409 · info@drawingathome.co.kr · 서울 서초구 사평대로 53길 64 1층</div>';
+  return '<div class="pv-terms">' + h.replace('__LOGO__', DAH_LOGO_B64) + '</div>';
+}

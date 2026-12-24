@@ -18,6 +18,27 @@ var _selectedPdfOpt = 'fit';
 // 먹통처럼 보였을 가능성이 높음. 카톡공유 버튼을 실제로 누른 시점에만 동적으로
 // 불러오도록 변경 — 이러면 카톡공유를 안 쓰는 대다수 상황에서는 이 무거운
 // 라이브러리를 아예 안 받아오니 다른 기능에 전혀 영향을 줄 수 없음.
+// 2026-12-24 선혜님 요청: 고객 견적서에 약관이 켜져 있으면 PDF를 A4(1쪽 견적서, 2쪽 약관)로 만든다. 여백은 인쇄와 같은 13.8×20.3mm.
+function _termsForPdf() { return document.querySelector('#pv-overlay .pv-terms:not(.pv-terms-off)'); }
+function _estimateWithTermsPdf(est, terms, filename) {
+  var els = /** @type {HTMLElement[]} */ ([est, terms]);
+  var old = els.map(function(el) { return [el.style.width, el.style.maxWidth]; });
+  els.forEach(function(el) { el.style.width = '640px'; el.style.maxWidth = '640px'; el.classList.add('pv-pdf-capture', 'pv-a4-capture'); });
+  function restore() {
+    els.forEach(function(el, i) { el.style.width = old[i][0]; el.style.maxWidth = old[i][1]; el.classList.remove('pv-pdf-capture', 'pv-a4-capture'); });
+  }
+  var opt = {
+    margin: [13.8, 20.3, 10, 20.3], filename: filename,
+    image: { type: 'jpeg', quality: 0.95 },
+    html2canvas: { scale: 3, useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.pv-c2-sum', '.pv-tail-group'] }
+  };
+  return html2pdf().set(opt).from(est).toPdf().get('pdf').then(function(pdf) { pdf.addPage(); })
+    .from(terms).toContainer().toCanvas().toPdf().outputPdf('blob')
+    .then(function(blob) { restore(); return blob; }, function(err) { restore(); throw err; });
+}
+
 function shareEstimatePDF() { ensureEstimateSavedThen(_shareEstimatePDFNow); }
 function _shareEstimatePDFNow() {
   if (typeof html2pdf === 'undefined') {
@@ -51,6 +72,7 @@ function _doShareEstimatePDF() {
 
   // 2026-08-19에 확인된 원칙: 측정/생성 시점의 레이아웃 폭을 실제 렌더링폭(720px,
   // buildCustomerHTML의 인라인 max-width)과 반드시 일치시켜야 정확한 결과가 나옴.
+  var terms = _termsForPdf();
   var origWidth = contentEl.style.width;
   var origMaxWidth = contentEl.style.maxWidth;
   contentEl.style.width = '720px';
@@ -81,7 +103,14 @@ function _doShareEstimatePDF() {
     pagebreak: { mode: ['css', 'legacy'] }
   };
 
-  html2pdf().set(opt).from(contentEl).outputPdf('blob').then(function(pdfBlob) {
+  var made;
+  if (terms) {
+    var box = /** @type {HTMLElement} */ (contentEl); box.style.width = origWidth; box.style.maxWidth = origMaxWidth; box.classList.remove('pv-pdf-capture');
+    made = _estimateWithTermsPdf(contentEl, terms, filename);
+  } else {
+    made = html2pdf().set(opt).from(contentEl).outputPdf('blob');
+  }
+  made.then(function(pdfBlob) {
     contentEl.style.width = origWidth;
     contentEl.style.maxWidth = origMaxWidth;
     contentEl.classList.remove('pv-pdf-capture');
@@ -118,9 +147,8 @@ function _doShareEstimatePDF() {
 
 function openPdfModal() { ensureEstimateSavedThen(_openPdfModalNow); }
 function _openPdfModalNow() {
-  _selectedPdfOpt = 'fit';
-  document.getElementById('pdf-opt-fit')?.classList.add('selected');
-  document.getElementById('pdf-opt-a4')?.classList.remove('selected');
+  // 2026-12-24 선혜님 요청: 고객 견적서(pv-c2)는 기본 선택을 A4로. 발주서·의뢰서는 그대로 '길이에 맞추기'.
+  selectPdfOpt(document.querySelector('#pv-overlay .pv-wrap.pv-c2') ? 'a4' : 'fit');
   document.getElementById('pdf-size-modal')?.classList.add('open');
 }
 function closePdfModal() {
@@ -255,6 +283,7 @@ function confirmPdfPrint_fitAsCanvas(contentEl) {
     var filename = safeCustName + '_' + docLabel + '.pdf';
 
     showToast('PDF 만드는 중...');
+    var terms = _termsForPdf();
     var origWidth = contentEl.style.width;
     var origMaxWidth = contentEl.style.maxWidth;
     contentEl.style.width = '720px';
@@ -280,7 +309,14 @@ function confirmPdfPrint_fitAsCanvas(contentEl) {
       pagebreak: { mode: ['css', 'legacy'] }
     };
 
-    html2pdf().set(opt).from(contentEl).outputPdf('blob').then(function(pdfBlob) {
+    var made;
+    if (terms) {
+      var box = /** @type {HTMLElement} */ (contentEl); box.style.width = origWidth; box.style.maxWidth = origMaxWidth; box.classList.remove('pv-pdf-capture');
+      made = _estimateWithTermsPdf(contentEl, terms, filename);
+    } else {
+      made = html2pdf().set(opt).from(contentEl).outputPdf('blob');
+    }
+    made.then(function(pdfBlob) {
       contentEl.style.width = origWidth;
       contentEl.style.maxWidth = origMaxWidth;
       contentEl.classList.remove('pv-pdf-capture');
