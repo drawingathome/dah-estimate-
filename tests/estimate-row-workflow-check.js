@@ -19,6 +19,8 @@ function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — '
   await page.evaluate(() => { const g = document.getElementById('est-auth-gate'); if (g) g.remove(); });
   const fill = (body, add, names) => page.evaluate((body, add, names) => { document.getElementById(body).innerHTML = ''; names.forEach(sp => { window[add](); document.querySelector('#' + body + ' tr:last-child .space-inp').value = sp; }); }, body, add, names);
   const order = (body) => page.evaluate((body) => [...document.querySelectorAll('#' + body + ' tr')].map(tr => tr.querySelector('.space-inp').value), body);
+  // 2026-12-24: 제품 한 건이 두 줄(높은 줄)이라, 놓는 위치를 '대상 줄의 가운데를 지난 지점(줄 아래쪽)'으로 잡음
+  const low = (body, i) => page.evaluate((body, i) => document.querySelectorAll('#' + body + ' tr')[i].getBoundingClientRect().bottom - 6, body, i);
   const hbox = (body, i) => page.evaluate((body, i) => { const h = document.querySelectorAll('#' + body + ' tr')[i].querySelector('.row-drag-handle'); const r = h.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, body, i);
   const center = (body, i) => page.evaluate((body, i) => document.querySelectorAll('#' + body + ' tr')[i].scrollIntoView({ block: 'center' }), body, i);
 
@@ -44,7 +46,7 @@ function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — '
   // ③ 복사본을 맨 아래로 끌기
   await center('curtain-body',5);
   const s=await hbox('curtain-body',5), e=await hbox('curtain-body',6);
-  await page.mouse.move(s.x,s.y); await page.mouse.down(); await page.mouse.move(e.x,e.y+40,{steps:12}); await page.mouse.up();
+  await page.mouse.move(s.x,s.y); await page.mouse.down(); await page.mouse.move(e.x,await low('curtain-body',6),{steps:12}); await page.mouse.up();
   sp=await spaces('curtain-body');
   ok('③ 복사본을 끌어 맨 아래로 이동', sp[6]==='자녀방 1 (테라스방)' && sp[5]==='자녀방 2', JSON.stringify(sp));
   // ④ 위치 이름 수정(자녀방 2) — 복사본은 자녀방 2의 속커튼이라는 뜻
@@ -66,7 +68,7 @@ function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — '
   await center('curtain-body',1);
   const n=(await spaces('curtain-body')).length; const a=await hbox('curtain-body',0), z=await hbox('curtain-body',n-1);
   const before=await spaces('curtain-body');
-  await page.mouse.move(a.x,a.y); await page.mouse.down(); await page.mouse.move(z.x,z.y+40,{steps:12}); await page.mouse.up();
+  await page.mouse.move(a.x,a.y); await page.mouse.down(); await page.mouse.move(z.x,await low('curtain-body',n-1),{steps:12}); await page.mouse.up();
   const after=await spaces('curtain-body');
   ok('⑧ 줄 삭제 후에도 남은 줄을 끌어 옮길 수 있음', after[after.length-1]===before[0] && after.length===before.length, JSON.stringify(after));
   ok('JS 에러 없음', errs.length === 0, errs.join(' | '));

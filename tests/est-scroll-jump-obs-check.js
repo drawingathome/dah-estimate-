@@ -48,7 +48,7 @@ async function open(port, beforeLoad) {
 const ring = (page) => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('dah_obs_ring') || '[]'); } catch (e) { return null; } });
 const jumps = async (page) => (await ring(page) || []).filter(e => e.k === 'scroll-jump');
 // 첫 번째 줄의 입력칸에 id를 붙여 포커스
-const FOCUS = `(function(){ var i = document.querySelector('#curtain-body tr .space-inp'); i.id = 'probe-in'; i.scrollIntoView({block:'start'}); window.scrollTo(0, 0); i.focus(); return true; })()`;
+const FOCUS = `(function(){ var i = document.querySelector('#curtain-body tr .space-inp'); i.id = 'probe-in'; i.scrollIntoView({block:'start'}); window.scrollTo(0, 0); i.focus({ preventScroll: true }); return true; })()`;
 
 (async () => {
   const port = 22000 + Math.floor(Math.random() * 500);

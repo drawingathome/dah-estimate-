@@ -18,7 +18,7 @@ function ok(label, cond, detail) { console.log((cond ? '✅ ' : '❌ ') + label 
 
 async function probe(browser, port, qs) {
   const page = await browser.newPage();
-  await page.setViewport({ width: 1366, height: 992, hasTouch: false }); // 데스크톱 기준(터치 기기에선 N-333으로 합계 바가 기본 꺼짐)
+  await page.setViewport({ width: 1100, height: 800, hasTouch: false }); // 2026-12-24: 합계 바는 1180px 이하 데스크톱에서만. 데스크톱 기준(터치 기기에선 N-333으로 합계 바가 기본 꺼짐)
   page.on('dialog', async d => { try { await d.accept(); } catch (e) {} });
   await setupRealisticLogin(page);
   await page.setRequestInterception(true);
@@ -50,11 +50,11 @@ async function probe(browser, port, qs) {
   try {
     const base = await probe(browser, port, ''); await base.page.close();
     ok('0) 스위치 없음: 합계 바 보임', base.r.barShown === true, JSON.stringify(base.r));
-    ok('0) 스위치 없음: 표 오른쪽 칸 고정(sticky) 그대로', base.r.stickyCol === true, JSON.stringify(base.r));
+    ok('0) 스위치 없음: 표는 두 줄 배치라 고정(sticky) 칸이 없음', base.r.stickyCol === false, JSON.stringify(base.r));
     ok('0) 스위치 없음: 배지에 시험 글자 없음', !/시험/.test(base.r.badge), base.r.badge);
     const a = await probe(browser, port, '?diag=a'); 
     ok('A) 합계 바 꺼짐', a.r.barShown === false, JSON.stringify(a.r));
-    ok('A) 고정 칸은 그대로', a.r.stickyCol === true, JSON.stringify(a.r));
+    ok('A) 고정 칸 없음(두 줄 배치)', a.r.stickyCol === false, JSON.stringify(a.r));
     ok('A) 배지에 시험A', /시험A/.test(a.r.badge), a.r.badge);
     await a.page.close();
     const b = await probe(browser, port, '?diag=b');
@@ -73,7 +73,7 @@ async function probe(browser, port, qs) {
     ok('E) 스위치 켠 화면에서도 합계 계산 함수·칸이 그대로 있음', tot.hasCalc === true && tot.after !== undefined, JSON.stringify(tot));
     await c.page.close();
     const x = await probe(browser, port, '?diag=x'); await x.page.close();
-    ok('D) 잘못된 값(x)은 스위치 없음과 같음', x.r.barShown === true && x.r.stickyCol === true && !/시험/.test(x.r.badge), JSON.stringify(x.r));
+    ok('D) 잘못된 값(x)은 스위치 없음과 같음', x.r.barShown === true && x.r.stickyCol === false && !/시험/.test(x.r.badge), JSON.stringify(x.r));
   } catch (e) { console.log('❌ 시험 오류: ' + e.message); failed++; }
   await browser.close(); server.close && server.close();
   console.log(failed ? `\n❌ 실패 ${failed}건` : '\n✅ 전부 통과');

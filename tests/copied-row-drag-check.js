@@ -19,6 +19,8 @@ function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — '
   await page.evaluate(() => { const g = document.getElementById('est-auth-gate'); if (g) g.remove(); });
   const fill = (body, add, names) => page.evaluate((body, add, names) => { document.getElementById(body).innerHTML = ''; names.forEach(sp => { window[add](); document.querySelector('#' + body + ' tr:last-child .space-inp').value = sp; }); }, body, add, names);
   const order = (body) => page.evaluate((body) => [...document.querySelectorAll('#' + body + ' tr')].map(tr => tr.querySelector('.space-inp').value), body);
+  // 2026-12-24: 제품 한 건이 두 줄(높은 줄)이라, 놓는 위치를 '대상 줄의 가운데를 지난 지점(줄 아래쪽)'으로 잡음
+  const low = (body, i) => page.evaluate((body, i) => document.querySelectorAll('#' + body + ' tr')[i].getBoundingClientRect().bottom - 6, body, i);
   const hbox = (body, i) => page.evaluate((body, i) => { const h = document.querySelectorAll('#' + body + ' tr')[i].querySelector('.row-drag-handle'); const r = h.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, body, i);
   const center = (body, i) => page.evaluate((body, i) => document.querySelectorAll('#' + body + ' tr')[i].scrollIntoView({ block: 'center' }), body, i);
   // 복사(⧉)한 줄도 ⠿ 손잡이로 끌어 순서를 바꿀 수 있어야 함 (2026-10-26 선혜님: "커튼에서 줄을 복사한 뒤 올리고 내리려 하면 순서가 안 바뀜")
@@ -33,13 +35,13 @@ function ok(l, c, d) { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' — '
     await center(body, 1);
     const n = (await order(body)).length;
     const s = await hbox(body, 1), e = await hbox(body, n - 1);
-    await page.mouse.move(s.x, s.y); await page.mouse.down(); await page.mouse.move(e.x, e.y + 40, { steps: 12 }); await page.mouse.up();
+    await page.mouse.move(s.x, s.y); await page.mouse.down(); await page.mouse.move(e.x, await low(body, n - 1), { steps: 12 }); await page.mouse.up();
     let o = await order(body);
     ok(label + ': 복사한 줄을 끌어 맨 아래로 옮길 수 있음', o[o.length - 1] === 'A복사', JSON.stringify(o));
     // 원본 줄도 복사 뒤에 여전히 끌어 옮겨져야 함
     await center(body, 0);
     const s0 = await hbox(body, 0), e0 = await hbox(body, o.length - 1);
-    await page.mouse.move(s0.x, s0.y); await page.mouse.down(); await page.mouse.move(e0.x, e0.y + 40, { steps: 12 }); await page.mouse.up();
+    await page.mouse.move(s0.x, s0.y); await page.mouse.down(); await page.mouse.move(e0.x, await low(body, o.length - 1), { steps: 12 }); await page.mouse.up();
     o = await order(body);
     ok(label + ': 원본 줄도 복사 뒤에 끌어 옮길 수 있음', o[o.length - 1] === 'A', JSON.stringify(o));
   }

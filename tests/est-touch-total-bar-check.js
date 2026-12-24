@@ -15,7 +15,7 @@ let failed = 0;
 function ok(label, cond, detail) { console.log((cond ? '✅ ' : '❌ ') + label + (cond ? '' : ' — ' + (detail || ''))); if (!cond) failed++; }
 async function probe(browser, port, touch) {
   const page = await browser.newPage();
-  await page.setViewport(touch ? { width: 1366, height: 992, hasTouch: true, isMobile: true } : { width: 1366, height: 992, hasTouch: false });
+  await page.setViewport(touch ? { width: 1366, height: 992, hasTouch: true, isMobile: true } : { width: 1100, height: 800, hasTouch: false }); // 2026-12-24: 1181px부터는 총액이 오른쪽 칸에 고정돼 바를 안 씀 → 바는 그보다 좁은 데스크톱에서 확인
   page.on('dialog', async d => { try { await d.accept(); } catch (e) {} });
   await setupRealisticLogin(page);
   await page.setRequestInterception(true);

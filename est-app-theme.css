@@ -116,7 +116,7 @@ body > #lockable-rail-svc{max-width:980px;margin:0 auto 32px}
 #sticky-total-bar{display:none!important}
 #self-diag-btn,#dah-build-badge{right:326px!important}
 #est-side{position:fixed;top:0;right:0;bottom:0;width:312px;overflow-y:auto;background:#2E2A26;color:#fff;z-index:400;box-sizing:border-box;padding:14px 14px 24px;display:flex;flex-direction:column}
-#est-side .action-bar,#est-side .action-main,#est-side .summary-section,#est-side .summary-inner,#est-side .btn-row,#est-side .action-bar > div:first-child{display:contents!important}
+#est-side .action-bar,#est-side .action-main,#est-side .summary-section:not([style*="display: none"]),#est-side .summary-inner,#est-side .btn-row,#est-side .action-bar > div:first-child{display:contents!important}
 #est-side > *{flex-shrink:0}
 #est-side .summary-total-block{order:-5;padding:4px 2px 12px;margin:0}
 #est-side #btn-save-estimate{order:-4;margin-bottom:8px;flex:none!important}
@@ -164,3 +164,9 @@ body > #lockable-rail-svc{max-width:980px;margin:0 auto 32px}
 .container .info-grid.schedule-fields{grid-template-columns:1fr!important}
 }
 @media screen{ #est-side #btn-target-total{min-height:40px!important;height:40px} }
+/* 휴대폰: 기타 품목 카드도 전체 폭 사용 */
+@media screen and (max-width:640px){
+.container #other-table,.container #other-table tbody#other-body{display:block!important;width:100%!important}
+.container #other-table tbody#other-body tr{width:100%!important;box-sizing:border-box}
+.container #other-table colgroup{display:none}
+}
