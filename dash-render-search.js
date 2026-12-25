@@ -104,15 +104,15 @@ function renderSearch() {
     subSpan.textContent = [c.phone, c.space].filter(Boolean).join(' · ');
     left.appendChild(subSpan);
 
-    // 주소 + 담당자 (2번째 서브라인)
-    if (c.addr || (c.staffName && c.staffName !== '마스터')) {
-      var sub2 = el('span', {style:'font-size:11px;color:var(--sub);display:block;margin-top:2px'});
-      sub2.textContent = [c.addr, c.staffName && c.staffName!=='마스터' ? c.staffName : ''].filter(Boolean).join(' · ');
-      left.appendChild(sub2);
-    }
+    // 주소 + 담당자 (가운데 칸)
+    var sub2 = el('div', {class:'ci-addr'});
+    sub2.textContent = [c.addr, c.staffName && c.staffName!=='마스터' ? c.staffName : ''].filter(Boolean).join(' · ');
 
     var right = el('div', {class:'ci-right'});
-    var priceEl = el('div', {class:'ci-price'}); priceEl.textContent = fmt(c.price);
+    // 받은 돈이 아직 없으면 '예상'(진행현황 카드와 같은 기준), 금액이 없으면 —
+    var priceEl = el('div', {class:'ci-price'});
+    var received = typeof getReceivedAmount === 'function' ? getReceivedAmount(c) : ((Number(c.depositAmount)||0) + (Number(c.balanceAmount)||0));
+    priceEl.textContent = !Number(c.price) ? '—' : (received <= 0 ? '예상 ' : '') + fmt(c.price);
     // 2026-08-28(선혜님 요청 - "미수금 현황판"): 칸반카드의 "받은 X원"과
     // 짝을 이루는 표시 - 전체금액 아래에 미수금(아직 못 받은 금액)을
     // 주황색으로 별도 표시. 완납이면 표시 안 함(불필요한 정보 추가 방지).
@@ -122,27 +122,27 @@ function renderSearch() {
     var payStat = getPayStatus(c);
     var unpaidEl = null;
     if (payStat.state === 'full') {
-      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:11px;color:#2E7D32;font-weight:700;margin-top:2px'});
+      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:12px;color:#625D57;font-weight:700;margin-top:2px'});
       unpaidEl.textContent = '✓ 완납';
     } else if (payStat.state === 'over') {
       unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:11px;color:#B3261E;font-weight:700;margin-top:2px'});
       unpaidEl.textContent = '⚠ ' + Math.abs(payStat.diff).toLocaleString() + '원 초과 입금';
     } else if (unpaidAmt > 0 && Number(c.price) > 0) {
-      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:11px;color:var(--terra);font-weight:700;margin-top:2px'});
+      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:12px;color:#625D57;font-weight:700;margin-top:2px'});
       unpaidEl.textContent = (payStat.state === 'partial' ? '잔금 ' : '미수금 ') + unpaidAmt.toLocaleString() + '원' + (payStat.state === 'partial' ? ' 남음' : '');
     }
 
     // 단계 뱃지 + 날짜
-    var stageEl = el('div', {class:'ci-stage stage-pill '+c.stage}); stageEl.textContent = getDisplayStageLabel(c);
-    var dateEl  = el('div', {style:'font-size:11px;color:var(--sub);margin-top:var(--sp-1);text-align:right'});
+    var stageNo = typeof DAH_STAGE_ORDER !== 'undefined' ? DAH_STAGE_ORDER.indexOf(c.stage) + 1 : 0;
+    var stageEl = el('div', {class:'ci-stage stage-pill '+c.stage}); stageEl.textContent = (stageNo ? stageNo + ' ' : '') + getDisplayStageLabel(c);
+    var dateEl  = el('div', {class:'ci-days'});
     if (c.date) {
       var diff = daysDiff(c.date);
-      dateEl.textContent = diff === 0 ? '오늘' : diff > 0 ? diff+'일 경과' : Math.abs(diff)+'일 후';
+      dateEl.textContent = diff === 0 ? '오늘' : diff > 0 ? '상담 후 '+diff+'일' : Math.abs(diff)+'일 후';
     }
 
     right.appendChild(priceEl);
     if (unpaidEl) right.appendChild(unpaidEl);
-    right.appendChild(stageEl); right.appendChild(dateEl);
     if (c.leadParked) {
       var unparkBtn = el('button', {style:'margin-top:4px;padding:0 10px;min-height:32px;background:var(--dark);color:#fff;border:none;border-radius:8px;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer'});
       unparkBtn.textContent = '복귀';
@@ -161,7 +161,7 @@ function renderSearch() {
       });
       right.appendChild(unparkBtn);
     }
-    row.appendChild(left); row.appendChild(right);
+    row.appendChild(left); row.appendChild(sub2); row.appendChild(stageEl); row.appendChild(right); row.appendChild(dateEl);
     (function(name, id) { row.addEventListener('click', function() { openDetail(name, id); }); })(c.clientName, c.id);
     listEl.appendChild(row);
   });

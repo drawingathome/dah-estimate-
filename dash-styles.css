@@ -1927,3 +1927,69 @@ body { background: #EFEDEA !important; }
   .hd .hd-right { flex-direction:row; flex-wrap:wrap; justify-content:center; gap:4px; }
   .hd .hd-badge { display:none; }
 }
+
+/* ══ 2026-12-25 고객목록 개편(견본 3) ══ */
+#search.wrap { background:#EFEDEA; }
+#search .search-top { background:#EFEDEA; }
+#search .search-bar-wrap { border:0; border-radius:14px; min-height:48px; }
+#search .sort-btn { min-height:44px; padding:0 16px; border-radius:10px !important; border:1px solid #D9D6D3 !important; background:#fff !important; color:#2E2A26 !important; font-size:13px; font-weight:700; }
+#search .sort-btn.on, #search .sort-btn.active { background:#2E2A26 !important; color:#fff !important; border-color:#2E2A26 !important; }
+#search .archived-check { display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 16px; background:#fff; border:1px solid #D9D6D3; border-radius:10px; font-size:13px; font-weight:700; color:#2E2A26; cursor:pointer; }
+#search .archived-check input { width:18px; height:18px; accent-color:#2E2A26; }
+#search .search-top .master-only-btn { margin-left:auto; min-height:44px; padding:0 16px !important; background:#fff !important; border-color:#D9D6D3 !important; border-radius:10px !important; font-size:13px !important; }
+#search > .card { border:0; border-radius:14px; background:#fff; }
+#search #search-list { display:block; padding:0 8px 8px; }
+#search #search-list .cust-item { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.2fr) 92px; grid-template-areas:'name addr stage money days'; align-items:center; column-gap:10px; min-height:64px; padding:10px 12px; border:0; border-top:1px solid #E3E0DC; border-radius:0; }
+#search .cust-item .ci-left { grid-area:name; min-width:0; }
+#search .cust-item .ci-addr { grid-area:addr; min-width:0; font-size:12px; color:#625D57; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#search .cust-item .ci-stage { grid-area:stage; justify-self:start; background:#F4F3F1 !important; color:#2E2A26 !important; border:0 !important; border-radius:6px; padding:3px 8px; font-size:12px; font-weight:700; }
+#search .cust-item .ci-right { grid-area:money; text-align:right; min-width:0; }
+#search .cust-item .ci-days { grid-area:days; text-align:right; font-size:12px; color:#625D57; }
+#search .cust-item .ci-name { font-size:14px; }
+#search .cust-item .ci-sub { display:block; font-size:12px; color:#625D57; margin-top:2px; }
+#search .cust-item .ci-price { font-size:14px; font-weight:800; color:#2E2A26; }
+@media (max-width:899px) {
+  #search #search-list .cust-item { grid-template-columns:minmax(0,1fr) auto auto; grid-template-areas:'name stage money' 'addr addr days'; row-gap:4px; }
+}
+@media (max-width:640px) {
+  #search.wrap { padding:0 12px calc(56px + env(safe-area-inset-bottom) + 40px); }
+  #search .sort-wrap { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  #search #search-list .cust-item { grid-template-columns:minmax(0,1fr) auto; grid-template-areas:'name money' 'stage money' 'addr days'; }
+}
+#search .search-top .master-only-btn { flex:0 0 auto !important; width:auto !important; }
+#search > .card .card-head { padding:16px 20px 10px; }
+#search > .card .card-head-row { justify-content:flex-start; align-items:baseline; gap:8px; }
+#search > .card .card-title { font-size:17px; font-weight:800; color:#2E2A26; letter-spacing:0; }
+#search > .card .card-count { font-size:12px; font-weight:700; color:#625D57; }
+@media (max-width:640px) {
+  #search .search-top .sort-wrap { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; overflow:visible !important; }
+  #search .search-top .sort-wrap .sort-btn { padding:0 4px; }
+}
+
+/* ══ 2026-12-25 로그인 개편(견본 4): PC·아이패드는 좌(어두운 브랜드)/우(로그인), 휴대폰은 위/아래 ══ */
+.login-screen { padding:0; background:#EFEDEA; flex-direction:column; justify-content:flex-start; align-items:stretch; overflow-y:auto; }
+.login-logo-wrap { flex:0 0 auto; margin:0; padding:40px 24px 32px; background:#2E2A26; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.login-mark { width:48px; height:6px; background:#C1F525; margin-bottom:18px; }
+.login-wordmark { font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:1.15; }
+.login-wordmark span { color:#C1F525; }
+.login-brand-desc { font-size:14px; color:#D9D6D3; margin-top:12px; }
+.login-logo-wrap .login-brand-sub { color:#D9D6D3; letter-spacing:0; font-weight:400; font-size:12px; margin-top:4px; }
+.login-side { flex:1 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:16px 16px 32px; }
+.login-screen .login-card { border:0; border-radius:16px; padding:28px 24px; max-width:380px; width:100%; }
+.login-screen .login-card-title { font-size:26px !important; font-weight:800 !important; color:#2E2A26 !important; }
+.login-screen .login-card-sub { color:#625D57 !important; }
+.login-screen .login-master-btn { height:60px; background:#C1F525 !important; color:#2E2A26 !important; margin:20px 0 16px !important; }
+.login-screen .login-master-btn:hover { background:#B2E51E !important; }
+.login-screen .login-confirm-btn, .login-screen #btn-forgot-pw-send { background:#2E2A26 !important; }
+.login-screen .login-divider { justify-content:center; color:#625D57; margin:16px 0 10px; }
+.login-screen .login-divider::before, .login-screen .login-divider::after { display:none; }
+.login-screen .staff-grid { display:flex; flex-direction:column; gap:8px; }
+.login-screen .staff-grid-btn { width:100%; min-height:60px; padding:8px 16px; gap:12px; border:1px solid #D9D6D3; border-radius:10px; font-size:14px; font-weight:700; color:#2E2A26; }
+.login-screen .staff-avatar-sm { width:36px; height:36px; background:#2E2A26; color:#C1F525; }
+.login-screen .login-footer { color:#625D57; }
+@media (min-width:768px) {
+  .login-screen { flex-direction:row; overflow:hidden; }
+  .login-logo-wrap { flex:0 0 40%; }
+  .login-wordmark { font-size:clamp(38px,4.6vw,58px); max-width:5.2em; }
+  .login-side { flex:1 1 0; justify-content:safe center; overflow-y:auto; padding:32px 24px; }
+}
