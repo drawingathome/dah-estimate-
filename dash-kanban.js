@@ -362,11 +362,14 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
 }
 
 /* ── 보드 동작 (2026-12-25 견본 10) ── */
-// 칸 하나가 왼쪽에 오도록 옆으로 이동
+renderKanbanCols.scrollLeft = 0; // 보던 가로 위치
+renderKanbanCols.picked = '';    // 탭으로 고른 단계
+// 그 칸이 보이도록 옆으로 이동(PC·아이패드는 왼쪽, 휴대폰은 가운데 맞춤 — 휴대폰은 스냅이 가운데라 왼쪽에 맞추면 좁은 칸을 지나침)
 renderKanbanCols.scrollToStage = function(wrap, key) {
   var col = wrap.querySelector('.kanban-col[data-stage="' + key + '"]');
   if (!col) return;
   var left = col.getBoundingClientRect().left - wrap.getBoundingClientRect().left + wrap.scrollLeft - (parseFloat(getComputedStyle(wrap).paddingLeft) || 0);
+  if (getComputedStyle(wrap).scrollSnapType.indexOf('x') === 0) left = col.getBoundingClientRect().left - wrap.getBoundingClientRect().left + wrap.scrollLeft - (wrap.clientWidth - col.getBoundingClientRect().width) / 2;
   wrap.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
 };
 // 지금 왼쪽에 보이는 칸의 탭을 강조
@@ -385,7 +388,7 @@ renderKanbanCols.markTab = function(wrap) {
     var r = cols[i].getBoundingClientRect();
     if (r.left + r.width / 2 > base) { key = cols[i].getAttribute('data-stage'); break; }
   }
-  tabs.querySelectorAll('.kanban-tab').forEach(function(t) {
+  tabs.querySelectorAll('.kanban-tab').forEach(function(/** @type {HTMLElement} */ t) {
     var on = t.getAttribute('data-stage') === key;
     if (on && !t.classList.contains('on')) tabs.scrollLeft += t.getBoundingClientRect().left - tabs.getBoundingClientRect().left - (tabs.clientWidth - t.offsetWidth) / 2;
     t.classList.toggle('on', on);
