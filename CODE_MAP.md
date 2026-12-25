@@ -80,7 +80,7 @@
 | 21 | `est-stale-watch.js` | est-stale-watch.js — 견적서 앱: "내가 열어 둔 화면이 옛날 내용이 됐는지" 미리 알려줌 (2026-10-11 신규) | 8 |
 | 22 | `est-space-order.js` | est-space-order.js | 6 |
 | 23 | `est-doc-customer.js` | DAH 견적서 앱 — 고객용 견적서 문서 생성 | 4 |
-| 24 | `est-doc-vendor.js` | DAH 견적서 앱 — 거래처별 발주서 문서 생성 | 7 |
+| 24 | `est-doc-vendor.js` | DAH 견적서 앱 — 거래처별 발주서 문서 생성 | 9 |
 | 25 | `est-doc-vendor-ui.js` | DAH 견적서 앱 — 발주서: 거래처 정보 입력 모달 + 발주서 선택/인쇄 | 25 |
 | 26 | `est-doc-request.js` | DAH 견적서 앱 — 실측/시공 의뢰서 문서 생성 | 9 |
 | 27 | `est-customer-load.js` | DAH 견적서 앱 — PDF모달 / 고객불러오기 / 계약금계산 | 25 |
@@ -309,8 +309,10 @@
 | `dahVendorInfoCellEdits` | `est-doc-vendor-ui.js` |
 | `dahVendorMarkBase` | `est-doc-vendor-ui.js` |
 | `dahVendorPatchWithInfo` | `est-doc-vendor-ui.js` |
+| `dahVendorQtySum` | `est-doc-vendor.js` |
 | `dahVendorRestoreEdits` | `est-doc-vendor-ui.js` |
 | `dahVendorSaveDocEdits` | `est-doc-vendor-ui.js` |
+| `dahVendorTotalRow` | `est-doc-vendor.js` |
 | `dashCheckCodeStale` | `dash-stale-code.js` |
 | `dashCollectScriptVersions` | `dash-stale-code.js` |
 | `dashFindStaleScripts` | `dash-stale-code.js` |

@@ -8,6 +8,34 @@
    상단 설명 참고).
    ══════════════════════════════════════════════════ */
 
+// 총 수량: 모든 줄이 "숫자+같은 단위"로 읽힐 때만 더해서 보여줌(하나라도 못 읽으면 틀린 합계를 내지 않고 줄을 숨김)
+function dahVendorQtySum(texts) {
+  var unit = null, sum = 0;
+  for (var i = 0; i < texts.length; i++) {
+    var m = String(texts[i] == null ? '' : texts[i]).trim().match(/^([0-9]+(?:\.[0-9]+)?)\s*(마|개|조|세트|EA|ea)?(?:\s*\(.*\))?$/);
+    if (!m || (unit !== null && (m[2] || '') !== unit)) return '';
+    unit = m[2] || ''; sum += parseFloat(m[1]);
+  }
+  return texts.length ? (Math.round(sum * 100) / 100) + unit : '';
+}
+function dahVendorTotalRow(items, cols) {
+  var total = dahVendorQtySum(items.map(function(it){ return it.qty; }));
+  return '<tfoot class="pv-qty-total"' + (total ? '' : ' style="display:none"') + '><tr style="border-top:2px solid #2E2A26">'
+    + '<td colspan="' + (cols - 1) + '" style="padding:10px 6px;font-weight:800;font-size:15px">총 수량</td>'
+    + '<td class="pv-qty-sum" style="padding:10px 6px;text-align:right;font-weight:800;font-size:17px">' + escHtml(total) + '</td></tr></tfoot>';
+}
+// 수량 칸을 손으로 고치면 총 수량도 다시 계산
+document.addEventListener('input', function(e) {
+  var cell = e.target instanceof Element ? e.target.closest('.pv-qty') : null;
+  var table = cell ? cell.closest('table') : null;
+  var foot = table ? /** @type {HTMLElement|null} */ (table.querySelector('.pv-qty-total')) : null;
+  if (!table || !foot) return;
+  var total = dahVendorQtySum(Array.prototype.map.call(table.querySelectorAll('.pv-qty'), function(td){ return td.textContent; }));
+  var sumCell = foot.querySelector('.pv-qty-sum');
+  if (sumCell) sumCell.textContent = total;
+  foot.style.display = total ? '' : 'none';
+});
+
 function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, today, arrivalDate, arrivalLocation) {
   // 2026-09-14("코드 모두 정리해" 중 발견): 원단/레일/블라인드 드롭다운
   // 칸을 만드는 코드가 3곳에 거의 똑같이 복사돼 있었음 - 바로 오늘
@@ -41,16 +69,12 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
   // 눌러 최종 저장할 때 화면에서 이 블록을 다시 찾아 수정된 내용
   // 그대로(비고 포함) 저장할 수 있게 함 - 실측/시공 의뢰서가 이미 쓰던
   // "미리보기에서 고친 뒤 인쇄 버튼 눌러야 최종 저장" 방식과 동일.
-  var out = '<div class="pv-wrap" data-vendor="'+escHtml(vendor)+'" style="max-width:720px;margin:0 auto;background:#fff;padding:36px 32px">';
+  var out = '<div class="pv-wrap" data-vendor="'+escHtml(vendor)+'" style="max-width:720px;margin:0 auto;background:#fff;padding:32px 28px;color:#2E2A26;-webkit-print-color-adjust:exact;print-color-adjust:exact">';
 
-  out += '<div style="text-align:center;margin-bottom:6px">'
-      // 2026-09-11(선혜님 지적 - "모든 작지서의 상단에 우리 로고
-      // 이미지 가지고 있잖아 그걸로 바꿔줘 그냥 폰트 영어로 치지
-      // 말고"): 고객용 견적서는 이미 실제 로고 이미지(DAH_LOGO_B64)를
-      // 쓰고 있었는데, 발주서/실측시공의뢰서는 텍스트로 흉내만 내고
-      // 있었음 - 동일한 이미지로 통일.
-      +'<img class="pv-logo" style="height:36px;display:block;object-fit:contain;margin:0 auto" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈">'
-      +'<div style="font-size:11px;color:#B0A99F;letter-spacing:3px;margin-top:6px">발 주 서</div>'
+  // 2026-12-25 새 디자인: 로고 왼쪽·제목 오른쪽·굵은 줄. 로고는 실제 이미지(DAH_LOGO_B64) 그대로.
+  out += '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #2E2A26;padding-bottom:10px">'
+      +'<img class="pv-logo" style="height:28px;display:block;object-fit:contain;max-width:55%" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈">'
+      +'<div style="font-size:24px;font-weight:800;letter-spacing:6px;white-space:nowrap">발주서</div>'
       +'</div>';
 
   // 2026-09-11(선혜님 지적 - "발주서 포멧이 마음에 안들어 그냥 길게
@@ -78,12 +102,13 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
   var isBlindDoc = groupItems.length > 0 && groupItems[0].orderCategory === 'blind';
   var isAssignedVendorDoc = !(!vendor || vendor.indexOf('미지정') === 0);
   if (true) {
-    var _cs = 'padding:7px 8px;border:1px solid #EEE6DC;font-size:12px';
-    var _ls = _cs + ';background:#FAF7F5;color:#8E8078;white-space:nowrap;width:1%';
+    var _cs = 'padding:8px;border:1px solid #D9D6D3;font-size:13px';
+    var _ls = _cs + ';background:#F4F3F1;color:#625D57;white-space:nowrap;width:1%';
     var _vs = _cs + ';font-weight:400';
     var _vsb = _cs + ';font-weight:700';
-    var _ed = function(v, extra, bold, span) {
-      return '<td style="' + (bold ? _vsb : _vs) + '"' + (span ? ' colspan="' + span + '"' : '') + ' contenteditable="true" class="pv-editable-field' + (extra ? ' ' + extra : '') + '">' + v + '</td>';
+    var _arrive = _cs + ';font-weight:800;font-size:15px;background:#C1F525';   // 도착일·도착장소는 가장 눈에 띄게
+    var _ed = function(v, extra, bold, span, style) {
+      return '<td style="' + (style || (bold ? _vsb : _vs)) + '"' + (span ? ' colspan="' + span + '"' : '') + ' contenteditable="true" class="pv-editable-field' + (extra ? ' ' + extra : '') + '">' + v + '</td>';
     };
     // 좁은 화면(모바일)에서는 8칸이 한 줄에 안 들어가 '고객명'이 잘리므로, 두 쌍(라벨+값)씩 줄바꿈되게 함. 인쇄·PC(넓은 화면)는 그대로.
     out += '<style>@media (max-width:560px){.pv-wrap:not(.pv-pdf-capture) .pv-blind-info,.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tbody{display:block}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr{display:grid;grid-template-columns:4.6em 1fr 4.6em 1fr}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info td{width:auto!important;min-width:0;word-break:keep-all;overflow-wrap:anywhere}'
@@ -93,12 +118,12 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
     out += '<table class="pv-blind-info pv-doc-info" style="width:100%;border-collapse:collapse;margin-top:var(--sp-6);padding-top:16px">'
       + '<tr>'
       + '<td style="' + _ls + '">요청일</td>' + _ed(today, '', false)
-      + '<td style="' + _ls + '">도착일</td>' + _ed(arrivalDate||'협의', '', true)
+      + '<td style="' + _ls + '">도착일</td>' + _ed(arrivalDate||'협의', '', true, 0, _arrive)
       + '<td style="' + _ls + '">업체명</td><td style="' + _vs + '">드로잉엣홈</td>'
       + '<td style="' + _ls + '">고객명</td>' + _ed(cName||'—', '', true)
       + '</tr><tr>'
       + '<td style="' + _ls + '">발주처</td>' + _ed(escHtml(vendor), 'pv-vendor-name-field', false)
-      + '<td style="' + _ls + '">도착장소</td>' + _ed(escHtml(arrivalLocation||'서울 서초구 사평대로 53길 64 1층 드로잉엣홈'), '', true, 3)
+      + '<td style="' + _ls + '">도착장소</td>' + _ed(escHtml(arrivalLocation||'서울 서초구 사평대로 53길 64 1층 드로잉엣홈'), '', true, 3, _arrive)
       + '<td style="' + _ls + '">담당자</td><td style="' + _vs + '">' + (cStaff||'—') + '</td>'
       + '</tr></table>';
   }
@@ -148,7 +173,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
     // 추가(제목·비고 등 나머지 화면은 그대로 고정).
     out += '<div class="pv-order-table-scroll" style="overflow-x:auto;-webkit-overflow-scrolling:touch">';
     out += '<table style="width:100%;border-collapse:collapse;font-size:11px">'
-        +'<thead><tr style="border-bottom:1.5px solid #282828;background:#FAF7F5">'
+        +'<thead><tr style="border-top:2px solid #2E2A26;border-bottom:2px solid #2E2A26;background:#F4F3F1">'
         +'<th style="text-align:left;padding:6px 4px">공간</th>'
         +'<th style="text-align:left;padding:6px 4px">원단(품명)</th>'
         +'<th style="text-align:center;padding:6px 4px">제작사이즈</th>'
@@ -159,7 +184,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
         +'</tr></thead><tbody>';
     // 2026-12-07 N-254(윤정자 발주서: 공간 칸만 서로 바뀌고 사이즈는 그대로 인쇄됨): 공간·원단·제작사이즈는 견적서가 기준 → 칸에 표시를 달아(data-ed) 고치면 노란 칸+인쇄/발주완료 차단
     groupItems.forEach(function(it, idx){
-      out += '<tr style="border-bottom:1px solid #EEE6DC">'
+      out += '<tr style="border-bottom:1px solid #D9D6D3">'
           +'<td class="pv-editable-field" contenteditable="true" data-ed="pspace" data-ed-idx="'+idx+'" style="padding:6px 4px">'+escHtml(it.space)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" data-ed="pname" data-ed-idx="'+idx+'" style="padding:6px 4px">'+escHtml(nameWithColor(it))+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" data-ed="psize" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:center;font-weight:700">'+escHtml(it.fabSize||it.size)+'</td>'
@@ -180,7 +205,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
     // 예외 처리.
     var materialVendorOptions = vendorOptionsFor('material');
     out += '<table style="width:100%;border-collapse:collapse;font-size:12px">'
-        +'<thead><tr style="border-bottom:1.5px solid #282828;background:#FAF7F5">'
+        +'<thead><tr style="border-top:2px solid #2E2A26;border-bottom:2px solid #2E2A26;background:#F4F3F1">'
         +'<th style="text-align:left;padding:8px 6px">위치</th>'
         +'<th style="text-align:left;padding:8px 6px">품명</th>'
         +(isUnassigned ? '<th style="text-align:left;padding:8px 6px">거래처</th>' : '')
@@ -188,14 +213,14 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
         +'</tr></thead><tbody>';
     groupItems.forEach(function(it, idx){
       var vendorCellHtml = buildVendorSelectCell(it, idx, materialVendorOptions);
-      out += '<tr style="border-bottom:1px solid #EEE6DC">'
+      out += '<tr style="border-bottom:1px solid #D9D6D3">'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:8px 6px">'+escHtml(it.space)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:8px 6px">'+escHtml(it.product)+'</td>'
           +(isUnassigned ? '<td style="padding:8px 6px">'+vendorCellHtml+'</td>' : '')
-          +'<td class="pv-editable-field" contenteditable="true" style="padding:8px 6px;text-align:right;font-weight:700">'+escHtml(it.qty)+'</td>'
+          +'<td class="pv-editable-field pv-qty" contenteditable="true" style="padding:8px 6px;text-align:right;font-weight:700">'+escHtml(it.qty)+'</td>'
           +'</tr>';
     });
-    out += '</tbody></table>';
+    out += '</tbody>' + dahVendorTotalRow(groupItems, isUnassigned ? 3 : 2) + '</table>';
   } else if (isBlind) {
     // 2026-09-11(선혜님이 실제 윈텍/덱스터 발주서 양식 보여주심 - "넣을
     // 부분이 보이지??"): 실제 거래처 발주서엔 시스템(블라인드 종류)/
@@ -226,7 +251,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
     });
     out += '<div class="pv-order-table-scroll" style="overflow-x:auto;-webkit-overflow-scrolling:touch">';
     out += '<table class="pv-blind-table" style="width:100%;border-collapse:collapse;font-size:11px">'
-        +'<thead><tr style="border-bottom:1.5px solid #282828;background:#FAF7F5">'
+        +'<thead><tr style="border-top:2px solid #2E2A26;border-bottom:2px solid #2E2A26;background:#F4F3F1">'
         +'<th style="text-align:left;padding:6px 4px">위치</th>'
         +'<th style="text-align:left;padding:6px 4px">원단명</th>'
         +(showItemVendor ? '<th style="text-align:left;padding:6px 4px">거래처</th>' : '')
@@ -243,7 +268,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
       var spaceCell = o.first
         ? '<td class="pv-editable-field" contenteditable="true" rowspan="'+o.span+'" style="padding:6px 4px;vertical-align:middle;font-weight:700;border-right:1px solid #EEE6DC">'+escHtml(it.space)+'</td>'
         : '';
-      out += '<tr style="border-bottom:1px solid #EEE6DC">'
+      out += '<tr style="border-bottom:1px solid #D9D6D3">'
           +spaceCell
           +'<td class="pv-editable-field" contenteditable="true" data-ed="name" data-ed-idx="'+idx+'" style="padding:6px 4px">'+escHtml(nameWithColor(it))+'</td>'
           +(showItemVendor ? '<td style="padding:6px 4px">'+buildVendorSelectCell(it, idx, blindVendorOptions)+'</td>' : '')
@@ -280,24 +305,28 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
   // 자유 텍스트 대신 레일/블라인드와 동일하게 등록된 원단(fabric)
   // 카테고리 거래처 드롭다운으로 통일. 목록에 없으면 "+ 직접 입력".
   var fabricVendorOptions = vendorOptionsFor('fabric');
-  out += '<table style="width:100%;border-collapse:collapse;font-size:12px">'
-      +'<thead><tr style="border-bottom:1.5px solid #282828;background:#FAF7F5">'
+  out += '<table style="width:100%;border-collapse:collapse;font-size:13px">'
+      +'<thead><tr style="border-top:2px solid #2E2A26;border-bottom:2px solid #2E2A26;background:#F4F3F1">'
       +'<th style="text-align:left;padding:8px 6px">원단명</th>'
       +(isUnassigned ? '<th style="text-align:left;padding:8px 6px">거래처</th>' : '')
       +'<th style="text-align:right;padding:8px 6px">수량</th>'
       +'</tr></thead><tbody>';
   groupItems.forEach(function(it, idx){
     var vendorCellHtml = buildVendorSelectCell(it, idx, fabricVendorOptions);
-    out += '<tr style="border-bottom:1px solid #EEE6DC">'
+    out += '<tr style="border-bottom:1px solid #D9D6D3">'
         +'<td class="pv-editable-field" contenteditable="true"'+(it.yardageField ? ' data-ed="fname" data-ed-idx="'+idx+'"' : '')+' style="padding:8px 6px">'+escHtml(nameWithColor(it))+'</td>'
         +(isUnassigned ? '<td style="padding:8px 6px">'+vendorCellHtml+'</td>' : '')
-        +'<td class="pv-editable-field" contenteditable="true"'+(it.yardageField ? ' data-ed="fqty" data-ed-idx="'+idx+'"' : '')+' style="padding:8px 6px;text-align:right;font-weight:700">'+escHtml(it.qty)+'</td>'
+        +'<td class="pv-editable-field pv-qty" contenteditable="true"'+(it.yardageField ? ' data-ed="fqty" data-ed-idx="'+idx+'"' : '')+' style="padding:8px 6px;text-align:right;font-weight:700">'+escHtml(it.qty)+'</td>'
         +'</tr>';
   });
-  out += '</tbody></table>';
+  out += '</tbody>' + dahVendorTotalRow(groupItems, isUnassigned ? 3 : 2) + '</table>';
   }
 
-  out += '<div class="pv-vendor-note-editable" contenteditable="true" style="margin-top:var(--sp-6);text-align:center;font-size:13px;color:#E4483A;font-weight:600;line-height:1.7;white-space:pre-wrap;outline:none;border:1px dashed #F0C9C4;border-radius:8px;padding:8px" data-placeholder="비고(클릭해서 직접 입력)">'+escHtml(extraNote||'')+'</div>';
+  out += '<div style="margin-top:18px;border:1px solid #2E2A26;border-radius:8px">'
+      +'<div style="padding:8px 12px;border-bottom:1px solid #D9D6D3;font-size:13px;font-weight:800"><span style="display:inline-block;width:6px;height:14px;background:#C1F525;margin-right:8px;vertical-align:-2px"></span>코멘트</div>';
+  out += '<div class="pv-vendor-note-editable" contenteditable="true" style="min-height:80px;font-size:15px;color:#C0392B;font-weight:700;line-height:1.6;white-space:pre-wrap;outline:none;padding:10px 12px" data-placeholder="비고(클릭해서 직접 입력)">'+escHtml(extraNote||'')+'</div>';
+
+  out += '</div>';   // 코멘트 상자 닫기
 
   out += '</div>';
   return out;
