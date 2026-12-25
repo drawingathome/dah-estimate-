@@ -2019,3 +2019,5 @@ body { background: #EFEDEA !important; }
 
 /* 2026-12-26 점검: 좁은 화면에서 버전 표시가 내용을 가리지 않게 문서 맨 아래에 둠 */
 @media screen and (max-width:1180px){ #dah-build-badge{position:static!important;display:block;text-align:right;padding:4px 12px calc(64px + env(safe-area-inset-bottom));box-sizing:border-box} }
+/* 2026-12-26 점검: 좁은 왼쪽 메뉴(아이패드 세로)에서 '견적서' 버튼 아이콘이 삐져나옴 */
+@media (min-width:641px) and (max-width:1024px){ .hd .hd-btn-est{padding-left:0!important;padding-right:0!important} .hd .hd-btn-est::before{display:none!important} }

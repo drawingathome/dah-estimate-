@@ -315,3 +315,37 @@ body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!import
 .container #curtain-body td[data-label="보정"]{grid-column:span 4!important}
 .container #curtain-body td[data-label="단가"]{grid-column:span 2!important}
 }
+/* 2026-12-26 점검: 레일·시공비 상세표의 금액·삭제 칸이 잘리던 문제(표 최소폭 1100px) */
+@media screen{
+.tbl-wrap table#svc-table{min-width:0!important;width:100%;table-layout:fixed}
+.tbl-outer:has(#svc-table)::after{display:none!important}
+}
+@media screen and (min-width:641px){
+#svc-table col:nth-child(1){width:100px!important}
+#svc-table col:nth-child(2){width:88px!important}
+#svc-table col:nth-child(3){width:auto!important}
+#svc-table col:nth-child(4){width:96px!important}
+#svc-table col:nth-child(5){width:56px!important}
+#svc-table col:nth-child(6){width:104px!important}
+#svc-table col:nth-child(7){width:104px!important}
+#svc-table th,#svc-table td{padding-left:3px!important;padding-right:3px!important}
+}
+@media screen and (max-width:640px){
+.tbl-wrap table#svc-table,#svc-table tbody{display:block}
+#svc-table colgroup,#svc-table thead{display:none}
+#svc-table tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;align-items:end;padding:10px 0;border-bottom:1px solid #E3E0DC}
+#svc-table td{display:block;width:auto!important;min-width:0;padding:0!important;border:0!important;grid-column:span 3;text-align:left!important}
+#svc-table td:nth-child(3){grid-column:1/-1}
+#svc-table td:nth-child(4):before{content:'단가';display:block;font-size:12px;color:#625D57;margin-bottom:3px}
+#svc-table td:nth-child(5):before{content:'수량';display:block;font-size:12px;color:#625D57;margin-bottom:3px}
+#svc-table td input,#svc-table td select{width:100%!important;min-height:44px;box-sizing:border-box;background:#F4F3F1!important;border:1px solid transparent!important;border-radius:8px!important}
+#svc-table td:nth-child(6){line-height:44px}
+#svc-table td:nth-child(7){text-align:right!important}
+}
+/* 확정 버튼이 둘째 줄로 내려가도 제목 줄이 벌어지지 않게 */
+@media screen and (min-width:641px){
+.container .doc-header{grid-template-rows:auto 1fr}
+.container .est-page-title,.container .doc-header-type,.container .doc-header-logo,.container .doc-header-tabbar-wrap{align-self:start}
+}
+@media screen{ #dah-build-badge{position:static!important;display:block;text-align:right;padding:4px 12px 12px;box-sizing:border-box}
+}
