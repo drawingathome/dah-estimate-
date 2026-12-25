@@ -367,6 +367,7 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
 /* ── 보드 동작 (2026-12-25 견본 10) ── */
 renderKanbanCols.scrollLeft = 0; // 보던 가로 위치
 renderKanbanCols.picked = '';    // 탭으로 고른 단계
+renderKanbanCols.autoPicked = false;
 // 그 칸이 보이도록 옆으로 이동(PC·아이패드는 왼쪽, 휴대폰은 가운데 맞춤 — 휴대폰은 스냅이 가운데라 왼쪽에 맞추면 좁은 칸을 지나침)
 renderKanbanCols.scrollToStage = function(wrap, key) {
   var col = wrap.querySelector('.kanban-col[data-stage="' + key + '"]');
@@ -417,6 +418,15 @@ renderKanbanCols.afterRender = function(wrap) {
     });
   }
   if (renderKanbanCols.scrollLeft) wrap.scrollLeft = renderKanbanCols.scrollLeft;
+  // 휴대폰에서 처음 열 때 맨 앞 칸이 비어 있으면, 고객이 있는 첫 칸을 보여 줌(한 번만)
+  else if (!renderKanbanCols.autoPicked && !renderKanbanCols.picked && wrap.clientWidth && wrap.clientWidth < 600) {
+    var first = [].slice.call(wrap.querySelectorAll('.kanban-col')).filter(function(c) { return Number(c.getAttribute('data-total')) > 0; })[0];
+    if (first) {
+      renderKanbanCols.autoPicked = true;
+      var fr = first.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      wrap.scrollLeft += fr.left - wr.left - (wrap.clientWidth - fr.width) / 2;
+    }
+  }
   renderKanbanCols.markTab(wrap);
 };
 // PC: 빈 곳을 잡고 끌어 옆으로 보기, 카드를 끝으로 끌면 자동으로 넘어가기

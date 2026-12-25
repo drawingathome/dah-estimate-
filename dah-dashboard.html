@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/dash-styles.css?v=917b253365fb">
+<link rel="stylesheet" href="/dash-styles.css?v=191f4682e51f">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
 <script src="/dash-utils.js?v=245ba4c56237"></script>
@@ -53,7 +53,7 @@
 <script src="/dash-memo.js?v=6accd7e61057"></script>
 <script src="/dash-chart.js?v=7dd10d2046e9"></script>
 <script src="/dash-calendar.js?v=538c213b0256"></script>
-<script src="/dash-kanban.js?v=ccdbe0b666ba"></script>
+<script src="/dash-kanban.js?v=bee70e643d1d"></script>
 <script src="/dash-pay-history.js?v=66415685d4f5"></script>
 <script src="/dash-refund.js?v=88fe32d72bee"></script>
 <script src="/dash-extra-pay.js?v=55bbc0e7b382"></script>
@@ -91,7 +91,8 @@
 </head>
 <body>
 <div id="dah-build-badge" style="position:fixed;bottom:4px;right:6px;font-size:11px;color:#B0A99F;z-index:999999;pointer-events:none;font-family:monospace;"></div>
-<script>document.getElementById('dah-build-badge').textContent = 'v' + (window.DAH_BUILD||'?');</script>
+<script>document.getElementById('dah-build-badge').textContent = 'v' + (window.DAH_BUILD||'?');
+document.addEventListener('DOMContentLoaded', function(){ if (window.innerWidth <= 1180) document.body.appendChild(document.getElementById('dah-build-badge')); });</script>
 <div class="mob-app-header" id="mob-app-header" style="display:flex;background:#2E2A26;height:48px;min-height:48px;position:sticky;top:0;left:0;right:0;z-index:9999;color:#fff;padding:0 16px;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;overflow:hidden">
   <div style="display:flex;align-items:center;gap:12px">
     <img src="https://dah-dashboard.vercel.app/logo.png?v=20261029" 

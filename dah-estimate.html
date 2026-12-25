@@ -30,7 +30,7 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
 <link rel="stylesheet" href="/est-styles.css?v=191d06a24459">
-<link rel="stylesheet" href="/est-app-theme.css?v=a6f6ff8af08a">
+<link rel="stylesheet" href="/est-app-theme.css?v=b9b4beef40fe">
 </style>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -65,7 +65,8 @@
 <!-- 2026-08-20: 화면 구석에 작은 버전 표시 - 스크린샷 한 장으로 최신버전인지
      바로 확인 가능하게(캐시 문제 진단용). 인쇄물엔 안 나오게 처리. -->
 <div class="print-hide" id="dah-build-badge" style="position:fixed;bottom:4px;right:6px;font-size:11px;color:#6F685E;z-index:999999;pointer-events:none;font-family:monospace;"></div>
-<script>document.getElementById('dah-build-badge').textContent = 'v' + (window.DAH_BUILD||'?') + (window.DAH_DIAG ? ' 시험' + window.DAH_DIAG.toUpperCase() : '');</script>
+<script>document.getElementById('dah-build-badge').textContent = 'v' + (window.DAH_BUILD||'?') + (window.DAH_DIAG ? ' 시험' + window.DAH_DIAG.toUpperCase() : '');
+document.addEventListener('DOMContentLoaded', function(){ if (window.innerWidth <= 1180) document.body.appendChild(document.getElementById('dah-build-badge')); });</script>
 <button id="self-diag-btn" class="print-hide" onclick="runSelfDiagnosis()" style="position:fixed;bottom:22px;right:6px;z-index:999999;background:#fff;border:1px solid #E5E1DA;border-radius:20px;padding:6px 10px;min-height:32px;font-size:11px;box-shadow:0 2px 6px rgba(0,0,0,0.1);cursor:pointer;">🔍 진단</button>
 
 <!-- 비밀번호 재설정 화면 (재설정 이메일 링크를 눌러서 돌아왔을 때만 표시) -->

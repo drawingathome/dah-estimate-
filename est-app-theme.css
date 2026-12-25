@@ -277,7 +277,7 @@ body:has(> #est-side) .container{padding-top:76px}
 #est-side #est-summary button{background:transparent!important;border:1px solid #6B645C!important;color:#fff!important;border-radius:8px}
 #est-side #est-summary .summary-total-block{padding:8px 0!important;margin:8px 0;background:transparent}
 #est-side #est-summary .summary-total-sub{display:none!important}
-body > #lockable-rail-svc{width:100%!important;max-width:none!important;margin:0 0 14px!important;padding:0 12px;box-sizing:border-box}
+body > #lockable-rail-svc{width:calc(100% - 24px)!important;max-width:none!important;margin:0 12px 14px!important;padding:16px!important;box-sizing:border-box}
 body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!important;width:auto!important}
 .container{padding-left:12px!important;padding-right:12px!important}
 .container .doc-header,.est-topnav{padding-left:4px!important;padding-right:4px!important}
@@ -295,3 +295,23 @@ body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!import
 .container .section{padding:16px!important}
 }
 @media screen and (max-width:400px){ .container .add-btn{white-space:nowrap;padding-left:6px!important;padding-right:6px!important} }
+
+/* 2026-12-26 점검: 블라인드 칸 배치·버튼 글자 줄바꿈·버전 표시 겹침 */
+@media screen and (max-width:640px){
+.container #blind-body td[data-label="단가"]{grid-column:1/-1!important;display:flex!important;flex-wrap:wrap;column-gap:6px}
+.container #blind-body td[data-label="단가"]:before{width:100%}
+.container #blind-body td[data-label="단가"] > *{flex:1;width:0;margin-top:0!important}
+}
+@media screen and (min-width:641px) and (max-width:1220px){
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="종류"]{width:120px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="손잡이"]{width:80px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="가로"],:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="높이"],:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="끈길이"],:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="하단바"]{width:68px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="옵션"]{width:88px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="단가"]{width:160px!important;column-gap:4px}
+}
+@media screen{ #est-side .discount-wrap{word-break:keep-all} }
+@media screen and (max-width:1180px){ #dah-build-badge{position:static!important;display:block;text-align:right;padding:4px 12px 12px;box-sizing:border-box} }
+@media screen and (max-width:400px){
+.container #curtain-body td[data-label="보정"]{grid-column:span 4!important}
+.container #curtain-body td[data-label="단가"]{grid-column:span 2!important}
+}

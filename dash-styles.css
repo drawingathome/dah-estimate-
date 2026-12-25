@@ -2016,3 +2016,6 @@ body { background: #EFEDEA !important; }
 }
 #sec-staff-perf button { white-space:nowrap; }
 #sec-staff-perf button { min-height:44px !important; }
+
+/* 2026-12-26 점검: 좁은 화면에서 버전 표시가 내용을 가리지 않게 문서 맨 아래에 둠 */
+@media screen and (max-width:1180px){ #dah-build-badge{position:static!important;display:block;text-align:right;padding:4px 12px calc(64px + env(safe-area-inset-bottom));box-sizing:border-box} }
