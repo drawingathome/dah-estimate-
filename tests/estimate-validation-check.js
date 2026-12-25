@@ -90,11 +90,16 @@ async function run() {
     });
     await setupValidSession(page);
     await page.evaluate(() => { document.querySelector('.btn-save').click(); });
-    await new Promise(r => setTimeout(r, 400));
+    // 2026-12-25 CI에서 한 번 저장개수=0으로 실패(로컬 재현 안 됨, 관찰형): 고정 400ms 대신
+    // 저장될 때까지 최대 8초 기다리고, 실패하면 화면 안내 문구를 함께 남긴다.
+    await page.waitForFunction(() => (JSON.parse(localStorage.getItem('dah_saved') || '[]')).length > 0, { timeout: 8000 }).catch(() => {});
     const okResult = await page.evaluate(() => {
-      try { return JSON.parse(localStorage.getItem('dah_saved') || '[]').length; } catch (e) { return -1; }
+      let n = -1;
+      try { n = JSON.parse(localStorage.getItem('dah_saved') || '[]').length; } catch (e) {}
+      const b = document.getElementById('btn-save-estimate');
+      return { n, toast: document.getElementById('toast')?.textContent || '', btn: b ? b.textContent + (b.disabled ? '(잠김)' : '') : '없음' };
     });
-    check('모든 행에 단가를 채우면 정상 저장됨(과잉차단 아님)', okResult === 1, `실제 저장개수=${okResult} (1이어야 함)`);
+    check('[' + label + '] 모든 행에 단가를 채우면 정상 저장됨(과잉차단 아님)', okResult.n === 1, `실제 저장개수=${okResult.n} (1이어야 함) / 토스트="${okResult.toast}" / 저장버튼="${okResult.btn}"`);
 
     await page.close();
   }
