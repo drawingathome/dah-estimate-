@@ -70,13 +70,6 @@ function dahRequestSaveEdits(kind) {
 
 function buildRequestHTML(kind, extraNote) {
   // kind: 'measure' (실측 의뢰서) or 'install' (시공 의뢰서)
-  function infoRow(label, val) {
-    return '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px">'
-        +'<span style="color:#8E8078">'+label+'</span>'
-        +'<strong style="color:#282828;text-align:right">'+(val||'—')+'</strong>'
-        +'</div>';
-  }
-
   var cName    = escHtml(document.getElementById('c-name')?.value||'');
   var cPhone   = escHtml(document.getElementById('c-phone')?.value||'');
   var cAddr    = escHtml(document.getElementById('c-addr')?.value||'');
@@ -95,31 +88,30 @@ function buildRequestHTML(kind, extraNote) {
   var dateVal  = document.getElementById(kind==='measure' ? 'c-measure' : 'c-install')?.value || '';
   var label = kind==='measure' ? '실측' : '시공';
 
-  var out = '<div class="pv-wrap" style="max-width:720px;margin:0 auto;background:#fff;padding:36px 32px">';
+  // 2026-12-25 새 디자인(선혜님 확정 견본): 방문할 고객 이름·연락처·주소를 한 상자에 모으고, 날짜는 형광그린 표시. 인쇄해도 색이 남게 함.
+  var out = '<div class="pv-wrap" style="max-width:720px;margin:0 auto;background:#fff;padding:32px 28px;color:#2E2A26;-webkit-print-color-adjust:exact;print-color-adjust:exact">';
 
-  // 상단 로고/타이틀
-  out += '<div style="text-align:center;margin-bottom:6px">'
-      +'<img class="pv-logo" style="height:36px;display:block;object-fit:contain;margin:0 auto" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈">'
-      +'<div style="font-size:11px;color:#B0A99F;letter-spacing:3px;margin-top:6px">'+label+' 의 뢰 서</div>'
+  out += '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #2E2A26;padding-bottom:10px">'
+      +'<img class="pv-logo" style="height:28px;display:block;object-fit:contain;max-width:55%" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈">'
+      +'<div style="font-size:24px;font-weight:800;letter-spacing:4px;white-space:nowrap">'+label+' 의뢰서</div>'
       +'</div>';
 
-  // 좌: 업체정보(설치기사) / 우: 고객·일정 정보
-  out += '<div style="display:flex;gap:var(--sp-6);margin-top:var(--sp-6);padding-top:16px;border-top:1px solid #282828;font-size:13px">'
-      +'<div style="flex:1">'
-        +infoRow('업체정보', instName)
-        +infoRow('연락처', instPhone)
+  out += '<div style="margin-top:16px;border:2px solid #2E2A26;border-radius:10px;padding:14px 16px">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+        +'<span style="font-size:13px;font-weight:700;color:#625D57">방문 고객</span>'
+        +'<span style="background:#C1F525;border:2px solid #2E2A26;border-radius:6px;padding:4px 12px;font-size:17px;font-weight:800">'+label+'일 '+(dateVal||'미정')+'</span>'
       +'</div>'
-      +'<div style="flex:1">'
-        +infoRow(label+'일', dateVal||'미정')
-        +infoRow('고객명', cName)
-        +infoRow('연락처', cPhone)
-        +infoRow('주소', cAddr)
-        +infoRow('담당자', cStaff)
-      +'</div>'
+      +'<div style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-top:8px"><strong style="font-size:24px">'+(cName||'—')+'</strong><span style="font-size:18px;font-weight:700">'+(cPhone||'—')+'</span></div>'
+      +'<div style="font-size:17px;font-weight:700;margin-top:4px;line-height:1.5">'+(cAddr||'—')+'</div>'
       +'</div>';
 
-  out += '<div style="margin-top:10px;font-size:11px;color:#B0A99F">*아래와 같이 '+label+'요청 합니다.</div>';
-  out += '<div style="margin-top:14px;padding:8px 0;background:#F5F2EE;text-align:center;font-size:12px;font-weight:700;color:#282828">내 용</div>';
+  out += '<div style="display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:12px;padding:9px 4px;border-top:1px solid #D9D6D3;border-bottom:1px solid #D9D6D3;font-size:13px">'
+      +'<div><span style="color:#625D57;margin-right:8px">설치기사</span><strong>'+([instName, instPhone].filter(Boolean).join(' · ')||'—')+'</strong></div>'
+      +'<div><span style="color:#625D57;margin-right:8px">담당자</span><strong>'+(cStaff||'—')+'</strong></div>'
+      +'</div>';
+
+  out += '<div style="margin-top:12px;font-size:12px;color:#625D57">*아래와 같이 '+label+'요청 합니다.</div>';
+  var thStyle = 'padding:9px 8px;font-size:13px;background:#F4F3F1;border-top:2px solid #2E2A26;border-bottom:2px solid #2E2A26;';
 
   if(kind === 'measure') {
     // ── 실측 의뢰서: 공간별 번호 목록 ──
@@ -235,11 +227,17 @@ function buildRequestHTML(kind, extraNote) {
       out += '<div style="padding:30px 0;text-align:center;color:#B0A99F;font-size:12px">입력된 공간/제품이 없습니다.</div>';
     } else {
       out += '<div class="print-hide" style="text-align:center;font-size:11px;color:#B0A99F;margin-top:8px">✏️ 아래 내용을 클릭하면 발송 전에 직접 고칠 수 있어요</div>';
-      out += '<div id="pv-request-editable" contenteditable="true" style="padding:20px 10px;text-align:center;outline:none;border:1px dashed #DDD5CB;border-radius:8px;margin-top:6px">';
+      out += '<div id="pv-request-editable" contenteditable="true" style="outline:none;margin-top:8px">';
+      out += '<table style="width:100%;border-collapse:collapse"><thead><tr>'
+          +'<th style="'+thStyle+'text-align:left">내용</th>'
+          +'<th style="'+thStyle+'width:22%">가로 (cm)</th>'
+          +'<th style="'+thStyle+'width:22%">세로 (cm)</th>'
+          +'</tr></thead><tbody>';
       items.forEach(function(txt, i){
-        out += '<div style="font-size:13px;color:#282828;padding:8px 0">'+(i+1)+'. '+escHtml(txt)+'</div>';
+        out += '<tr style="border-bottom:1px solid #D9D6D3"><td style="padding:12px 8px;font-size:15px;font-weight:700">'+(i+1)+'. '+escHtml(txt)+'</td>'
+            +'<td style="border-left:1px solid #D9D6D3"></td><td style="border-left:1px solid #D9D6D3"></td></tr>';
       });
-      out += '</div>';
+      out += '</tbody></table></div>';
     }
   } else {
     // ── 시공 의뢰서: 위치/실측사이즈/내용/기타 표 (2026-08-05: "제작사이즈"는 오해 소지가
@@ -333,7 +331,8 @@ function buildRequestHTML(kind, extraNote) {
       rows.push({
         space: space||'—',
         size: (mw&&mh) ? (mw+'×'+mh) : '—',
-        content: [productName, [pleat, open, railLen].filter(Boolean).join(' / ')].filter(Boolean).join(' — ')||'—',
+        contentHtml: [productName ? escHtml(productName) : '', escHtml([pleat, open, railLen].filter(Boolean).join(' / '))].filter(Boolean).join('<br>')||'—',
+        curtainPos: (space||'—') + '|' + ((productName.match(/^\[([^\]]+)\]/)||[])[1]||''),
         // 2026-08-13: 원단거래처(vendor)는 시공기사가 알 필요없는 내부정보라
         // 노출하지 않고, 대신 레일거래처(railVendor)를 노출 - 레일은 브랜드별로
         // (전동레일 등) 시공방식이 달라서 기사님이 반드시 알아야 함(선혜님 확인)
@@ -356,7 +355,9 @@ function buildRequestHTML(kind, extraNote) {
         // 2026-09-09(선혜님 지적 - "블라인드는 끈길이도 적을 수 있게
         // 해줘야 하는데 그게 안되네"): 끈길이 정보를 내용 칸에 추가 -
         // 시공기사님이 실제 끈길이를 알아야 정확히 시공 가능.
-        content: [blindKind, handle ? ((handle==='기타'||handle==='노코드')?handle:handle+'잡이') : '', cordLength ? ('끈길이 '+cordLength) : ''].filter(Boolean).join(' — ')||'—',
+        // 손잡이 방향은 시공 때 가장 틀리기 쉬워서 굵게 + 형광 밑줄
+        contentHtml: [escHtml(blindKind), [handle ? '<strong style="border-bottom:3px solid #C1F525">' + escHtml((handle==='기타'||handle==='노코드')?handle:handle+'잡이') + '</strong>' : '', cordLength ? escHtml('끈길이 '+cordLength) : ''].filter(Boolean).join(' · ')].filter(Boolean).join('<br>')||'—',
+        blindPos: (space||'—') + '|' + ((bname.match(/^\[([^\]]+)\]/)||[])[1]||''),
         // 2026-09-08(선혜님 지적 - "블라인드도 지금은 가공소로 들어가있어",
         // 직접 수정한 파일과 비교해 발견): 블라인드는 완제품을 그대로
         // 구매하는 거라 원단을 재단하는 "가공소" 공정 자체가 없는데,
@@ -379,7 +380,7 @@ function buildRequestHTML(kind, extraNote) {
       var content = tr.querySelector('.svc-content')?.value || '';
       var kind = tr.querySelector('.svc-kind')?.value || '기타';
       if (!space || !content) return;
-      rows.push({ space: space, size: '—', content: kind + ' — ' + content, etc: '—', svcOnly: true });
+      rows.push({ space: space, size: '—', contentHtml: escHtml(kind + ' — ' + content), etc: '—', svcOnly: true });
     });
 
     // 2026-09-08(선혜님 지시 - "고객견적서에 있는 공간 순서대로 정리해주면
@@ -413,13 +414,17 @@ function buildRequestHTML(kind, extraNote) {
       out += '<div style="padding:30px 0;text-align:center;color:#B0A99F;font-size:12px">입력된 공간/제품이 없습니다.</div>';
     } else {
       out += '<div class="print-hide" style="text-align:center;font-size:11px;color:#B0A99F;margin-top:8px">✏️ 아래 표를 클릭하면 발송 전에 직접 고칠 수 있어요</div>';
-      out += '<div id="pv-request-editable" contenteditable="true" style="outline:none;border:1px dashed #DDD5CB;border-radius:8px;margin-top:6px;padding:4px">';
-      out += '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:2px">'
-          +'<thead><tr style="border-bottom:1.5px solid #282828;background:#FAF7F5">'
-          +'<th style="text-align:left;padding:8px 6px">위치</th>'
-          +'<th style="text-align:center;padding:8px 6px">실측사이즈</th>'
-          +'<th style="text-align:left;padding:8px 6px">내용</th>'
-          +'<th style="text-align:left;padding:8px 6px">기타</th>'
+      var posCount = function(key) { return rows.map(function(r){ return r[key]; }).filter(function(v, i, a){ return v && a.indexOf(v) === i; }).length; };
+      var curtainN = posCount('curtainPos'), blindN = posCount('blindPos');
+      var summary = [curtainN ? '커튼 ' + curtainN + '곳' : '', blindN ? '블라인드 ' + blindN + '곳' : ''].filter(Boolean).join(' · ');
+      if (summary) out += '<div style="text-align:right;font-size:17px;font-weight:800;margin-top:4px">' + summary + '</div>';
+      out += '<div id="pv-request-editable" contenteditable="true" style="outline:none;margin-top:8px">';
+      out += '<table style="width:100%;border-collapse:collapse">'
+          +'<thead><tr>'
+          +'<th style="'+thStyle+'text-align:left">위치</th>'
+          +'<th style="'+thStyle+'text-align:left">실측사이즈<br>가로×세로(cm)</th>'
+          +'<th style="'+thStyle+'text-align:left">내용</th>'
+          +'<th style="'+thStyle+'text-align:left">기타</th>'
           +'</tr></thead><tbody>';
       var lastSpace = null;
       var lastSize = null;
@@ -435,11 +440,11 @@ function buildRequestHTML(kind, extraNote) {
         if (spaceChanged) lastSize = null;
         var sizeCell = (r.size === lastSize) ? '' : escHtml(r.size);
         lastSize = r.size;
-        out += '<tr style="border-bottom:1px solid #EEE6DC">'
-            +'<td style="padding:8px 6px;font-weight:700">'+spaceCell+'</td>'
-            +'<td style="padding:8px 6px;text-align:center">'+sizeCell+'</td>'
-            +'<td style="padding:8px 6px">'+escHtml(r.content)+'</td>'
-            +'<td style="padding:8px 6px;color:#8E8078">'+escHtml(r.etc)+'</td>'
+        out += '<tr style="border-bottom:1px solid #D9D6D3;vertical-align:top">'
+            +'<td style="padding:8px;font-size:15px;font-weight:800">'+spaceCell+'</td>'
+            +'<td style="padding:8px;font-size:15px;font-weight:700;white-space:nowrap">'+sizeCell+'</td>'
+            +'<td style="padding:8px;font-size:13px;font-weight:600;line-height:1.55">'+r.contentHtml+'</td>'
+            +'<td style="padding:8px;font-size:12px;color:#625D57">'+escHtml(r.etc)+'</td>'
             +'</tr>';
       });
       out += '</tbody></table>';
@@ -447,9 +452,11 @@ function buildRequestHTML(kind, extraNote) {
     }
   }
 
-  if(extraNote) {
-    out += '<div id="pv-request-note-editable" contenteditable="true" style="margin-top:var(--sp-6);text-align:center;font-size:13px;color:#E4483A;font-weight:600;line-height:1.7;white-space:pre-wrap;outline:none;border:1px dashed #F0C9C4;border-radius:8px;padding:8px">'+escHtml(extraNote)+'</div>';
-  }
+  // 코멘트 칸은 내용이 없어도 항상 둠(선혜님 요청) — 미리보기에서 눌러 바로 적거나, 인쇄 후 손으로 적음
+  out += '<div style="margin-top:18px;border:1px solid #2E2A26;border-radius:8px">'
+      +'<div style="padding:8px 12px;border-bottom:1px solid #D9D6D3;font-size:13px;font-weight:800"><span style="display:inline-block;width:6px;height:14px;background:#C1F525;margin-right:8px;vertical-align:-2px"></span>코멘트</div>'
+      +'<div id="pv-request-note-editable" contenteditable="true" style="min-height:80px;padding:10px 12px;font-size:15px;color:#C0392B;font-weight:700;line-height:1.6;white-space:pre-wrap;outline:none">'+escHtml(extraNote||'')+'</div>'
+      +'</div>';
 
   out += '</div>';
   return out;
@@ -633,7 +640,7 @@ function _showRequestPreview(kind, label, extraNote) {
   nav.className = 'print-hide';
   nav.style.cssText = [
     'position:sticky;top:0;z-index:10001',
-    'background:#282828;padding:0 24px',
+    'background:#2E2A26;padding:0 24px',
     'display:flex;align-items:center;justify-content:space-between',
     'height:52px;flex-shrink:0'
   ].join(';');
@@ -724,7 +731,7 @@ function _showRequestPreview(kind, label, extraNote) {
     if (saveBtn.disabled) return; saveBtn.disabled = true; saveBtn.textContent = '저장 중…';
     doReqSave(function(ok) { saveBtn.disabled = false; saveBtn.textContent = '💾 저장';
       if (typeof showToast === 'function') showToast(ok ? '✅ 저장됐어요 (' + label + ' 의뢰 완료로 기록)' : '⚠️ 서버에 저장되지 않았어요. 잠시 뒤 다시 눌러 주세요'); });});
-  saveBtn.style.cssText = 'padding:7px 18px;background:#C9A66B;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  saveBtn.style.cssText = 'padding:7px 18px;background:#C1F525;color:#2E2A26;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
   printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
   navBtns.appendChild(closeBtn);
   // 2026-12-22 N-416(선혜님 '예'): 실측·시공 의뢰서는 인쇄하지 않으므로 '인쇄 / PDF 저장' 단추는 화면에서 숨긴다(코드는 유지 — 되살리려면 display만 지우면 됨)
