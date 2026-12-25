@@ -161,6 +161,7 @@ if (/dah-dashboard/.test(target)) {
   scripts.push(['memo-draft-stale-check.js', []]);
   scripts.push(['contract-rule-single-source-check.js', []]);
   scripts.push(['received-amount-single-source-check.js', []]);
+  scripts.push(['kanban-board-check.js', []]); // 2026-12-25: 진행현황 새 화면(탭·길게 눌러 끌기·보던 위치 유지·담당자 뱃지)
   scripts.push(['kanban-expected-amount-check.js', []]);
   scripts.push(['kanban-parked-hidden-check.js', []]);
   scripts.push(['kanban-done-limit-check.js', []]);

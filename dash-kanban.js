@@ -173,6 +173,7 @@ function renderPipeKanban(customers) {
   customers = (customers || []).filter(function(c){ return !isSoftDeleted(c); });
   var wrap = document.getElementById('pipe');
   if (!wrap) return;
+  var pageY = window.scrollY; // 다시 그려도 보던 높이 유지
   wrap.innerHTML = '';
 
   // 검색바
@@ -191,13 +192,20 @@ function renderPipeKanban(customers) {
     wrap.appendChild(note);
   }
 
+  var tabs = document.createElement('div');
+  tabs.className = 'kanban-tabs';
+  tabs.id = 'kanban-tabs';
+  wrap.appendChild(tabs);
+
   // 칸반 래퍼
   var kanbanWrap = document.createElement('div');
   kanbanWrap.className = 'kanban-wrap';
   kanbanWrap.id = 'kanban-wrap';
   wrap.appendChild(kanbanWrap);
+  renderKanbanCols.bindBoard(kanbanWrap);
 
   renderKanbanCols(customers, kanbanWrap);
+  if (wrap.offsetWidth && pageY) window.scrollTo(0, pageY);
 }
 
 // 2026-12-16 N-353(선혜님 승인 '최근 30건만 + 더 보기') → N-358(선혜님 '모든 칸 10장 + 더 보기', 한눈에 보이게):
@@ -218,6 +226,10 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
   // 2026-11-03 N-83: 대기 리드(lead_parked)는 보드에서 숨김 — 홈·고객목록은 이미 숨기는데 보드만 그대로 보여서 "대시보드에 남아 있다"는 문제.
   // 지우는 게 아니라 고객목록 [보관]에서 볼 수 있고, 복귀하면 다시 나타남.
   customers = (customers || []).filter(function(c) { return !c.leadParked; });
+  // 2026-12-25(선혜님 승인 견본 10): 담당자 뱃지는 담당자가 두 명 이상일 때만(한 명이면 모든 카드에 같은 동그라미가 반복됨)
+  var staffSet = {};
+  customers.concat(typeof loadCustomers === 'function' ? loadCustomers() : []).forEach(function(c) { if (c && !isSoftDeleted(c)) staffSet[c.staffName || '마스터'] = 1; });
+  var showStaff = Object.keys(staffSet).length > 1;
   PIPE_STAGES.forEach(function(stage) {
     var stageCustomers = customers.filter(function(c) { return c.stage === stage.key; });
     var totalInStage = stageCustomers.length;
@@ -231,7 +243,9 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
     }
 
     var col = document.createElement('div');
-    col.className = 'kanban-col';
+    col.className = 'kanban-col' + (totalInStage ? '' : ' kanban-col-zero');
+    col.setAttribute('data-stage', stage.key);
+    col.setAttribute('data-total', totalInStage);
 
     // 헤더
     var head = document.createElement('div');
@@ -241,19 +255,17 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
       '<span class="kanban-count">' + (stageCustomers.length < totalInStage ? stageCustomers.length + ' / ' + totalInStage : stageCustomers.length) + '</span>';
     col.appendChild(head);
 
-    // 드래그앤드롭 (2026-07-21 신규 — PC 마우스 드래그로 카드를 다른 단계 컬럼에 놓으면
-    // 그 단계로 변경됨. HTML5 드래그 API는 마우스 기반이라 모바일 터치에서는 지원 안 되므로,
-    // 모바일에서는 기존 케밥(⋮) 메뉴로 단계 변경)
+    // 드래그앤드롭: PC는 HTML5 드래그, 터치 기기는 길게 눌러 끌기(renderKanbanCols.touchDrag). ··· 메뉴도 그대로 사용 가능
     col.addEventListener('dragover', function(e) {
       e.preventDefault();
-      col.style.background = 'var(--ivory1)';
+      col.classList.add('kanban-over');
     });
     col.addEventListener('dragleave', function() {
-      col.style.background = '';
+      col.classList.remove('kanban-over');
     });
     col.addEventListener('drop', function(e) {
       e.preventDefault();
-      col.style.background = '';
+      col.classList.remove('kanban-over');
       var draggedName = e.dataTransfer.getData('text/customer-name');
       var draggedId = e.dataTransfer.getData('text/customer-id');
       var draggedStage = e.dataTransfer.getData('text/customer-stage');
@@ -271,20 +283,18 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
       stageCustomers.forEach(function(c) {
         var item = document.createElement('div');
         item.className = 'kanban-item';
-        item.style.position = 'relative';
         item.draggable = !('ontouchstart' in window || navigator.maxTouchPoints > 0);
         var stageChangeName = c.clientName;
         var stageChangeCurrent = stage.key;
         item.innerHTML =
-          '<div style="display:flex;align-items:flex-start;justify-content:space-between">' +
-            '<div class="kanban-item-name" style="flex:1;display:flex;align-items:center;gap:5px">' +
-              (typeof renderStaffBadge === 'function' ? renderStaffBadge(c.staffName, 16) : '') +
+          '<div class="kanban-item-top">' +
+            '<div class="kanban-item-name">' +
+              (showStaff && typeof renderStaffBadge === 'function' ? renderStaffBadge(c.staffName, 16) : '') +
               '<span>' + escHtml(c.clientName || '') + '</span>' +
               (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag(c) : '') +
             '</div>' +
-            '<button class="ksb" data-n="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-s="' + stage.key + '" data-id="' + escHtml(c.id||'') + '" ' +
-              'onclick="event.stopPropagation();var t=this;showStageMenu(t.dataset.n,t.dataset.s,t,t.dataset.id)" ' +
-              'style="border:none;background:none;color:var(--light);font-size:15px;cursor:pointer;padding:8px 10px;line-height:1;min-height:32px;min-width:32px">···</button>' +
+            '<button type="button" class="ksb" aria-label="단계 옮기기" data-n="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-s="' + stage.key + '" data-id="' + escHtml(c.id||'') + '" ' +
+              'onclick="event.stopPropagation();var t=this;showStageMenu(t.dataset.n,t.dataset.s,t,t.dataset.id)">···</button>' +
           '</div>' +
           '<div class="kanban-item-sub">' + escHtml(c.phone || '') + '</div>' +
           (function() {
@@ -300,18 +310,14 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
             if (!price) return '';
             // 2026-10-14(선혜님 확정 - 계약 전 고객은 "예상 금액"으로 표시, 가견적은 여러 건이라 합산하지 않고 가장 최근 1건): 받은 돈이 아직 없으면 "예상"을 붙여
             // 확정된 계약 금액과 구분함(매출·계약 건수에는 이 금액이 잡히지 않음).
-            var totalLine = '<div class="kanban-item-price">' + (received <= 0 ? '<span class="kanban-expected" style="font-size:10px;font-weight:700;color:var(--sub);margin-right:4px">예상</span>' : '') + price.toLocaleString() + '원</div>';
-            if (received > 0 && received < price) {
-              // 일부만 받은 상태 - "받은 X원" 을 전체금액 위에 작게 별도 표시
-              // 2026-10-10(선혜님 - "잔금이 얼마 남았는지 눈으로 확인"): 남은 잔금도 함께 표시(계약 이후 단계만)
-              var ps = (typeof getPayStatus === 'function') ? getPayStatus(c) : { state: 'none' };
-              var remainLine = ps.state === 'partial' ? '<div class="pay-status-chip" style="font-size:11px;color:#8A5A00;font-weight:700;margin-top:2px">잔금 ' + ps.diff.toLocaleString() + '원 남음</div>' : '';
-              return '<div style="font-size:11px;color:#2F6690;font-weight:700;margin-top:2px">받은 ' + received.toLocaleString() + '원</div>' + totalLine + remainLine;
-            }
-            var ps2 = (typeof getPayStatus === 'function') ? getPayStatus(c) : { state: 'none' };
-            if (ps2.state === 'full') return totalLine + '<div class="pay-status-chip" style="font-size:11px;color:#2E7D32;font-weight:700;margin-top:2px">✓ 완납</div>';
-            if (ps2.state === 'over') return totalLine + '<div class="pay-status-chip" style="font-size:11px;color:#B3261E;font-weight:700;margin-top:2px">⚠ ' + Math.abs(ps2.diff).toLocaleString() + '원 초과 입금</div>';
-            return totalLine;
+            var expected = received <= 0 ? '<span class="kanban-expected">예상</span> ' : '';
+            var ps = (typeof getPayStatus === 'function') ? getPayStatus(c) : { state: 'none' };
+            var chip = '';
+            if (ps.state === 'partial') chip = '<span class="pay-status-chip kanban-remain">잔금 ' + ps.diff.toLocaleString() + '원 남음</span>';
+            else if (ps.state === 'full') chip = '<span class="pay-status-chip kanban-full">✓ 완납</span>';
+            else if (ps.state === 'over') chip = '<span class="pay-status-chip kanban-overpaid">⚠ ' + Math.abs(ps.diff).toLocaleString() + '원 초과 입금</span>';
+            // 계약 전("예상")은 금액을 진하게, 받은 돈이 있으면 총액은 회색·남은 잔금을 진하게
+            return '<div class="kanban-item-money"><div class="kanban-item-price' + (received > 0 ? ' is-total' : '') + '">' + expected + (received > 0 ? '총 ' : '') + price.toLocaleString() + '원</div>' + chip + '</div>';
           })();
         item.addEventListener('click', function() { openDetail(c.clientName, c.id); });
         item.addEventListener('dragstart', function(e) {
@@ -321,13 +327,13 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
           item.style.opacity = '0.4';
         });
         item.addEventListener('dragend', function() { item.style.opacity = '1'; });
+        if (!item.draggable) renderKanbanCols.touchDrag(item, { name: c.clientName || '', id: c.id || '', stage: stage.key });
         col.appendChild(item);
       });
       if (stageCustomers.length < totalInStage) {
         var more = document.createElement('button');
         more.className = 'kanban-more';
         more.type = 'button';
-        more.style.cssText = 'width:100%;padding:10px;margin-top:6px;border:1px solid var(--border,#ddd);border-radius:8px;background:#fff;font-size:13px;cursor:pointer';
         more.textContent = '나머지 ' + (totalInStage - stageCustomers.length) + '명 더 보기';
         more.addEventListener('click', function() { kanbanStageMore(stage.key); });
         col.appendChild(more);
@@ -335,6 +341,7 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
     }
     kanbanWrap.appendChild(col);
   });
+  renderKanbanCols.afterRender(kanbanWrap);
   // N-359(선혜님 "흉내 말고 직접 확인해"): 실제 기기에서 진행현황이 몇 장씩 그려졌는지 기록(화면·동작 불변, 고객 이름·금액 없음).
   // 그래서 선혜님 아이패드/휴대폰이 진행현황을 열면 운영 기록(analytics_events 'kanban_view')으로 실제 그려진 장수를 읽어 확인할 수 있음. 1분에 1번만.
   try {
@@ -353,6 +360,162 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
     }
   } catch (eLog) { /* 기록 실패가 화면에 영향 주면 안 됨 */ }
 }
+
+/* ── 보드 동작 (2026-12-25 견본 10) ── */
+// 칸 하나가 왼쪽에 오도록 옆으로 이동
+renderKanbanCols.scrollToStage = function(wrap, key) {
+  var col = wrap.querySelector('.kanban-col[data-stage="' + key + '"]');
+  if (!col) return;
+  var left = col.getBoundingClientRect().left - wrap.getBoundingClientRect().left + wrap.scrollLeft - (parseFloat(getComputedStyle(wrap).paddingLeft) || 0);
+  wrap.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+};
+// 지금 왼쪽에 보이는 칸의 탭을 강조
+renderKanbanCols.markTab = function(wrap) {
+  var tabs = document.getElementById('kanban-tabs');
+  if (!tabs || wrap.id !== 'kanban-wrap') return;
+  var base = wrap.getBoundingClientRect().left, key = '';
+  var cols = wrap.querySelectorAll('.kanban-col');
+  // 탭으로 고른 칸이 화면 안에 있으면 그 탭을 강조(맨 끝 칸은 왼쪽까지 못 밀려서 다른 탭이 켜지던 것 방지)
+  var picked = renderKanbanCols.picked && wrap.querySelector('.kanban-col[data-stage="' + renderKanbanCols.picked + '"]');
+  if (picked) {
+    var pr = picked.getBoundingClientRect();
+    if (pr.left >= base - 2 && pr.right <= wrap.getBoundingClientRect().right + 2) key = renderKanbanCols.picked;
+  }
+  for (var i = 0; !key && i < cols.length; i++) {
+    var r = cols[i].getBoundingClientRect();
+    if (r.left + r.width / 2 > base) { key = cols[i].getAttribute('data-stage'); break; }
+  }
+  tabs.querySelectorAll('.kanban-tab').forEach(function(t) {
+    var on = t.getAttribute('data-stage') === key;
+    if (on && !t.classList.contains('on')) tabs.scrollLeft += t.getBoundingClientRect().left - tabs.getBoundingClientRect().left - (tabs.clientWidth - t.offsetWidth) / 2;
+    t.classList.toggle('on', on);
+  });
+};
+// 다시 그린 뒤: 탭 인원 갱신 + 보던 위치 유지(단계를 옮겨도 맨 왼쪽으로 튀지 않게)
+renderKanbanCols.afterRender = function(wrap) {
+  if (wrap.id !== 'kanban-wrap') return;
+  var tabs = document.getElementById('kanban-tabs');
+  if (tabs) {
+    tabs.innerHTML = '';
+    wrap.querySelectorAll('.kanban-col').forEach(function(col) {
+      var key = col.getAttribute('data-stage');
+      var t = document.createElement('button');
+      t.type = 'button'; t.className = 'kanban-tab'; t.setAttribute('data-stage', key);
+      t.innerHTML = '<span class="kanban-tab-name">' + escHtml(key) + '</span> <b>' + col.getAttribute('data-total') + '명</b>';
+      t.addEventListener('click', function() {
+        renderKanbanCols.picked = key;
+        renderKanbanCols.scrollToStage(wrap, key);
+        renderKanbanCols.markTab(wrap);
+      });
+      tabs.appendChild(t);
+    });
+  }
+  if (renderKanbanCols.scrollLeft) wrap.scrollLeft = renderKanbanCols.scrollLeft;
+  renderKanbanCols.markTab(wrap);
+};
+// PC: 빈 곳을 잡고 끌어 옆으로 보기, 카드를 끝으로 끌면 자동으로 넘어가기
+renderKanbanCols.bindBoard = function(wrap) {
+  wrap.addEventListener('scroll', function() {
+    if (!wrap.offsetWidth) return;
+    renderKanbanCols.scrollLeft = wrap.scrollLeft;
+    renderKanbanCols.markTab(wrap);
+  });
+  // 손·마우스·휠로 직접 넘기면 탭 선택은 해제하고 보이는 칸을 따라감
+  ['touchstart', 'mousedown', 'wheel'].forEach(function(ev) {
+    wrap.addEventListener(ev, function() { renderKanbanCols.picked = ''; }, { passive: true });
+  });
+  wrap.addEventListener('dragover', function(e) { renderKanbanCols.edgeScroll(wrap, e.clientX); });
+  wrap.addEventListener('mousedown', function(e) {
+    if (e.button !== 0 || e.target.closest('.kanban-item, button')) return;
+    var startX = e.clientX, startLeft = wrap.scrollLeft;
+    e.preventDefault();
+    wrap.classList.add('kanban-panning');
+    function move(ev) { wrap.scrollLeft = startLeft - (ev.clientX - startX); }
+    function up() {
+      wrap.classList.remove('kanban-panning');
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+    }
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  });
+};
+renderKanbanCols.edgeScroll = function(wrap, x) {
+  var r = wrap.getBoundingClientRect(), edge = 56;
+  if (x > r.right - edge) wrap.scrollLeft += 18;
+  else if (x < r.left + edge) wrap.scrollLeft -= 18;
+};
+// 터치 기기: 카드를 0.35초 길게 누르면 들려서 끌 수 있음. 그 전에 손가락이 움직이면 그냥 화면 넘기기
+renderKanbanCols.touchDrag = function(item, info) {
+  var timer = null, ghost = null, over = null, loop = null, sx = 0, sy = 0, x = 0, y = 0, dx = 0, dy = 0, endedDrag = 0;
+  function wrapEl() { return item.closest('.kanban-wrap'); }
+  function hit() {
+    var el = document.elementFromPoint(x, y);
+    var col = el && el.closest ? el.closest('.kanban-col') : null;
+    if (col === over) return;
+    if (over) over.classList.remove('kanban-over');
+    over = col;
+    if (over) over.classList.add('kanban-over');
+  }
+  function clear() {
+    clearTimeout(timer); timer = null;
+    clearInterval(loop); loop = null;
+    if (ghost) ghost.remove();
+    ghost = null;
+    if (over) over.classList.remove('kanban-over');
+    over = null;
+    item.classList.remove('kanban-lifted');
+    var w = wrapEl(); if (w) w.classList.remove('kanban-dragging');
+  }
+  function start() {
+    var r = item.getBoundingClientRect(), wrap = wrapEl();
+    if (!wrap) return;
+    dx = x - r.left; dy = y - r.top;
+    ghost = item.cloneNode(true);
+    ghost.classList.add('kanban-ghost');
+    ghost.style.width = r.width + 'px';
+    ghost.style.left = r.left + 'px'; ghost.style.top = r.top + 'px';
+    document.body.appendChild(ghost);
+    item.classList.add('kanban-lifted');
+    wrap.classList.add('kanban-dragging');
+    if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) { /* 진동 미지원 */ } }
+    loop = setInterval(function() {
+      if (!item.isConnected) { clear(); return; } // 끄는 중에 보드가 다시 그려지면 취소
+      renderKanbanCols.edgeScroll(wrap, x);
+      if (y > window.innerHeight - 90) window.scrollBy(0, 14);
+      else if (y < 90) window.scrollBy(0, -14);
+      hit();
+    }, 30);
+  }
+  item.addEventListener('touchstart', function(e) {
+    clear();
+    if (e.touches.length !== 1 || (e.target.closest && e.target.closest('button'))) return;
+    sx = x = e.touches[0].clientX; sy = y = e.touches[0].clientY;
+    timer = setTimeout(start, 350);
+  }, { passive: true });
+  item.addEventListener('touchmove', function(e) {
+    x = e.touches[0].clientX; y = e.touches[0].clientY;
+    if (!ghost) {
+      if (Math.abs(x - sx) > 10 || Math.abs(y - sy) > 10) clearTimeout(timer);
+      return;
+    }
+    e.preventDefault();
+    ghost.style.left = (x - dx) + 'px'; ghost.style.top = (y - dy) + 'px';
+    hit();
+  }, { passive: false });
+  item.addEventListener('touchend', function(e) {
+    if (!ghost) { clear(); return; }
+    e.preventDefault(); // 끌기가 끝난 손떼기는 '카드 열기'로 치지 않음
+    endedDrag = Date.now();
+    hit();
+    var target = over ? over.getAttribute('data-stage') : '';
+    clear();
+    if (target && target !== info.stage) changeStageByName(info.name, target, info.id || undefined);
+  });
+  item.addEventListener('touchcancel', clear);
+  item.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+  item.addEventListener('click', function(e) { if (Date.now() - endedDrag < 500) e.stopImmediatePropagation(); }, true);
+};
 
 function filterPipe(q) {
   loadCustomersAsync(function(all) {

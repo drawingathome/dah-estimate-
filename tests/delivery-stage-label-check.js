@@ -88,7 +88,7 @@ async function run() {
   const searchLeftover = await findLeftoverLabel('search', () => { goTab('search'); });
   const kanbanLeftover = await findLeftoverLabel('kanban', () => { goTab('pipe'); });
   ok('9. 검색화면에 원래 단계명이 새어나오지 않음', searchLeftover.hits.length === 0, JSON.stringify(searchLeftover.hits));
-  ok('10. 칸반화면엔 컬럼헤더(kanban-label, 의도적 그룹라벨)만 남고 그 외엔 없음', kanbanLeftover.hits.every(h => h.cls === 'kanban-label'), JSON.stringify(kanbanLeftover.hits));
+  ok('10. 칸반화면엔 컬럼헤더(kanban-label, 의도적 그룹라벨)만 남고 그 외엔 없음', kanbanLeftover.hits.every(h => h.cls === 'kanban-label' || h.cls === 'kanban-tab-name'), JSON.stringify(kanbanLeftover.hits));
   // ── 혼합 시나리오: 시공/배송/기타지역 고객이 한 화면에 섞여도 서로 안 섞이는지 ──
   const mixedResult = await page.evaluate(() => {
     localStorage.setItem('dah_saved', JSON.stringify([

@@ -108,29 +108,6 @@ html, body, input, button, select, textarea {
 
 
 
-/* ③ 진행현황 칸반 min-height */
-.kanban-col,
-[class*=pipe-col],
-[class*=kanban-col] {
-  min-height: 140px !important;
-}
-/* 칸반 빈 상태 — 2026-08-06: 240px/140px로 채워진 컬럼만큼 크게 차지하던 것을
-   축소(디자인 감사에서 "빈 여백 리듬이 불균일하다"고 지적된 부분) */
-.kanban-empty {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-height: 80px !important;
-  gap: 6px !important;
-  padding: 20px 16px;
-  font-size: 12px;
-  color: #C8C2BA;
-  font-weight: 500;
-}
-
-
-
 /* ① 페이지 타이틀 (홈 7월 목표 텍스트) */
 .home-title, .page-title-area h2,
 #home > .wrap > .card:first-child h2,
@@ -193,18 +170,6 @@ input, select, textarea {
 
 
 
-
-/* ② 모바일 진행현황 — 2열 그리드 */
-@media (max-width: 640px) {
-  #pipe .kanban-col {
-    min-height: 120px !important;
-    border-radius: 12px !important;
-  }
-  /* 완료 컬럼 — 2열에서 전체 너비 */
-  #pipe .kanban-col:last-child {
-    grid-column: 1 / -1 !important;
-  }
-}
 
 /* ③ 매출 탭 active 강화 */
 /* 기간 탭 (전체/이번달/지난달/3개월/6개월) */
@@ -307,54 +272,6 @@ input::placeholder, textarea::placeholder {
 
 /* ── 설정 ── */
 
-
-
-
-/* 칸반 레이아웃 — PC: 5열 가로, 모바일: 2열 그리드 */
-.kanban-col {
-  background: #fff;
-  border: 1px solid #EEE6DC;
-  border-radius: 12px;
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-  min-height: 200px;
-}
-.kanban-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 14px;
-  border-bottom: 1px solid #EEE6DC;
-  background: #FAF7F5;
-}
-.kanban-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.kanban-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #282828;
-  flex: 1;
-}
-.kanban-count {
-  font-size: 11px;
-  font-weight: 500;
-  color: #756E62;
-  background: #F5F2EE;
-  padding: 1px 7px;
-  border-radius: 4px;
-}
-.kanban-item {
-  padding: 12px 14px;
-  border-bottom: 1px solid #F5F2EE;
-  cursor: pointer;
-  transition: background 0.1s;
-}
-.kanban-item:hover { background: #FAF7F5; }
-.kanban-item:last-child { border-bottom: none; }
 
 
 
@@ -465,26 +382,6 @@ button[onclick="exportExcel()"] {
 }
 /* chart.js 캔버스 폰트 — CSS로 직접 불가, JS로 처리 필요 */
 
-/* 칸반 열 가변 — 1fr */
-.kanban-wrap {
-  display: grid !important;
-  grid-template-columns: repeat(5, 1fr) !important;
-  gap: 12px !important;
-  padding: 12px 20px 20px !important;
-}
-@media (max-width: 640px) {
-  .kanban-wrap {
-    grid-template-columns: 1fr 1fr !important;
-    gap: 8px !important;
-    padding: 12px !important;
-  }
-  .kanban-col:last-child {
-    grid-column: 1 / -1 !important;
-  }
-}
-
-
-
 /* ── 빈 상태 화면 확정 ── */
 
 .empty-state-title {
@@ -520,17 +417,6 @@ button[onclick="exportExcel()"] {
   .kpi-num { font-size: 28px !important; letter-spacing: -0.5px !important; }
 
   /* 홈 칩 */
-
-  /* 칸반 — 태블릿에서 3열 */
-  .kanban-wrap {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 10px !important;
-    padding: 10px 16px 16px !important;
-  }
-  .kanban-col:last-child,
-  .kanban-col:nth-last-child(2) {
-    grid-column: auto !important;
-  }
 
   /* 고객목록 */
   #search .search-bar { font-size: 13px; }
@@ -889,9 +775,6 @@ button[onclick="exportExcel()"] {
 .cal-ev-type.type-시공 { background: #F06E2D; }
 
 /* ══════════════ 칸반 카드 ══════════════ */
-.kanban-item-name { font-size: 13px; font-weight: 700; color: #282828; }
-.kanban-item-sub { font-size: 11px; color: #756E62; margin-top: 2px; }
-.kanban-item-price { font-size: 12px; font-weight: 700; color: #282828; margin-top: 4px; }
 
 /* ══════════════ KPI / 매출 진행바 ══════════════ */
 
@@ -2004,3 +1887,43 @@ button:active:not(:disabled) { filter: brightness(0.9); }
 
 /* 2026-11-11: 인쇄·PDF에 알림 글자가 찍히지 않게(견적서 앱과 같은 규칙) */
 @media print { #toast, .toast { display:none!important; } }
+
+/* ══ 진행현황 보드 (2026-12-25 선혜님 승인 견본 10) — 옆으로 넘기는 단계 칸 + 흰 카드 ══ */
+#pipe { background: #EFEDEA; }
+#pipe .search-top { background: #EFEDEA !important; }
+.kanban-tabs { display: flex; gap: 2px; overflow-x: auto; margin: 0 20px; border-bottom: 2px solid #DEDAD5; scrollbar-width: none; }
+.kanban-tabs::-webkit-scrollbar { display: none; }
+.kanban-tab { flex: 1 0 auto; min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px 8px 0 0; background: transparent; color: #625D57; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.kanban-tab.on { background: #2E2A26; color: #fff; font-weight: 700; }
+.kanban-wrap { display: flex; align-items: stretch; gap: 10px; overflow-x: auto; padding: 12px 20px 14px; min-height: calc(100vh - 250px); cursor: grab; scrollbar-width: thin; scrollbar-color: #8A857F transparent; }
+.kanban-wrap.kanban-panning { cursor: grabbing; user-select: none; }
+.kanban-col { flex: 0 0 232px; min-width: 0; background: #E5E2DE; border-radius: 14px; padding: 8px; box-sizing: border-box; cursor: grab; }
+.kanban-col-zero { flex-basis: 128px; }
+.kanban-col.kanban-over { background: #D9D5CF; outline: 2px dashed #2E2A26; outline-offset: -2px; }
+.kanban-head { display: flex; align-items: center; padding: 4px 6px 8px; position: sticky; top: 0; background: inherit; }
+.kanban-dot, .kanban-count { display: none; }
+.kanban-label { font-size: 15px; font-weight: 700; color: #2E2A26; white-space: nowrap; }
+.kanban-empty { padding: 18px 0; text-align: center; font-size: 12px; color: #76716B; }
+.kanban-item { background: #fff; border-radius: 10px; padding: 10px; margin-top: 6px; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.kanban-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.kanban-item-name { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 16px; font-weight: 700; color: #2E2A26; word-break: keep-all; }
+.kanban-item .ksb { flex: 0 0 auto; min-width: 44px; min-height: 36px; margin: -8px -10px -8px 0; border: 0; background: none; color: #76716B; font-size: 14px; cursor: pointer; }
+.kanban-item-sub { font-size: 12px; color: #625D57; margin-top: 2px; }
+.kanban-item-money { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; margin-top: 4px; }
+.kanban-item-price { font-size: 13px; font-weight: 700; color: #2E2A26; }
+.kanban-item-price.is-total { font-weight: 400; color: #625D57; font-size: 12px; }
+.kanban-expected { font-weight: 400; color: #625D57; }
+.pay-status-chip.kanban-remain { font-size: 14px; font-weight: 700; color: #2E2A26; }
+.pay-status-chip.kanban-full { font-size: 12px; font-weight: 700; color: #2E2A26; }
+.pay-status-chip.kanban-overpaid { font-size: 12px; font-weight: 700; color: #C0392B; }
+.kanban-more { width: 100%; min-height: 40px; margin-top: 6px; border: 0; border-radius: 8px; background: #fff; font-size: 13px; cursor: pointer; }
+.kanban-item.kanban-lifted { opacity: .35; }
+.kanban-ghost { position: fixed; z-index: 9998; margin: 0; pointer-events: none; box-shadow: 0 8px 24px rgba(46,42,38,.25); }
+@media (max-width: 1024px) { .kanban-col { flex-basis: 222px; } .kanban-col-zero { flex-basis: 128px; } }
+@media (max-width: 640px) {
+  .kanban-tabs { margin: 0 12px; }
+  .kanban-wrap { padding: 10px 12px; min-height: calc(100vh - 310px); scroll-snap-type: x proximity; scrollbar-width: none; }
+  .kanban-wrap.kanban-dragging { scroll-snap-type: none; }
+  .kanban-col { flex-basis: 84vw; max-width: 320px; scroll-snap-align: center; }
+  .kanban-col-zero { flex-basis: 110px; }
+}
