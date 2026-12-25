@@ -186,8 +186,8 @@ function dahReasonUrgency(r) {
   if (r.indexOf('발주 필요') >= 0 || r.indexOf('발주정보 확인 필요') >= 0) return 3;
   return 4;
 }
-// 'now'(지금·빨강) / 'soon'(곧·갈색) / 'ref'(참고·회색)
-// 2026-12-23 N-426: 빨강은 '오늘 안 하면 문제'만. 시공일 지남은 '곧'(확인 필요), 진행 중인 정상 미수금은 참고.
+// 'now'(지금·형광그린) / 'soon'(확인·먹색) / 'ref'(참고·연회색)
+// 2026-12-23 N-426: 'now'는 '오늘 안 하면 문제'만. 시공일 지남은 'soon'(확인 필요), 진행 중인 정상 미수금은 참고.
 function dahReasonLevel(text, c) {
   var t = String(text || '');
   if (t.indexOf('시공일(') >= 0 && t.indexOf('지남') >= 0) return 'soon';
@@ -195,21 +195,36 @@ function dahReasonLevel(text, c) {
   var u = dahReasonUrgency(t);
   return u < 3 ? 'now' : (u < 4 ? 'soon' : 'ref');
 }
-function dahLevelColor(level) { return level === 'now' ? '#C0392B' : (level === 'soon' ? '#8A6A4A' : '#6F6A63'); }
-function dahLevelTag(level) {
-  var name = level === 'now' ? '지금' : (level === 'soon' ? '곧' : '참고');
-  return '<span class="dah-tag dah-tag-' + level + '">' + name + '</span>';
+// 2026-12-25 A-1(선혜님 선택): 표시 글자는 '무슨 일인지', 색은 급한 정도(우리 색만)
+function dahTaskName(text) {
+  var t = String(text || '');
+  if (t.indexOf('시공일(') >= 0 && t.indexOf('지남') >= 0) return '시공확인';
+  if (t.indexOf('발주정보 확인') >= 0) return '발주확인';
+  if (t.indexOf('발주') >= 0 && (t.indexOf('발주 미기록') >= 0 || t.indexOf('발주 필요') >= 0)) return '발주';
+  if (t.indexOf('선금결제 처리') >= 0) return '선금';
+  if (t.indexOf('잔금결제 처리') >= 0) return '잔금';
+  if (t.indexOf('미수금') === 0) return '미수금';
+  if (t.indexOf('완납 단계 확인') >= 0) return '단계확인';
+  if (t.indexOf('발송 처리') >= 0) return '발송';
+  if (t.indexOf('진행없음') >= 0) return '연락';
+  return '확인';
 }
-// 고객 한 명의 가장 급한 단계('참고'는 빈 글자 — 진행현황 카드에는 지금/곧만 붙임)
+function dahLevelTag(level, text) {
+  return '<span class="dah-tag dah-tag-task dah-tag-' + level + '">' + dahTaskName(text) + '</span>';
+}
+// 표시에 쓸 사유 하나: 급함 색이 높은 것 먼저(지금 > 확인 > 참고), 같으면 급한 순. 홈·진행현황 공용.
+function dahTopTask(texts, c) {
+  var rank = { now: 0, soon: 1, ref: 2 };
+  var list = texts.map(function(t) { return { text: t, level: dahReasonLevel(t, c), u: dahReasonUrgency(t) }; });
+  list.sort(function(a, b) { return rank[a.level] - rank[b.level] || a.u - b.u; });
+  return list[0];
+}
+// 진행현황 카드용('참고'만 있는 고객은 넣지 않음)
 function dahUrgencyByCustomer(customers) {
   var map = {};
   dahNeedAction(customers, new Date()).forEach(function(item) {
-    var best = '';
-    item.reasons.forEach(function(r) {
-      var lv = dahReasonLevel(r, item.customer);
-      if (lv === 'now') best = 'now'; else if (lv === 'soon' && best !== 'now') best = 'soon';
-    });
-    if (best) map[String(item.customer.id != null && item.customer.id !== '' ? item.customer.id : item.customer.clientName)] = best;
+    var best = dahTopTask(item.reasons, item.customer);
+    if (best && best.level !== 'ref') map[String(item.customer.id != null && item.customer.id !== '' ? item.customer.id : item.customer.clientName)] = best;
   });
   return map;
 }
@@ -381,9 +396,9 @@ function renderHome(skipServerFetch) {
         var rows = unassigned.map(function(c) {
           var createdTs = c.createdAt ? new Date(c.createdAt).getTime() : null;
           var overdue = createdTs && (nowTs - createdTs) > 30 * 60 * 1000;
-          return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid var(--border)' + (overdue ? ';background:#FFF3F0' : '') + '">' +
+          return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:1px solid var(--border)' + (overdue ? ';background:#F4F3F1' : '') + '">' +
             '<div style="min-width:0">' +
-              '<div style="font-size:12px;font-weight:700;color:var(--dark)">' + escHtml(c.clientName||'') + (overdue ? ' <span style="color:#E4483A;font-size:10px;font-weight:700">30분 경과</span>' : '') + '</div>' +
+              '<div style="font-size:12px;font-weight:700;color:var(--dark)">' + escHtml(c.clientName||'') + (overdue ? ' <span class="dah-tag dah-tag-now">30분 경과</span>' : '') + '</div>' +
               '<div style="font-size:11px;color:var(--sub)">' + escHtml(c.phone||'') + '</div>' +
             '</div>' +
             '<button data-cid="' + escHtml(c.id||'') + '" data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" onclick="claimUnassignedCustomer(this)" ' +
@@ -393,7 +408,7 @@ function renderHome(skipServerFetch) {
         return '<div id="sec-unassigned" style="background:#fff;border-bottom:1px solid var(--border)">' +
           '<div style="padding:14px 20px 10px;display:flex;align-items:center;justify-content:space-between">' +
             '<span style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;text-transform:uppercase">미배정 고객</span>' +
-            '<span style="font-size:12px;font-weight:700;color:var(--terra);background:var(--bg-org);padding:2px 8px;border-radius:10px">' + unassigned.length + '명</span>' +
+            '<span style="font-size:12px;font-weight:700;color:#2E2A26;background:#C1F525;padding:2px 8px;border-radius:10px">' + unassigned.length + '명</span>' +
           '</div>' + rows +
         '</div>';
       })(),
@@ -415,7 +430,6 @@ function renderHome(skipServerFetch) {
               function renderRow(c, reasonText, targetTab, showParkBtn) {
                 var isLongReason = String(reasonText||'').length > 16;
                 var level = dahReasonLevel(reasonText, c);
-                var stageColor = dahLevelColor(level);
                 // 2026-08-28(선혜님 지시 - "3번만 지우고 나머지는 살려보자"):
                 // parkLeadFromHome(홈화면에서 바로 리드를 "대기중"으로 보관
                 // 처리하는 기능, 2026-08-02 신규)이 UI 연결이 끊겨서 죽은
@@ -426,7 +440,7 @@ function renderHome(skipServerFetch) {
                     'style="flex-shrink:0;padding:5px 10px;min-height:28px;background:#fff;border:1px solid var(--border);border-radius:8px;font-size:10px;font-weight:700;color:var(--sub);cursor:pointer;font-family:inherit">보관</button>'
                   : '';
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + targetTab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(level) +
+                  'style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(level, reasonText) +
                   '<div style="flex:1;min-width:0">' +
                     '<div style="display:flex;align-items:center;gap:6px">' +
                       '<span style="font-size:12px;font-weight:700;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
@@ -435,9 +449,9 @@ function renderHome(skipServerFetch) {
                     '<div style="font-size:11px;color:var(--sub);margin-top:2px">' + escHtml(c.phone||'') + '</div>' +
                     // 2026-11-09: 긴 사유(시공일 지남 안내 등)는 오른쪽 칸에 넣으면 이름 칸이 0폭으로 눌려
                     // 이름이 사라지고 글자가 겹쳤음(선혜님 화면 캡처) → 이름 아래 줄로 내려 줄바꿈 허용.
-                    (isLongReason ? '<div style="font-size:11px;font-weight:700;color:' + stageColor + ';margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(reasonText) + '</div>' : '') +
+                    (isLongReason ? '<div style="font-size:11px;font-weight:700;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(reasonText) + '</div>' : '') +
                   '</div>' +
-                  (isLongReason ? '' : '<span style="font-size:11px;font-weight:700;color:' + stageColor + ';flex-shrink:0;text-align:right">' + escHtml(reasonText) + '</span>') +
+                  (isLongReason ? '' : '<span style="font-size:11px;font-weight:700;color:#2E2A26;flex-shrink:0;text-align:right">' + escHtml(reasonText) + '</span>') +
                   parkBtnHtml +
                   '<span style="color:var(--sub);font-size:14px;flex-shrink:0">›</span>' +
                 '</div>';
@@ -466,14 +480,14 @@ function renderHome(skipServerFetch) {
               mergedItems.sort(function(x, y){ return x.u - y.u || String(x.customer.clientName).localeCompare(String(y.customer.clientName), 'ko'); });
               function renderMerged(it) {
                 var c = it.customer, top = it.rs[0];
+                var tagTask = dahTopTask(it.rs.map(function(x){ return x.text; }), c);
                 var lines = it.rs.map(function(x){
-                  var col = dahLevelColor(dahReasonLevel(x.text, c));
                   var _fdBtn = (String(x.text).indexOf('시공일(') >= 0 && String(x.text).indexOf('지남') >= 0 && typeof dahFieldDoneCanAct === 'function' && dahFieldDoneCanAct(c))
-                    ? '<button type="button" data-fd-act="do" data-fd-kind="install" data-fd-home="1" data-fd-id="' + escHtml(c.id || '') + '" style="margin-left:6px;padding:3px 9px;min-height:24px;border-radius:8px;border:1px solid #D9822B;background:#fff;color:#D9822B;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer">시공 완료</button>' : '';
-                  return '<div style="font-size:11px;font-weight:700;color:' + col + ';margin-top:3px;line-height:1.4;word-break:keep-all">' + (String(x.text).indexOf(x.g.title) === 0 ? '' : '<span style="font-size:10px;background:#F0F0F0;color:var(--sub);padding:0 5px;border-radius:5px;margin-right:5px">' + x.g.title + '</span>') + escHtml(x.text) + _fdBtn + '</div>';
+                    ? '<button type="button" data-fd-act="do" data-fd-kind="install" data-fd-home="1" data-fd-id="' + escHtml(c.id || '') + '" style="margin-left:6px;padding:3px 9px;min-height:24px;border-radius:8px;border:1px solid #2E2A26;background:#fff;color:#2E2A26;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer">시공 완료</button>' : '';
+                  return '<div style="font-size:11px;font-weight:700;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(x.text) + _fdBtn + '</div>';
                 }).join('');
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + top.g.tab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(dahReasonLevel(top.text, c)) +
+                  'style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(tagTask.level, tagTask.text) +
                   '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px">' +
                     '<span style="font-size:12px;font-weight:700;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
                     '<span style="font-size:10px;font-weight:700;color:var(--sub);background:#F0F0F0;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
@@ -483,11 +497,11 @@ function renderHome(skipServerFetch) {
               var _tw = /** @type {any} */ (window);
               var moreOpen = !!_tw._todoMoreOpen, leadOpen = !!_tw._todoLeadsOpen;
               var shown = mergedItems.slice(0, LIMIT), hidden = mergedItems.slice(LIMIT);
-              html += '<div style="padding:0 20px 8px;font-size:12px;color:#625D57">고객 ' + mergedItems.length + '명 · 빨강 지금 처리 · 갈색 곧 처리 · 회색 참고</div>';
+              html += '<div style="padding:0 20px 8px;font-size:12px;color:#625D57">고객 ' + mergedItems.length + '명 · 형광그린 지금 처리 · 먹색 확인 필요 · 회색 참고</div>';
               html += shown.map(renderMerged).join('');
               if (hidden.length) {
                 html += '<div id="todo-more-rows" style="display:' + (moreOpen ? 'block' : 'none') + '">' + hidden.map(renderMerged).join('') + '</div>';
-                html += '<div onclick="window._todoMoreOpen=!window._todoMoreOpen;renderHome(true)" style="padding:10px 20px;border-top:1px solid var(--ivory2);font-size:12px;font-weight:700;color:var(--terra);cursor:pointer;text-align:center">' + (moreOpen ? '접기 ▴' : '나머지 ' + hidden.length + '명 더 보기 ▾') + '</div>';
+                html += '<div onclick="window._todoMoreOpen=!window._todoMoreOpen;renderHome(true)" style="padding:10px 20px;border-top:1px solid var(--ivory2);font-size:12px;font-weight:700;color:#2E2A26;cursor:pointer;text-align:center">' + (moreOpen ? '접기 ▴' : '나머지 ' + hidden.length + '명 더 보기 ▾') + '</div>';
               }
               if (leadItems.length) {
                 var leadG = groups.filter(function(g){ return g.park; })[0];
@@ -582,7 +596,7 @@ function renderHome(skipServerFetch) {
         // 큰 순서로 정렬해서 한눈에 비교되게 함.
         var staffNames = Object.keys(byStaff).sort(function(a, b) { return byStaff[b].rev - byStaff[a].rev; });
         var rows = staffNames.map(function(s, idx) {
-          var rankBadge = staffNames.length > 1 ? '<span style="font-size:10px;font-weight:700;color:' + (idx===0?'var(--terra)':'var(--sub)') + ';margin-right:4px">' + (idx+1) + '위</span>' : '';
+          var rankBadge = staffNames.length > 1 ? '<span style="font-size:10px;font-weight:700;color:' + (idx===0?'var(--dark)':'var(--sub)') + ';margin-right:4px">' + (idx+1) + '위</span>' : '';
           return '<div style="padding:10px 20px;border-top:1px solid var(--ivory2);display:flex;align-items:center">' +
             (typeof renderStaffBadge === 'function' ? renderStaffBadge(s, 28) : '<div style="width:28px;height:28px;border-radius:50%;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">' + (s[0]||'?') + '</div>') +
             '<div style="flex:1;font-size:12px;font-weight:700;color:var(--dark);margin-left:10px">' + rankBadge + s + '</div>' +

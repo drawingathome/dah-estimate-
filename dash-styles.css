@@ -1850,9 +1850,10 @@ body { background: #EFEDEA !important; }
 
 /* ══ 2026-12-25 메인 화면 개편(견본 1) ══ */
 .dah-tag { display:inline-block; flex-shrink:0; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px; line-height:1.4; }
-.dah-tag-now { background:#C0392B; color:#fff; }
-.dah-tag-soon { background:#8A6A4A; color:#fff; }
-.dah-tag-ref { background:#F4F3F1; color:#2E2A26; }
+.dah-tag-now { background:#C1F525; color:#2E2A26; }
+.dah-tag-soon { background:#2E2A26; color:#fff; }
+.dah-tag-ref { background:#F4F3F1; color:#625D57; }
+.dah-tag-task { min-width:54px; text-align:center; }
 .dah-tag-dark { background:#2E2A26; color:#fff; }
 
 #home > * { margin-bottom:14px; }   /* goTab이 display:block을 넣으므로 간격은 margin으로 */

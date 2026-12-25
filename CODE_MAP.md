@@ -23,7 +23,7 @@
 | 12 | `dash-realtime.js` | 실시간 동기화 (Supabase Realtime) | 9 |
 | 13 | `dash-ui-helpers.js` | DAH 대시보드 — UI 헬퍼 / 입력값 검증 함수 모음 | 15 |
 | 14 | `dash-core.js` | DAH 대시보드 — 앱 핵심 진입점 함수 | 1 |
-| 15 | `dash-render.js` | DAH 대시보드 — 홈/견적목록/고객검색 화면 렌더링 | 12 |
+| 15 | `dash-render.js` | DAH 대시보드 — 홈/견적목록/고객검색 화면 렌더링 | 13 |
 | 16 | `dash-failed-saves.js` | DAH 대시보드 — 저장 실패 백업 확인/복구 화면 | 23 |
 | 17 | `dash-integrity-watch.js` | 데이터 점검 카드 (2026-10-11, 선혜님 "전문업체 기준 보완" 요청) | 6 |
 | 18 | `dash-render-est.js` | 견적서 탭(가견적/확정견적 목록) 렌더링 | 2 |
@@ -272,7 +272,6 @@
 | `dahFieldDoneCanAct` | `dash-customer-order.js` |
 | `dahFieldDoneShowBtn` | `dash-customer-order.js` |
 | `dahIsBackdropClick` | `shared-common-utils.js` |
-| `dahLevelColor` | `dash-render.js` |
 | `dahLevelTag` | `dash-render.js` |
 | `dahLocalYmd` | `shared-common-utils.js` |
 | `dahMergeOrderSnap` | `est-utils.js` |
@@ -305,6 +304,8 @@
 | `dahShowVendorSavedToast` | `est-doc-vendor-ui.js` |
 | `dahSnapClean` | `est-utils.js` |
 | `dahStructDiffCells` | `est-doc-vendor-ui.js` |
+| `dahTaskName` | `dash-render.js` |
+| `dahTopTask` | `dash-render.js` |
 | `dahUrgencyByCustomer` | `dash-render.js` |
 | `dahVendorCellKeys` | `est-doc-vendor-ui.js` |
 | `dahVendorCollectEdits` | `est-doc-vendor-ui.js` |

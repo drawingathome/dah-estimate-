@@ -60,14 +60,14 @@ async function run() {
 
     // 2026-08-05 신규: "처리 필요" 리스트 스테이지 컬러가 확정된 3색 체계를 따르는지 검증.
     // (실제로 이 부분만 폐기된 4색 체계(그린/레드/다크)가 남아있던 버그가 있었음 — 재발 방지용)
-    // 2026-12-25 메인 개편: 단계 색 점 대신 급한 정도 표시(지금/곧/참고). 오래된 리드는 '참고'(빨강 아님).
+    // 2026-12-25 메인 개편: 단계 색 점 대신 할 일 표시. 오래된 리드는 '연락'(연회색 = 참고, 급함 색 아님).
     const leadTag = await page.evaluate(() => {
       var el = Array.from(document.querySelectorAll('#sec-todo [data-cname]'))
         .find(function(e){ return e.getAttribute('data-cname').indexOf('놓친리드테스트') >= 0; });
       var tag = el && el.querySelector('.dah-tag');
       return tag ? { text: tag.textContent, bg: getComputedStyle(tag).backgroundColor } : null;
     });
-    check(`[${label}] 오래된 리드는 '참고' 표시(빨강 아님)`, !!leadTag && leadTag.text === '참고' && leadTag.bg !== 'rgb(192, 57, 43)', '실제값=' + JSON.stringify(leadTag));
+    check(`[${label}] 오래된 리드는 '연락' 표시(참고 색)`, !!leadTag && leadTag.text === '연락' && leadTag.bg === 'rgb(244, 243, 241)', '실제값=' + JSON.stringify(leadTag));
 
     await page.evaluate(() => goTab('cal'));
     await new Promise(r => setTimeout(r, 400));

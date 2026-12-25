@@ -292,7 +292,7 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
           '<div class="kanban-item-top">' +
             '<div class="kanban-item-name">' +
               (showStaff && typeof renderStaffBadge === 'function' ? renderStaffBadge(c.staffName, 16) : '') +
-              (urgency[String(c.id != null && c.id !== '' ? c.id : c.clientName)] ? dahLevelTag(urgency[String(c.id != null && c.id !== '' ? c.id : c.clientName)]) : '') +
+              (urgency[String(c.id != null && c.id !== '' ? c.id : c.clientName)] ? dahLevelTag(urgency[String(c.id != null && c.id !== '' ? c.id : c.clientName)].level, urgency[String(c.id != null && c.id !== '' ? c.id : c.clientName)].text) : '') +
               '<span>' + escHtml(c.clientName || '') + '</span>' +
               (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag(c) : '') +
             '</div>' +
