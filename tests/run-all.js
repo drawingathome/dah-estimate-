@@ -638,6 +638,7 @@ scripts.push(['no-public-repo-url-check.js', []]); // 2026-10-29 N-39 화면·�
 }
 
 if (/dah-estimate/.test(target)) {
+  scripts.push(['vendor-qty-total-check.js', []]); // 2026-12-25 발주서 총 수량 합산·재계산
   // 2026-09-15(코드정리 중 발견 - 등록 누락됐던 기존 테스트 재등록)
   scripts.push(['lineitems_fix_check.js', []]);
   // 2026-09-15("모두 고쳐"로 끝까지 파서 원인 발견 후 등록): 로그인
