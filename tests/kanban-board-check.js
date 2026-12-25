@@ -90,7 +90,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       });
       ok(await page.evaluate(() => document.querySelectorAll('#kanban-wrap .staff-badge').length >= 3), `[${label}] 담당자가 두 명이면 뱃지 표시`);
       ok(errs.length === 0, `[${label}] 자바스크립트 오류 없음` + (errs.length ? ': ' + errs[0] : ''));
-      await page.screenshot({ path: `/tmp/w/real-board-${width}.png` });
       await page.close();
     }
   } finally { await browser.close(); server.kill(); }
