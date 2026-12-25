@@ -450,8 +450,8 @@ function renderHome(skipServerFetch) {
                     // 2026-11-09: 긴 사유(시공일 지남 안내 등)는 오른쪽 칸에 넣으면 이름 칸이 0폭으로 눌려
                     // 이름이 사라지고 글자가 겹쳤음(선혜님 화면 캡처) → 이름 아래 줄로 내려 줄바꿈 허용.
                     (isLongReason ? '<div class="todo-line" style="font-size:11px;font-weight:700;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(reasonText) + '</div>' : '') +
-                  '</div>' +
                   (isLongReason ? '' : '<span class="todo-line" style="font-size:11px;font-weight:700;color:#2E2A26;flex-shrink:0;text-align:right">' + escHtml(reasonText) + '</span>') +
+                                    '</div>' +
                   parkBtnHtml +
                   '<span style="color:var(--sub);font-size:14px;flex-shrink:0">›</span>' +
                 '</div>';

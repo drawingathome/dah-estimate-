@@ -173,7 +173,7 @@ body > #lockable-rail-svc{max-width:980px;margin:0 auto 32px}
 /* 2026-12-25 승인 견본대로 윗부분: 위 메뉴·제목·탭·아이콘 */
 @media screen{
 .est-menu{display:flex;gap:4px;align-items:center}
-.est-brand{font-family:Georgia,serif;letter-spacing:.06em;font-size:16px;margin-right:auto;white-space:nowrap}
+.est-brand{font-family:Georgia,serif;letter-spacing:.06em;font-size:15px;margin-right:auto;white-space:nowrap}
 .est-topnav{justify-content:space-between;align-items:center;position:relative}
 .est-topnav .est-menu button{border-color:transparent;background:transparent;color:#625D57}
 .est-topnav .est-menu button.btn-new{border-color:#D9D6D3;background:#fff;color:#2E2A26}
@@ -255,3 +255,43 @@ body:has(> #est-side) .container{padding-top:76px}
 /* 고정 위 메뉴(64px)에 줄·입력칸이 가리지 않게 */
 @media screen and (min-width:1181px){ html:has(#est-side){scroll-padding-top:76px} }
 }
+/* 2026-12-25 새 화면 점검에서 찾은 어색한 곳 */
+@media screen{
+.container #curtain-table thead th,.container #blind-table thead th{letter-spacing:0!important;font-size:13px!important;font-weight:700;color:#625D57!important}
+.container .tbl-outer:has(#curtain-table)::after,.container .tbl-outer:has(#blind-table)::after{display:none!important}
+.container #curtain-body td[data-label="제품명"] input.c-display-name,.container #blind-body td[data-label="제품명"] input[type=text]{padding-left:10px!important;font-size:13px!important}
+}
+@media screen and (min-width:641px){
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="끈길이"],:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="하단바"]{width:88px!important}
+:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="단가"]{width:168px!important}
+}
+/* 좁은 화면(아이패드·휴대폰): 할인·결제를 견본처럼 먹색 카드 하나로 */
+@media screen and (max-width:1180px){
+#est-side #est-summary:not([style*="display: none"]){background:#2E2A26!important;border-radius:16px;padding:16px!important;margin:0 12px 14px;box-sizing:border-box}
+#est-side #est-summary .sum-row{background:transparent!important;border-color:#4E4842!important}
+#est-side #est-summary .lbl,#est-side #est-summary .sum-sub,#est-side #est-summary .discount-wrap{color:#CFC9C1!important}
+#est-side #est-summary .val,#est-side #coupon-list,#est-side #coupon-list *,#est-side #discount-breakdown{color:#fff!important}
+#est-side #est-summary .discount-wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent!important;border:0!important;padding:0!important;margin:0;font-size:13px!important}
+#est-side #est-summary .discount-wrap > #discount{flex:1;text-align:right}
+#est-side #est-summary input:not([type=checkbox]),#est-side #est-summary select{background:#47413B!important;border:1px solid #47413B!important;color:#fff!important;border-radius:8px;min-width:0}
+#est-side #est-summary button{background:transparent!important;border:1px solid #6B645C!important;color:#fff!important;border-radius:8px}
+#est-side #est-summary .summary-total-block{padding:8px 0!important;margin:8px 0;background:transparent}
+#est-side #est-summary .summary-total-sub{display:none!important}
+body > #lockable-rail-svc{width:100%!important;max-width:none!important;margin:0 0 14px!important;padding:0 12px;box-sizing:border-box}
+body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!important;width:auto!important}
+.container{padding-left:12px!important;padding-right:12px!important}
+.container .doc-header,.est-topnav{padding-left:4px!important;padding-right:4px!important}
+}
+@media screen and (max-width:640px){
+.container .doc-header{row-gap:6px}
+.container .info-item:has(#c-addr){grid-column:1/-1;display:flex;flex-wrap:wrap;column-gap:6px}
+.container .info-item:has(#c-addr) > label{width:100%}
+.container .info-item:has(#c-addr) > div:first-of-type{flex:1;min-width:0}
+.container .info-item:has(#c-addr) > div:nth-of-type(2){margin:0!important}
+.container #c-addr2{flex-basis:100%}
+}
+@media screen and (min-width:641px) and (max-width:1180px){
+.container #curtain-body tr,.container #blind-body tr{column-gap:4px!important}
+.container .section{padding:16px!important}
+}
+@media screen and (max-width:400px){ .container .add-btn{white-space:nowrap;padding-left:6px!important;padding-right:6px!important} }
