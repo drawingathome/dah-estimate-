@@ -25,4 +25,8 @@
     if (e.target.closest('.action-bar, #hd-confirm-badge')) unfoldAll();
   }, true);
   mq.addEventListener('change', unfoldAll);
+  // 2026-12-25 위 메뉴: 진단 단추 / 휴대폰 '메뉴' 열고 닫기
+  var diag = document.getElementById('est-diag-btn'), menu = document.getElementById('est-menu-btn');
+  if (diag) diag.addEventListener('click', function () { document.getElementById('self-diag-btn').click(); });
+  if (menu) menu.addEventListener('click', function () { menu.parentElement.classList.toggle('open'); });
 })();

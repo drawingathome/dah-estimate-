@@ -17,7 +17,7 @@ function loadSurveyFromSheet() {
     var xhr = new XMLHttpRequest();
     xhr.open('GET', url, true);
     xhr.onload = function() {
-      if(btn) btn.textContent = '📋 설문 불러오기';
+      if(btn) btn.textContent = '설문';
       try {
         var data = JSON.parse(xhr.responseText);
         if(data.result === 'success') {
@@ -35,7 +35,7 @@ function loadSurveyFromSheet() {
       }
     };
     xhr.onerror = function() {
-      if(btn) btn.textContent = '📋 설문 불러오기';
+      if(btn) btn.textContent = '설문';
       showToast('⚠️ 네트워크 오류');
     };
     xhr.send();
@@ -58,7 +58,7 @@ function loadSurveyFromSheet() {
     displaySurvey(data);
   }
 
-  if(!nameVal) { showToast('⚠️ 먼저 고객 이름을 입력해주세요'); if(btn) btn.textContent = '📋 설문 불러오기'; return; }
+  if(!nameVal) { showToast('⚠️ 먼저 고객 이름을 입력해주세요'); if(btn) btn.textContent = '설문'; return; }
 
   // 1순위: Supabase surveys 테이블에서 이름으로 최신 1건 조회
   var sxhr = new XMLHttpRequest();
@@ -72,7 +72,7 @@ function loadSurveyFromSheet() {
       if(Array.isArray(rows) && rows.length > 0) {
         var r = rows[0];
         var a = r.answers || {};
-        if(btn) btn.textContent = '📋 설문 불러오기';
+        if(btn) btn.textContent = '설문';
         applySurveyData({
           name: r.client_name, phone: r.phone, addr: r.addr,
           spaces: r.space ? r.space.split(',').map(function(s){return s.trim();}).filter(Boolean) : [],

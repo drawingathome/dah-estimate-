@@ -661,7 +661,7 @@ function _showRequestPreview(kind, label, extraNote) {
   var printBtn = document.createElement('button');
   printBtn.textContent = '인쇄 / PDF 저장';
   // 2026-12-22 N-416(선혜님: '실측·시공은 인쇄할 일 없고 저장만 필요'): 저장 동작(드라이브 보관·실측/시공 의뢰 완료 기록·고친 내용·기사 정보)을 함수로 빼서
-  // '💾 저장' 단추(인쇄 창 없이)와 '인쇄 / PDF 저장' 단추가 같이 쓴다.
+  // '저장' 단추(인쇄 창 없이)와 '인쇄 / PDF 저장' 단추가 같이 쓴다.
   var doReqSave = function(onSaved) {
     try {
       var finalHtml = inner ? inner.innerHTML : html;
@@ -725,11 +725,11 @@ function _showRequestPreview(kind, label, extraNote) {
   };
   printBtn.onclick = function() { doReqSave(); openPdfModal(); };
   var saveBtn = document.createElement('button');
-  saveBtn.textContent = '💾 저장';
+  saveBtn.textContent = '저장';
   saveBtn.id = 'pv-request-save-btn';
   saveBtn.addEventListener('click', function() {
     if (saveBtn.disabled) return; saveBtn.disabled = true; saveBtn.textContent = '저장 중…';
-    doReqSave(function(ok) { saveBtn.disabled = false; saveBtn.textContent = '💾 저장';
+    doReqSave(function(ok) { saveBtn.disabled = false; saveBtn.textContent = '저장';
       if (typeof showToast === 'function') showToast(ok ? '✅ 저장됐어요 (' + label + ' 의뢰 완료로 기록)' : '⚠️ 서버에 저장되지 않았어요. 잠시 뒤 다시 눌러 주세요'); });});
   saveBtn.style.cssText = 'padding:7px 18px;background:#C1F525;color:#2E2A26;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
   printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';

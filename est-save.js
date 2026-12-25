@@ -211,7 +211,7 @@ function validateEstimate() {
   var addrBaseVal = addrBaseEl ? addrBaseEl.value.trim() : '';
   var addrDetailVal = addrDetailEl ? addrDetailEl.value.trim() : '';
   if (!addrBaseVal && addrDetailVal) {
-    showFieldError('c-addr2', '기본주소가 비어있어요 - [🔍 검색]으로 기본주소(시/구/도로명)를 먼저 선택해주세요. 검색에 안 나오는 신축이면 [직접입력]을 눌러 적어주세요.');
+    showFieldError('c-addr2', '기본주소가 비어있어요 - [검색]으로 기본주소(시/구/도로명)를 먼저 선택해주세요. 검색에 안 나오는 신축이면 [직접입력]을 눌러 적어주세요.');
     window._lastValidationFailReason = '기본주소 없음(상세주소만 입력됨)';
     return false;
   }

@@ -440,18 +440,18 @@ function renderHome(skipServerFetch) {
                     'style="flex-shrink:0;padding:5px 10px;min-height:28px;background:#fff;border:1px solid var(--border);border-radius:8px;font-size:10px;font-weight:700;color:var(--sub);cursor:pointer;font-family:inherit">보관</button>'
                   : '';
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + targetTab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(level, reasonText) +
-                  '<div style="flex:1;min-width:0">' +
+                  'class="todo-row" style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(level, reasonText) +
+                  '<div class="todo-body" style="flex:1;min-width:0">' +
                     '<div style="display:flex;align-items:center;gap:6px">' +
                       '<span style="font-size:12px;font-weight:700;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
-                      '<span style="font-size:11px;font-weight:700;color:#625D57;background:#F4F3F1;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
+                      '<span class="todo-stage" style="font-size:11px;font-weight:700;color:#625D57;background:#F4F3F1;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
                     '</div>' +
-                    '<div style="font-size:11px;color:var(--sub);margin-top:2px">' + escHtml(c.phone||'') + '</div>' +
+                    '<div class="todo-phone" style="font-size:11px;color:var(--sub);margin-top:2px">' + escHtml(c.phone||'') + '</div>' +
                     // 2026-11-09: 긴 사유(시공일 지남 안내 등)는 오른쪽 칸에 넣으면 이름 칸이 0폭으로 눌려
                     // 이름이 사라지고 글자가 겹쳤음(선혜님 화면 캡처) → 이름 아래 줄로 내려 줄바꿈 허용.
-                    (isLongReason ? '<div style="font-size:11px;font-weight:700;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(reasonText) + '</div>' : '') +
+                    (isLongReason ? '<div class="todo-line" style="font-size:11px;font-weight:700;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(reasonText) + '</div>' : '') +
                   '</div>' +
-                  (isLongReason ? '' : '<span style="font-size:11px;font-weight:700;color:#2E2A26;flex-shrink:0;text-align:right">' + escHtml(reasonText) + '</span>') +
+                  (isLongReason ? '' : '<span class="todo-line" style="font-size:11px;font-weight:700;color:#2E2A26;flex-shrink:0;text-align:right">' + escHtml(reasonText) + '</span>') +
                   parkBtnHtml +
                   '<span style="color:var(--sub);font-size:14px;flex-shrink:0">›</span>' +
                 '</div>';
@@ -484,14 +484,14 @@ function renderHome(skipServerFetch) {
                 var lines = it.rs.map(function(x){
                   var _fdBtn = (String(x.text).indexOf('시공일(') >= 0 && String(x.text).indexOf('지남') >= 0 && typeof dahFieldDoneCanAct === 'function' && dahFieldDoneCanAct(c))
                     ? '<button type="button" data-fd-act="do" data-fd-kind="install" data-fd-home="1" data-fd-id="' + escHtml(c.id || '') + '" style="margin-left:6px;padding:3px 9px;min-height:24px;border-radius:8px;border:1px solid #2E2A26;background:#fff;color:#2E2A26;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer">시공 완료</button>' : '';
-                  return '<div style="font-size:11px;font-weight:700;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(x.text) + _fdBtn + '</div>';
+                  return '<div class="todo-line" style="font-size:11px;font-weight:700;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(x.text) + _fdBtn + '</div>';
                 }).join('');
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + top.g.tab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(tagTask.level, tagTask.text) +
-                  '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px">' +
+                  'class="todo-row" style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(tagTask.level, tagTask.text) +
+                  '<div class="todo-body" style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px">' +
                     '<span style="font-size:12px;font-weight:700;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
-                    '<span style="font-size:10px;font-weight:700;color:var(--sub);background:#F0F0F0;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
-                    '</div><div style="font-size:11px;color:var(--sub);margin-top:2px">' + escHtml(c.phone||'') + '</div>' + lines + '</div><span style="color:var(--sub);font-size:14px;flex-shrink:0">›</span></div>';
+                    '<span class="todo-stage" style="font-size:10px;font-weight:700;color:var(--sub);background:#F0F0F0;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
+                    '</div><div class="todo-phone" style="font-size:11px;color:var(--sub);margin-top:2px">' + escHtml(c.phone||'') + '</div>' + lines + '</div><span style="color:var(--sub);font-size:14px;flex-shrink:0">›</span></div>';
               }
               var LIMIT = 5, html = '';
               var _tw = /** @type {any} */ (window);
@@ -648,19 +648,8 @@ function renderHome(skipServerFetch) {
     if (typeof expireArchivedFailedSaves === 'function') expireArchivedFailedSaves(function (x) { if (x && x.deleted && typeof renderFailedSavesBanner === 'function') renderFailedSavesBanner(); });
     if (typeof renderIntegrityBanner === 'function') renderIntegrityBanner();
 
-    // 빠른이동 내비게이션 (PC 전용)
-    if (typeof renderQuickNav === 'function') {
-      var homeNavItems = [
-        {id:'sec-hero', label:'목표'},
-        {id:'sec-todo', label:'지금챙길것'},
-        {id:'sec-stage', label:'진행현황'},
-        {id:'sec-goal', label:'이달 숫자'}
-      ];
-      if (isMasterUser() && document.getElementById('sec-staff-perf')) {
-        homeNavItems.push({id:'sec-staff-perf', label:'담당자성과'});
-      }
-      renderQuickNav(homeNavItems);
-    }
+    // 2026-12-25: 승인 견본에 없는 홈 '바로가기' 목록은 띄우지 않음(다른 화면에서 남은 것도 지움)
+    if (typeof hideQuickNav === 'function') hideQuickNav();
   };
 
   // 2026-08-04: loadCustomersAsync(renderHome)처럼 콜백으로 호출되면 첫 인자에

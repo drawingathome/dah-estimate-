@@ -1998,4 +1998,19 @@ body { background: #EFEDEA !important; }
 @media print { body { padding-left:0 !important; } .hd, .tabs { display:none !important; } }
 
 /* 2026-12-25 색 정리: 주황 대신 우리 색 — 주 버튼은 형광그린 바탕 + 먹색 글씨 */
-.hd-btn-est, .mob-fab, #add-save-btn, .cal-day-cell.today .cal-day-num { background:#C1F525 !important; color:#2E2A26 !important; border-color:#C1F525 !important; }
+.mob-fab, #add-save-btn, .cal-day-cell.today .cal-day-num { background:#C1F525 !important; color:#2E2A26 !important; border-color:#C1F525 !important; }
+
+/* 2026-12-25 승인 견본(메인): 처리 필요는 한 사람 한 줄, 사이드바 설정 이름표·견적서 아이콘 */
+#sec-todo .todo-body { line-height:1.7; word-break:keep-all; }
+#sec-todo .todo-body > div:first-child { display:inline !important; margin-right:4px; }
+#sec-todo .todo-phone, #sec-todo .todo-stage { display:none !important; }
+#sec-todo .todo-body span { font-size:13px !important; }
+#sec-todo .todo-line { display:inline; margin:0 !important; font-size:13px !important; font-weight:400 !important; }
+#sec-todo .todo-line::before { content:'· '; color:#625D57; }
+#sec-todo .todo-line button { min-height:32px !important; font-size:12px !important; }
+.side-label { display:none; }
+@media (min-width:641px) {
+  .hd .settings-entry { display:flex; align-items:center; gap:5px; }
+  .hd .settings-entry .side-label { display:inline; font-size:12px; }
+  .hd .hd-btn-est::before { content:''; width:14px; height:14px; margin-right:4px; flex:0 0 auto; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M6 3h9l4 4v14H6zM9 12h7M9 16h7'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M6 3h9l4 4v14H6zM9 12h7M9 16h7'/%3E%3C/svg%3E") center/contain no-repeat; display:inline-block; }
+}

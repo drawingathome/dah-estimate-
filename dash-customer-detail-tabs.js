@@ -29,7 +29,7 @@ function renderDetailTodoSection(c, body) {
     // 가장 급한 것 1개만 크게 보여주고, 나머지는 "N건 더 남음" 뒤에 접어둠(눌러야만 펼쳐짐)
     var firstKey = manualKeys[0];
     var firstMeta = ALIM_META[firstKey];
-    var primaryBtn = btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:6px', firstMeta.label + ' 발송하기', function(){ sendAlimtalk(firstKey); });
+    var primaryBtn = btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:6px', String(firstMeta.label).replace(/\s*발송$/, '') + ' 발송하기', function(){ sendAlimtalk(firstKey); });
     todoSec.appendChild(primaryBtn);
     if (manualKeys.length > 1) {
       var moreRow = div('display:flex;align-items:center;justify-content:space-between', [
