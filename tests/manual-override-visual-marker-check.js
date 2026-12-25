@@ -40,7 +40,7 @@ async function run() {
     };
   });
   ok('1. 시공비 칸을 실수로 잘못 고치면 내용에 "✏️직접수정" 표시가 붙음', r1.content.indexOf('✏️직접수정') !== -1, JSON.stringify(r1));
-  ok('2. 단가 입력창 배경/테두리 색이 눈에 띄게 바뀜(자동계산값과 구분됨)', r1.bgColor.indexOf('255, 243, 224') !== -1 || r1.bgColor === 'rgb(255, 243, 224)', JSON.stringify(r1));
+  ok('2. 단가 입력창 배경/테두리 색이 눈에 띄게 바뀜(자동계산값과 구분됨)', r1.bgColor === 'rgb(193, 245, 37)' && r1.borderColor === 'rgb(46, 42, 38)', JSON.stringify(r1));
 
   // 대조군: 부자재/기타처럼 원래 자유 입력인 항목은 이 표시가 안 붙어야 함(과잉 표시 방지)
   const r2 = await page.evaluate(() => {

@@ -114,7 +114,7 @@ function markSvcManualOverride(el) {
     // 실수면 바로 지우고 다시 입력하면 됨.
     var isAutoManagedField = tr.hasAttribute('data-svc-type') || tr.hasAttribute('data-rail-src') || tr.hasAttribute('data-railcost-src');
     if (isAutoManagedField) {
-      el.style.background = '#F4F3F1';
+      el.style.background = '#C1F525';
       el.style.borderColor = '#2E2A26';
       var contentInp = tr.querySelector('.svc-content');
       if (contentInp && contentInp.value.indexOf(' ✏️직접수정') === -1) {
