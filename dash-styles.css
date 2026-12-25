@@ -1927,3 +1927,24 @@ button:active:not(:disabled) { filter: brightness(0.9); }
   .kanban-col { flex-basis: 84vw; max-width: 320px; scroll-snap-align: center; }
   .kanban-col-zero { flex-basis: 110px; }
 }
+
+/* ══ 위·아래 메뉴 색 (2026-12-25 선혜님 '갑자기 오렌지색이 나온다') — 새 디자인 색으로: 진한 갈색 + 형광그린 ══ */
+.hd { background: #2E2A26 !important; }
+.hd-btn-new { background: #C1F525 !important; color: #2E2A26 !important; }
+.hd-btn-new:hover { background: #B2E51E !important; }
+.hd-btn-est { background: #47423C !important; color: #fff !important; }
+.tabs { background: #EFEDEA !important; }
+.tab.on, .tab.active { color: #2E2A26 !important; border-bottom-color: #2E2A26 !important; }
+.tab.on svg, .tab.active svg { stroke: #2E2A26 !important; }
+.mob-bottom-nav, #mob-bottom-nav { background: #2E2A26 !important; border-top-color: #2E2A26 !important; }
+.mob-nav-btn { color: #D8D4CE !important; }
+.mob-nav-btn svg { stroke: #D8D4CE !important; }
+.mob-nav-btn.on { color: #C1F525 !important; }
+.mob-nav-btn.on svg { stroke: #C1F525 !important; }
+.mob-fab { background: #C1F525 !important; color: #2E2A26 !important; box-shadow: none !important; }
+.mob-fab svg { stroke: #2E2A26 !important; }
+#mob-app-header, .mob-app-header { background: #2E2A26 !important; }
+.mob-app-header button[onclick="openAdd()"] { color: #2E2A26 !important; }
+nav#mob-bottom-nav.mob-bottom-nav { background: #2E2A26 !important; }
+body { background: #EFEDEA !important; }
+.hd-logo-img { filter: brightness(0) invert(1); }

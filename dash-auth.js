@@ -21,7 +21,7 @@ function loginAs(who) {
     _mobHd.style.display = (window.innerWidth <= 640) ? 'flex' : 'none';
   }
   var _mobNav = document.getElementById('mob-bottom-nav');
-  if (_mobNav) { _mobNav.style.cssText = (window.innerWidth <= 640 ? 'display:flex' : 'display:none') + ' !important; position:fixed !important; bottom:0 !important; width:100% !important; z-index:200 !important; background:#fff !important; border-top:1px solid var(--border) !important;'; }
+  if (_mobNav) { _mobNav.style.cssText = (window.innerWidth <= 640 ? 'display:flex' : 'display:none') + ' !important; position:fixed !important; bottom:0 !important; width:100% !important; z-index:200 !important; background:#2E2A26 !important; border-top:1px solid #2E2A26 !important;'; }
   var _mobFab = document.querySelector('.mob-fab');
   if (_mobFab) { _mobFab.style.display = (window.innerWidth <= 640) ? 'flex' : 'none'; }
   applyPermissions();

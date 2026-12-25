@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/dash-styles.css?v=c05e1ab6e20a">
+<link rel="stylesheet" href="/dash-styles.css?v=484092ced4b0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
 <script src="/dash-utils.js?v=245ba4c56237"></script>
@@ -68,7 +68,7 @@
 <script src="/dash-customer-detail-tabs.js?v=89cbc86b9747"></script>
 <script src="/dash-customer-estimates.js?v=25d301dd7d5c"></script>
 <script src="/dash-customer-add.js?v=9422d50fb048"></script>
-<script src="/dash-auth.js?v=cee5d4ee2b89"></script>
+<script src="/dash-auth.js?v=767a051b06c1"></script>
 <script src="/dash-settings.js?v=f24150dd5878"></script>
 <script src="/dash-settings-sections.js?v=2936cf8f32e4"></script>
 <script src="/dash-reconcile.js?v=da92ff51b5a6"></script>
@@ -92,14 +92,14 @@
 <body>
 <div id="dah-build-badge" style="position:fixed;bottom:4px;right:6px;font-size:11px;color:#B0A99F;z-index:999999;pointer-events:none;font-family:monospace;"></div>
 <script>document.getElementById('dah-build-badge').textContent = 'v' + (window.DAH_BUILD||'?');</script>
-<div class="mob-app-header" id="mob-app-header" style="display:flex;background:#282828;height:48px;min-height:48px;position:sticky;top:0;left:0;right:0;z-index:9999;color:#fff;padding:0 16px;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;overflow:hidden">
+<div class="mob-app-header" id="mob-app-header" style="display:flex;background:#2E2A26;height:48px;min-height:48px;position:sticky;top:0;left:0;right:0;z-index:9999;color:#fff;padding:0 16px;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;overflow:hidden">
   <div style="display:flex;align-items:center;gap:12px">
     <img src="https://dah-dashboard.vercel.app/logo.png?v=20261029" 
          alt="드로잉엣홈" style="height:20px;display:block;filter:brightness(0) invert(1);">
   </div>
   <div style="display:flex;align-items:center;gap:8px">
     <button class="settings-entry" onclick="goTab('settings')" style="border:none;background:transparent;color:rgba(255,255,255,0.7);cursor:pointer;font-size:11px;font-family:inherit;padding:10px 12px;min-height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center">설정</button>
-    <button onclick="openAdd()" style="border:none;background:#F06E2D;color:#fff;cursor:pointer;font-size:11px;font-family:inherit;padding:10px 14px;min-height:40px;border-radius:4px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">+ 고객</button>
+    <button onclick="openAdd()" style="border:none;background:#C1F525;color:#2E2A26;cursor:pointer;font-size:11px;font-family:inherit;padding:10px 14px;min-height:40px;border-radius:4px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">+ 고객</button>
   </div>
 </div>
 
@@ -927,7 +927,7 @@ document.getElementById('detail-overlay').addEventListener('click', function(e) 
         // 모바일 앱헤더/하단네비/FAB — 모바일에서만 표시
         var mobHd = document.getElementById('mob-app-header');
         var isMobileWidth = window.innerWidth <= 640;
-        if (mobHd) { mobHd.style.display = isMobileWidth ? 'flex' : 'none'; mobHd.style.background = '#282828'; mobHd.style.minHeight = '48px'; }
+        if (mobHd) { mobHd.style.display = isMobileWidth ? 'flex' : 'none'; mobHd.style.background = '#2E2A26'; mobHd.style.minHeight = '48px'; }
         var mobNav = document.getElementById('mob-bottom-nav');
         if (mobNav) { mobNav.style.display = isMobileWidth ? 'flex' : 'none'; }
         var mobFab = document.querySelector('.mob-fab');
