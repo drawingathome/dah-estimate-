@@ -696,10 +696,10 @@ function renderChartStaffRank(customers, range) {
     html += '<div style="padding:9px 0;border-bottom:1px solid var(--border);color:var(--sub)">' + r.label + '</div>';
     names.forEach(function(n, i) {
       var isBest = names.length > 1 && !allSame && vals[i] === bestVal && (r.best === 'min' || bestVal > 0);
-      html += '<div style="padding:9px 2px;border-bottom:1px solid var(--border);text-align:center;font-weight:700;color:' + (isBest ? 'var(--terra)' : 'var(--dark)') + '">' + escHtml(r.whole ? r.show(by[n]) : r.show(vals[i])) + '</div>';
+      html += '<div style="padding:9px 2px;border-bottom:1px solid var(--border);text-align:center;font-weight:700;color:var(--dark)' + (isBest ? ';background:#C1F525' : '') + '">' + escHtml(r.whole ? r.show(by[n]) : r.show(vals[i])) + '</div>';
     });
   });
-  html += '</div><div style="font-size:10px;color:var(--light);margin-top:8px;line-height:1.5">성과매출은 제품비용만, 실제 결제한 비율만큼만 반영해요. 미수금은 기간과 상관없이 지금 기준이에요. 주황색은 해당 항목에서 가장 좋은 쪽이에요.</div>';
+  html += '</div><div style="font-size:10px;color:var(--light);margin-top:8px;line-height:1.5">성과매출은 제품비용만, 실제 결제한 비율만큼만 반영해요. 미수금은 기간과 상관없이 지금 기준이에요. 형광그린 칸은 해당 항목에서 가장 좋은 쪽이에요.</div>';
   wrap.innerHTML = html;
 }
 

@@ -42,6 +42,10 @@ const byPay = ctx.getStaffComparison([
 ], range)['C'];
 ok('13. 9월 상담·10월 계약금 고객은 10월 계약으로 셈', byPay.contracts === 1, JSON.stringify(byPay));
 ok('14. 10월 상담·11월 계약금 고객은 10월 계약으로 안 셈(상담은 2건)', byPay.consults === 2 && byPay.contracts === 1 && byPay.conv === 50, JSON.stringify(byPay));
+{ const _src = require('fs').readFileSync(require('path').join(__dirname, '..', 'dash-chart.js'), 'utf8'); // 2026-12-25: 색 정리 뒤 '가장 좋은 칸' 표시가 사라지고 안내만 '주황색'으로 남았던 것
+  ok('15. 가장 좋은 칸은 형광그린 바탕, 안내 문구도 같은 색 이름', _src.indexOf("isBest ? ';background:#C1F525'") >= 0 && _src.indexOf('형광그린 칸은') >= 0 && _src.indexOf('주황색은') < 0); }
+{ const _sv = require('fs').readFileSync(require('path').join(__dirname, '..', 'survey-app.js'), 'utf8');
+  ok('16. 설문 머리글 로고를 밝은 바탕에서 흰색으로 바꾸지 않음', !/height:18, filter:'brightness\(0\) invert\(1\)'/.test(_sv)); }
 // 2026-10-10: 입금일이 비어 있으면 고객 등록일 달로 배정(이관 고객)
 const undated = ctx.getStaffComparison([cust('D', '시공완료', '2026-10-04', 1000000, 0, '', 1000000, '', 1000000)], range)['D'];
 ok('15. 입금일 없는 입금은 등록일 달 매출로 잡힘', undated && undated.rev === 1000000 && Math.round(undated.perf) === 1000000, JSON.stringify(undated));
@@ -50,7 +54,7 @@ ok('16. 등록일이 기간 밖이면 이번 기간 매출에 안 잡힘', !unda
 ctx.renderChartStaffRank(list, range);
 ok('10. 화면에 두 담당자와 4개 항목이 모두 나옴', ['장선혜', '오지은', '성과매출', '입금액', '상담→계약', '현재 미수금'].every(t => wrap.innerHTML.includes(t)));
 ok('11. 제목이 기간에 맞게 바뀜', /담당자별 실적 비교/.test(titleEl.textContent), titleEl.textContent);
-ok('12. 미수금은 적은 쪽(장선혜 0원)이 강조색', /var\(--terra\)">0원/.test(wrap.innerHTML));
+ok('12. 미수금은 적은 쪽(장선혜 0원)이 강조색', /background:#C1F525">0원/.test(wrap.innerHTML));
 ctx.renderChartStaffRank([], range);
 ok('13. 데이터가 없으면 안내 문구', wrap.innerHTML.includes('실적 데이터가 없습니다'));
 log.forEach(l => console.log(l));

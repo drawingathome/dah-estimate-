@@ -506,7 +506,7 @@ function App() {
 
     // 헤더
     React.createElement('div', { style:s.header },
-      React.createElement('img', { src:LOGO_URI, alt:'드로잉엣홈', style:{ height:18, filter:'brightness(0) invert(1)' } }),
+      React.createElement('img', { src:LOGO_URI, alt:'드로잉엣홈', style:{ height:18 } }),
       React.createElement('div', { style:{ fontSize:11, color:T.light } }, '방문 전 사전 설문지')
     ),
 
