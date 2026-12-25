@@ -106,24 +106,24 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
     var _ls = _cs + ';background:#F4F3F1;color:#625D57;white-space:nowrap;width:1%';
     var _vs = _cs + ';font-weight:400';
     var _vsb = _cs + ';font-weight:700';
-    var _arrive = _cs + ';font-weight:800;font-size:15px;background:#C1F525';   // 도착일·도착장소는 가장 눈에 띄게
+    var _arrive = _cs + ';font-weight:800;font-size:15px';   // 도착일·도착장소는 가장 눈에 띄게
     var _ed = function(v, extra, bold, span, style) {
       return '<td style="' + (style || (bold ? _vsb : _vs)) + '"' + (span ? ' colspan="' + span + '"' : '') + ' contenteditable="true" class="pv-editable-field' + (extra ? ' ' + extra : '') + '">' + v + '</td>';
     };
     // 좁은 화면(모바일)에서는 8칸이 한 줄에 안 들어가 '고객명'이 잘리므로, 두 쌍(라벨+값)씩 줄바꿈되게 함. 인쇄·PC(넓은 화면)는 그대로.
-    out += '<style>@media (max-width:560px){.pv-wrap:not(.pv-pdf-capture) .pv-blind-info,.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tbody{display:block}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr{display:grid;grid-template-columns:4.6em 1fr 4.6em 1fr}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info td{width:auto!important;min-width:0;word-break:keep-all;overflow-wrap:anywhere}'
+    out += '<style>.pv-doc-info td.pv-arrive{background:#C1F525}@media (max-width:560px){.pv-wrap:not(.pv-pdf-capture) .pv-blind-info,.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tbody{display:block}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr{display:grid;grid-template-columns:4.6em 1fr 4.6em 1fr}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info td{width:auto!important;min-width:0;word-break:keep-all;overflow-wrap:anywhere}'
       + '.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(1){grid-area:1/1}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(2){grid-area:1/2}'
       + '.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(5){grid-area:1/3}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(6){grid-area:1/4}'
       + '.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(3){grid-area:2/1}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(4){grid-area:2/2/auto/span 3}}</style>';
     out += '<table class="pv-blind-info pv-doc-info" style="width:100%;border-collapse:collapse;margin-top:var(--sp-6);padding-top:16px">'
       + '<tr>'
       + '<td style="' + _ls + '">요청일</td>' + _ed(today, '', false)
-      + '<td style="' + _ls + '">도착일</td>' + _ed(arrivalDate||'협의', '', true, 0, _arrive)
+      + '<td style="' + _ls + '">도착일</td>' + _ed(arrivalDate||'협의', 'pv-arrive', true, 0, _arrive)
       + '<td style="' + _ls + '">업체명</td><td style="' + _vs + '">드로잉엣홈</td>'
       + '<td style="' + _ls + '">고객명</td>' + _ed(cName||'—', '', true)
       + '</tr><tr>'
       + '<td style="' + _ls + '">발주처</td>' + _ed(escHtml(vendor), 'pv-vendor-name-field', false)
-      + '<td style="' + _ls + '">도착장소</td>' + _ed(escHtml(arrivalLocation||'서울 서초구 사평대로 53길 64 1층 드로잉엣홈'), '', true, 3, _arrive)
+      + '<td style="' + _ls + '">도착장소</td>' + _ed(escHtml(arrivalLocation||'서울 서초구 사평대로 53길 64 1층 드로잉엣홈'), 'pv-arrive', true, 3, _arrive)
       + '<td style="' + _ls + '">담당자</td><td style="' + _vs + '">' + (cStaff||'—') + '</td>'
       + '</tr></table>';
   }
