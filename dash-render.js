@@ -84,6 +84,136 @@ function refreshStaleLeadMap(cb) {
   });
 }
 
+// 처리 필요 판정 — 홈 '처리 필요'와 진행현황 카드의 '지금/곧' 표시가 같은 규칙을 씀
+function dahNeedAction(customers, _today) {
+    // ── 처리 필요 항목 ───────────────────────────────
+    // "계약금/잔금 단계" 조건과 "발주 시작 안 됨" 조건을 하나의 목록으로 통합.
+    // (선혜님 피드백으로 별도 카드를 만들었다가, 두 조건이 겹치는 고객이 화면에
+    // 중복으로 나타나는 문제를 발견해 하나로 병합함 — 각 항목에 이유를 표시)
+    // 2026-07-20 추가: "상담" 단계에서 오래 진행 없는 고객(놓친 리드)도 여기 포함.
+    // 기준은 7일로 우선 정함 — 필요하면 조정 가능.
+    var LEAD_STALE_DAYS = (typeof getLeadStaleDays === 'function') ? getLeadStaleDays() : 7;
+    // 2026-08-06 수정: 발주는 실측이 끝나고 사이즈가 확정된 뒤(확정견적~)에나 의미가
+    // 있음 — 선금결제/실측준비중 단계는 아직 실측 전이라 뭘 발주할지 알 수도 없는데
+    // "발주 필요"가 뜨던 버그(선혜님이 실제로 발견: "실측만 해야 하는데 발주만 뜬다").
+    var ORDER_STAGES_FOR_ACTION = ['확정견적', '잔금결제', '시공준비중'];
+    var needActionMap = {};
+    customers.forEach(function(c) {
+      var reasons = [];
+      // 2026-08-06 수정: "선금결제 단계에 있으면 무조건 결제처리 필요"가 아니라
+      // "실제로 입금이 안 됐을 때만" 뜨도록 변경 — 이미 입금 다 받고 실측 일정까지
+      // 잡아놨는데도(선혜님 실데이터로 확인: 시험퍼/시험도/시험포 전부 입금액 있음)
+      // 계속 "결제처리 필요"로 잘못 뜨던 버그.
+      // 2026-09-21(선혜님 - "위 내용 코드 정리해줘 버그가 많을꺼 같은데"
+      // 요청으로 전수 점검 중 발견): 결제를 견적서 단위로 전환한 뒤,
+      // 이 두 줄이 여전히 customers 레벨 c.depositAmount/balanceAmount만
+      // 봐서, 견적서 쪽에 결제가 저장된 고객은 실제로 입금을 다 받았어도
+      // 여기서 계속 "결제처리 필요"로 잘못 뜨는 회귀가 될 뻔했음(바로
+      // 위 2026-08-06 코멘트에서 고쳤던 것과 똑같은 유형의 버그가 오늘
+      // 구조 전환으로 재발할 뻔함) - 견적서 합산 기준 getReceivedAmount로 교체.
+      if (c.stage === '선금결제' && !isContractedCustomer(c)) reasons.push('선금결제 처리');
+      if (c.stage === '잔금결제' && !isContractedCustomer(c)) reasons.push('잔금결제 처리');
+      // 2026-08-28(선혜님 요청 - "잔금 리마인더", "다음단계 하자"): 위
+      // 두 줄은 딱 그 단계에 있을 때만 걸림 - 그 단계를 지나쳐서
+      // 실측준비중/확정견적/시공준비중/시공완료까지 진행됐는데도 여전히
+      // 다 못 받은 경우는 못 잡고 있었음. getUnpaidAmount 공용함수로
+      // "결제가 진행된 어느 단계든 아직 미수금이 있으면" 놓치지 않게 함.
+      // 위 두 항목과 중복돼도 무방(reasons는 Set이 아니라 배열이라
+      // 그대로 두 줄 다 뜰 수 있음 - 어차피 아래에서 "결제 처리" 카테고리로
+      // 하나로 묶여 표시되므로 사용자에게 중복으로 안 보임).
+      var unpaidHere = (typeof getUnpaidAmount === 'function') ? getUnpaidAmount(c) : 0;
+      if (unpaidHere > 0 && c.stage !== '선금결제' && c.stage !== '잔금결제') {
+        reasons.push('미수금 ' + unpaidHere.toLocaleString() + '원');
+      }
+      // 2026-10-24: 단계-입금 불일치 안전망. 전액(이상) 입금됐는데 단계가 아직 선금결제/실측준비중/확정견적에 머물면 "단계 확인"으로 알린다.
+      // 규칙(DB)이 꺼져 있거나 못 움직인 경우에도 사람이 놓치지 않게 하는 용도(돈 판정은 getPayStatus 한 곳).
+      if (['선금결제','실측준비중','확정견적'].indexOf(c.stage) >= 0 && typeof getPayStatus === 'function') {
+        var _ps = getPayStatus(c);
+        if (_ps && (_ps.state === 'full' || _ps.state === 'over')) reasons.push('완납 단계 확인(현재 ' + getDisplayStageLabel(c) + ' → 다음 단계 잔금결제로 옮겨 주세요)'); // 2026-10-30(N-62): 지금 단계와 다음 단계를 같이 알려 줌(자동 이동 규칙이 보는 다음 단계 = 완납 후 잔금결제)
+      }
+      // 2026-12-20(N-391 배송 전용): 배송 전용(실측·시공 없음)은 입금이 끝나도 DB 규칙이 시공일 없이는 '잔금결제'에서 안 움직임(시공준비중은 시공일 필요) → 담당자가 직접 옮겨야 하는데 알려 주는 곳이 없었음.
+      if (c.stage === '잔금결제' && typeof isDeliveryOnlyCustomer === 'function' && isDeliveryOnlyCustomer(c) && typeof getPayStatus === 'function') {
+        var _dps = getPayStatus(c);
+        if (_dps && (_dps.state === 'full' || _dps.state === 'over')) reasons.push('발송 처리 필요(입금 완료 · ' + getDisplayStageLabel(c, '시공준비중') + '으로 옮겨 주세요)');
+      }
+      if (ORDER_STAGES_FOR_ACTION.indexOf(c.stage) >= 0) {
+        // 2026-07-21 수정: 예전엔 "5개 항목 전부 미체크"일 때만 발주필요로 떴는데,
+        // 하나라도 체크하면 나머지를 깜빡해도 목록에서 사라지는 심각한 버그였음.
+        // 이제 "관련 있는 항목 중 하나라도 안 끝난 게 있으면" 정확히 감지함.
+        if (typeof hasIncompleteOrder === 'function' && hasIncompleteOrder(c)) reasons.push('발주 필요');
+        // 2026-08-06: 견적서는 있는데 품목데이터가 비어서(시험터님 케이스) 조용히
+        // "발주할 거 없음"으로 판단돼 처리필요에서 사라지던 문제 — 선혜님이 실제로
+        // 발견함("처리필요가 다시 입력해야 뜬다는 게 이상하다"). 데이터가 없어서
+        // 판단 자체가 불가능한 경우는 별도 이유로 계속 표시해서 놓치지 않게 함.
+        else if (typeof hasOrderDataGap === 'function' && hasOrderDataGap(c)) reasons.push('발주정보 확인 필요(견적서 재입력 필요)');
+      }
+      // 2026-11-15 N-165 P2: 시공 7일 안인데 발주 미기록이면 '발주 필요'보다 눈에 띄는 문구를 추가(같은 '발주 필요' 묶음에 표시).
+      if (typeof getUrgentOrderInfo === 'function') {
+        var _urgentYmd = _today.getFullYear() + '-' + String(_today.getMonth() + 1).padStart(2, '0') + '-' + String(_today.getDate()).padStart(2, '0');
+        var _urgent = getUrgentOrderInfo(c, _urgentYmd);
+        if (_urgent) reasons.push('시공 ' + (_urgent.days === 0 ? '오늘' : 'D-' + _urgent.days + '일') + ' · 발주 미기록: ' + _urgent.missing.join(', '));
+      }
+      var _todayYmd = _today.getFullYear() + '-' + String(_today.getMonth() + 1).padStart(2, '0') + '-' + String(_today.getDate()).padStart(2, '0'); // (이 함수 안에 todayStr 이름의 지역 변수가 있어 공용 함수를 못 씀)
+      // 2026-11-09(N-148): 시공일이 지났는데 아직 '시공준비중'이면 시공완료 처리를 놓쳤을 수 있다(규칙은 시공완료로 자동 이동하지 않음 — 시공 여부는 담당자만 안다).
+      // 시공일이 '미정'이거나 오늘 이후면 안 띄운다.
+      // 2026-12-23 N-426: 시공 완료 기록(order_status.fieldDone.install)이 있으면 더는 띄우지 않는다
+      if (c.stage === '시공준비중' && typeof isInstallDateSet === 'function' && isInstallDateSet(c) && String(c.installDate) < _todayYmd && !(typeof getFieldDone === 'function' && getFieldDone(c, 'install'))) {
+        reasons.push('시공일(' + c.installDate + ') 지남 — 시공이 끝났으면 시공완료로 옮겨 주세요');
+      }
+      if (DAH_PRE_CONTRACT_STAGES.indexOf(c.stage) >= 0 && !c.leadParked) {
+        // 2026-11-03 N-85: 알림 기준을 '등록일'이 아니라 서버가 계산한 '마지막 활동(견적서 수정)'으로 통일
+        // (대기 리드 자동 이동과 같은 기준). 서버값을 못 받았을 때만 예전 방식(등록일)으로 대신함.
+        var _sm = /** @type {any} */ (window)._staleLeadMap;
+        if (_sm) {
+          if (_sm[c.id] != null) reasons.push(getDisplayStageLabel(c) + ' 후 ' + _sm[c.id] + '일째 진행없음');
+        } else if (c.date) {
+          var daysSince = Math.floor((_today - new Date(c.date)) / (1000*60*60*24));
+          if (daysSince >= LEAD_STALE_DAYS) reasons.push(getDisplayStageLabel(c) + ' 후 ' + daysSince + '일째 진행없음');
+        }
+      }
+      // 2026-12-06 N-248: 같은 이름 고객 2명이 한 칸을 덮어써 한 명의 처리 필요가 사라지던 문제 — 고객 번호(없으면 이름)로 구분
+      if (reasons.length > 0) needActionMap[(c.id != null && c.id !== '') ? 'id:' + c.id : 'name:' + c.clientName] = { customer: c, reasons: reasons };
+    });
+    var needAction = Object.keys(needActionMap).map(function(k) { return needActionMap[k]; });
+  return needAction;
+}
+
+// 급한 정도(작을수록 급함)
+function dahReasonUrgency(r) {
+  if (r.indexOf('시공일(') >= 0 && r.indexOf('지남') >= 0) return 0;
+  if (r.indexOf('발주 미기록') >= 0) { var m = r.match(/D-(\d+)/); return 2 + (m ? Number(m[1]) : (r.indexOf('오늘') >= 0 ? 0 : 7)) / 100; }
+  if (r.indexOf('선금결제 처리') >= 0 || r.indexOf('잔금결제 처리') >= 0 || r.indexOf('미수금') >= 0 || r.indexOf('완납 단계 확인') >= 0 || r.indexOf('발송 처리 필요') >= 0) return 1;
+  if (r.indexOf('발주 필요') >= 0 || r.indexOf('발주정보 확인 필요') >= 0) return 3;
+  return 4;
+}
+// 'now'(지금·빨강) / 'soon'(곧·갈색) / 'ref'(참고·회색)
+// 2026-12-23 N-426: 빨강은 '오늘 안 하면 문제'만. 시공일 지남은 '곧'(확인 필요), 진행 중인 정상 미수금은 참고.
+function dahReasonLevel(text, c) {
+  var t = String(text || '');
+  if (t.indexOf('시공일(') >= 0 && t.indexOf('지남') >= 0) return 'soon';
+  if (t.indexOf('미수금') === 0 && c && c.stage !== '시공완료') return 'ref';
+  var u = dahReasonUrgency(t);
+  return u < 3 ? 'now' : (u < 4 ? 'soon' : 'ref');
+}
+function dahLevelColor(level) { return level === 'now' ? '#C0392B' : (level === 'soon' ? '#8A6A4A' : '#6F6A63'); }
+function dahLevelTag(level) {
+  var name = level === 'now' ? '지금' : (level === 'soon' ? '곧' : '참고');
+  return '<span class="dah-tag dah-tag-' + level + '">' + name + '</span>';
+}
+// 고객 한 명의 가장 급한 단계('참고'는 빈 글자 — 진행현황 카드에는 지금/곧만 붙임)
+function dahUrgencyByCustomer(customers) {
+  var map = {};
+  dahNeedAction(customers, new Date()).forEach(function(item) {
+    var best = '';
+    item.reasons.forEach(function(r) {
+      var lv = dahReasonLevel(r, item.customer);
+      if (lv === 'now') best = 'now'; else if (lv === 'soon' && best !== 'now') best = 'soon';
+    });
+    if (best) map[String(item.customer.id != null && item.customer.id !== '' ? item.customer.id : item.customer.clientName)] = best;
+  });
+  return map;
+}
+
 function renderHome(skipServerFetch) {
   var wrap = document.getElementById('home');
   if (!wrap) return;
@@ -197,95 +327,7 @@ function renderHome(skipServerFetch) {
     DAH_STAGE_ORDER.forEach(function(s) { stageCounts[s] = 0; });
     customers.forEach(function(c) { if (stageCounts[c.stage] !== undefined) stageCounts[c.stage]++; });
 
-    // ── 처리 필요 항목 ───────────────────────────────
-    // "계약금/잔금 단계" 조건과 "발주 시작 안 됨" 조건을 하나의 목록으로 통합.
-    // (선혜님 피드백으로 별도 카드를 만들었다가, 두 조건이 겹치는 고객이 화면에
-    // 중복으로 나타나는 문제를 발견해 하나로 병합함 — 각 항목에 이유를 표시)
-    // 2026-07-20 추가: "상담" 단계에서 오래 진행 없는 고객(놓친 리드)도 여기 포함.
-    // 기준은 7일로 우선 정함 — 필요하면 조정 가능.
-    var LEAD_STALE_DAYS = (typeof getLeadStaleDays === 'function') ? getLeadStaleDays() : 7;
-    // 2026-08-06 수정: 발주는 실측이 끝나고 사이즈가 확정된 뒤(확정견적~)에나 의미가
-    // 있음 — 선금결제/실측준비중 단계는 아직 실측 전이라 뭘 발주할지 알 수도 없는데
-    // "발주 필요"가 뜨던 버그(선혜님이 실제로 발견: "실측만 해야 하는데 발주만 뜬다").
-    var ORDER_STAGES_FOR_ACTION = ['확정견적', '잔금결제', '시공준비중'];
-    var needActionMap = {};
-    customers.forEach(function(c) {
-      var reasons = [];
-      // 2026-08-06 수정: "선금결제 단계에 있으면 무조건 결제처리 필요"가 아니라
-      // "실제로 입금이 안 됐을 때만" 뜨도록 변경 — 이미 입금 다 받고 실측 일정까지
-      // 잡아놨는데도(선혜님 실데이터로 확인: 시험퍼/시험도/시험포 전부 입금액 있음)
-      // 계속 "결제처리 필요"로 잘못 뜨던 버그.
-      // 2026-09-21(선혜님 - "위 내용 코드 정리해줘 버그가 많을꺼 같은데"
-      // 요청으로 전수 점검 중 발견): 결제를 견적서 단위로 전환한 뒤,
-      // 이 두 줄이 여전히 customers 레벨 c.depositAmount/balanceAmount만
-      // 봐서, 견적서 쪽에 결제가 저장된 고객은 실제로 입금을 다 받았어도
-      // 여기서 계속 "결제처리 필요"로 잘못 뜨는 회귀가 될 뻔했음(바로
-      // 위 2026-08-06 코멘트에서 고쳤던 것과 똑같은 유형의 버그가 오늘
-      // 구조 전환으로 재발할 뻔함) - 견적서 합산 기준 getReceivedAmount로 교체.
-      if (c.stage === '선금결제' && !isContractedCustomer(c)) reasons.push('선금결제 처리');
-      if (c.stage === '잔금결제' && !isContractedCustomer(c)) reasons.push('잔금결제 처리');
-      // 2026-08-28(선혜님 요청 - "잔금 리마인더", "다음단계 하자"): 위
-      // 두 줄은 딱 그 단계에 있을 때만 걸림 - 그 단계를 지나쳐서
-      // 실측준비중/확정견적/시공준비중/시공완료까지 진행됐는데도 여전히
-      // 다 못 받은 경우는 못 잡고 있었음. getUnpaidAmount 공용함수로
-      // "결제가 진행된 어느 단계든 아직 미수금이 있으면" 놓치지 않게 함.
-      // 위 두 항목과 중복돼도 무방(reasons는 Set이 아니라 배열이라
-      // 그대로 두 줄 다 뜰 수 있음 - 어차피 아래에서 "결제 처리" 카테고리로
-      // 하나로 묶여 표시되므로 사용자에게 중복으로 안 보임).
-      var unpaidHere = (typeof getUnpaidAmount === 'function') ? getUnpaidAmount(c) : 0;
-      if (unpaidHere > 0 && c.stage !== '선금결제' && c.stage !== '잔금결제') {
-        reasons.push('미수금 ' + unpaidHere.toLocaleString() + '원');
-      }
-      // 2026-10-24: 단계-입금 불일치 안전망. 전액(이상) 입금됐는데 단계가 아직 선금결제/실측준비중/확정견적에 머물면 "단계 확인"으로 알린다.
-      // 규칙(DB)이 꺼져 있거나 못 움직인 경우에도 사람이 놓치지 않게 하는 용도(돈 판정은 getPayStatus 한 곳).
-      if (['선금결제','실측준비중','확정견적'].indexOf(c.stage) >= 0 && typeof getPayStatus === 'function') {
-        var _ps = getPayStatus(c);
-        if (_ps && (_ps.state === 'full' || _ps.state === 'over')) reasons.push('완납 단계 확인(현재 ' + getDisplayStageLabel(c) + ' → 다음 단계 잔금결제로 옮겨 주세요)'); // 2026-10-30(N-62): 지금 단계와 다음 단계를 같이 알려 줌(자동 이동 규칙이 보는 다음 단계 = 완납 후 잔금결제)
-      }
-      // 2026-12-20(N-391 배송 전용): 배송 전용(실측·시공 없음)은 입금이 끝나도 DB 규칙이 시공일 없이는 '잔금결제'에서 안 움직임(시공준비중은 시공일 필요) → 담당자가 직접 옮겨야 하는데 알려 주는 곳이 없었음.
-      if (c.stage === '잔금결제' && typeof isDeliveryOnlyCustomer === 'function' && isDeliveryOnlyCustomer(c) && typeof getPayStatus === 'function') {
-        var _dps = getPayStatus(c);
-        if (_dps && (_dps.state === 'full' || _dps.state === 'over')) reasons.push('발송 처리 필요(입금 완료 · ' + getDisplayStageLabel(c, '시공준비중') + '으로 옮겨 주세요)');
-      }
-      if (ORDER_STAGES_FOR_ACTION.indexOf(c.stage) >= 0) {
-        // 2026-07-21 수정: 예전엔 "5개 항목 전부 미체크"일 때만 발주필요로 떴는데,
-        // 하나라도 체크하면 나머지를 깜빡해도 목록에서 사라지는 심각한 버그였음.
-        // 이제 "관련 있는 항목 중 하나라도 안 끝난 게 있으면" 정확히 감지함.
-        if (typeof hasIncompleteOrder === 'function' && hasIncompleteOrder(c)) reasons.push('발주 필요');
-        // 2026-08-06: 견적서는 있는데 품목데이터가 비어서(시험터님 케이스) 조용히
-        // "발주할 거 없음"으로 판단돼 처리필요에서 사라지던 문제 — 선혜님이 실제로
-        // 발견함("처리필요가 다시 입력해야 뜬다는 게 이상하다"). 데이터가 없어서
-        // 판단 자체가 불가능한 경우는 별도 이유로 계속 표시해서 놓치지 않게 함.
-        else if (typeof hasOrderDataGap === 'function' && hasOrderDataGap(c)) reasons.push('발주정보 확인 필요(견적서 재입력 필요)');
-      }
-      // 2026-11-15 N-165 P2: 시공 7일 안인데 발주 미기록이면 '발주 필요'보다 눈에 띄는 문구를 추가(같은 '발주 필요' 묶음에 표시).
-      if (typeof getUrgentOrderInfo === 'function') {
-        var _urgentYmd = _today.getFullYear() + '-' + String(_today.getMonth() + 1).padStart(2, '0') + '-' + String(_today.getDate()).padStart(2, '0');
-        var _urgent = getUrgentOrderInfo(c, _urgentYmd);
-        if (_urgent) reasons.push('시공 ' + (_urgent.days === 0 ? '오늘' : 'D-' + _urgent.days + '일') + ' · 발주 미기록: ' + _urgent.missing.join(', '));
-      }
-      var _todayYmd = _today.getFullYear() + '-' + String(_today.getMonth() + 1).padStart(2, '0') + '-' + String(_today.getDate()).padStart(2, '0'); // (이 함수 안에 todayStr 이름의 지역 변수가 있어 공용 함수를 못 씀)
-      // 2026-11-09(N-148): 시공일이 지났는데 아직 '시공준비중'이면 시공완료 처리를 놓쳤을 수 있다(규칙은 시공완료로 자동 이동하지 않음 — 시공 여부는 담당자만 안다).
-      // 시공일이 '미정'이거나 오늘 이후면 안 띄운다.
-      // 2026-12-23 N-426: 시공 완료 기록(order_status.fieldDone.install)이 있으면 더는 띄우지 않는다
-      if (c.stage === '시공준비중' && typeof isInstallDateSet === 'function' && isInstallDateSet(c) && String(c.installDate) < _todayYmd && !(typeof getFieldDone === 'function' && getFieldDone(c, 'install'))) {
-        reasons.push('시공일(' + c.installDate + ') 지남 — 시공이 끝났으면 시공완료로 옮겨 주세요');
-      }
-      if (DAH_PRE_CONTRACT_STAGES.indexOf(c.stage) >= 0 && !c.leadParked) {
-        // 2026-11-03 N-85: 알림 기준을 '등록일'이 아니라 서버가 계산한 '마지막 활동(견적서 수정)'으로 통일
-        // (대기 리드 자동 이동과 같은 기준). 서버값을 못 받았을 때만 예전 방식(등록일)으로 대신함.
-        var _sm = /** @type {any} */ (window)._staleLeadMap;
-        if (_sm) {
-          if (_sm[c.id] != null) reasons.push(getDisplayStageLabel(c) + ' 후 ' + _sm[c.id] + '일째 진행없음');
-        } else if (c.date) {
-          var daysSince = Math.floor((_today - new Date(c.date)) / (1000*60*60*24));
-          if (daysSince >= LEAD_STALE_DAYS) reasons.push(getDisplayStageLabel(c) + ' 후 ' + daysSince + '일째 진행없음');
-        }
-      }
-      // 2026-12-06 N-248: 같은 이름 고객 2명이 한 칸을 덮어써 한 명의 처리 필요가 사라지던 문제 — 고객 번호(없으면 이름)로 구분
-      if (reasons.length > 0) needActionMap[(c.id != null && c.id !== '') ? 'id:' + c.id : 'name:' + c.clientName] = { customer: c, reasons: reasons };
-    });
-    var needAction = Object.keys(needActionMap).map(function(k) { return needActionMap[k]; });
+    var needAction = dahNeedAction(customers, _today);
 
     // ── 오늘/내일 일정 ───────────────────────────────
     var tomorrow = new Date(_today); tomorrow.setDate(_today.getDate()+1);
@@ -309,91 +351,21 @@ function renderHome(skipServerFetch) {
     // ── HTML 조립 ────────────────────────────────────
     wrap.innerHTML = [
 
-      // 1. 날짜 헤더
-      '<div id="sec-hero" style="padding:16px 20px 12px;border-bottom:1px solid var(--border);background:#fff">',
-        '<div style="font-size:11px;color:var(--sub);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;letter-spacing:0.06em;margin-bottom:var(--sp-1)">',
-          _year + '. ' + _month + '. ' + _date + ' ' + _dowKo,
-        '</div>',
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">',
-          '<div style="font-size:36px;font-weight:700;color:var(--dark);min-width:0;flex:1">',
+      // 1. 목표 띠(날짜·남은 금액·달성률)
+      '<div id="sec-hero">',
+        '<div class="hero-date">' + _year + '. ' + _month + '. ' + _date + ' ' + _dowKo + '</div>',
+        '<div class="hero-row">',
+          '<div class="hero-title">',
             !_goalSet
               ? _month + '월 목표가 아직 설정되지 않았어요'
               : isOver
               ? '🎉 ' + _month + '월 목표 달성!'
-              : _month + '월, 목표까지 <span style="color:var(--terra)">' + Math.round(remain/10000).toLocaleString() + '만원</span> 남았어요',
+              : _month + '월, 목표까지 <span style="color:#C1F525">' + Math.round(remain/10000).toLocaleString() + '만원</span> 남았어요',
           '</div>',
-          '<button onclick="openAdd()" style="height:36px;padding:0 16px;background:var(--orange);color:#fff;border:none;border-radius:var(--r-btn);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0">+ 고객 추가</button>',
         '</div>',
+        '<div class="hero-goal-label"><span>이달 목표 달성률</span><span>' + (_goalSet ? '<strong>' + pct + '%</strong> / ' + goalWan.toLocaleString() + '만원' : '목표 미설정') + '</span></div>',
+        '<div class="hero-bar"><div style="width:' + pct + '%"></div></div>',
       '</div>',
-
-      // 2. 목표 및 이달 현황 (목표달성률 + KPI 3분할을 하나의 섹션으로 병합)
-      '<div id="sec-goal" style="background:#fff;border-bottom:1px solid var(--border)">',
-        '<div style="padding:12px 20px">',
-          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">',
-            '<span style="font-size:12px;font-weight:600;color:var(--sub)">이달 목표 달성률</span>',
-            '<span style="font-size:12px;font-weight:700;color:' + (isOver ? '#2F6690' : 'var(--terra)') + '">' + (_goalSet ? pct + '% <span style="font-size:12px;font-weight:400;color:var(--sub)">/ ' + goalWan.toLocaleString() + '만원</span>' : '<span style="font-weight:400;color:var(--sub)">이번 달 목표 미설정 (마스터가 설정에서 입력)</span>') + '</span>',
-          '</div>',
-          '<div style="background:var(--ivory2);border-radius:6px;height:8px;overflow:hidden">',
-            '<div style="height:100%;border-radius:6px;width:' + pct + '%;background:' + (isOver ? 'linear-gradient(90deg,#2F6690,#4A85AC)' : 'linear-gradient(90deg,var(--terra),var(--orange))') + ';transition:width 0.8s cubic-bezier(0.4,0,0.2,1)"></div>',
-          '</div>',
-        '</div>',
-        '<div id="sec-kpi" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border-top:1px solid var(--border)">',
-          '<div style="background:#fff;padding:14px 20px">',
-            // 2026-09-01(선혜님 지적 — "이번달 매출(전월마감)이면서 왜 이번달이야??
-            // 표현이 명확하지 않은데"): "이번달"이라는 단어가 두 카드 모두에
-            // 애매하게 쓰이고 있었음(왼쪽="9월 현재까지", 오른쪽="8월 최종"인데
-            // 둘 다 "이번달"로만 표현됨) - 실제 월 숫자를 라벨에 직접 넣어서
-            // 모호함 자체를 없앰.
-            '<div style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + _month + '월 매출(진행중)</div>',
-            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + Math.round(thisMonthRev).toLocaleString() + '<span style="font-size:12px;font-weight:400;color:var(--sub)">원</span></div>',
-          '</div>',
-          '<div style="background:#fff;padding:14px 20px">',
-            '<div style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + (_prevMonthDate.getMonth()+1) + '월 매출(마감)</div>',
-            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + Math.round(lastMonthRev).toLocaleString() + '<span style="font-size:12px;font-weight:400;color:var(--sub)">원</span></div>',
-          '</div>',
-          '<div style="background:#fff;padding:14px 20px">',
-            '<div id="kpi-consult" style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + _month + '월 상담건수</div>',
-            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + thisMonthConsults + '<span style="font-size:12px;font-weight:400;color:var(--sub)">건</span></div>',
-            '<div style="font-size:10px;color:var(--sub);margin-top:2px">' + _month + '월에 방문(등록) 예정일이 든 고객 · ' + _kpiScope + '</div>',
-          '</div>',
-          '<div style="background:#fff;padding:14px 20px">',
-            '<div id="kpi-newcontract" style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + _month + '월 계약건수</div>',
-            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + thisMonthNewContracts + '<span style="font-size:12px;font-weight:400;color:var(--sub)">건</span></div>',
-            '<div style="font-size:10px;color:var(--sub);margin-top:2px">' + _month + '월에 선금이 처음 들어온 고객 · ' + _kpiScope + '</div>',
-          '</div>',
-          '<div style="background:#fff;padding:14px 20px">',
-            '<div style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">전체 고객</div>',
-            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + customers.length + '<span style="font-size:12px;font-weight:400;color:var(--sub)">명</span></div>',
-          '</div>',
-        '</div>',
-      '</div>',
-
-      // 3. 스테이지 현황 칩
-      '<div id="sec-stage" style="background:#fff;padding:14px 20px 12px;border-bottom:1px solid var(--border)">',
-        '<div style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:10px;text-transform:uppercase">진행 현황</div>',
-        '<div style="display:flex;gap:6px;flex-wrap:wrap">',
-          DAH_STAGE_ORDER.map(function(stage) {
-            var cnt = stageCounts[stage] || 0;
-            var isGray = DAH_PRE_CONTRACT_STAGES.indexOf(stage) >= 0;
-            var isGreen = stage === '시공완료';
-            var bg    = isGray ? '#F0EFEC' : isGreen ? '#EAF3F0' : 'var(--bg-org)';
-            var color = isGray ? '#8A8378' : isGreen ? '#2F6690' : 'var(--terra)';
-            var bdr   = isGray ? '#8A8378' : isGreen ? '#2F6690' : 'var(--terra)';
-            return '<div style="display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r-btn);border:1.5px solid ' + bdr + ';background:' + bg + '">' +
-              '<span style="font-size:11px;font-weight:800;color:' + color + ';line-height:1">' + cnt + '</span>' +
-              '<span style="font-size:12px;font-weight:600;color:' + color + '">' + stage + '</span>' +
-            '</div>';
-          }).join(''),
-        '</div>',
-      '</div>',
-
-      // 2026-08-31(선혜님 지적 - "보기 편한 구도인거 같니??"로 발견):
-      // sec-todo/sec-staff-perf 각각에 grid-row를 지정하니, 왼쪽 컬럼
-      // (3개 행)과 grid 행을 공유하게 되어 서로의 높이에 영향을 줌 -
-      // 오른쪽 두 섹션을 wrapper 하나로 감싸서, 이 wrapper 자체만
-      // grid 2열에 배치하고 내부는 일반 흐름(세로로 자연스럽게 쌓임)을
-      // 쓰게 함 - 왼쪽 컬럼과 완전히 독립적으로 높이가 정해짐.
-      '<div id="home-right-col">',
 
       // 2026-09-11(선혜님 지시 — 신규리드 선착순 배정): staff_name이
       // '미배정'인 고객을 전체 실장에게 노출하고, 먼저 "내가 담당할게요"를
@@ -426,11 +398,12 @@ function renderHome(skipServerFetch) {
         '</div>';
       })(),
 
-      // 4. 지금 챙길 것 (처리필요 + 오늘/내일 일정을 하나로 병합)
+      // 3. 처리 필요 | 오늘·내일 일정
+      '<div id="home-row">',
       '<div id="sec-todo" style="background:#fff;border-bottom:1px solid var(--border)">',
         '<div style="padding:14px 20px 10px;display:flex;align-items:center;justify-content:space-between">',
-          '<span style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;text-transform:uppercase">처리 필요</span>',
-          needAction.length > 0 ? '<span style="font-size:12px;font-weight:700;color:var(--terra);background:var(--bg-org);padding:2px 8px;border-radius:10px">' + needAction.length + '명</span>' : '',
+          '<span style="font-size:17px;font-weight:800;color:var(--dark)">처리 필요</span>',
+          needAction.length > 0 ? '<span style="font-size:12px;font-weight:700;color:#fff;background:#2E2A26;padding:3px 9px;border-radius:8px">' + needAction.length + '명</span>' : '',
         '</div>',
         needAction.length === 0
           ? '<div class="empty-inline">처리 필요한 항목이 없습니다 <svg width="13" height="13" viewBox="0 0 20 20" style="vertical-align:-2px"><circle cx="10" cy="10" r="10" fill="#2F6690"/><path d="M6 10l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
@@ -441,7 +414,8 @@ function renderHome(skipServerFetch) {
               // 발주 필요 둘 다) 해당하는 그룹에 각각 나타남 — 그룹별로 그 사유만 표시.
               function renderRow(c, reasonText, targetTab, showParkBtn) {
                 var isLongReason = String(reasonText||'').length > 16;
-                var stageColor = (DAH_PRE_CONTRACT_STAGES.indexOf(c.stage) >= 0) ? '#8A8378' : (c.stage === '시공완료') ? '#2F6690' : 'var(--terra)';
+                var level = dahReasonLevel(reasonText, c);
+                var stageColor = dahLevelColor(level);
                 // 2026-08-28(선혜님 지시 - "3번만 지우고 나머지는 살려보자"):
                 // parkLeadFromHome(홈화면에서 바로 리드를 "대기중"으로 보관
                 // 처리하는 기능, 2026-08-02 신규)이 UI 연결이 끊겨서 죽은
@@ -452,11 +426,11 @@ function renderHome(skipServerFetch) {
                     'style="flex-shrink:0;padding:5px 10px;min-height:28px;background:#fff;border:1px solid var(--border);border-radius:8px;font-size:10px;font-weight:700;color:var(--sub);cursor:pointer;font-family:inherit">보관</button>'
                   : '';
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + targetTab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'style="padding:10px 20px;border-top:1px solid var(--ivory2);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer"><div style="width:6px;height:6px;border-radius:50%;background:' + stageColor + ';flex-shrink:0"></div>' +
+                  'style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(level) +
                   '<div style="flex:1;min-width:0">' +
                     '<div style="display:flex;align-items:center;gap:6px">' +
                       '<span style="font-size:12px;font-weight:700;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
-                      '<span style="font-size:10px;font-weight:700;color:' + stageColor + ';background:' + (stageColor==='var(--terra)'?'var(--bg-org)':'#F0F0F0') + ';padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
+                      '<span style="font-size:11px;font-weight:700;color:#625D57;background:#F4F3F1;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
                     '</div>' +
                     '<div style="font-size:11px;color:var(--sub);margin-top:2px">' + escHtml(c.phone||'') + '</div>' +
                     // 2026-11-09: 긴 사유(시공일 지남 안내 등)는 오른쪽 칸에 넣으면 이름 칸이 0폭으로 눌려
@@ -480,40 +454,26 @@ function renderHome(skipServerFetch) {
               groups.push({ title: '기타 확인', test: function(r){ return !_mainGroups.some(function(g){ return g.test(r); }); }, tab: 'info' });
               // 2026-12-05 N-247 홈개선 1번: 한 고객 = 한 줄(사유는 줄마다), 급한 순, 5건만 보이고 나머지는 '더 보기', 리드 팔로업은 접힘.
               function groupOf(r) { for (var gi = 0; gi < groups.length; gi++) { if (groups[gi].test(r)) return groups[gi]; } return groups[groups.length - 1]; }
-              function reasonUrgency(r) {
-                if (r.indexOf('시공일(') >= 0 && r.indexOf('지남') >= 0) return 0;
-                if (r.indexOf('발주 미기록') >= 0) { var m = r.match(/D-(\d+)/); return 2 + (m ? Number(m[1]) : (r.indexOf('오늘') >= 0 ? 0 : 7)) / 100; }
-                if (r.indexOf('선금결제 처리') >= 0 || r.indexOf('잔금결제 처리') >= 0 || r.indexOf('미수금') >= 0 || r.indexOf('완납 단계 확인') >= 0 || r.indexOf('발송 처리 필요') >= 0) return 1;
-                if (r.indexOf('발주 필요') >= 0 || r.indexOf('발주정보 확인 필요') >= 0) return 3;
-                return 4;
-              }
-              // 2026-12-23 N-426: 빨강은 '오늘 안 하면 문제'만. 시공일 지남은 주황(확인 필요), 진행 중인 정상 미수금은 회색(참고).
-              function reasonColor(u, text, c) {
-                var t = String(text || '');
-                if (t.indexOf('시공일(') >= 0 && t.indexOf('지남') >= 0) return '#D9822B';
-                if (t.indexOf('미수금') === 0 && c && c.stage !== '시공완료') return '#8A8378';
-                return u < 3 ? '#C0392B' : (u < 4 ? 'var(--terra)' : '#8A8378');
-              }
               var mergedItems = [], leadItems = [];
               needAction.forEach(function(item){
                 var main = item.reasons.filter(function(r){ return !groupOf(r).park; });
                 if (main.length === 0) { leadItems.push(item); return; }
                 // N-212: 급한 '발주 미기록'이 있으면 일반 '발주 필요'는 숨김(한 사유로)
                 if (main.some(function(r){ return r.indexOf('발주 미기록') >= 0; })) main = main.filter(function(r){ return !(r.indexOf('발주 필요') >= 0 && r.indexOf('발주 미기록') < 0); });
-                var rs = main.map(function(r){ return { text: r, g: groupOf(r), u: reasonUrgency(r) }; }).sort(function(x, y){ return x.u - y.u; });
+                var rs = main.map(function(r){ return { text: r, g: groupOf(r), u: dahReasonUrgency(r) }; }).sort(function(x, y){ return x.u - y.u; });
                 mergedItems.push({ customer: item.customer, rs: rs, u: rs[0].u });
               });
               mergedItems.sort(function(x, y){ return x.u - y.u || String(x.customer.clientName).localeCompare(String(y.customer.clientName), 'ko'); });
               function renderMerged(it) {
                 var c = it.customer, top = it.rs[0];
                 var lines = it.rs.map(function(x){
-                  var col = reasonColor(x.u, x.text, c);
+                  var col = dahLevelColor(dahReasonLevel(x.text, c));
                   var _fdBtn = (String(x.text).indexOf('시공일(') >= 0 && String(x.text).indexOf('지남') >= 0 && typeof dahFieldDoneCanAct === 'function' && dahFieldDoneCanAct(c))
                     ? '<button type="button" data-fd-act="do" data-fd-kind="install" data-fd-home="1" data-fd-id="' + escHtml(c.id || '') + '" style="margin-left:6px;padding:3px 9px;min-height:24px;border-radius:8px;border:1px solid #D9822B;background:#fff;color:#D9822B;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer">시공 완료</button>' : '';
                   return '<div style="font-size:11px;font-weight:700;color:' + col + ';margin-top:3px;line-height:1.4;word-break:keep-all">' + (String(x.text).indexOf(x.g.title) === 0 ? '' : '<span style="font-size:10px;background:#F0F0F0;color:var(--sub);padding:0 5px;border-radius:5px;margin-right:5px">' + x.g.title + '</span>') + escHtml(x.text) + _fdBtn + '</div>';
                 }).join('');
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + top.g.tab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'style="padding:10px 20px;border-top:1px solid var(--ivory2);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer"><div style="width:6px;height:6px;border-radius:50%;background:' + reasonColor(it.u, top.text, c) + ';flex-shrink:0"></div>' +
+                  'style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(dahReasonLevel(top.text, c)) +
                   '<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px">' +
                     '<span style="font-size:12px;font-weight:700;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
                     '<span style="font-size:10px;font-weight:700;color:var(--sub);background:#F0F0F0;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
@@ -523,7 +483,7 @@ function renderHome(skipServerFetch) {
               var _tw = /** @type {any} */ (window);
               var moreOpen = !!_tw._todoMoreOpen, leadOpen = !!_tw._todoLeadsOpen;
               var shown = mergedItems.slice(0, LIMIT), hidden = mergedItems.slice(LIMIT);
-              html += '<div style="padding:8px 20px 2px;background:var(--ivory1);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px"><span style="font-size:11px;font-weight:700;color:var(--sub)">고객 ' + mergedItems.length + '명</span><span style="font-size:10px;color:var(--sub)"><span style="color:#C0392B">●</span> 빨강 지금 처리 · <span style="color:var(--terra)">●</span> 주황 곧 처리 · <span style="color:#8A8378">●</span> 회색 참고</span></div>';
+              html += '<div style="padding:0 20px 8px;font-size:12px;color:#625D57">고객 ' + mergedItems.length + '명 · 빨강 지금 처리 · 갈색 곧 처리 · 회색 참고</div>';
               html += shown.map(renderMerged).join('');
               if (hidden.length) {
                 html += '<div id="todo-more-rows" style="display:' + (moreOpen ? 'block' : 'none') + '">' + hidden.map(renderMerged).join('') + '</div>';
@@ -538,41 +498,68 @@ function renderHome(skipServerFetch) {
               }
               return html;
             })(),
-        '<div style="padding:12px 20px 10px;border-top:1px solid var(--border);margin-top:2px">',
-          '<span style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;text-transform:uppercase">오늘/내일 일정</span>',
-        '</div>',
+      '</div>',
+      '<div id="sec-sched">',
+        '<div class="home-h"><span>오늘/내일 일정</span></div>',
         (todaySchedule.length === 0 && tomorrowSchedule.length === 0)
           ? '<div class="empty-inline">예정된 일정이 없습니다</div>'
-          : [].concat(
-              todaySchedule.map(function(c) {
-                var type = _schedType(c, todayStr);
+          : [['오늘', todayStr, todaySchedule], ['내일', tomorrowStr, tomorrowSchedule]].map(function(day) {
+              return day[2].map(function(c) {
+                var type = _schedType(c, day[1]);
                 var targetTab2 = (type === '실측' || type === '시공') ? 'order' : 'info';
-                return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + targetTab2 + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'style="padding:12px 20px;border-top:1px solid var(--ivory2);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer">' +
-                  '<div style="width:34px;height:34px;border-radius:50%;background:var(--bg-org);display:flex;align-items:center;justify-content:center;flex-shrink:0">' +
-                    '<span style="font-size:12px;font-weight:700;color:var(--terra)">오늘</span>' +
-                  '</div>' +
-                  '<div style="flex:1">' +
-                    '<div style="font-size:12px;font-weight:700;color:var(--dark)">' + escHtml(c.clientName||'') + '</div>' +
-                    '<div style="font-size:11px;color:var(--sub);margin-top:2px">' + escHtml(type) + ' · ' + escHtml(c.addr||'주소 미입력') + '</div>' +
-                  '</div>' +
+                return '<div class="home-sched-row" data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + targetTab2 + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\'),this.getAttribute(\'data-tab\'))">' +
+                  '<span class="dah-tag ' + (type === '실측' ? 'dah-tag-dark' : 'dah-tag-ref') + '">' + escHtml(type) + '</span>' +
+                  '<span class="home-sched-text"><strong>' + escHtml(c.clientName||'') + '</strong> · ' + escHtml(c.addr||'주소 미입력') + '</span>' +
+                  '<span class="home-sched-day">' + day[0] + '</span>' +
                 '</div>';
-              }),
-              tomorrowSchedule.map(function(c) {
-                var type = _schedType(c, tomorrowStr);
-                var targetTab3 = (type === '실측' || type === '시공') ? 'order' : 'info';
-                return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + targetTab3 + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'style="padding:12px 20px;border-top:1px solid var(--ivory2);display:flex;align-items:center;gap:var(--sp-3);cursor:pointer">' +
-                  '<div style="width:34px;height:34px;border-radius:50%;background:var(--ivory2);display:flex;align-items:center;justify-content:center;flex-shrink:0">' +
-                    '<span style="font-size:11px;font-weight:700;color:var(--sub)">내일</span>' +
-                  '</div>' +
-                  '<div style="flex:1">' +
-                    '<div style="font-size:12px;font-weight:700;color:var(--dark)">' + escHtml(c.clientName||'') + '</div>' +
-                    '<div style="font-size:11px;color:var(--sub);margin-top:2px">' + escHtml(type) + ' · ' + escHtml(c.addr||'주소 미입력') + '</div>' +
-                  '</div>' +
-                '</div>';
-              })
-            ).join(''),
+              }).join('');
+            }).join(''),
+      '</div>',
+      '</div>',   // #home-row
+
+      // 4. 진행 현황 — 1~9번 순서 칸(인원이 있으면 테두리 강조)
+      '<div id="sec-stage">',
+        '<div class="home-h"><span>진행 현황</span></div>',
+        '<div class="home-stages">',
+          DAH_STAGE_ORDER.map(function(stage, i) {
+            var cnt = stageCounts[stage] || 0;
+            return '<div class="home-stage' + (cnt ? ' has' : '') + '"><i>' + (i + 1) + '</i><span>' + stage + '</span><b>' + cnt + '</b></div>';
+          }).join(''),
+        '</div>',
+      '</div>',
+
+      // 5. 이달 숫자
+      '<div id="sec-goal">',
+        '<div id="sec-kpi" style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border-top:1px solid var(--border)">',
+          '<div style="background:#fff;padding:14px 20px">',
+            // 2026-09-01(선혜님 지적 — "이번달 매출(전월마감)이면서 왜 이번달이야??
+            // 표현이 명확하지 않은데"): "이번달"이라는 단어가 두 카드 모두에
+            // 애매하게 쓰이고 있었음(왼쪽="9월 현재까지", 오른쪽="8월 최종"인데
+            // 둘 다 "이번달"로만 표현됨) - 실제 월 숫자를 라벨에 직접 넣어서
+            // 모호함 자체를 없앰.
+            '<div style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + _month + '월 매출(진행중)</div>',
+            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + Math.round(thisMonthRev).toLocaleString() + '<span style="font-size:12px;font-weight:400;color:var(--sub)">원</span></div>',
+          '</div>',
+          '<div style="background:#fff;padding:14px 20px">',
+            '<div style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + (_prevMonthDate.getMonth()+1) + '월 매출(마감)</div>',
+            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + Math.round(lastMonthRev).toLocaleString() + '<span style="font-size:12px;font-weight:400;color:var(--sub)">원</span></div>',
+          '</div>',
+          '<div style="background:#fff;padding:14px 20px">',
+            '<div id="kpi-consult" style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + _month + '월 상담건수</div>',
+            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + thisMonthConsults + '<span style="font-size:12px;font-weight:400;color:var(--sub)">건</span></div>',
+            '<div style="font-size:10px;color:var(--sub);margin-top:2px">' + _month + '월에 방문(등록) 예정일이 든 고객 · ' + _kpiScope + '</div>',
+          '</div>',
+          '<div style="background:#fff;padding:14px 20px">',
+            '<div id="kpi-newcontract" style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + _month + '월 계약건수</div>',
+            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + thisMonthNewContracts + '<span style="font-size:12px;font-weight:400;color:var(--sub)">건</span></div>',
+            '<div style="font-size:10px;color:var(--sub);margin-top:2px">' + _month + '월에 선금이 처음 들어온 고객 · ' + _kpiScope + '</div>',
+          '</div>',
+          '<div style="background:#fff;padding:14px 20px">',
+            '<div style="font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">전체 고객</div>',
+            '<div style="font-size:26px;font-weight:700;color:var(--dark);line-height:1">' + customers.length + '<span style="font-size:12px;font-weight:400;color:var(--sub)">명</span></div>',
+          '</div>',
+        '</div>',
+
       '</div>',
 
       // 5. 담당자별 성과 (마스터 전용, 기본 접힘 — 펼쳐진 섹션 개수에 안 잡히도록)
@@ -630,8 +617,6 @@ function renderHome(skipServerFetch) {
         );
       })(),
 
-      '</div>', // 오른쪽 컬럼 wrapper 닫기
-
     ].join('');
 
     // 목표 달성률 바 업데이트
@@ -652,9 +637,10 @@ function renderHome(skipServerFetch) {
     // 빠른이동 내비게이션 (PC 전용)
     if (typeof renderQuickNav === 'function') {
       var homeNavItems = [
-        {id:'sec-goal', label:'목표·현황'},
+        {id:'sec-hero', label:'목표'},
+        {id:'sec-todo', label:'지금챙길것'},
         {id:'sec-stage', label:'진행현황'},
-        {id:'sec-todo', label:'지금챙길것'}
+        {id:'sec-goal', label:'이달 숫자'}
       ];
       if (isMasterUser() && document.getElementById('sec-staff-perf')) {
         homeNavItems.push({id:'sec-staff-perf', label:'담당자성과'});

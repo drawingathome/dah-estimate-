@@ -3,7 +3,7 @@
 // 한계: 가짜 서버·가짜 고객 시험(운영 화면 확인 아님).
 //  ① 상세 시공 칸 '✓ 완료' → 서버 order_status에 fieldDone.install 저장(기존 키 production 유지) + 단계 시공완료 PATCH
 //  ② 실측 칸 '✓ 완료' → fieldDone.measure만 저장, 단계 불변  ③ 기록 뒤 칸에 '✅ 완료 MM-DD' 표시, 누르면 취소(단계 그대로)
-//  ④ 계약 전(입금 없음)·시공완료 단계 고객에는 단추가 없음  ⑤ 홈: 시공일 지남 줄에 '시공 완료' 단추(주황), 기록 있으면 알림 없음
+//  ④ 계약 전(입금 없음)·시공완료 단계 고객에는 단추가 없음  ⑤ 홈: 시공일 지남 줄에 '시공 완료' 단추(색은 갈색 '곧'), 기록 있으면 알림 없음
 //  ⑥ 홈: 진행 중 정상 미수금은 회색(빨강 아님)  ⑦ 실장은 남의 고객에 단추 없음
 const path = require('path');
 const { launchBrowser, startServer, loginAs } = require('./_helpers');
@@ -108,9 +108,9 @@ async function run() {
     });
     const a = home.find(x => x.name === '가짜완료고객'), r2 = home.find(x => x.name === '가짜기록고객'), r3 = home.find(x => x.name === '가짜미수고객');
     ok('⑤ 홈: 시공일 지남 줄이 있고 "시공 완료" 단추가 붙는다', !!a && /지남/.test(a.text) && a.fd === 1, JSON.stringify(home));
-    ok('⑤ 홈: 시공일 지남 색은 주황(빨강 아님)', !!a && /217, 130, 43|#d9822b/i.test(a.color || ''), a && a.color);
+    ok('⑤ 홈: 시공일 지남 색은 갈색 곧(빨강 아님)', !!a && /138, 106, 74|#8a6a4a/i.test(a.color || ''), a && a.color);
     ok('⑤ 홈: 시공 완료 기록이 있는 고객은 "시공일 지남" 알림이 없다', !r2 || !/지남/.test(r2.text), JSON.stringify(r2));
-    ok('⑥ 홈: 진행 중 정상 미수금은 회색(빨강 아님)', !!r3 && /138, 131, 120|#8a8378/i.test(r3.color || ''), JSON.stringify(r3));
+    ok('⑥ 홈: 진행 중 정상 미수금은 회색(빨강 아님)', !!r3 && /111, 106, 99|#6f6a63/i.test(r3.color || ''), JSON.stringify(r3));
     // 홈 단추 동작
     captured.length = 0;
     await page.evaluate(() => { var b = Array.from(document.querySelectorAll('[data-fd-act]')).find(function (x) { return x.getAttribute('data-fd-id') === '9701'; }); b.click(); }); await wait(1500);

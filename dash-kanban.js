@@ -230,6 +230,8 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
   var staffSet = {};
   customers.concat(typeof loadCustomers === 'function' ? loadCustomers() : []).forEach(function(c) { if (c && !isSoftDeleted(c)) staffSet[c.staffName || '마스터'] = 1; });
   var showStaff = Object.keys(staffSet).length > 1;
+  // 홈 '처리 필요'와 같은 판정으로 지금/곧 표시
+  var urgency = typeof dahUrgencyByCustomer === 'function' ? dahUrgencyByCustomer(customers) : {};
   PIPE_STAGES.forEach(function(stage) {
     var stageCustomers = customers.filter(function(c) { return c.stage === stage.key; });
     var totalInStage = stageCustomers.length;
@@ -290,6 +292,7 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
           '<div class="kanban-item-top">' +
             '<div class="kanban-item-name">' +
               (showStaff && typeof renderStaffBadge === 'function' ? renderStaffBadge(c.staffName, 16) : '') +
+              (urgency[String(c.id != null && c.id !== '' ? c.id : c.clientName)] ? dahLevelTag(urgency[String(c.id != null && c.id !== '' ? c.id : c.clientName)]) : '') +
               '<span>' + escHtml(c.clientName || '') + '</span>' +
               (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag(c) : '') +
             '</div>' +

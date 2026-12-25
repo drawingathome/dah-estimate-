@@ -90,10 +90,7 @@ async function run() {
     await new Promise(r => setTimeout(r, 400));
     const box = await page.evaluate((suffix) => {
       var els = Array.from(document.querySelectorAll('[data-cname="오늘실측검증' + suffix + '"]'));
-      var todayItem = els.find(function(e) {
-        var firstChild = e.children[0];
-        return firstChild && firstChild.style.borderRadius === '50%' && firstChild.style.width === '34px';
-      });
+      var todayItem = els.find(function(e) { return e.classList.contains('home-sched-row'); }); // 2026-12-25 메인 개편
       if (!todayItem) return null;
       todayItem.scrollIntoView({ block: 'center' }); // 2026-11-06: 홈 카드가 늘어 일정이 화면 아래로 밀리므로 실제 사용자처럼 스크롤한 뒤 누름
       var r = todayItem.getBoundingClientRect();

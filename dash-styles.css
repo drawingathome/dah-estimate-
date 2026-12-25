@@ -519,13 +519,6 @@ button[onclick="exportExcel()"] {
 
 /* ── 대기업 디자인팀 최종 3가지 수정 ── */
 
-/* ① PC 홈 섹션 헤더 배경 — 아이보리2로 구분 */
-#home [style*="padding:14px 20px 10px"][style*="display:flex"],
-#home [style*="padding:14px 20px 10px"] {
-  background: #F5F2EE !important;
-  border-bottom: 1px solid #EEE6DC !important;
-}
-
 /* ② 모달 오버레이 dim — 배경만 수정 */
 
 /* ③ 매출 차트 Y축 레이블 스타일 */
@@ -536,35 +529,6 @@ button[onclick="exportExcel()"] {
 
 /* ① PC 홈 KPI 구분 강화 */
 /* KPI 카드 3개 배경 차별화 */
-/* 목표 달성률 바 진행률 표시 강화 */
-#home .goal-progress-bar,
-#home [id*="goal-progress-bar"] {
-  background: #F06E2D !important;
-  border-radius: 2px !important;
-  min-width: 2px !important;
-}
-
-/* 섹션 블록 구분 더 명확하게 */
-#home [style*="border-bottom:1px solid var(--border)"][style*="background:#fff"] {
-  border-left: 3px solid #EEE6DC !important;
-}
-
-/* ② 모바일 칩 — 모든 칩 항상 보이도록 */
-@media (max-width: 640px) {
-  #home [style*="flex-wrap:nowrap"],
-  #home [style*="flex-wrap: nowrap"] {
-    flex-wrap: nowrap !important;
-    gap: 4px !important;
-  }
-  /* 각 칩 크기 최소화하여 6개 한눈에 보이도록 */
-  #home [style*="flex-wrap:nowrap"] > div,
-  #home [style*="flex-wrap: nowrap"] > div {
-    padding: 0 7px !important;
-    font-size: 11px !important;
-    min-width: 0 !important;
-    flex-shrink: 1 !important;
-  }
-}
 
 
 /* ── 마스터 로그인 버튼 ── */
@@ -1736,40 +1700,6 @@ button:active:not(:disabled) { filter: brightness(0.9); }
    넓혀서 오른쪽에 큰 빈 공간이 생기고 화면 아래는 텅 비어보이던 문제(디자인
    감사에서 발견: "PC 화면이 그냥 모바일을 넓힌 것"). 왼쪽엔 목표/매출/진행현황,
    오른쪽엔 처리필요+오늘일정/담당자성과를 배치해서 화면을 실제로 활용함. */
-@media (min-width: 1024px) {
-  #home {
-    display: grid;
-    grid-template-columns: 1fr 400px;
-    grid-template-rows: auto auto auto 1fr;
-    column-gap: 16px;
-    align-items: start;
-  }
-  /* 2026-12-05(N-246, 선혜님 화면 캡처): 예전엔 헤드라인을 '#home > div:first-child'로 지정했는데, '데이터 점검' 줄(#integrity-banner)이
-     홈 맨 앞에 끼어들면서 그 규칙이 점검 줄을 가리켜 목표 카드(#sec-hero)가 배치 없이 맨 아래로 밀리고 왼쪽에 큰 빈 공백이 생겼음.
-     점검 줄은 윗줄 전체 폭, 나머지는 id로 직접 지정해서 앞에 무엇이 끼어도 배치가 안 흔들리게 함. */
-  #integrity-banner { grid-column: 1 / -1; grid-row: 1; }
-  /* 2026-12-06 홈개선 2번(N-247): 매일 가장 먼저 보는 '처리 필요' 묶음을 왼쪽 큰 칸으로, 목표·진행 카드는 오른쪽 400px 칸으로 */
-  #sec-hero { grid-column: 2; grid-row: 2; }
-  #sec-goal { grid-column: 2; grid-row: 3; }
-  #sec-stage { grid-column: 2; grid-row: 4; border-bottom: 1px solid var(--border); border-radius: 0 0 var(--r-card) var(--r-card); }
-  /* 2026-08-31(선혜님 지적 - "보기 편한 구도인거 같니??"로 발견): sec-todo가
-     grid-row:1/4로 왼쪽 컬럼 3개 행 전체 높이만큼 공간을 강제로 예약하고
-     있었음 - align-self:start로 자기 콘텐츠는 위쪽에 짧게 표시되지만, 그
-     예약된 공간 자체는 그대로 남아서, 오른쪽 다음 섹션(sec-staff-perf)이
-     쓸데없이 아래로 밀려나 그 사이에 큰 빈 공백이 생기고 있었음. 자동
-     흐름(grid-row 지정 안 함)으로 바꿔서, 오른쪽 컬럼도 왼쪽처럼 내용이
-     있는 만큼만 차곡차곡 쌓이게 함. */
-  #home-right-col { grid-column: 1; grid-row: 2 / 5; align-self: start; }
-  #sec-todo { border-radius: var(--r-card); overflow: hidden; }
-  #sec-staff-perf { border-radius: var(--r-card); overflow: hidden; margin-top: 16px; }
-  #sec-todo, #sec-staff-perf { border: 1px solid var(--border); }
-}
-
-/* 2026-12-06 홈개선 5번(N-247): 1500~1999px 화면(노트북·풀HD 모니터)은 홈 폭을 1480px까지, 오른쪽 칸도 440px로. 2000px 이상(27인치 등)은 예전 규칙대로 1200px 유지(카드가 늘어지던 문제 — responsive-layout-check) */
-@media (min-width: 1500px) and (max-width: 1999px) {
-  #home { max-width: 1480px; grid-template-columns: 1fr 440px; }
-}
-
 /* 2026-08-06: PC(1024px+) 고객목록을 카드 그리드로 재배치 — 예전엔 모바일
    리스트를 그냥 늘린 것뿐이라 오른쪽 절반이 텅 빈 여백이었음(디자인 감사에서
    발견). auto-fill로 화면 폭에 맞춰 2~3열이 자동으로 잡힘. */
@@ -1848,37 +1778,6 @@ button:active:not(:disabled) { filter: brightness(0.9); }
   --shadow-card-hover: 0 2px 4px rgba(40,32,24,0.06), 0 8px 24px rgba(40,32,24,0.09);
 }
 
-#home #sec-hero,
-#home #sec-goal,
-#home #sec-stage,
-#home #sec-todo {
-  border-radius: var(--r-card) !important;
-  box-shadow: var(--shadow-card);
-  border-bottom: none !important;
-  margin: 0 0 10px;
-  overflow: hidden;
-}
-
-/* KPI 3분할 — 하나의 회색 grid-gap 대신 각자 독립된 카드로 */
-#home #sec-kpi {
-  background: transparent !important;
-  border-top: none !important;
-  gap: 8px !important;
-  padding: 0 12px 12px;
-}
-#home #sec-kpi > div {
-  border-radius: 12px !important;
-  box-shadow: var(--shadow-card);
-}
-
-/* 스테이지 칩 섹션도 카드 처리 */
-#home #sec-stage { padding-top: 14px; }
-
-/* 처리필요/일정 카드 내부 행에는 상단 구분선 유지(카드 안에서는 여전히 필요) */
-#home #sec-todo [style*="border-top:1px solid var(--ivory2)"] {
-  border-top: 1px solid var(--ivory2) !important;
-}
-
 /* 2026-08-08 디자인개선 6단계: 설정 화면 아코디언 그룹 elevation */
 #settings .settings-acc-group {
   box-shadow: var(--shadow-card);
@@ -1948,3 +1847,83 @@ button:active:not(:disabled) { filter: brightness(0.9); }
 nav#mob-bottom-nav.mob-bottom-nav { background: #2E2A26 !important; }
 body { background: #EFEDEA !important; }
 .hd-logo-img { filter: brightness(0) invert(1); }
+
+/* ══ 2026-12-25 메인 화면 개편(견본 1) ══ */
+.dah-tag { display:inline-block; flex-shrink:0; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px; line-height:1.4; }
+.dah-tag-now { background:#C0392B; color:#fff; }
+.dah-tag-soon { background:#8A6A4A; color:#fff; }
+.dah-tag-ref { background:#F4F3F1; color:#2E2A26; }
+.dah-tag-dark { background:#2E2A26; color:#fff; }
+
+#home > * { margin-bottom:14px; }   /* goTab이 display:block을 넣으므로 간격은 margin으로 */
+#home.wrap { background:#EFEDEA; }
+#sec-hero { background:#2E2A26; color:#fff; border-radius:16px; padding:20px; }
+.hero-date { font-size:13px; color:#D9D6D3; margin-bottom:2px; }
+.hero-title { font-size:28px; font-weight:800; line-height:1.35; word-break:keep-all; }
+.hero-goal-label { display:flex; justify-content:space-between; gap:8px; font-size:13px; color:#D9D6D3; margin:14px 0 6px; }
+.hero-goal-label strong { color:#fff; }
+.hero-bar { height:10px; border-radius:6px; background:#47423C; overflow:hidden; }
+.hero-bar > div { height:100%; border-radius:6px; background:#C1F525; transition:width 0.6s ease; }
+
+#home-row { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; align-items:start; }
+@media (min-width:900px) { #home-row { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; } }
+#sec-todo, #sec-sched, #sec-stage, #sec-staff-perf, #sec-unassigned { background:#fff !important; border:0 !important; border-radius:14px; overflow:hidden; min-width:0; }
+.home-h { padding:18px 20px 10px; font-size:17px; font-weight:800; color:#2E2A26; }
+.home-sched-row { display:flex; align-items:center; gap:8px; padding:12px 20px; min-height:44px; border-top:1px solid #E3E0DC; cursor:pointer; }
+.home-sched-text { flex:1; min-width:0; font-size:13px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.home-sched-day { flex-shrink:0; font-size:12px; color:#625D57; }
+
+#sec-stage { padding:0 20px 20px; }
+#sec-stage .home-h { padding-left:0; padding-right:0; }
+.home-stages { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+@media (min-width:700px) { .home-stages { grid-template-columns:repeat(9,minmax(0,1fr)); } }
+.home-stage { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 2px; border-radius:10px; background:#F4F3F1; border:2px solid transparent; color:#625D57; min-width:0; }
+.home-stage.has { background:#fff; border-color:#2E2A26; color:#2E2A26; }
+.home-stage i { font-style:normal; font-size:11px; }
+.home-stage span { font-size:11px; font-weight:600; white-space:nowrap; letter-spacing:-0.03em; }
+.home-stage b { font-size:20px; font-weight:800; line-height:1.2; }
+
+#sec-goal { min-width:0; }
+#sec-kpi { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; background:transparent !important; border:0 !important; }
+#sec-kpi > div { background:#F4F3F1 !important; border:1px solid #E3E0DC; border-radius:12px; padding:14px !important; min-width:0; }
+@media (min-width:700px) { #sec-kpi { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } }
+@media (min-width:1200px) { #sec-kpi { grid-template-columns:repeat(5,minmax(0,1fr)) !important; } }
+@media (max-width:640px) {
+  #home.wrap { padding:12px 12px calc(56px + env(safe-area-inset-bottom) + 40px); }
+  .hero-title { font-size:21px; }
+  #sec-kpi > div > div:nth-child(2) { font-size:21px !important; }
+}
+
+/* ── PC·아이패드: 위 메뉴를 왼쪽 세로 메뉴로(휴대폰 640px 이하는 지금처럼 위·아래 메뉴) ── */
+@media (min-width:641px) {
+  :root { --side-w:84px; }
+  body { padding-left:var(--side-w); }
+  .hd { position:fixed; left:0; top:0; bottom:0; width:var(--side-w); height:auto; flex-direction:column; align-items:stretch; justify-content:space-between; padding:18px 10px 14px; border:0; }
+  .hd .hd-logo-img { width:100%; height:auto; max-height:28px; object-position:center; }
+  .hd .hd-right { flex-direction:column; align-items:stretch; gap:8px; }
+  .hd .hd-right .hd-btn { justify-content:center; height:auto; min-height:44px; padding:6px 4px !important; border-radius:10px; }
+  .hd #btn-add-customer { order:1; }
+  .hd .hd-btn-est { order:2; }
+  .hd .settings-entry { order:3; }
+  .hd .staff-logout-btn { order:4; }
+  .hd .hd-badge { order:5; justify-content:center; text-align:center; }
+  .tabs { position:fixed; left:0; top:66px; bottom:230px; width:var(--side-w); flex-direction:column; justify-content:flex-start; gap:2px; padding:0 10px; overflow-y:auto; z-index:101; border:0; background:transparent !important; }
+  .tabs .tab { flex:0 0 auto; flex-direction:column; min-height:52px; padding:6px 2px; border:0; border-radius:10px; color:#D9D6D3 !important; font-size:11px; }
+  .tabs .tab svg { stroke:#D9D6D3 !important; width:18px; height:18px; margin:0 !important; }
+  .tabs .tab.on, .tabs .tab.active { background:#47423C !important; color:#C1F525 !important; border:0; }
+  .tabs .tab.on svg, .tabs .tab.active svg { stroke:#C1F525 !important; }
+  .search-top { top:0 !important; }
+  #home.wrap { padding:20px 20px 60px; }
+}
+@media (min-width:1200px) { body.has-quicknav #home.wrap { padding-right:118px; } }
+@media (min-width:1024px) {
+  :root { --side-w:184px; }
+  .hd .hd-logo-img { object-position:left; padding:0 8px; }
+  .tabs .tab { flex-direction:row; justify-content:flex-start; gap:10px; min-height:46px; padding:0 14px; font-size:14px; }
+}
+/* 높이가 낮은 화면(가로로 눕힌 휴대폰 등): 메뉴가 버튼과 겹치지 않게 */
+@media (min-width:641px) and (max-height:560px) {
+  .tabs { bottom:150px; }
+  .hd .hd-right { flex-direction:row; flex-wrap:wrap; justify-content:center; gap:4px; }
+  .hd .hd-badge { display:none; }
+}
