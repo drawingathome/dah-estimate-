@@ -68,7 +68,7 @@ function renderSearch() {
     if (!unpaidSummaryEl) {
       unpaidSummaryEl = document.createElement('div');
       unpaidSummaryEl.id = 'search-unpaid-summary';
-      unpaidSummaryEl.style.cssText = 'background:#FFF3EE;border:1px solid var(--terra);border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:13px;font-weight:700;color:var(--terra)';
+      unpaidSummaryEl.style.cssText = 'background:#F4F3F1;border:1px solid var(--terra);border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:13px;font-weight:700;color:var(--terra)';
       listEl.parentNode.insertBefore(unpaidSummaryEl, listEl);
     }
     unpaidSummaryEl.textContent = '미수금 ' + customers.length + '건 합계: ' + totalUnpaid.toLocaleString() + '원';

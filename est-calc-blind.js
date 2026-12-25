@@ -130,11 +130,11 @@ function calcBlindRow(el) {
   if(!bwWarnEl) {
     bwWarnEl = document.createElement('div');
     bwWarnEl.className = 'blind-wide-warn print-hide';
-    bwWarnEl.style.cssText = 'display:none;font-size:11px;color:#F06E2D;font-weight:700;margin-top:3px;white-space:nowrap';
+    bwWarnEl.style.cssText = 'display:none;font-size:11px;color:#C0392B;font-weight:700;margin-top:3px;white-space:nowrap';
     bwWarnEl.textContent = '⚠️ 200cm 초과 — 분할 시공 검토';
     bmwEl?.parentNode?.appendChild(bwWarnEl);
   }
-  if(bmwEl) bmwEl.style.borderBottom = bw>200 ? '2px solid #F06E2D' : '';
+  if(bmwEl) bmwEl.style.borderBottom = bw>200 ? '2px solid #C0392B' : '';
   if(bwWarnEl) bwWarnEl.style.display = bw>200 ? 'block' : 'none';
   var amt = Math.round(price*sqm);
   tr.querySelector('.bamt').textContent = amt>0 ? amt.toLocaleString()+'원' : '—';

@@ -142,9 +142,9 @@ input::placeholder, textarea::placeholder {
 
 #chart .view-tabs button.on,
 .chart-view-tabs button.on {
-  color: #F06E2D !important;
+  color: #2E2A26 !important;
   font-weight: 700 !important;
-  border-bottom-color: #F06E2D !important;
+  border-bottom-color: #2E2A26 !important;
 }
 
 /* ── 견적서 ── */
@@ -156,18 +156,18 @@ input::placeholder, textarea::placeholder {
  
 :root {
   /* ── 브랜드 컬러 ── */
-  --orange:   #F06E2D;
+  --orange:   #2E2A26;
   --dark:     #282828;
   --ivory1:   #FAF7F5;
   --ivory2:   #F5F2EE;
   --border:   #EEE6DC;
   --sub:      #756E62;
   --danger:   #C0392B;
-  --bg-org:   #FFF3EE;
+  --bg-org:   #F4F3F1;
   --bg-red:   #FDECEA;
 
   /* ── 스테이지 컬러 ── */
-  --stage-orange: #F06E2D;   /* 계약금·실측 */
+  --stage-orange: #2E2A26;   /* 계약금·실측 */
   --stage-dark:   #282828;   /* 잔금·시공 */
   --stage-sub:    #756E62;   /* 상담 */
   --stage-done:   #EEE6DC;   /* 완료 */
@@ -184,12 +184,12 @@ input::placeholder, textarea::placeholder {
   --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px; --sp-12:48px;
 
   /* ── 하위 호환 ── */
-  --terra:    #F06E2D;
+  --terra:    #2E2A26;
   --mid:      #756E62;
   --light:    #756E62;
   --green:    #2F6690;
   --blue:     #282828;
-  --terra-dark:#D4601F;
+  --terra-dark:#17140F;
 }
 
  
@@ -451,7 +451,7 @@ td.amt{
 .r{text-align:right}
 .c-display-name{font-weight:600!important}
 #other-body .other-name{font-weight:600!important}
-.sub-size{display:block;font-size:11px;color:#F06E2D;font-weight:600;margin-top:2px;white-space:nowrap}
+.sub-size{display:block;font-size:11px;color:#2E2A26;font-weight:600;margin-top:2px;white-space:nowrap}
 
 /* 2026-08-26(선혜님과 함께 진행한 "내부견적서 한눈에 안 들어옴" 개선 1단계):
    지금까지 제품명/가격/부가옵션이 전부 INP/SEL 변수(11px, 같은 색)로 통일돼
@@ -686,7 +686,7 @@ td.amt{
   border:1px solid #EEE6DC;border-radius:8px;
   color:var(--sub);cursor:pointer;transition:all 0.15s;font-size:11px
 }
-.del-btn:hover{background:#C24A14;color:#fff;border-color:#C24A14}
+.del-btn:hover{background:#C0392B;color:#fff;border-color:#C0392B}
 .copy-btn:hover{background:#282828;color:#fff;border-color:#282828}
 
  
@@ -1048,7 +1048,7 @@ td.amt{
 /* 2026-12-21(N-414 선혜님 캡처 '최종 견적' 글자가 왼쪽 끝에 붙어 잘려 보임): 좌우 여백을 위 '제품 소계' 줄(td 28px)과 같게 */
 .pv-total-block{display:flex;align-items:baseline;justify-content:space-between;padding:16px 28px;border-top:2px solid #282828;border-bottom:1.5px solid #282828;margin-bottom:16px}
 .pv-total-label{font-size:13px;letter-spacing:0.5px;color:var(--sub)}
-.pv-total-value{font-family:'Noto Serif CJK KR',Georgia,serif;font-size:26px;font-weight:600;color:#F06E2D}
+.pv-total-value{font-family:'Noto Serif CJK KR',Georgia,serif;font-size:26px;font-weight:600;color:#2E2A26}
 
 /* PROCESS 타임라인 */
 .pv-timeline{padding:0 20px}
@@ -1236,7 +1236,7 @@ body.preview-open #dah-build-badge { display:none!important; }
   }
   .pv-total-label { font-size:14px!important; letter-spacing:1px!important; color:#1A1A1A!important; font-weight:600!important; }
   .pv-total-value { font-family:'Noto Serif CJK KR',Georgia,serif!important; font-size:26px!important; font-weight:700!important; color:#1A1A1A!important; }
-  #pv-overlay .pv-total-value { color:#F06E2D!important; }
+  #pv-overlay .pv-total-value { color:#2E2A26!important; }
 
   .pv-payment-split {
     border:none!important; margin:0 0 12px 0!important;
@@ -1292,7 +1292,7 @@ body.preview-open #dah-build-badge { display:none!important; }
 
   /* 2026-12-23 N-424(디자이너 시각 점검 A~D):
      A 고객 이름을 크고 굵게(문서 주인공)  B 합계·결제 영역 왼쪽 시작선을 표와 맞춤(전엔 90px 안쪽)
-     C 작은 글씨 9px→10px, 연한 회색→진한 회색  D 합계 주황을 인쇄에서 진하게(#F06E2D→#C24A14) */
+     C 작은 글씨 9px→10px, 연한 회색→진한 회색  D 합계 주황을 인쇄에서 진하게(#2E2A26→#C24A14) */
   .pv-meta { color:#5C5648!important; }
   .pv-table th, .pv-prod-table th { font-size:10px!important; color:#5C5648!important; }
   .pv-prod-table tbody td.space-cell, .pv-prod-table tbody td.sz { color:#5C5648!important; }
@@ -1301,7 +1301,7 @@ body.preview-open #dah-build-badge { display:none!important; }
   .pv-notes-title, .pv-process-title, .pv-payment-sub { font-size:10px!important; color:#5C5648!important; }
   .pv-sum-indent, .pv-total-block, .pv-payment-split { margin-left:0!important; width:100%!important; }
   .pv-total-block { box-sizing:border-box!important; }
-  #pv-overlay .pv-total-value { color:#D95719!important; }
+  #pv-overlay .pv-total-value { color:#2E2A26!important; }
 
   /* 2026-12-23 N-427: 공급자(왼쪽)·수신자(오른쪽) 나란히 / 합계 주황은 브랜드색에 가깝게(대비 3.9, 큰 글씨 기준 3 이상) /
      계약금 칸 왼쪽선 표와 맞춤 / 줄이 적을 땐 안내문을 페이지 아래로(높이를 238mm로 제한해(overlay 여백 포함 A4 안쪽) 2장째로 안 넘어가게) */
@@ -1459,7 +1459,7 @@ textarea:focus{border-color:#282828}
   border-radius:12px;margin-left:8px
 }
 .expiry-badge.ok{background:#F5F2EE;color:#2F6690}
-.expiry-badge.warn{background:#FFF3EE;color:#F06E2D}
+.expiry-badge.warn{background:#F4F3F1;color:#2E2A26}
 .expiry-badge.over{background:#FDECEA;color:#C0392B}
 
  
@@ -1541,8 +1541,8 @@ input,select,textarea{transition:border-color 0.15s ease}
 
 /* ── 견적서 탭 active ── */
 .est-tab.on {
-  color: #F06E2D !important;
-  border-bottom: 2px solid #F06E2D !important;
+  color: #2E2A26 !important;
+  border-bottom: 2px solid #2E2A26 !important;
   font-weight: 700 !important;
 }
 
@@ -1587,24 +1587,24 @@ button:active:not(:disabled) { filter: brightness(0.9); }
 /* 입력창 */
 input:focus, select:focus, textarea:focus {
   outline: none;
-  border-color: #F06E2D !important;
-  box-shadow: 0 0 0 3px rgba(240,110,45,0.12) !important;
+  border-color: #2E2A26 !important;
+  box-shadow: 0 0 0 3px rgba(46,42,38,0.12) !important;
 }
 
 /* 행 hover */
 #curtain-body tr:hover, #blind-body tr:hover, #svc-body tr:hover {
-  background: #FFF3EE;
+  background: #F4F3F1;
   transition: background 0.1s ease;
 }
 
 /* 버튼 */
 .btn-print:hover { background: #1A1A1A !important; box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important; }
-.btn-save:hover  { background: #A83D0E !important; box-shadow: 0 2px 8px rgba(240,110,45,0.3) !important; }
+.btn-save:hover  { background: #B2E019 !important; box-shadow: 0 2px 8px rgba(46,42,38,0.3) !important; }
 
 /* + 추가 버튼 */
 [onclick*="addCurtain"]:hover, [onclick*="addBlind"]:hover {
-  color: #F06E2D !important;
-  background: #FFF3EE !important;
+  color: #2E2A26 !important;
+  background: #F4F3F1 !important;
 }
 
 /* 에러 */
@@ -1635,7 +1635,7 @@ input.error { border-color: #C0392B !important; box-shadow: 0 0 0 3px rgba(192,5
   font-size: 12px; font-weight: 700;
 }
 #contract-status-badge.none { background:#F5F2EE; color:#756E62; border:1px solid #EEE6DC; }
-#contract-status-badge.done { background:#FFF3EE; color:#F06E2D; border:1px solid #F06E2D; }
+#contract-status-badge.done { background:#F4F3F1; color:#2E2A26; border:1px solid #2E2A26; }
 
 
 /* ── 폰트 통일 ── */
@@ -1675,13 +1675,13 @@ h1, h2, h3 { font-weight: 700; }
 }
 .est-status-btn.on {
   background: transparent !important;
-  color: #F06E2D !important;
-  border-bottom: 2px solid #F06E2D !important;
+  color: #2E2A26 !important;
+  border-bottom: 2px solid #2E2A26 !important;
   font-weight: 700 !important;
   letter-spacing: 0.3px;
 }
 .est-status-btn:hover:not(.on) {
-  color: #F06E2D !important;
+  color: #2E2A26 !important;
   opacity: 0.7;
 }
 
@@ -1705,9 +1705,9 @@ h1, h2, h3 { font-weight: 700; }
   box-sizing: border-box !important;
 }
 .cust-type-btn.on {
-  background: #C24A14 !important;
+  background: #2E2A26 !important;
   color: #fff !important;
-  border-color: #C24A14 !important;
+  border-color: #2E2A26 !important;
   font-weight: 700 !important;
 }
 
@@ -1743,7 +1743,7 @@ button[onclick*="addCurtain"], button[onclick*="addBlind"],
 button[onclick*="addSvc"] {
   font-size: 13px !important;
   font-weight: 600 !important;
-  color: #F06E2D !important;
+  color: #2E2A26 !important;
   border-radius: 4px !important;
   padding: 6px 12px !important;
   height: auto !important;
@@ -1774,8 +1774,8 @@ button[onclick*="addSvc"] {
   font-weight: 700 !important;
   height: 52px !important;
   border-radius: 4px !important;
-  background: #C24A14 !important;
-  color: #fff !important;
+  background: #C1F525 !important;
+  color: #2E2A26 !important;
   border: none !important;
 }
 
@@ -1886,7 +1886,7 @@ button[onclick*="search"][onclick*="addr"]:hover {
 #curtain-body tr:hover td,
 #blind-body tr:hover td,
 #svc-body tr:hover td {
-  background: #FFF3EE !important;
+  background: #F4F3F1 !important;
   transition: background 0.1s !important;
 }
 

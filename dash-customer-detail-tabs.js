@@ -90,7 +90,7 @@ function renderDetailInfoSection(c, body) {
   function saveMemoDraft(v) { try { localStorage.setItem(memoDraftKey, JSON.stringify({ v: v, base: c.memo || '', day: todayStr() })); } catch(e) {} }
   function clearMemoDraft() { try { localStorage.removeItem(memoDraftKey); } catch(e) {} }
 
-  var memoBlock = div('background:#FFFBF5;border:1px solid #FFE5CC;border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-2);cursor:pointer', []);
+  var memoBlock = div('background:#F4F3F1;border:1px solid #D9D6D3;border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-2);cursor:pointer', []);
   renderMemoDisplay(memoBlock, c.memo || '');
   memoBlock.addEventListener('click', function() {
     if (memoBlock.querySelector('textarea')) return; // 이미 편집중이면 무시
@@ -146,7 +146,7 @@ function renderDetailInfoSection(c, body) {
     block.appendChild(el('div', {style:'font-size:11px;color:var(--terra);letter-spacing:0.8px;margin-bottom:3px', text:'결제 링크 (탭해서 편집 · #{결제링크} 변수로 사용)'}));
     block.appendChild(el('div', {style:'font-size:11px;color:'+(val?'var(--dark)':'var(--light)')+';line-height:1.6;word-break:break-all', text: val || '결제 링크를 추가하려면 눌러주세요'}));
   }
-  var paymentLinkBlock = div('background:#FFFBF5;border:1px solid #FFE5CC;border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-2);cursor:pointer', []);
+  var paymentLinkBlock = div('background:#F4F3F1;border:1px solid #D9D6D3;border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-2);cursor:pointer', []);
   renderPaymentLinkDisplay(paymentLinkBlock, c.paymentLink || '');
   paymentLinkBlock.addEventListener('click', function() {
     if (paymentLinkBlock.querySelector('input')) return;

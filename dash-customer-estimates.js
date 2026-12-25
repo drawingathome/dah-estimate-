@@ -94,7 +94,7 @@ function renderDetailEstTabInner(estEl) {
   ests.forEach(function(e){ if (e.createdAt) distinctDays[String(e.createdAt).slice(0,10)] = true; });
   var repeatVisitCount = Object.keys(distinctDays).length;
   if (repeatVisitCount > 1) {
-    var rebuyBanner = div('background:#FFF3EE;border:1px solid var(--terra);border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-3);display:flex;align-items:center;gap:var(--sp-2)', [
+    var rebuyBanner = div('background:#F4F3F1;border:1px solid var(--terra);border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-3);display:flex;align-items:center;gap:var(--sp-2)', [
       el('span', {style:'font-size:11px', text:'🔄'}),
       el('span', {style:'font-size:12px;font-weight:700;color:var(--terra)', text:'재구매 고객 — '+repeatVisitCount+'회 방문'})
     ]);

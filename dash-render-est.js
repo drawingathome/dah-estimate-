@@ -124,7 +124,7 @@ function renderEstList() {
     if (e.custType === 'rebuy') {
       var rebuyTag = el('span', {style:
         'font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;' +
-        'background:#FFF3EE;color:var(--orange)'
+        'background:#F4F3F1;color:var(--orange)'
       });
       rebuyTag.textContent = '재구매';
       top.appendChild(rebuyTag);
@@ -207,7 +207,7 @@ function renderEstList() {
     // 되는데 목록 어디에서도 다시 안 보이던 문제 - 선혜님 요청으로 추가.
     if (e.memo && e.memo.trim()) {
       var memoRow = el('div', {style:
-        'font-size:11px;color:var(--terra);background:#FFF8F3;border-radius:6px;' +
+        'font-size:11px;color:var(--terra);background:#F4F3F1;border-radius:6px;' +
         'padding:5px 8px;margin-top:6px;line-height:1.4'
       });
       memoRow.textContent = '📝 ' + e.memo.trim();

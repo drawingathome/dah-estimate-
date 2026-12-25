@@ -91,9 +91,9 @@ function renderCal() {
   var totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
 
   // 이벤트 타입 색상
-  var TYPE_DOT_COLOR = {상담:'var(--dark)', 실측:'#A67C52', 시공:'var(--terra)'};
-  var TYPE_TEXT_COLOR = {상담:'var(--dark)', 실측:'#A67C52', 시공:'var(--terra)'};
-  var TYPE_BG_COLOR = {실측:'#F3EFF8', 시공:'#FFF3EE', 상담:'#F5F5F5'};
+  var TYPE_DOT_COLOR = {상담:'#A8A29A', 실측:'#2E2A26', 시공:'#C1F525'};
+  var TYPE_TEXT_COLOR = {상담:'var(--dark)', 실측:'#2E2A26', 시공:'#2E2A26'};
+  var TYPE_BG_COLOR = {실측:'#E5E2DE', 시공:'#C1F525', 상담:'#F4F3F1'};
 
   for (var i = 0; i < totalCells; i++) {
     var cell = document.createElement('div');
@@ -212,8 +212,8 @@ function renderCalList(customers, selectedDate) {
   }
 
   var DOW3 = ['일','월','화','수','목','금','토'];
-  var TYPE_BG_COLOR = {실측:'#F3EFF8', 시공:'#FFF3EE', 상담:'#F5F5F5'};
-  var TYPE_FONT_COLOR = {실측:'#A67C52', 시공:'var(--terra)', 상담:'var(--sub)'};
+  var TYPE_BG_COLOR = {실측:'#E5E2DE', 시공:'#C1F525', 상담:'#F4F3F1'};
+  var TYPE_FONT_COLOR = {실측:'#2E2A26', 시공:'#2E2A26', 상담:'var(--sub)'};
 
   events.forEach(function(ev) {
     var isMain = ev.type !== '상담'; // 실측/시공이 메인

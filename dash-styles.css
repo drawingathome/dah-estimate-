@@ -346,8 +346,8 @@ input::placeholder, textarea::placeholder {
   transition: all 0.12s;
 }
 .chart-tab.on, .chart-tab.active {
-  border-bottom: 2px solid #F06E2D;
-  color: #F06E2D;
+  border-bottom: 2px solid #2E2A26;
+  color: #2E2A26;
   font-weight: 700;
 }
 
@@ -470,7 +470,7 @@ button[onclick="exportExcel()"] {
   width: 28px;
   height: 28px;
   border: 3px solid #EEE6DC;
-  border-top-color: #F06E2D;
+  border-top-color: #2E2A26;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -655,7 +655,7 @@ button[onclick="exportExcel()"] {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--orange, #F06E2D);
+  background: var(--orange, #2E2A26);
   color: #fff;
   font-size: 12px;
   font-weight: 700;
@@ -678,7 +678,7 @@ button[onclick="exportExcel()"] {
 .cal-day-cell:hover { background: #FAF7F5; }
 .cal-day-cell.other-month { opacity: 0.35; }
 .cal-day-cell.today .cal-day-num {
-  background: var(--orange, #F06E2D);
+  background: var(--orange, #2E2A26);
   color: #fff;
 }
 .cal-day-cell.selected {
@@ -726,8 +726,8 @@ button[onclick="exportExcel()"] {
   flex-shrink: 0;
 }
 .cal-ev-badge.type-상담 { background: #282828; }
-.cal-ev-badge.type-실측 { background: #A67C52; }
-.cal-ev-badge.type-시공 { background: #F06E2D; }
+.cal-ev-badge.type-실측 { background: #2E2A26; }
+.cal-ev-badge.type-시공 { background: #C1F525; color: #2E2A26; }
 .cal-ev-type {
   width: 4px;
   align-self: stretch;
@@ -735,15 +735,15 @@ button[onclick="exportExcel()"] {
   flex-shrink: 0;
 }
 .cal-ev-type.type-상담 { background: #282828; }
-.cal-ev-type.type-실측 { background: #A67C52; }
-.cal-ev-type.type-시공 { background: #F06E2D; }
+.cal-ev-type.type-실측 { background: #2E2A26; }
+.cal-ev-type.type-시공 { background: #C1F525; color: #2E2A26; }
 
 /* ══════════════ 칸반 카드 ══════════════ */
 
 /* ══════════════ KPI / 매출 진행바 ══════════════ */
 
 
-.goal-pct { font-size: 11px; font-weight: 700; color: var(--orange, #F06E2D); }
+.goal-pct { font-size: 11px; font-weight: 700; color: var(--orange, #2E2A26); }
 
 /* ══════════════ 매출(차트) 탭 ══════════════ */
 .chart-tab-bar { display: flex; gap: 4px; margin-bottom: 10px; }
@@ -780,17 +780,17 @@ button[onclick="exportExcel()"] {
 .stage-pill.방문예약 { background: #8A8378; }
 .stage-pill.상담 { background: #8A8378; }
 .stage-pill.가견적 { background: #8A8378; }
-.stage-pill.선금결제 { background: #F06E2D; }
-.stage-pill.실측준비중 { background: #F06E2D; }
-.stage-pill.확정견적 { background: #F06E2D; }
-.stage-pill.잔금결제 { background: #F06E2D; }
-.stage-pill.시공준비중 { background: #F06E2D; }
+.stage-pill.선금결제 { background: #2E2A26; }
+.stage-pill.실측준비중 { background: #2E2A26; }
+.stage-pill.확정견적 { background: #2E2A26; }
+.stage-pill.잔금결제 { background: #2E2A26; }
+.stage-pill.시공준비중 { background: #2E2A26; }
 .stage-pill.시공완료 { background: #2F6690; }
 .rebuy-tag {
   font-size: 11px;
   font-weight: 700;
-  color: var(--orange, #F06E2D);
-  border: 1px solid var(--orange, #F06E2D);
+  color: var(--orange, #2E2A26);
+  border: 1px solid var(--orange, #2E2A26);
   border-radius: 4px;
   padding: 1px 6px;
   margin-left: 6px;
@@ -846,17 +846,17 @@ button[onclick="exportExcel()"] {
 
 :root {
   /* ── 브랜드 컬러 ── */
-  --orange:   #F06E2D;   /* Primary */
+  --orange:   #2E2A26;   /* Primary */
   --dark:     #282828;
   --ivory1:   #FAF7F5;
   --ivory2:   #F5F2EE;
   --border:   #EEE6DC;
   --sub:      #756E62;   /* 서브텍스트 (2026-07-19: 대비 2.33->5.04로 개선, WCAG AA 충족) */
   --danger:   #C0392B;
-  --bg-org:   #FFF3EE;   /* 오렌지 강조배경 */
+  --bg-org:   #F4F3F1;   /* 오렌지 강조배경 */
   --bg-red:   #FDECEA;   /* 빨강 강조배경 */
   /* ── 스테이지 ── */
-  --stage-hot: #F06E2D;  /* 계약금·실측 */
+  --stage-hot: #2E2A26;  /* 계약금·실측 */
   --stage-dark:#282828;  /* 잔금·시공 */
   /* ── Border Radius ── */
   --r-btn:    10px;  /* 버튼·뱃지·태그 */
@@ -864,12 +864,12 @@ button[onclick="exportExcel()"] {
   --r-card:   12px;  /* 카드·테이블 */
   --r-icon:   14px;  /* 빠른액션 아이콘 */
   /* ── 하위호환 alias ── */
-  --terra:    #F06E2D;
+  --terra:    #2E2A26;
   --mid:      #756E62;
   --light:    #756E62;
   --green:    #2F6690;
   --blue:     #282828;
-  --terra-dark:#D4601F;
+  --terra-dark:#17140F;
   --kakao-dark:#F5D800;
   /* ── 여백(4px 격자) — 새 코드부터 이 변수로 통일 예정, 기존 코드는 미변경 ── */
   --sp-1: 4px;
@@ -1093,9 +1093,9 @@ input,button,select,textarea { font-family:inherit; }
 }
 .mob-fab {
   display:none; position:fixed; bottom:72px; right:16px;
-  width:48px; height:48px; background:#F06E2D; color:#fff;
+  width:48px; height:48px; background:#2E2A26; color:#fff;
   border:none; border-radius:50%; line-height:1.2;
-  box-shadow:0 4px 16px rgba(196,103,58,0.4); cursor:pointer;
+  box-shadow:0 4px 16px rgba(46,42,38,0.4); cursor:pointer;
   align-items:center; justify-content:center;
 }
 
@@ -1140,9 +1140,9 @@ input,button,select,textarea { font-family:inherit; }
 
 /* ── 담당자 버튼 (active) ── */
 .staff-btn.active {
-  background: #F06E2D !important;
+  background: #2E2A26 !important;
   color: #fff !important;
-  border: 1px solid #F06E2D;
+  border: 1px solid #2E2A26;
   border-radius: 4px;
   font-weight: 700 !important;
 }
@@ -1556,8 +1556,8 @@ button[onclick*="export"]:hover, button[onclick*="Excel"]:hover {
   padding: 10px 14px;
 }
 #add-overlay input:focus, #add-overlay select:focus {
-  border-color: #F06E2D;
-  box-shadow: 0 0 0 3px rgba(240,110,45,0.1) !important;
+  border-color: #2E2A26;
+  box-shadow: 0 0 0 3px rgba(46,42,38,0.1) !important;
   outline: none;
 }
 
@@ -1996,3 +1996,6 @@ body { background: #EFEDEA !important; }
 }
 /* 대시보드를 그대로 인쇄해도 왼쪽 메뉴 자리가 비지 않게 */
 @media print { body { padding-left:0 !important; } .hd, .tabs { display:none !important; } }
+
+/* 2026-12-25 색 정리: 주황 대신 우리 색 — 주 버튼은 형광그린 바탕 + 먹색 글씨 */
+.hd-btn-est, .mob-fab, #add-save-btn, .cal-day-cell.today .cal-day-num { background:#C1F525 !important; color:#2E2A26 !important; border-color:#C1F525 !important; }

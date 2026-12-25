@@ -148,7 +148,7 @@ function calcCurtainRow(el, skipPnumReset) {
   if(!heightFeeWarnEl) {
     heightFeeWarnEl = document.createElement('div');
     heightFeeWarnEl.className = 'height-fee-warn print-hide';
-    heightFeeWarnEl.style.cssText = 'display:none;font-size:11px;color:#F06E2D;font-weight:700;margin-top:3px;white-space:nowrap';
+    heightFeeWarnEl.style.cssText = 'display:none;font-size:11px;color:#C0392B;font-weight:700;margin-top:3px;white-space:nowrap';
     mhEl?.parentNode?.appendChild(heightFeeWarnEl);
   }
   // 안내 문구/기준(250/270/290cm)은 est-calc-rules.js의 curtainHeightFeeWarning 한 곳에만 있음

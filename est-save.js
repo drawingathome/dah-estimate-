@@ -733,12 +733,12 @@ function estRenderMismatchBanner() {
     var m = window._estOpenMismatch; if (!m || window._estMismatchAck) return;
     var b = document.createElement('div');
     b.id = 'est-open-mismatch-banner'; b.className = 'print-hide';
-    b.setAttribute('style', 'position:sticky;top:0;z-index:9999;background:#FFF3E0;border-bottom:2px solid #F06E2D;color:#5A3A12;padding:10px 16px;font-size:13px;line-height:1.5;display:flex;gap:12px;align-items:center;justify-content:space-between');
+    b.setAttribute('style', 'position:sticky;top:0;z-index:9999;background:#FBEAE7;border-bottom:2px solid #C0392B;color:#5A3A12;padding:10px 16px;font-size:13px;line-height:1.5;display:flex;gap:12px;align-items:center;justify-content:space-between');
     var t = document.createElement('div');
     t.textContent = '⚠️ 저장된 금액(' + m.stored.toLocaleString() + '원)과 지금 화면 금액(' + m.shown.toLocaleString() + '원)이 달라요. 항목을 확인하고, 맞는 금액일 때만 저장하세요. 그대로 저장하면 고객 금액도 바뀌어요.';
     var btn = document.createElement('button');
     btn.type = 'button'; btn.textContent = '확인했어요';
-    btn.setAttribute('style', 'min-height:32px;padding:0 12px;border:1px solid #F06E2D;background:#fff;color:#F06E2D;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap');
+    btn.setAttribute('style', 'min-height:32px;padding:0 12px;border:1px solid #C0392B;background:#fff;color:#C0392B;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap');
     btn.onclick = function () { window._estMismatchAck = true; b.remove(); };
     b.appendChild(t); b.appendChild(btn);
     document.body.insertBefore(b, document.body.firstChild);

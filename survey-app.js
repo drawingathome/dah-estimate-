@@ -13,8 +13,8 @@ const { useState, useCallback, useEffect } = React;
 // ═══════════════════════════════════════════
 const T = {
   // 컬러
-  orange:     '#F06E2D',   // 포커스·선택 강조
-  terra:      '#C4673A',   // Primary 버튼
+  orange:     '#2E2A26',   // 포커스·선택 강조
+  terra:      '#2E2A26',   // Primary 버튼
   dark:       '#282828',
   ivory:      '#FAF7F5',
   ivory2:     '#F5F2EE',

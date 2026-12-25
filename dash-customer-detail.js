@@ -139,7 +139,7 @@ var ALIM_META = {
 // 참조되지 않는 죽은 코드였음(감사 중 발견, 제거함). 스테이지 컬러가
 // 필요하면 dash-kanban.js의 PIPE_STAGES 또는 dash-styles.css의
 // .stage-pill 클래스를 참조할 것 — 이 두 곳이 실제 적용되는 정본임.
-var STAGE_BG = {상담:'#EEF2F7',계약금:'#FFF3EE',실측:'#F3EFF8',잔금:'#EEF5F2',시공:'#FDECEA',완료:'#F5F2EE'};
+var STAGE_BG = {상담:'#EEF2F7',계약금:'#F4F3F1',실측:'#F3EFF8',잔금:'#EEF5F2',시공:'#FDECEA',완료:'#F5F2EE'};
 var STAGE_NUM = {방문예약:1,상담:2,가견적:3,선금결제:4,실측준비중:5,확정견적:6,잔금결제:7,시공준비중:8,시공완료:9};
 var STAGE_ACTIVE = {상담:true,계약금:true,실측:true,잔금:true,시공:true,완료:false};
 var currentDetailName = null;
@@ -489,7 +489,7 @@ function renderDetailHeader(c) {
       curEstBox.innerHTML =
         '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
           '<span style="width:6px;height:6px;border-radius:50%;background:var(--terra);display:inline-block"></span>' +
-          '<span style="font-size:11px;font-weight:600;color:#B85A2E;letter-spacing:0.3px">진행중인 견적' + (itemLabel ? ' · '+itemLabel : '') + countLabel + '</span>' +
+          '<span style="font-size:11px;font-weight:600;color:#2E2A26;letter-spacing:0.3px">진행중인 견적' + (itemLabel ? ' · '+itemLabel : '') + countLabel + '</span>' +
         '</div>' +
         '<div style="font-size:22px;font-weight:700;color:var(--dark);letter-spacing:-0.5px">' + amt + '</div>';
       curEstBox.style.display = 'block';

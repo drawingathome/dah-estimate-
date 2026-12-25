@@ -463,8 +463,8 @@ function renderConfirmBadge() {
   } else if (typeof currentTab !== 'undefined' && currentTab === 'final') {
     // 최종견적서 탭을 보고 있는데 확정이 안 된 상태 - 눈에 띄게 표시(눌러서 확정)
     badge.textContent = '⚠ 확정 안 됨 — 눌러서 확정';
-    badge.style.background = '#E67E22';
-    badge.style.borderColor = '#E67E22';
+    badge.style.background = '#C0392B';
+    badge.style.borderColor = '#C0392B';
     badge.style.color = '#fff';
   } else {
     badge.textContent = '✓ 확정';

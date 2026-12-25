@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/dash-styles.css?v=4c3efb7a539b">
+<link rel="stylesheet" href="/dash-styles.css?v=e09b8630b2de">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
 <script src="/dash-utils.js?v=245ba4c56237"></script>
@@ -48,11 +48,11 @@
 <script src="/dash-render.js?v=3b83b9005bd3"></script>
 <script src="/dash-failed-saves.js?v=9d00ee3b4810"></script>
 <script src="/dash-integrity-watch.js?v=0b7f0ebdc1c1"></script>
-<script src="/dash-render-est.js?v=08a3f9087bb1"></script>
-<script src="/dash-render-search.js?v=9327bd3de37d"></script>
+<script src="/dash-render-est.js?v=c0650a30a698"></script>
+<script src="/dash-render-search.js?v=f8b96eaf342c"></script>
 <script src="/dash-memo.js?v=6accd7e61057"></script>
 <script src="/dash-chart.js?v=fb75da20ca77"></script>
-<script src="/dash-calendar.js?v=e89d530aa885"></script>
+<script src="/dash-calendar.js?v=538c213b0256"></script>
 <script src="/dash-kanban.js?v=ccdbe0b666ba"></script>
 <script src="/dash-pay-history.js?v=66415685d4f5"></script>
 <script src="/dash-refund.js?v=88fe32d72bee"></script>
@@ -64,12 +64,12 @@
 <script src="/vendor/react.production.min.js?v=e91b26166297"></script>
 <script src="/vendor/react-dom.production.min.js?v=7d4842a904e5"></script>
 <script src="/dash-customer-as.js?v=0969c3514dda"></script>
-<script src="/dash-customer-detail.js?v=b2aca8287c44"></script>
-<script src="/dash-customer-detail-tabs.js?v=89cbc86b9747"></script>
-<script src="/dash-customer-estimates.js?v=25d301dd7d5c"></script>
-<script src="/dash-customer-add.js?v=9422d50fb048"></script>
+<script src="/dash-customer-detail.js?v=5aac36fcc921"></script>
+<script src="/dash-customer-detail-tabs.js?v=9b0270150a85"></script>
+<script src="/dash-customer-estimates.js?v=9dbc3366ee59"></script>
+<script src="/dash-customer-add.js?v=5c5b0a7a3289"></script>
 <script src="/dash-auth.js?v=767a051b06c1"></script>
-<script src="/dash-settings.js?v=f24150dd5878"></script>
+<script src="/dash-settings.js?v=ba1acd614c27"></script>
 <script src="/dash-settings-sections.js?v=2936cf8f32e4"></script>
 <script src="/dash-reconcile.js?v=da92ff51b5a6"></script>
 <script src="/dash-tax-export.js?v=7a6a3866436e"></script>
@@ -735,11 +735,11 @@
     <div style="padding:16px 16px 0;border-bottom:1px solid #EEE6DC">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
         <div style="display:flex;align-items:center;gap:10px;min-width:0">
-          <div id="detail-avatar" style="width:36px;height:36px;border-radius:50%;background:#F5E6DC;color:#B85A2E;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0"></div>
+          <div id="detail-avatar" style="width:36px;height:36px;border-radius:50%;background:#E5E2DE;color:#2E2A26;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0"></div>
           <div style="min-width:0">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <span style="font-size:16px;font-weight:600;color:#282828" id="detail-name"></span>
-              <span id="detail-stage-badge" style="font-size:10px;font-weight:600;color:#B85A2E;background:#FBEFE7;padding:2px 8px;border-radius:20px;white-space:nowrap"></span>
+              <span id="detail-stage-badge" style="font-size:10px;font-weight:600;color:#2E2A26;background:#F4F3F1;padding:2px 8px;border-radius:20px;white-space:nowrap"></span>
             </div>
             <div id="detail-addr" style="font-size:11px;color:#9A9490;margin-top:2px;display:none"></div>
           </div>
@@ -754,7 +754,7 @@
         <button id="dtab-pay" onclick="switchDetailTab('pay')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">결제</button>
         <button id="dtab-alim" onclick="switchDetailTab('alim')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">소통</button>
         <button id="dtab-order" onclick="switchDetailTab('order')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">발주</button>
-        <button id="dtab-est" onclick="switchDetailTab('est')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">이력 <span id="dtab-est-cnt" style="color:#F06E2D;font-weight:700"></span></button>
+        <button id="dtab-est" onclick="switchDetailTab('est')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">이력 <span id="dtab-est-cnt" style="color:#2E2A26;font-weight:700"></span></button>
         <button id="dtab-as" onclick="switchDetailTab('as')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">AS</button>
       </div>
     </div>

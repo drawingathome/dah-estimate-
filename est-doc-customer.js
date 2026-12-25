@@ -535,7 +535,7 @@ function printForCustomer() {
   var shareBtn = document.createElement('button');
   shareBtn.textContent = '💬 카톡 공유';
   shareBtn.onclick = shareEstimatePDF;
-  shareBtn.style.cssText = 'padding:7px 18px;background:#C24A14;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  shareBtn.style.cssText = 'padding:7px 18px;background:#C1F525;color:#2E2A26;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
   var termsLabel = document.createElement('label');
   termsLabel.style.cssText = 'display:flex;align-items:center;gap:4px;color:#fff;font-size:11px;white-space:nowrap;flex-shrink:0;cursor:pointer;min-height:32px';
   var termsChk = document.createElement('input');
