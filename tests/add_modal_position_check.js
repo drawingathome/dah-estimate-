@@ -28,12 +28,12 @@ async function run() {
     if (vp.name === 'PC') {
       console.log(`  → 중앙정렬 확인:`, pos.alignItems === 'center' ? '✅' : '❌');
     } else {
-      console.log(`  → 바텀시트 유지 확인:`, pos.alignItems === 'flex-end' ? '✅' : '❌');
+      console.log(`  → 바텀시트 유지 확인:`, /^(flex-end|flow-end)$/.test(pos.alignItems) ? '✅' : (process.exitCode = 1, '❌'));
     }
 
     await browser.close();
   }
-  process.exit(0);
+  process.exit(process.exitCode || 0);
 }
 run().catch(e => { console.error(e); process.exit(1); });
 setTimeout(() => process.exit(1), 30000);
