@@ -234,13 +234,12 @@ function showEstimateHistoryModal(dbId, clientName) {
   if (existing) existing.remove();
   var overlay = document.createElement('div');
   overlay.id = 'est-history-overlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+  overlay.className = 'dp-ov';
   var box = document.createElement('div');
-  box.style.cssText = 'background:#fff;border-radius:12px;padding:var(--sp-5);width:420px;max-width:100%;max-height:80vh;overflow-y:auto';
-  box.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--dark);margin-bottom:4px">📜 ' + escHtml(clientName||'') + ' 견적서 이력</div>' +
-    '<div style="font-size:11px;color:var(--sub);margin-bottom:var(--sp-3)">수정/삭제되기 직전 버전이 자동으로 여기 남아요</div>' +
-    '<div id="est-history-list" style="font-size:12px;color:var(--sub)">불러오는 중...</div>' +
-    '<button id="est-history-close-btn" style="margin-top:var(--sp-3);width:100%;padding:11px;background:#fff;border:1px solid var(--border);border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--dark)">닫기</button>';
+  box.className = 'dp-box';
+  box.innerHTML = '<div class="dp-hd"><div class="dp-title">' + escHtml(clientName||'') + ' 견적서 이력</div><button type="button" class="dp-x" id="est-history-close-btn" aria-label="닫기">×</button></div>' +
+    '<div class="dp-sub">수정/삭제되기 직전 버전이 자동으로 여기 남아요</div>' +
+    '<div id="est-history-list">불러오는 중...</div>';
   overlay.appendChild(box);
   document.body.appendChild(overlay);
   document.getElementById('est-history-close-btn').addEventListener('click', function(){ overlay.remove(); });
@@ -263,12 +262,13 @@ function showEstimateHistoryModal(dbId, clientName) {
       var priceStr = (Number(snap.price)||0).toLocaleString() + '원';
       var itemCount = Array.isArray(snap.line_items) ? snap.line_items.length : 0;
       var row = document.createElement('div');
-      row.style.cssText = 'padding:10px 0;border-bottom:1px solid var(--ivory1);display:flex;justify-content:space-between;align-items:center;gap:8px';
-      row.innerHTML = '<div><div style="font-size:11px;color:var(--sub)">' + escHtml(dateStr) + ' 이전 (' + escHtml(h.change_type === 'before_delete' ? '삭제 전' : '수정 전') + ')</div>' +
-        '<div style="font-size:13px;font-weight:700;color:var(--dark)">' + escHtml(priceStr) + ' · 품목 ' + itemCount + '개</div></div>';
+      var isTop = listEl.children.length === 0;
+      row.className = 'dp-row' + (isTop ? ' is-top' : '');
+      row.innerHTML = '<div><div class="dp-meta">' + escHtml(dateStr) + ' 이전 (' + escHtml(h.change_type === 'before_delete' ? '삭제 전' : '수정 전') + ')</div>' +
+        '<div class="dp-price is-small">' + escHtml(priceStr) + '</div><div class="dp-meta">품목 ' + itemCount + '개</div></div>';
       var restoreBtn = document.createElement('button');
       restoreBtn.textContent = '이 버전으로 복원';
-      restoreBtn.style.cssText = 'flex-shrink:0;font-size:11px;font-weight:700;padding:7px 10px;border-radius:8px;border:1px solid var(--dark);background:#fff;color:var(--dark);cursor:pointer;font-family:inherit';
+      restoreBtn.className = 'dp-btn';
       restoreBtn.addEventListener('click', function(){
         if (!confirm(dateStr + ' 버전(' + priceStr + ')으로 되돌릴까요?\n\n지금 저장된 최신 내용은 사라지고 이 버전으로 바뀝니다.')) return;
         sbXHR('PATCH', 'estimates?id=eq.' + encodeURIComponent(dbId) + (_histLockUpdatedAt ? '&updated_at=eq.' + encodeURIComponent(_histLockUpdatedAt) : ''), {
@@ -351,13 +351,12 @@ function showEstimatePickerModal(rows, clientName) {
   if (existing) existing.remove();
   var overlay = document.createElement('div');
   overlay.id = 'est-picker-overlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+  overlay.className = 'dp-ov';
   var box = document.createElement('div');
-  box.style.cssText = 'background:#fff;border-radius:12px;padding:var(--sp-5);width:420px;max-width:100%;max-height:80vh;overflow-y:auto';
-  box.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--dark);margin-bottom:4px">📋 ' + escHtml(clientName||'') + ' 견적서 ' + rows.length + '건</div>' +
-    '<div style="font-size:11px;color:var(--sub);margin-bottom:var(--sp-3)">어느 견적서를 여실지 골라주세요</div>' +
-    '<div id="est-picker-list"></div>' +
-    '<button id="est-picker-close-btn" style="margin-top:var(--sp-3);width:100%;padding:11px;background:#fff;border:1px solid var(--border);border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--dark)">닫기</button>';
+  box.className = 'dp-box';
+  box.innerHTML = '<div class="dp-hd"><div class="dp-title">' + escHtml(clientName||'') + ' 견적서 ' + rows.length + '건</div><button type="button" class="dp-x" id="est-picker-close-btn" aria-label="닫기">×</button></div>' +
+    '<div class="dp-sub">어느 견적서를 여실지 골라주세요</div>' +
+    '<div id="est-picker-list"></div>';
   overlay.appendChild(box);
   document.body.appendChild(overlay);
   document.getElementById('est-picker-close-btn').addEventListener('click', function(){ overlay.remove(); });
@@ -370,10 +369,12 @@ function showEstimatePickerModal(rows, clientName) {
     var priceStr = (Number(r.price)||0).toLocaleString() + '원';
     var statusStr = r.estimate_status === 'final' ? '확정견적' : '가견적';
     var row = document.createElement('button');
-    row.style.cssText = 'width:100%;text-align:left;padding:12px 10px;border:1px solid var(--border);border-radius:10px;background:#fff;font-family:inherit;cursor:pointer;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px';
-    row.innerHTML = '<div><div style="font-size:11px;color:var(--sub)">' + escHtml(dateStr) + ' · ' + escHtml(statusStr) + '</div>' +
-      '<div style="font-size:14px;font-weight:700;color:var(--dark)">' + escHtml(priceStr) + '</div></div>' +
-      '<span style="font-size:11px;color:var(--terra);font-weight:700">열기 ›</span>';
+    row.type = 'button';
+    var isTop = listEl.children.length === 0;
+    row.className = 'dp-row' + (isTop ? ' is-top' : '');
+    row.innerHTML = '<div><div class="dp-meta">' + escHtml(dateStr) + '<span class="dp-chip">' + escHtml(statusStr) + '</span></div>' +
+      '<div class="dp-price">' + escHtml(priceStr) + '</div></div>' +
+      '<span class="dp-btn' + (isTop ? ' is-lime' : '') + '">열기</span>';
     row.addEventListener('click', function(){
       window.location.href = 'dah-estimate.html?loadEstDbId=' + encodeURIComponent(r.id) + '&mode=edit';
     });

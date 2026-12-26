@@ -404,20 +404,24 @@ function openFailedSavesModal() {
 
   var ov = document.createElement('div');
   ov.id = 'failed-saves-modal';
-  ov.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#F5F2EE;z-index:9999;overflow-y:auto';
+  ov.className = 'dp-fail-ov';
+  var win = document.createElement('div');
+  win.className = 'dp-fail-win';
 
   var nav = document.createElement('div');
-  nav.style.cssText = 'position:sticky;top:0;background:#282828;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;z-index:1';
-  nav.innerHTML = '<span style="font-size:14px;font-weight:700">저장 실패 확인 (' + entries.length + '건)</span>';
+  nav.className = 'dp-fail-nav';
+  nav.innerHTML = '<span class="dp-title">저장 실패 확인 (' + entries.length + '건)</span>';
   var closeBtn = document.createElement('button');
-  closeBtn.textContent = '✕ 닫기';
-  closeBtn.style.cssText = 'padding:6px 12px;background:none;color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:4px;cursor:pointer;font-size:12px;font-family:inherit';
+  closeBtn.type = 'button';
+  closeBtn.textContent = '×';
+  closeBtn.title = '닫기';
+  closeBtn.className = 'dp-x';
   closeBtn.onclick = function () { ov.remove(); };
   nav.appendChild(closeBtn);
-  ov.appendChild(nav);
+  win.appendChild(nav);
 
   var content = document.createElement('div');
-  content.style.cssText = 'padding:16px';
+  content.style.cssText = 'padding:12px';
 
   if (entries.length === 0) {
     content.innerHTML = '<div style="text-align:center;color:#B0A99F;padding:60px 20px;font-size:13px">확인할 저장 실패가 없어요.</div>';
@@ -425,35 +429,35 @@ function openFailedSavesModal() {
 
   entries.forEach(function (entry) {
     var card = document.createElement('div');
-    card.style.cssText = 'background:#fff;border:1px solid #EEE6DC;border-radius:8px;padding:14px;margin-bottom:12px';
+    card.className = 'dp-fail-card';
 
     var when = new Date(entry.savedAt);
     var whenStr = when.getFullYear() + '.' + (when.getMonth() + 1) + '.' + when.getDate() + ' ' + String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0');
 
     var head = document.createElement('div');
-    head.style.cssText = 'display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px';
-    head.innerHTML = '<div><div style="font-size:14px;font-weight:700">' + (entry.type === 'customer' ? '👤 ' : '📋 ') + _fsEsc(entry.label) + '</div>' +
-      '<div style="font-size:11px;color:#B0A99F;margin-top:2px">' + whenStr + ' · ' + _fsEsc(entry.reason) + '</div></div>';
+    head.className = 'dp-dark';
+    head.innerHTML = '<div class="dp-title" style="font-size:22px">' + _fsEsc(entry.label) + '</div>' +
+      '<div class="dp-dark-label">' + (entry.type === 'customer' ? '고객 · ' : '견적서 · ') + whenStr + ' · ' + _fsEsc(entry.reason) + '</div>';
     card.appendChild(head);
     var verdict = failedSaveVerdictOf(entry);
     var badge = document.createElement('div');
-    badge.style.cssText = 'font-size:11px;font-weight:700;margin-bottom:8px;' + (verdict === 'pending' ? 'color:#C0392B' : 'color:#8A6D1D');
-    badge.textContent = verdict === 'pending' ? '🔴 서버에 아직 저장되지 않은 내용이에요(서버는 이 백업을 만든 때 그대로예요)' : '🟡 서버와 비교하지 못했어요(조회 실패·옛 기록·확인 전). 지금 값과 비교해 보세요';
-    card.appendChild(badge);
+    badge.className = 'dp-fail-status' + (verdict === 'pending' ? ' is-pending' : '');
+    badge.textContent = verdict === 'pending' ? '서버에 아직 저장되지 않은 내용이에요(서버는 이 백업을 만든 때 그대로예요)' : '서버와 비교하지 못했어요(조회 실패·옛 기록·확인 전). 지금 값과 비교해 보세요';
+    head.appendChild(badge);
 
     var detailsToggle = document.createElement('button');
     detailsToggle.textContent = '백업된 내용 보기';
-    detailsToggle.style.cssText = 'font-size:11px;color:#8E8078;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline';
+    detailsToggle.className = 'dp-btn';
     var pre = document.createElement('pre');
     pre.style.cssText = 'display:none;background:#FAF7F5;padding:10px;border-radius:6px;font-size:11px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0';
     pre.textContent = JSON.stringify(entry.payload, null, 2);
     detailsToggle.onclick = function () { pre.style.display = pre.style.display === 'none' ? 'block' : 'none'; };
 
     var checkBtn = document.createElement('button');
-    checkBtn.textContent = '🔍 지금 값과 비교하기';
-    checkBtn.style.cssText = 'font-size:11px;color:#8E8078;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline;margin-left:14px';
+    checkBtn.textContent = '지금 값과 비교하기';
+    checkBtn.className = 'dp-btn';
     var toggleRow = document.createElement('div');
-    toggleRow.style.cssText = 'margin-bottom:8px';
+    toggleRow.className = 'dp-fail-tools';
     toggleRow.appendChild(detailsToggle);
     toggleRow.appendChild(checkBtn);
     card.appendChild(toggleRow);
@@ -505,19 +509,18 @@ function openFailedSavesModal() {
     };
 
     var btnRow = document.createElement('div');
-    btnRow.style.cssText = 'display:flex;gap:8px';
+    btnRow.className = 'dp-fail-acts';
     var retryBtn = document.createElement('button');
     retryBtn.textContent = '이 내용 그대로 다시 저장';
-    retryBtn.style.cssText = 'flex:1;padding:9px 0;background:#282828;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit';
+    retryBtn.className = 'dp-btn is-ink';
     retryBtn.onclick = function () { retryFailedSave(entry); };
     if (!failedSaveRetryCheck(entry).ok) {
       retryBtn.textContent = '그대로 다시 저장할 수 없어요 (서버 버전 정보 없음)';
-      retryBtn.style.background = '#B0A99F';
-      retryBtn.style.cursor = 'not-allowed';
+      retryBtn.className = 'dp-btn is-off';
     }
     var dismissBtn = document.createElement('button');
     dismissBtn.textContent = '확인함 (지우기)';
-    dismissBtn.style.cssText = 'padding:9px 14px;background:#fff;color:#8E8078;border:1px solid #EEE6DC;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit';
+    dismissBtn.className = 'dp-btn';
     dismissBtn.onclick = function () { dismissFailedSave(entry); };
     btnRow.appendChild(retryBtn);
     btnRow.appendChild(dismissBtn);
@@ -526,7 +529,8 @@ function openFailedSavesModal() {
     content.appendChild(card);
   });
 
-  ov.appendChild(content);
+  win.appendChild(content);
+  ov.appendChild(win);
   document.body.appendChild(ov);
 }
 

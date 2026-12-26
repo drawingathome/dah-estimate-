@@ -304,7 +304,13 @@ function openCustomDatePicker(anchorEl, initialValue, onConfirm) {
   var viewMonth = initDate.getMonth(); // 0-11
   var selected = initialValue || null; // 'YYYY-MM-DD' 아직 확정 안 된 임시 선택값
 
-  var popup = div('position:fixed;z-index:100000;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);padding:12px;width:260px', []);
+  var oldBack = document.getElementById('custom-date-picker-backdrop');
+  if (oldBack) oldBack.remove();
+  var back = div('', []);
+  back.id = 'custom-date-picker-backdrop';
+  back.className = 'dp-cal-back';
+  var popup = div('', []);
+  popup.className = 'dp-cal';
   popup.id = 'custom-date-picker-popup';
 
   // pad2()는 dash-utils.js에 이미 있는 전역 함수와 완전히 같은 로직이라(2026-09-29 코드정리로 발견),
@@ -313,22 +319,25 @@ function openCustomDatePicker(anchorEl, initialValue, onConfirm) {
 
   function render() {
     popup.innerHTML = '';
-    var header = div('display:flex;align-items:center;justify-content:space-between;margin-bottom:8px', []);
-    var prevBtn = el('button', {type:'button', text:'‹', style:'width:28px;height:28px;border:none;background:var(--ivory1);border-radius:6px;font-size:15px;cursor:pointer;color:var(--dark)'});
-    var label = el('div', {style:'font-size:13px;font-weight:700;color:var(--dark)', text: viewYear + '년 ' + (viewMonth + 1) + '월'});
-    var nextBtn = el('button', {type:'button', text:'›', style:'width:28px;height:28px;border:none;background:var(--ivory1);border-radius:6px;font-size:15px;cursor:pointer;color:var(--dark)'});
+    var header = div('', []);
+    header.className = 'dp-cal-hd';
+    var prevBtn = el('button', {type:'button', text:'‹', class:'dp-cal-nav'});
+    var label = el('div', {text: viewYear + '년 ' + (viewMonth + 1) + '월'});
+    var nextBtn = el('button', {type:'button', text:'›', class:'dp-cal-nav'});
     prevBtn.addEventListener('click', function(){ viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } render(); });
     nextBtn.addEventListener('click', function(){ viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } render(); });
     header.appendChild(prevBtn); header.appendChild(label); header.appendChild(nextBtn);
     popup.appendChild(header);
 
-    var weekRow = div('display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-bottom:4px', []);
+    var weekRow = div('', []);
+    weekRow.className = 'dp-cal-grid';
     ['일','월','화','수','목','금','토'].forEach(function(w, i){
-      weekRow.appendChild(el('div', {style:'text-align:center;font-size:10px;color:'+(i===0?'#C0392B':i===6?'#2F6690':'var(--sub)'), text:w}));
+      weekRow.appendChild(el('div', {class:'dp-week'+(i===0?' is-sun':i===6?' is-sat':''), text:w}));
     });
     popup.appendChild(weekRow);
 
-    var grid = div('display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px', []);
+    var grid = div('', []);
+    grid.className = 'dp-cal-grid';
     var firstDay = new Date(viewYear, viewMonth, 1).getDay();
     var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
     var todayStr2 = toDateStr(today.getFullYear(), today.getMonth(), today.getDate());
@@ -338,8 +347,8 @@ function openCustomDatePicker(anchorEl, initialValue, onConfirm) {
       var isSelected = dStr === selected;
       var isToday = dStr === todayStr2;
       var dayOfWeek = new Date(viewYear, viewMonth, d).getDay();
-      var color = isSelected ? '#fff' : (dayOfWeek === 0 ? '#C0392B' : dayOfWeek === 6 ? '#2F6690' : 'var(--dark)');
-      var btn = el('button', {type:'button', text:String(d), style:'height:30px;border:none;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit;color:'+color+';background:'+(isSelected?'var(--dark)':isToday?'var(--ivory1)':'transparent')+(isToday&&!isSelected?';border:1px solid var(--sub)':'')});
+      var cls = 'dp-day' + (dayOfWeek === 0 ? ' is-sun' : dayOfWeek === 6 ? ' is-sat' : '') + (isToday ? ' is-today' : '') + (isSelected ? ' is-sel' : '');
+      var btn = el('button', {type:'button', text:String(d), class:cls});
       (function(dStrClosure){
         btn.addEventListener('click', function(){ selected = dStrClosure; render(); });
       })(dStr);
@@ -347,32 +356,20 @@ function openCustomDatePicker(anchorEl, initialValue, onConfirm) {
     }
     popup.appendChild(grid);
 
-    var actions = div('display:flex;gap:6px;margin-top:10px', []);
-    var clearBtn = el('button', {type:'button', text:'날짜 지우기', style:'flex:1;padding:8px;font-size:11px;color:var(--sub);background:var(--ivory1);border:none;border-radius:6px;cursor:pointer;font-family:inherit'});
-    var confirmBtn = el('button', {type:'button', text:'확인', style:'flex:1;padding:8px;font-size:12px;font-weight:700;color:#fff;background:var(--dark);border:none;border-radius:6px;cursor:pointer;font-family:inherit'});
+    var actions = div('', []);
+    actions.className = 'dp-foot';
+    var clearBtn = el('button', {type:'button', text:'날짜 지우기', class:'dp-btn is-grow'});
+    var confirmBtn = el('button', {type:'button', text:'확인', class:'dp-btn is-lime is-grow'});
     clearBtn.addEventListener('click', function(){ selected = null; render(); });
-    confirmBtn.addEventListener('click', function(){ popup.remove(); document.removeEventListener('mousedown', outsideHandler); onConfirm(selected); });
+    confirmBtn.addEventListener('click', function(){ popup.remove(); back.remove(); onConfirm(selected); });
     actions.appendChild(clearBtn); actions.appendChild(confirmBtn);
     popup.appendChild(actions);
   }
   render();
 
+  // 2026-12-26 승인 견본 D: 누른 칸 옆 작은 창 → 휴대폰은 아래 창, 그 외는 가운데 창. 바깥(어두운 곳)을 누르면 닫힘.
+  back.addEventListener('click', function(){ popup.remove(); back.remove(); });
+  document.body.appendChild(back);
   document.body.appendChild(popup);
-  var rect = anchorEl.getBoundingClientRect();
-  var top = rect.bottom + 6;
-  var left = rect.left;
-  var popupWidth = 260;
-  if (left + popupWidth > window.innerWidth - 8) left = window.innerWidth - popupWidth - 8;
-  if (left < 8) left = 8;
-  if (top + 320 > window.innerHeight) top = Math.max(8, rect.top - 320 - 6);
-  popup.style.top = top + 'px';
-  popup.style.left = left + 'px';
 
-  function outsideHandler(e) {
-    if (!popup.contains(e.target) && e.target !== anchorEl) {
-      popup.remove();
-      document.removeEventListener('mousedown', outsideHandler);
-    }
-  }
-  setTimeout(function(){ document.addEventListener('mousedown', outsideHandler); }, 0);
 }

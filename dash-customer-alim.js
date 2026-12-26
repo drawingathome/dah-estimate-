@@ -318,24 +318,25 @@ function _openAlimtalkPreview(meta, key, c, initialMsg) {
   if (existing) existing.remove();
   var overlay = document.createElement('div');
   overlay.id = 'alimtalk-preview-overlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99998;display:flex;align-items:center;justify-content:center';
+  overlay.className = 'dp-ov';
   var box = document.createElement('div');
-  box.style.cssText = 'background:#fff;border-radius:12px;padding:var(--sp-5);width:360px;max-width:90vw;max-height:85vh;overflow-y:auto';
+  box.className = 'dp-box';
+  box.style.paddingTop = '20px';
+  var headParts = (meta.tag + ' · ' + meta.desc).split(' · ').filter(function(p, i, a){ return a.indexOf(p) === i; });
   box.innerHTML =
-    '<div style="font-size:12px;font-weight:700;color:var(--sub);letter-spacing:0.08em;margin-bottom:var(--sp-1)">' + escHtml(meta.tag) + ' · ' + escHtml(meta.desc) + '</div>' +
-    '<div style="font-size:15px;font-weight:700;color:var(--dark);margin-bottom:var(--sp-3)">' + escHtml(meta.label) + '</div>' +
-    (meta.button ? '<div style="font-size:11px;color:var(--sub);background:var(--ivory1);padding:6px 10px;border-radius:8px;margin-bottom:var(--sp-2)">🔘 딜러사 등록 시 버튼: ' + escHtml(meta.button) + '</div>' : '') +
-    (c._estimateStaleWarning ? '<div style="font-size:11px;color:#C0392B;background:#FBEAE7;padding:8px 10px;border-radius:8px;margin-bottom:var(--sp-2);font-weight:700">' + escHtml(c._estimateStaleWarning) + '</div>' : '') +
-    '<textarea id="alimtalk-msg-textarea" style="width:100%;min-height:140px;padding:10px;border:1.5px solid var(--border);border-radius:10px;font-size:12px;font-family:inherit;box-sizing:border-box;resize:vertical;outline:none"></textarea>' +
-    '<div style="display:flex;gap:var(--sp-2);margin-top:var(--sp-3)">' +
-      '<button id="alimtalk-cancel-btn" style="flex:1;padding:11px;background:#fff;border:1px solid var(--border);border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--dark)">취소</button>' +
-      '<button id="alimtalk-send-btn" style="flex:2;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer">복사하기</button>' +
+    '<div class="dp-dark"><div class="dp-dark-label">' + escHtml(headParts.join(' · ')) + '</div><div class="dp-dark-name">' + escHtml(meta.label) + '</div></div>' +
+    (meta.button ? '<div class="dp-info">딜러사 등록 시 버튼: ' + escHtml(meta.button) + '</div>' : '') +
+    (c._estimateStaleWarning ? '<div class="dp-info" style="color:#B3261E;background:#FBEAE7;font-weight:700">' + escHtml(c._estimateStaleWarning) + '</div>' : '') +
+    '<textarea id="alimtalk-msg-textarea" class="dp-text" style="min-height:240px"></textarea>' +
+    '<div class="dp-foot">' +
+      '<button type="button" id="alimtalk-cancel-btn" class="dp-btn is-grow">취소</button>' +
+      '<button type="button" id="alimtalk-send-btn" class="dp-btn is-lime is-grow">복사하기</button>' +
     '</div>';
   overlay.appendChild(box);
   document.body.appendChild(overlay);
   var textarea = document.getElementById('alimtalk-msg-textarea');
   textarea.value = initialMsg;
-  textarea.focus();
+  textarea.scrollTop = 0; // 처음부터 읽히게(자동 커서 이동 없음 - 휴대폰 자판이 창을 가리지 않게)
   document.getElementById('alimtalk-cancel-btn').addEventListener('click', function(){ overlay.remove(); });
   document.getElementById('alimtalk-send-btn').addEventListener('click', function(){
     var finalMsg = textarea.value;

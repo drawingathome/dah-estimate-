@@ -243,48 +243,46 @@ var EST_UNCONFIRM_REASONS = ['고객 요청(제품·수량 변경)', '금액 오
 function estAskUnconfirmReason(paidAmount, onDone) {
   var old = document.getElementById('est-unconfirm-modal'); if (old) old.remove();
   var wrap = document.createElement('div');
-  wrap.id = 'est-unconfirm-modal'; wrap.className = 'print-hide';
-  wrap.setAttribute('style', 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px');
+  wrap.id = 'est-unconfirm-modal'; wrap.className = 'print-hide dp-ov';
   var box = document.createElement('div');
-  box.setAttribute('style', 'background:#fff;border-radius:12px;max-width:380px;width:100%;padding:18px;font-size:14px;line-height:1.5;color:#222');
-  var h = document.createElement('div'); h.textContent = '확정을 취소할까요?'; h.setAttribute('style', 'font-weight:700;font-size:16px;margin-bottom:6px');
-  box.appendChild(h);
-  var sub = document.createElement('div'); sub.textContent = '다시 수정할 수 있는 상태로 돌아갑니다. 취소하는 이유를 선택해 주세요.'; sub.setAttribute('style', 'color:#555;margin-bottom:10px');
-  box.appendChild(sub);
+  box.className = 'dp-box';
+  var add = function (parent, tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
+  var hd = add(box, 'div', 'dp-hd');
+  add(hd, 'div', 'dp-title', '확정을 취소할까요?');
+  var close = add(hd, 'button', 'dp-x', '×'); close.type = 'button'; close.setAttribute('aria-label', '닫기');
+  close.addEventListener('click', function () { wrap.remove(); });
+  add(box, 'div', 'dp-sub', '다시 수정할 수 있는 상태로 돌아갑니다. 취소하는 이유를 선택해 주세요.');
   if (paidAmount > 0) {
-    var warn = document.createElement('div');
-    warn.id = 'est-unconfirm-paid-warn';
-    warn.textContent = '⚠ 이미 ' + paidAmount.toLocaleString() + '원이 입금됐어요. 금액을 바꾸면 총액과 입금이 안 맞을 수 있으니, 수정 후 결제 내용도 꼭 확인해 주세요.';
-    warn.setAttribute('style', 'background:#FFF3D6;color:#8A5A00;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px');
-    box.appendChild(warn);
+    var warn = add(box, 'div', 'dp-dark'); warn.id = 'est-unconfirm-paid-warn';
+    add(warn, 'div', 'dp-dark-label', '이미 입금된 금액');
+    add(warn, 'div', 'dp-dark-big', paidAmount.toLocaleString() + '원');
+    add(warn, 'div', 'dp-dark-text', '금액을 바꾸면 총액과 입금이 안 맞을 수 있으니, 수정 후 결제 내용도 꼭 확인해 주세요.');
   }
   var picked = '';
-  var radios = document.createElement('div');
+  var radios = add(box, 'div', '');
   EST_UNCONFIRM_REASONS.forEach(function (r) {
-    var lab = document.createElement('label'); lab.setAttribute('style', 'display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer');
+    var lab = add(radios, 'label', 'dp-radio');
     var inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'est-unconfirm-reason'; inp.value = r;
-    inp.addEventListener('change', function () { picked = r; err.textContent = ''; memo.style.display = (r === '기타') ? 'block' : 'none'; });
-    lab.appendChild(inp); lab.appendChild(document.createTextNode(r)); radios.appendChild(lab);
+    inp.addEventListener('change', function () {
+      picked = r; err.textContent = ''; memo.style.display = (r === '기타') ? 'block' : 'none';
+      radios.querySelectorAll('.dp-radio').forEach(function (x) { x.classList.remove('is-on'); }); lab.classList.add('is-on');
+    });
+    lab.appendChild(inp); lab.appendChild(document.createTextNode(r));
   });
-  box.appendChild(radios);
-  var memo = document.createElement('textarea'); memo.id = 'est-unconfirm-memo'; memo.placeholder = '기타 사유를 적어 주세요(필수)'; memo.rows = 2;
-  memo.setAttribute('style', 'display:none;width:100%;box-sizing:border-box;margin-top:6px;padding:8px;border:1px solid #ccc;border-radius:8px;font-family:inherit;font-size:13px');
+  var memo = document.createElement('textarea'); memo.id = 'est-unconfirm-memo'; memo.className = 'dp-text'; memo.placeholder = '기타 사유를 적어 주세요(필수)'; memo.rows = 2;
+  memo.style.cssText = 'display:none;margin-top:8px';
   box.appendChild(memo);
-  var err = document.createElement('div'); err.id = 'est-unconfirm-err'; err.setAttribute('style', 'color:#B3261E;font-size:12px;min-height:16px;margin-top:6px');
-  box.appendChild(err);
-  var row = document.createElement('div'); row.setAttribute('style', 'display:flex;gap:8px;justify-content:flex-end;margin-top:8px');
-  var cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = '그대로 두기'; cancel.id = 'est-unconfirm-cancel';
-  cancel.setAttribute('style', 'min-height:40px;padding:0 14px;border:1px solid #ccc;background:#fff;border-radius:8px;font-size:14px;cursor:pointer');
-  cancel.onclick = function () { wrap.remove(); };
-  var ok = document.createElement('button'); ok.type = 'button'; ok.textContent = '확정 취소'; ok.id = 'est-unconfirm-ok';
-  ok.setAttribute('style', 'min-height:40px;padding:0 14px;border:none;background:#222;color:#fff;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer');
-  ok.onclick = function () {
+  var err = add(box, 'div', ''); err.id = 'est-unconfirm-err'; err.style.cssText = 'color:#B3261E;font-size:12px;min-height:16px;margin-top:6px';
+  var row = add(box, 'div', 'dp-foot');
+  var cancel = add(row, 'button', 'dp-btn', '그대로 두기'); cancel.type = 'button'; cancel.id = 'est-unconfirm-cancel';
+  cancel.addEventListener('click', function () { wrap.remove(); });
+  var ok = add(row, 'button', 'dp-btn is-ink is-grow', '확정 취소'); ok.type = 'button'; ok.id = 'est-unconfirm-ok';
+  ok.addEventListener('click', function () {
     if (!picked) { err.textContent = '이유를 선택해 주세요.'; return; }
     var m = String(memo.value || '').trim();
     if (picked === '기타' && !m) { err.textContent = '기타를 고르면 사유를 적어야 해요.'; memo.focus(); return; }
     wrap.remove(); onDone(picked, m);
-  };
-  row.appendChild(cancel); row.appendChild(ok); box.appendChild(row);
+  });
   wrap.appendChild(box); document.body.appendChild(wrap);
 }
 // 2026-10-17(선혜님 - "확정견적서를 눌러도 자꾸 가견적서로 바뀐다", 시험너 사례. DB 이력 조사 결과 그 견적서는 한 번도 확정으로
