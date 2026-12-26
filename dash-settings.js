@@ -399,7 +399,7 @@ function renderSettings() {
   }));
   staffCard.appendChild(addStaffWrap);
   staffCard.appendChild(div('margin-top:10px;padding-top:10px;border-top:1px solid var(--border)', [
-    btn('', '변경 이력 보기', function() {
+    btn('width:100%;min-height:44px;background:#fff;color:#2E2A26;border:1px solid #CCCAC8;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer', '변경 이력 보기', function() {
       showAuditLogModal();
     })
   ]));
