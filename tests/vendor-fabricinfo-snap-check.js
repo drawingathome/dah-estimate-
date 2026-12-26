@@ -41,6 +41,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 170000)
     document.getElementById('c-addr').value = '서울 시험구 시험로 1'; document.getElementById('c-region').value = '서울';
     document.getElementById('c-measure').value = '2026-12-02'; document.getElementById('c-install').value = '2026-12-10';
     var tr = document.querySelector('.row-curtain'); tr.querySelector('.space-inp').value = '안방';
+    [['.pleat-type','나비주름형'],['.open-type','양개형'],['.hem-type','리드']].forEach(function(x){ tr.querySelector(x[0]).value = x[1]; });
     tr.querySelector('.mw').value = 200; calcCurtainRow(tr.querySelector('.mw')); tr.querySelector('.mh').value = 240; calcCurtainRow(tr.querySelector('.mh'));
     tr.querySelector('.cprice').value = 50000; calcCurtainRow(tr.querySelector('.cprice'));
     var dn = tr.querySelector('.c-display-name'); if (dn) dn.value = '시험커튼'; var f = tr.querySelector('.c-fabric'); if (f) f.value = 'AB-1001'; var v = tr.querySelector('.c-vendor'); if (v) v.value = '한솔';
