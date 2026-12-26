@@ -540,6 +540,10 @@ function printForCustomer() {
     nav.style.padding = '0 10px';
     navBtns.style.gap = '6px';
     [closeBtn, shareBtn, printBtn].forEach(function(b){ b.style.padding = '7px 9px'; });
+    // 2026-12-26: 390px에서 'PDF 저장' 단추가 화면 밖으로 잘리던 것 - 제목을 숨기고 글자를 줄임
+    navLabel.style.display = 'none';
+    navBtns.style.marginLeft = 'auto';
+    printBtn.textContent = 'PDF 저장';
   }
   nav.appendChild(navLabel);
   nav.appendChild(navBtns);

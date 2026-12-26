@@ -286,6 +286,13 @@ function App() {
 
   const submit = async () => {
     setSubmitting(true);
+    // 2026-12-26: '기타'에 직접 적은 내용이 저장되지 않던 것 - 값에 붙여서 보냄
+    const etc = (v, t) => (v === '기타' && String(t||'').trim()) ? '기타: ' + String(t).trim() : v;
+    const homeDir = etc(form.homeDir, form.homeDirEtc);
+    const wallTone = etc(form.wallTone, form.wallToneEtc);
+    const floorType = etc(form.floorType, form.floorTypeEtc);
+    const moods = form.moods.map(m => etc(m, form.moodsEtc));
+    const functions = form.functions.map(f => etc(f, form.funcsEtc));
     // 구글시트 저장 시도 - no-cors라 응답을 읽을 수 없어 성공/실패 판단 불가능.
     // 최선의 시도로만 남겨두고, 아래 Supabase 결과를 신뢰 가능한 기준으로 삼음.
     try {
@@ -295,8 +302,8 @@ function App() {
         body: JSON.stringify({
           name:form.name, phone:form.phone, addr:form.addr,
           spaces:form.spaces.join(', '), pyeong:form.pyeong,
-          homeDir:form.homeDir, wallTone:form.wallTone, floorType:form.floorType,
-          moods:form.moods.join(', '), functions:form.functions.join(', '),
+          homeDir, wallTone, floorType,
+          moods:moods.join(', '), functions:functions.join(', '),
           budget:form.budget, sizeNote:form.sizeNote, memo:form.memo,
         })
       });
@@ -306,9 +313,9 @@ function App() {
       client_name: form.name, phone: form.phone, addr: form.addr,
       space: form.spaces.join(', '),
       answers: {
-        pyeong: form.pyeong, homeDir: form.homeDir,
-        wallTone: form.wallTone, floorType: form.floorType,
-        moods: form.moods, functions: form.functions,
+        pyeong: form.pyeong, homeDir,
+        wallTone, floorType,
+        moods, functions,
         budget: form.budget, sizeNote: form.sizeNote
       },
       memo: form.memo,

@@ -12,7 +12,7 @@
 // 따로 비슷한 코드를 짜지 않기 위함 - 체크리스트 24번). 담당자가 늘어나도
 // (마스터/오지은 실장 외에 새 실장이 추가돼도) 이름 해시 기반으로 자동으로
 // 고유한 색이 배정되어 하드코딩 없이 동작함.
-var STAFF_BADGE_COLORS = ['#2F6690','#C0392B','#8E6E53','#5C8A5C','#9B59B6','#D68910','#1F8A8C'];
+var STAFF_BADGE_COLORS = ['#2E2A26','#8E6E53','#5C6B4A','#4F6272','#7A5C6E','#625D57','#3F6B66'];
 function getStaffBadgeColor(staffName) {
   var name = staffName || '마스터';
   var hash = 0;
