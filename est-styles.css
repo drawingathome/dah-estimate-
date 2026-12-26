@@ -2156,3 +2156,46 @@ html.dah-touch #curtain-body input, html.dah-touch #blind-body input, html.dah-t
   .pv-wrap.pv-c2:not(.pv-pdf-capture) .pv-flow-step{display:grid;grid-template-columns:88px 1fr auto;align-items:center;gap:8px;text-align:left;padding:8px 10px}
   .pv-wrap.pv-c2:not(.pv-pdf-capture) .pv-flow-step strong{margin:0}
 }
+
+/* ═══ 2026-12-26 승인 견본: PDF 크기 창 · 고객 불러오기 창 ═══ */
+#pdf-size-box { width:520px !important; max-width:94vw !important; padding:12px 0 0 !important; max-height:92vh; display:flex; flex-direction:column; color:#2E2A26; }
+.pdf-modal-hd { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:0 12px 0 20px; }
+#pdf-size-box .pdf-modal-title { font-size:17px !important; margin:0 !important; text-align:left; }
+.pdf-modal-x { width:44px; min-height:44px; border:0; background:none; font-size:17px; cursor:pointer; color:#2E2A26; }
+#pdf-size-box .pdf-modal-sub { font-size:12px !important; margin:0 0 12px !important; padding:0 20px; text-align:left; color:#625D57; }
+#pdf-size-box .pdf-modal-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 20px 16px; margin:0 !important; overflow:auto; }
+#pdf-size-box .pdf-opt { border:2px solid #EFEDEA; border-radius:16px; padding:16px 12px; background:#fff; }
+#pdf-size-box .pdf-opt.selected { border-color:#2E2A26; background:#F4F3F1; }
+#pdf-size-box .pdf-opt-icon, #pdf-size-box .pdf-opt-icon.a4 { width:56px; height:80px; background:#fff; border:1px solid #CCCAC8; border-radius:6px; margin:0 auto 8px; }
+#pdf-size-box .pdf-opt-icon div, #pdf-size-box .pdf-opt-icon.a4 div { background:#CCCAC8 !important; }
+#pdf-size-box .pdf-opt-label { font-size:15px !important; }
+#pdf-size-box .pdf-opt-desc { font-size:12px !important; color:#625D57; line-height:1.6; }
+#pdf-size-box .pdf-opt::after { content:''; display:block; width:22px; height:22px; border-radius:11px; border:2px solid #CCCAC8; margin:8px auto 0; box-sizing:border-box; font-size:12px; line-height:18px; font-weight:700; }
+#pdf-size-box .pdf-opt.selected::after { content:'✓'; background:#C1F525; border-color:#2E2A26; }
+#pdf-size-box .pdf-modal-btns { display:flex; gap:8px; padding:12px 20px 20px !important; margin:0 !important; border-top:1px solid #EFEDEA; }
+#pdf-size-box .pdf-modal-btns button { min-height:48px !important; border-radius:10px !important; font-size:13px !important; }
+#pdf-size-box .pdf-modal-cancel { background:#fff !important; border:1px solid #CCCAC8 !important; color:#2E2A26 !important; padding:0 16px; }
+#pdf-size-box .pdf-modal-confirm { flex:1; background:#C1F525 !important; border:1px solid #C1F525 !important; color:#2E2A26 !important; font-size:15px !important; }
+
+#cust-load-box { width:520px !important; max-width:94vw !important; height:80vh; max-height:80vh; border-radius:16px !important; color:#2E2A26; }
+#cust-load-box .cust-load-hd { padding:12px 12px 8px 20px; border:0; }
+#cust-load-box .cust-load-hd span { font-size:17px; }
+#cust-load-box .cust-load-hd button { width:44px; min-height:44px; font-size:17px; color:#2E2A26; }
+#cust-load-box .cust-load-search { padding:0 20px 16px; border:0; }
+#cust-load-box .cust-load-search input { min-height:48px; font-size:15px; border:1px solid #CCCAC8; border-radius:10px; padding:0 14px; box-sizing:border-box; width:100%; }
+#cust-load-box #cust-load-list { flex:1; max-height:none; padding:0 20px 12px; }
+#cust-load-box .cust-load-item { padding:12px 0; border:0; border-top:1px solid #EFEDEA; }
+#cust-load-box .cust-load-line { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+#cust-load-box .cust-load-name, #cust-load-box .cust-load-amt { font-size:15px; margin:0; }
+#cust-load-box .cust-load-amt { white-space:nowrap; }
+#cust-load-box .cust-load-info { font-size:12px; color:#625D57; margin-top:4px; }
+#cust-load-box .cust-load-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+#cust-load-box .cust-load-tag { font-size:11px; font-weight:400; background:#F4F3F1; color:#625D57; border-radius:6px; padding:2px 8px; }
+#cust-load-box .cust-load-tag.is-final { background:#2E2A26; color:#fff; }
+#cust-load-box .cust-load-empty { padding:40px 0; font-size:15px; font-weight:700; color:#2E2A26; }
+#cust-load-box .cust-load-empty span:not(.x) { font-size:12px; font-weight:400; color:#625D57; }
+@media (max-width:699px) {
+  #cust-load-overlay.open, #pdf-size-modal.open { align-items:flex-end; }
+  #cust-load-box, #pdf-size-box { width:100% !important; max-width:100% !important; border-radius:16px 16px 0 0 !important; }
+  #cust-load-box { height:calc(100vh - 70px); max-height:calc(100dvh - 70px); }
+}

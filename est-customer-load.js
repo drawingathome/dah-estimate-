@@ -146,6 +146,7 @@ function _doShareEstimatePDF() {
 }
 
 function openPdfModal() { ensureEstimateSavedThen(_openPdfModalNow); }
+document.addEventListener('click', function(e) { var t = /** @type {any} */ (e.target); if (t && t.classList && t.classList.contains('pdf-modal-x')) closePdfModal(); });
 function _openPdfModalNow() {
   // 2026-12-24 선혜님 요청: 고객 견적서(pv-c2)는 기본 선택을 A4로. 발주서·의뢰서는 그대로 '길이에 맞추기'.
   selectPdfOpt(document.querySelector('#pv-overlay .pv-wrap.pv-c2') ? 'a4' : 'fit');
@@ -410,7 +411,7 @@ function renderCustLoadList(q) {
   
   filtered.sort(function(a,b){ return (b.createdAt||b.date||'') > (a.createdAt||a.date||'') ? 1 : -1; });
   if(!filtered.length) {
-    list.innerHTML = '<div class="cust-load-empty">'+( q ? '검색 결과 없음' : '저장된 고객이 없습니다<br><span style="font-size:11px;color:#B0A99F">견적서 저장 시 자동으로 등록됩니다</span>')+'</div>';
+    list.innerHTML = '<div class="cust-load-empty">'+( q ? '검색 결과 없음' : '저장된 고객이 없습니다<br><span>견적서 저장 시 자동으로 등록됩니다</span>')+'</div>';
     return;
   }
   
@@ -419,25 +420,25 @@ function renderCustLoadList(q) {
 
   var displayList = q ? filtered.slice(0,100) : filtered.slice(0,30);
   list.innerHTML = displayList.map(function(c) {
-    var info = [c.phone, c.addr].filter(Boolean).join(' · ');
-    var lastEst = c.lastAmt ? c.lastAmt.toLocaleString()+'원 ('+c.lastDate+')' : '';
+    // 2026-12-26 승인 견본: 금액은 이름 오른쪽 크게, 날짜는 연락처 줄 끝
+    var info = [c.phone, c.addr, c.lastAmt && c.lastDate ? '최근 ' + c.lastDate : ''].filter(Boolean).join(' · ');
     var idx = customers.indexOf(c);
     
     var history = c.id
       ? savedAll.filter(function(s){ return s.clientId === c.id; }).slice(0,3)
       : savedAll.filter(function(s){ return s.clientName === (c.clientName||''); }).slice(0,3);
     var histHtml = history.length > 0
-      ? '<div style="margin-top:var(--sp-1);display:flex;gap:var(--sp-1);flex-wrap:wrap">'
+      ? '<div class="cust-load-tags">'
         + history.map(function(h){
             var lbl = h.status==='final'?'최종':'가견적';
             var amt = h.price ? h.price.toLocaleString()+'원' : '';
-            return '<span style="font-size:11px;background:#F5F2EE;color:#8E8078;padding:2px 6px;border-radius:4px">'+lbl+(amt?' · '+amt:'')+'</span>';
+            return '<span class="cust-load-tag'+(h.status==='final'?' is-final':'')+'">'+lbl+(amt?' · '+amt:'')+'</span>';
           }).join('')
         + '</div>'
       : '';
     return '<div class="cust-load-item" data-idx="'+idx+'" onclick="loadCustByIdx(this)">'
-      +'<div class="cust-load-name">'+escHtml(c.clientName||'이름없음')+'</div>'
-      +'<div class="cust-load-info">'+escHtml(info)+(lastEst?' &nbsp;|&nbsp; 최근: '+escHtml(lastEst):'')+'</div>'
+      +'<div class="cust-load-line"><b class="cust-load-name">'+escHtml(c.clientName||'이름없음')+'</b>'+(c.lastAmt?'<b class="cust-load-amt">'+escHtml(c.lastAmt.toLocaleString())+'원</b>':'')+'</div>'
+      +'<div class="cust-load-info">'+escHtml(info)+'</div>'
       +histHtml
       +'</div>';
   }).join('');
