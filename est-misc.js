@@ -337,10 +337,10 @@ function loadDraft() {
             // (임시저장 복원)에서도 undefined를 무조건 X로 처리하고 있었음.
             if (tr.querySelector('.c-shape-process')) tr.querySelector('.c-shape-process').checked = (item.shapeProcess !== undefined) ? !!item.shapeProcess : getDefaultShapeProcessChecked();
             if (tr.querySelector('.c-fabric-unit-price')) tr.querySelector('.c-fabric-unit-price').value = item.fabricUnitPrice || '';
-            if (tr.querySelector('.pleat-type')) tr.querySelector('.pleat-type').value = item.pleatType || '';
-            if (tr.querySelector('.open-type')) tr.querySelector('.open-type').value = item.openType || '';
+            if (tr.querySelector('.pleat-type')) tr.querySelector('.pleat-type').value = item.pleatType !== undefined ? item.pleatType : '나비주름형';
+            if (tr.querySelector('.open-type')) tr.querySelector('.open-type').value = item.openType !== undefined ? item.openType : '양개형';
             if (tr.querySelector('.height-adjust')) tr.querySelector('.height-adjust').value = item.heightAdjust || '-3';
-            if (tr.querySelector('.hem-type')) tr.querySelector('.hem-type').value = item.hemType || '';
+            if (tr.querySelector('.hem-type')) tr.querySelector('.hem-type').value = item.hemType !== undefined ? item.hemType : '리드';
             if (tr.querySelector('.mw')) tr.querySelector('.mw').value = item.mw || '';
             if (tr.querySelector('.mh')) tr.querySelector('.mh').value = item.mh || '';
             // 2026-09-08(선혜님 지시 - "전문업체면 이 상태에 뭘 하겠니" 요청으로

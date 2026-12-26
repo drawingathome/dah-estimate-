@@ -806,6 +806,7 @@ if (/dah-estimate/.test(target)) {
   scripts.push(['row-drag-reorder-check.js', []]);
   scripts.push(['estimate-side-contrast-check.js', []]);
   scripts.push(['customer-detail-layout-check.js', []]);
+  scripts.push(['curtain-select-default-check.js', []]);
 }
 
 // 2026-09-28(선혜님 - CI가 두 번 연속 실패했는데 로그 저장소(github blob 호스트)가 이 환경에서

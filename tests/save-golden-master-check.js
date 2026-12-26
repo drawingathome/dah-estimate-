@@ -50,6 +50,8 @@ const FILL = `
   document.getElementById('c-install').value = '2026-10-05';
   var tr = document.querySelector('.row-curtain');
   tr.querySelector('.space-inp').value = '거실';
+  // 2026-12-26: 주름·개폐·시접은 직접 골라야 함(기본 '선택')
+  tr.querySelector('.pleat-type').value = '나비주름형'; tr.querySelector('.open-type').value = '양개형'; tr.querySelector('.hem-type').value = '리드';
   tr.querySelector('.mw').value = 300; calcCurtainRow(tr.querySelector('.mw'));
   tr.querySelector('.mh').value = 240; calcCurtainRow(tr.querySelector('.mh'));
   tr.querySelector('.cprice').value = 45000; calcCurtainRow(tr.querySelector('.cprice'));

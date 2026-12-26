@@ -43,7 +43,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 170000)
     document.getElementById('c-addr').value = '서울 강남구 도산대로85길 52'; document.getElementById('c-region').value = '서울';
     document.getElementById('c-measure').value = '2026-12-02'; document.getElementById('c-install').value = '2026-12-10';
     window._dahVendorListRaw = [{ name: '캔가공소', categories: ['production'] }];
-    function fill(tr, sp, w, h) { tr.querySelector('.space-inp').value = sp; tr.querySelector('.mw').value = w; calcCurtainRow(tr.querySelector('.mw')); tr.querySelector('.mh').value = h; calcCurtainRow(tr.querySelector('.mh'));
+    function fill(tr, sp, w, h) { [['.pleat-type','나비주름형'],['.open-type','양개형'],['.hem-type','리드']].forEach(function(x){ tr.querySelector(x[0]).value = x[1]; }); tr.querySelector('.space-inp').value = sp; tr.querySelector('.mw').value = w; calcCurtainRow(tr.querySelector('.mw')); tr.querySelector('.mh').value = h; calcCurtainRow(tr.querySelector('.mh'));
       tr.querySelector('.cprice').value = 50000; calcCurtainRow(tr.querySelector('.cprice')); var f = tr.querySelector('.c-fabric'); if (f) f.value = 'AB-1001'; var v = tr.querySelector('.c-vendor'); if (v) v.value = '한솔'; var y = tr.querySelector('.c-yardage'); if (y) y.value = '10마'; var dn = tr.querySelector('.c-display-name'); if (dn) dn.value = '나비주름 커튼'; }
     fill(document.querySelector('.row-curtain'), '3층 거실', 300, 240);
     addCurtainRow(); fill(document.querySelectorAll('#curtain-body .row-curtain')[1], '4층 안방', 180, 250);

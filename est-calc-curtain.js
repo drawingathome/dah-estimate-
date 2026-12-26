@@ -50,11 +50,11 @@ function addCurtainRow() {
       '</div>'+
     '</td>'+
     '<td data-label="주름"><select class="pleat-type" onchange="calcCurtainRow(this)" style="'+SEL+'">'+
-      '<option value="나비주름형">나비주름</option><option value="민자형">민자</option></select></td>'+
+      '<option value="">선택</option><option value="나비주름형">나비주름</option><option value="민자형">민자</option></select></td>'+
     '<td data-label="개폐"><select class="open-type" style="'+SEL+'">'+
-      '<option value="양개형">양개</option><option value="편개형">편개</option></select></td>'+
+      '<option value="">선택</option><option value="양개형">양개</option><option value="편개형">편개</option></select></td>'+
     '<td data-label="시접"><select class="hem-type" style="'+SEL+'">'+
-      '<option>리드</option><option>5cm</option><option>8cm</option></select></td>'+
+      '<option value="">선택</option><option>리드</option><option>5cm</option><option>8cm</option></select></td>'+
     '<td data-label="가로">'+
       '<input type="number" placeholder="cm" class="mw" oninput="calcCurtainRow(this)" style="'+INP+'">'+
     '</td>'+
@@ -132,12 +132,23 @@ function calcCurtainRow(el, skipPnumReset) {
   // 2026-08-05: 화면에 뜨던 "제작 XXcm" 힌트 제거 — 실측 옆에 계속 떠 있으니
   // 오히려 헷갈린다는 피드백. fw/fh 값 자체는 가공소 발주서(collectVendorGroups)
   // 계산에 계속 쓰이므로 로직은 그대로 두고 화면 표시만 없앰.
-  var pleat = tr.querySelector('.pleat-type')?.value||'민자형';
+  var pleatSel = tr.querySelector('.pleat-type');
+  var pleat = pleatSel ? pleatSel.value : '민자형';
   // 폭수 추천 규칙(주름형태별 허용 소수점 포함)은 est-calc-rules.js의 calcSuggestedPanels 한 곳에만 있음
-  var sugP = calcSuggestedPanels(mw, pleat);
+  // 2026-12-26(선혜님 '금액은 빠지게 하면 안 돼'): 주름을 안 골라도 지금까지의 기본이던 나비주름 기준으로 폭수·금액을 계산하고, 그렇게 계산했다는 것을 작게 보여 줌
+  var sugP = calcSuggestedPanels(mw, pleat || '나비주름형');
   var pnumEl = tr.querySelector('.pnum');
   if(pnumEl && !pnumEl.dataset.manual) pnumEl.value = sugP||1;
   var pnum = Math.max(0, parseFloat(tr.querySelector('.pnum')?.value)||1);
+  var basisEl = tr.querySelector('.pleat-basis');
+  if (!basisEl && pnumEl && pnumEl.parentNode) {
+    basisEl = document.createElement('div');
+    basisEl.className = 'pleat-basis print-hide';
+    basisEl.style.cssText = 'font-size:11px;color:#625D57;white-space:nowrap';
+    basisEl.textContent = '나비주름 기준';
+    pnumEl.parentNode.appendChild(basisEl);
+  }
+  if (basisEl) basisEl.style.display = (pleatSel && !pleat && mw > 0) ? 'block' : 'none';
   
   var mhEl = tr.querySelector('.mh');
 

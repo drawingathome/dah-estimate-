@@ -456,6 +456,7 @@ function getVendorOrderBlockers(groups) {
       if (it.orderCategory === 'production') {
         if (!it.size || it.size === '—') errors.push(label + ': 제작 사이즈(가로×세로)가 비어 있어요');
         if (!it.qty || it.qty === '—') errors.push(label + ': 제작 폭수가 비어 있어요');
+        if (it.needsPick && it.needsPick.length) errors.push(label + ': ' + it.needsPick.join('·') + '을 골라 주세요'); // 2026-12-26: '선택' 그대로면 제작처에 빈 칸으로 나가므로 막음
       }
       if (it.orderCategory === 'material' && /조절레일/.test(it.product || '') && !/\d+자/.test(it.product || '')) errors.push(label + ': 레일 가로 길이가 비어 있어 몇 자인지 알 수 없어요');
       if (!it.product || it.product === '—') errors.push((it.space && it.space !== '—' ? it.space : '항목') + ': 품명이 비어 있어요');
@@ -560,6 +561,7 @@ function collectVendorGroups(categoryFilter) {
         qty: pnum?(pnum+'폭'):'—',
         vendor: autoProductionVendor,
         orderCategory: 'production',
+        needsPick: [['.pleat-type','주름'],['.open-type','개폐'],['.hem-type','시접']].filter(function(p){ var s = /** @type {HTMLSelectElement|null} */ (tr.querySelector(p[0])); return !!s && !s.value; }).map(function(p){ return p[1]; }),
         hemType: hemType || '—',
         shapeProcess: shapeProcess,
         fabricInfo: [vendor||'캔', fabric, yardage].filter(Boolean).join(' ') || '—',

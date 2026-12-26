@@ -2139,3 +2139,20 @@ html.dah-touch #curtain-body input, html.dah-touch #blind-body input, html.dah-t
 .pv-wrap.pv-c2.pv-a4-capture .pv-prod-table.pv-prod6 col:nth-child(5){width:8%!important}
 .pv-wrap.pv-c2.pv-a4-capture .pv-prod-table.pv-prod6 col:nth-child(6){width:11%!important}
 .pv-wrap.pv-c2.pv-a4-capture .pv-table-scroll .pv-prod-table.pv-prod6{width:100%!important;table-layout:fixed}
+
+/* 2026-12-26 고객용 견적서: 진행 순서 5칸(지금 하실 일 강조) */
+.pv-wrap.pv-c2 .pv-process.pv-flow{margin:12px 0!important;color:#2E2A26}
+.pv-flow-head{font-size:17px;font-weight:800;margin-bottom:8px;word-break:keep-all}
+.pv-flow-head span{background:linear-gradient(transparent 58%,#C1F525 58%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pv-flow-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.pv-flow-step{border:2px solid #D9D6D3;border-radius:8px;padding:8px 4px;text-align:center;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pv-flow-step small,.pv-flow-step em{display:block;font-size:11px;font-style:normal}
+.pv-flow-step small{font-weight:700}
+.pv-flow-step strong{display:block;font-size:12px;font-weight:800;margin:3px 0}
+.pv-flow-step.is-now{background:#C1F525;border-color:#2E2A26}
+.pv-flow-step.is-done{background:#F4F3F1;border-color:#F4F3F1;color:#625D57}
+@media screen and (max-width:640px){
+  .pv-wrap.pv-c2:not(.pv-pdf-capture) .pv-flow-steps{grid-template-columns:1fr}
+  .pv-wrap.pv-c2:not(.pv-pdf-capture) .pv-flow-step{display:grid;grid-template-columns:88px 1fr auto;align-items:center;gap:8px;text-align:left;padding:8px 10px}
+  .pv-wrap.pv-c2:not(.pv-pdf-capture) .pv-flow-step strong{margin:0}
+}
