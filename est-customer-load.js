@@ -482,15 +482,17 @@ function restoreLineItemsToForm(lineItems, fallbackProductStr) {
   if ((!lineItems || lineItems.length === 0) && fallbackProductStr) {
     var parsed = parseProductString(fallbackProductStr);
     if (parsed.length === 0) return false;
-    document.getElementById('curtain-body').innerHTML = '';
-    document.getElementById('blind-body').innerHTML = '';
+    // 옛 견적 글자의 금액은 '그 줄의 합계'라서 커튼 단가 칸에 넣으면 폭수만큼 곱해짐(2배 이상으로 보이던 것).
+    // 그래서 '기타 품목'(수량 1, 금액 그대로)으로 불러옴.
+    ['curtain-body', 'blind-body', 'other-body', 'svc-body'].forEach(function(id) { var el = document.getElementById(id); if (el) el.innerHTML = ''; });
     parsed.forEach(function(p) {
-      addCurtainRow();
-      var ctr = document.getElementById('curtain-body').lastElementChild;
-      var dn = ctr.querySelector('.c-display-name'); if (dn) dn.value = p.name || '';
-      var cp = ctr.querySelector('.cprice'); if (cp && p.amount) { cp.value = p.amount; if (typeof fmtPriceBlur === 'function') fmtPriceBlur(cp); }
+      addOtherItemRow();
+      var otr = document.getElementById('other-body').lastElementChild;
+      var nm = otr.querySelector('.other-name'); if (nm) nm.value = p.name || '';
+      var op = otr.querySelector('.other-price'); if (op && p.amount) { op.value = p.amount; if (typeof fmtPriceBlur === 'function') fmtPriceBlur(op); calcOtherItemRow(op); }
     });
     if (typeof calcTotal === 'function') calcTotal();
+    if (typeof showToast === 'function') showToast('옮겨 온 옛 견적이에요. 할인 전 품목 금액을 불러왔으니 저장 전에 총액을 확인해 주세요');
     return true;
   }
   if (!lineItems || lineItems.length === 0) return false;

@@ -292,9 +292,10 @@ function getAllEstPays(c) {
 // 저장 견적 목록은 글자가 그대로면 다시 해석하지 않음(고객 등록 때 1,600번 넘게 해석해 4초 멈추던 것).
 // 저장 내용이 바뀌면 글자가 달라지므로 바로 새로 읽음. 돌려준 목록은 고치지 말 것(읽기 전용).
 function dahReadSavedEsts() {
+  var memo = /** @type {any} */ (dahReadSavedEsts);
   var raw = localStorage.getItem('dah_saved') || '[]';
-  if (raw !== dahReadSavedEsts.raw) { dahReadSavedEsts.list = JSON.parse(raw); dahReadSavedEsts.raw = raw; }
-  return dahReadSavedEsts.list;
+  if (raw !== memo.raw) { memo.list = JSON.parse(raw); memo.raw = raw; }
+  return memo.list;
 }
 
 // 2026-09-21: 엑셀 다운로드처럼 "고객 하나당 한 줄"로 압축해야 하는 곳을
