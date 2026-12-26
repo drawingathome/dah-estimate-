@@ -247,7 +247,6 @@ function renderMonthClosePanel() {
       var live = computeMonthSnapshot(customers, key);
       var cl = window._monthClose[key];
       var row = document.createElement('div'); row.className = 'month-close-row';
-      row.setAttribute('style', 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px');
       var left = document.createElement('div');
       var title = document.createElement('div'); title.style.fontWeight = '700';
       title.textContent = key + (cl ? '  🔒 마감됨' : '  미마감');
@@ -266,9 +265,13 @@ function renderMonthClosePanel() {
       left.appendChild(title); left.appendChild(sub);
       var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'month-close-btn'; btn.setAttribute('data-month', key);
       btn.textContent = cl ? '다시 마감' : '마감하기';
-      btn.setAttribute('style', 'min-height:36px;padding:0 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid var(--border);background:' + (cl ? '#fff;color:var(--dark)' : 'var(--dark);color:#fff'));
+      if (!cl) btn.classList.add('is-open');
       btn.onclick = function() { closeMonthNow(key); };
-      row.appendChild(left); row.appendChild(btn); list.appendChild(row);
+      row.appendChild(left); row.appendChild(btn);
+      if (i === 1) { list.appendChild(row); return; }
+      var fold = list.querySelector('details');
+      if (!fold) { fold = document.createElement('details'); fold.className = 'ch-fold'; var sm = document.createElement('summary'); sm.textContent = '지난 마감 5개월 보기'; fold.appendChild(sm); list.appendChild(fold); }
+      fold.appendChild(row);
     })(key);
   }
 }
@@ -391,11 +394,7 @@ function renderChart(period) {
   var customers = (currentUser && currentUser.role === 'staff') ? allChart.filter(function(c) { return (c.staffName||'마스터') === currentUser.name; }) : allChart;
   var now = new Date();
   var barsEl = document.getElementById('chart-bars'); barsEl.innerHTML = '';
-  barsEl.style.padding = '4px 16px 0';
-  barsEl.style.boxSizing = 'border-box';
-  if(periodLabel) periodLabel.style.padding = '12px 16px 8px';
   var sumEl = document.getElementById('chart-summary'); sumEl.innerHTML = '';
-  sumEl.style.padding = '0 4px';
   var periodLabel = document.getElementById('chart-period-label');
   var summaryLabel = document.getElementById('chart-summary-label');
 
@@ -476,7 +475,7 @@ function renderChart(period) {
   // 2026-08-06: Y축 라벨("100만원" 등)이 SVG 왼쪽 경계에 잘려서 "ㅏ원"처럼
   // 보이던 버그 — text-anchor:end 라벨이 텍스트 폭만큼 왼쪽으로 확장되는데
   // 왼쪽 여백(PAD)이 16px뿐이라 여러 자리 숫자는 항상 잘렸음. 40px로 확대.
-  var W = barsEl.clientWidth || 340, H = 120, PAD = 52, TOP_PAD = 10;
+  var W = barsEl.clientWidth || 340, H = W < 500 ? 170 : 260, PAD = 52, TOP_PAD = 28;
   var chartW = W - PAD*2, chartH = H - 28 - TOP_PAD;
   var n = periods.length;
   
@@ -513,25 +512,31 @@ function renderChart(period) {
   svg.appendChild(area);
   
   var path = document.createElementNS(svgNS,'path');
-  path.setAttribute('d',pathD);
+  // 2026-12-26 승인 견본: 진행 중인 마지막 구간은 점선
+  path.setAttribute('d', pts.slice(0, -1).map(function(p,i){ return (i===0?'M':'L')+p.x.toFixed(1)+' '+p.y.toFixed(1); }).join(' '));
   path.setAttribute('fill','none'); path.setAttribute('stroke','var(--dark)');
   path.setAttribute('stroke-width','2'); path.setAttribute('stroke-linejoin','round');
   svg.appendChild(path);
+  var last = document.createElementNS(svgNS,'line');
+  var p0 = pts[pts.length-2], p1 = pts[pts.length-1];
+  last.setAttribute('x1',String(p0.x)); last.setAttribute('y1',String(p0.y)); last.setAttribute('x2',String(p1.x)); last.setAttribute('y2',String(p1.y));
+  last.setAttribute('stroke','#2E2A26'); last.setAttribute('stroke-width','2'); last.setAttribute('stroke-dasharray','5 5');
+  svg.appendChild(last);
   
   pts.forEach(function(p){
     var circle = document.createElementNS(svgNS,'circle');
     circle.setAttribute('cx',p.x); circle.setAttribute('cy',p.y);
-    circle.setAttribute('r', p.isCurrent?5:3);
-    circle.setAttribute('fill', p.isCurrent?'var(--dark)':'#fff');
+    circle.setAttribute('r', p.isCurrent?6:3);
+    circle.setAttribute('fill', p.isCurrent?'#C1F525':'#fff');
     circle.setAttribute('stroke','var(--dark)'); circle.setAttribute('stroke-width','2');
     svg.appendChild(circle);
     
     if(p.isCurrent && p.rev>0){
       var val = document.createElementNS(svgNS,'text');
-      val.setAttribute('x',p.x); val.setAttribute('y',p.y-10);
-      val.setAttribute('text-anchor','middle'); val.setAttribute('font-size','11');
+      val.setAttribute('x',p.x+6); val.setAttribute('y',Math.max(14,p.y-12));
+      val.setAttribute('text-anchor','end'); val.setAttribute('font-size','13');
       val.setAttribute('font-weight','700'); val.setAttribute('fill','var(--dark)');
-      val.textContent = Math.round(p.rev/10000)+'만';
+      val.textContent = Math.round(p.rev/10000).toLocaleString()+'만 (진행 중)';
       svg.appendChild(val);
     }
     
@@ -609,15 +614,34 @@ function renderChart(period) {
   }
   var conv = curCons > 0 ? Math.round(curCon/curCons*100) : 0;
 
-  [['전체 매출',fmt(curRev),'var(--dark)'],['성과매출',fmt(Math.round(curPerf)),'var(--dark)'],['상담 건수',curCons+'건','var(--dark)'],['계약 건수',curCon+'건','var(--dark)'],['전환율',conv+'%','var(--dark)']].forEach(function(row) {
-    sumEl.appendChild(div('display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)', [span('font-size:11px;color:var(--dark)', row[0]), span('font-size:12px;font-weight:700;color:'+row[2], row[1])]));
+  [['전체 매출',fmt(curRev)],['성과매출',fmt(Math.round(curPerf))],['상담 건수',curCons+'건'],['계약 건수',curCon+'건'],['전환율',conv+'%']].forEach(function(row, idx) {
+    var cell = document.createElement('div'); cell.className = 'ch-kpi' + (idx === 0 ? ' is-total' : '');
+    var l = document.createElement('span'); l.textContent = row[0];
+    var v = document.createElement('b'); v.textContent = row[1];
+    cell.appendChild(l); cell.appendChild(v); sumEl.appendChild(cell);
   });
+  renderChartGoal(customers);
 
   // 2026-08-06 신규: PC에서 매출 탭 오른쪽 여백을 채우기 위해 담당자별 매출
   // 순위 카드 추가 (디자인 개선 1단계 — 화면 재사용성 목적)
   if (typeof renderChartStaffRank === 'function') renderChartStaffRank(customers, dateFilterRange);
   if (typeof renderMonthlySalesTable === 'function') renderMonthlySalesTable(customers);
   if (typeof renderMonthClosePanel === 'function') renderMonthClosePanel();
+}
+
+// 2026-12-26 승인 견본: 이번 달 목표 달성 막대(기간 버튼과 무관하게 항상 이번 달)
+function renderChartGoal(customers) {
+  var host = document.getElementById('chart-goal'); if (!host) return;
+  host.innerHTML = '';
+  var key = curMonthKeyLocal();
+  var goal = typeof getMonthGoalAmount === 'function' ? getMonthGoalAmount(key) : 0;
+  if (!(goal > 0)) return;
+  var perf = Math.round(getMonthPerformanceRevenue(customers, key));
+  var pct = Math.round(perf / goal * 100);
+  var man = function(n) { return Math.round(n / 10000).toLocaleString() + '만'; };
+  host.innerHTML = '<div class="ch-gl"><span>이번 달 목표 달성</span><b>' + pct + '%</b></div>' +
+    '<div class="ch-bar"><i style="width:' + Math.min(100, Math.max(0, pct)) + '%"></i></div>' +
+    '<div class="ch-gs"><span>성과매출 ' + man(perf) + '</span><span>목표 ' + man(goal) + '</span></div>';
 }
 
 // 2026-10-09(선혜님 요청 - "담당자별 실적 비교 화면"): 담당자를 나란히 비교하는 숫자 계산(화면과 분리한 순수 함수).
@@ -672,7 +696,7 @@ function renderChartStaffRank(customers, range) {
   var by = getStaffComparison(customers, range);
   var names = Object.keys(by).sort(function(a, b) { return by[b].perf - by[a].perf; });
   if (names.length === 0) {
-    wrap.innerHTML = '<div style="font-size:11px;color:var(--sub);text-align:center;padding:16px 0">' + escHtml(periodName) + ' 실적 데이터가 없습니다</div>';
+    wrap.innerHTML = '<div class="ch-empty">' + escHtml(periodName) + ' 실적 데이터가 없습니다</div>';
     return;
   }
   var won = function(n) { return Math.round(n).toLocaleString() + '원'; };
@@ -680,26 +704,24 @@ function renderChartStaffRank(customers, range) {
     { label: '성과매출', get: function(o){ return o.perf; }, show: won, best: 'max' },
     { label: '입금액', get: function(o){ return o.rev; }, show: won, best: 'max' },
     { label: '상담→계약(입금 기준)', get: function(o){ return o.conv === null ? -1 : o.conv; }, show: function(o){ return o.consults + '건 → ' + o.contracts + '건' + (o.conv === null ? '' : ' (' + o.conv + '%)'); }, best: 'max', whole: true },
-    { label: '현재 미수금', get: function(o){ return o.unpaid; }, show: won, best: 'min' }
+    { label: '현재 미수금', get: function(o){ return o.unpaid; }, show: won, best: '' }
   ];
-  var cols = 'grid-template-columns:72px repeat(' + names.length + ',1fr)';
-  var html = '<div style="display:grid;' + cols + ';gap:0;align-items:center;font-size:11px">';
-  html += '<div></div>' + names.map(function(n) {
-    return '<div style="text-align:center;padding:6px 2px;border-bottom:1px solid var(--border)">' +
-      (typeof renderStaffBadge === 'function' ? renderStaffBadge(n, 24) : '') +
-      '<div style="font-weight:700;color:var(--dark);margin-top:3px">' + escHtml(n) + '</div></div>';
+  var cols = 'grid-template-columns:auto repeat(' + names.length + ',minmax(0,1fr))';
+  var html = '<div class="ch-sr" style="' + cols + '"><div class="k"></div>' + names.map(function(n) {
+    return '<div class="h">' + (typeof renderStaffBadge === 'function' ? renderStaffBadge(n, 22) : '') + '<b>' + escHtml(n) + '</b></div>';
   }).join('');
   rows.forEach(function(r) {
     var vals = names.map(function(n) { return r.get(by[n]); });
-    var bestVal = r.best === 'max' ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
+    var bestVal = Math.max.apply(null, vals);
     var allSame = vals.every(function(v) { return v === vals[0]; });
-    html += '<div style="padding:9px 0;border-bottom:1px solid var(--border);color:var(--sub)">' + r.label + '</div>';
+    html += '<div class="k">' + r.label + '</div>';
     names.forEach(function(n, i) {
-      var isBest = names.length > 1 && !allSame && vals[i] === bestVal && (r.best === 'min' || bestVal > 0);
-      html += '<div style="padding:9px 2px;border-bottom:1px solid var(--border);text-align:center;font-weight:700;color:var(--dark)' + (isBest ? ';background:#C1F525' : '') + '">' + escHtml(r.whole ? r.show(by[n]) : r.show(vals[i])) + '</div>';
+      // 2026-12-26 선혜님 확정: 미수금은 강조하지 않음. 나머지는 가장 좋은 쪽에 형광그린 밑줄
+      var isBest = r.best === 'max' && names.length > 1 && !allSame && vals[i] === bestVal && bestVal > 0;
+      html += '<div class="v"><span' + (isBest ? ' class="best"' : '') + '>' + escHtml(r.whole ? r.show(by[n]) : r.show(vals[i])) + '</span></div>';
     });
   });
-  html += '</div><div style="font-size:10px;color:var(--light);margin-top:8px;line-height:1.5">성과매출은 제품비용만, 실제 결제한 비율만큼만 반영해요. 미수금은 기간과 상관없이 지금 기준이에요. 형광그린 칸은 해당 항목에서 가장 좋은 쪽이에요.</div>';
+  html += '</div><details class="ch-fold"><summary>계산 기준 보기</summary><p>성과매출은 제품비용만, 실제 결제한 비율만큼만 반영해요. 미수금은 기간과 상관없이 지금 기준이에요. 형광그린 밑줄은 해당 항목에서 가장 좋은 쪽이에요.</p></details>';
   wrap.innerHTML = html;
 }
 
@@ -771,25 +793,26 @@ function renderMonthlySalesTable(customers) {
   if (typeof getMonthGoalAmount === 'function') rows.forEach(function(r) { var g = getMonthGoalAmount(r.key); r.goal = g; r.achieve = (g > 0) ? Math.round(r.perf / g * 100) : null; });
   var won = function(n) { return n === null ? '—' : Math.round(n / 10000).toLocaleString() + '만'; };
   var pct = function(n) { return n === null ? '—' : n + '%'; };
-  var th = 'padding:6px 4px;text-align:right;font-size:10px;color:var(--sub);font-weight:600;white-space:nowrap';
-  var td = 'padding:8px 4px;text-align:right;font-size:11px;white-space:nowrap;border-top:1px solid var(--border)';
-  var html = '<table style="width:100%;border-collapse:collapse"><thead><tr>' +
-    '<th style="' + th + ';text-align:left">달</th><th style="' + th + '">상담</th><th style="' + th + '">계약</th>' +
-    '<th style="' + th + '">계약률</th><th style="' + th + '">상담월 기준</th><th style="' + th + '">성과매출</th>' +
-    '<th style="' + th + '">달성률</th><th style="' + th + '">계약당</th></tr></thead><tbody>';
-  rows.slice().reverse().forEach(function(r) {
+  var html = '<table class="ch-tbl"><thead><tr><th>달</th><th>상담</th><th>계약</th><th>계약률</th><th>상담월 기준</th><th>성과매출</th><th>달성률</th><th>계약당</th></tr></thead><tbody>';
+  rows.slice().reverse().forEach(function(r, idx) {
     var cur = r.key === curMonthKeyLocal();
-    html += '<tr><td style="' + td + ';text-align:left;font-weight:700">' + escHtml(r.key.slice(0, 4) + '.' + r.key.slice(5)) + (cur ? ' <span style="font-weight:400;color:var(--sub)">(진행 중)</span>' : '') + '</td>' +
-      '<td style="' + td + '">' + r.consults + '건</td><td style="' + td + ';font-weight:700">' + r.contracts + '건</td>' +
-      '<td style="' + td + '">' + pct(r.rate) + '</td><td style="' + td + '">' + pct(r.cohortRate) + '</td>' +
-      '<td style="' + td + '">' + won(r.perf) + '</td><td style="' + td + ';font-weight:700">' + pct(r.achieve) + '</td>' +
-      '<td style="' + td + '">' + won(r.avgPerf) + '</td></tr>';
+    var bar = r.achieve === null ? '' : '<i class="ch-mb"><i style="width:' + Math.min(100, Math.max(0, r.achieve)) + '%"></i></i>';
+    var td = function(label, val, cls) { return '<td data-l="' + label + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</td>'; };
+    html += '<tr' + (idx >= 2 ? ' class="is-old"' : '') + '>' +
+      td('달', escHtml(r.key.slice(0, 4) + '.' + r.key.slice(5)) + (cur ? ' <em>(진행 중)</em>' : ''), 'm') +
+      td('상담', r.consults + '건') + td('계약', r.contracts + '건', 'strong') + td('계약률', pct(r.rate)) + td('상담월 기준', pct(r.cohortRate)) +
+      td('성과', won(r.perf), 'perf') + td('달성', bar + '<b>' + pct(r.achieve) + '</b>', 'ach') + td('계약당', won(r.avgPerf)) + '</tr>';
   });
-  html += '</tbody></table><div style="font-size:10px;color:var(--sub);line-height:1.6;padding:8px 4px 0">' +
+  html += '</tbody></table>';
+  var moreLabel = '이전 ' + (rows.length - 2) + '개월 보기 ▾';
+  if (rows.length > 2) html += '<button type="button" class="ch-more">' + moreLabel + '</button>';
+  html += '<details class="ch-fold"><summary>계산 기준 보기</summary><p>' +
     '상담 = 방문 예정일이 그 달인 고객(보류 포함) · 계약 = 계약금(선금)을 받은 달 · 달성률 = 성과매출 ÷ 그 달 목표(마스터 = 전체 월 목표 ' + escHtml(String(goalWan)) + '만원, 실장 = 마스터가 설정한 본인 달별 목표 · 미설정이면 —)<br>' +
     '"계약률"은 그 달 입금 건수 ÷ 그 달 상담 건수라 100%를 넘을 수 있어요. "상담월 기준"은 그 달 상담 고객 중 지금까지 계약금을 낸 비율이에요.<br>' +
-    '2~7월은 플러그에서 옮겨 온 시공완료 고객이라 상담 전체가 아니어서 8월부터 보여줘요.</div>';
+    '2~7월은 플러그에서 옮겨 온 시공완료 고객이라 상담 전체가 아니어서 8월부터 보여줘요.</p></details>';
   wrap.innerHTML = html;
+  var more = wrap.querySelector ? wrap.querySelector('.ch-more') : null;
+  if (more) more.addEventListener('click', function() { more.textContent = wrap.querySelector('table').classList.toggle('show-old') ? '접기 ▴' : moreLabel; });
 }
 
 function getMonthContractCount(customers, monthKey) {
