@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/est-styles.css?v=2372758d37a8">
+<link rel="stylesheet" href="/est-styles.css?v=1c3fc948aad6">
 <link rel="stylesheet" href="/est-app-theme.css?v=d3c3f3c71f0c">
 </style>
 <meta charset="UTF-8">
@@ -885,15 +885,15 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 
 <!-- 공간 선택 팝업 -->
 <div id="space-picker" onclick="closeSpacePicker(event)">
-  <div id="space-picker-box" onclick="event.stopPropagation()">
-    <div style="font-size:11px;font-weight:700;color:#6F685E;letter-spacing:0.5px;margin-bottom:12px">공간 선택</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="space-btns"></div>
+  <div id="space-picker-box" class="dp-box" onclick="event.stopPropagation()">
+    <div class="dp-hd"><div class="dp-title">공간 선택</div><button type="button" class="dp-x" id="space-picker-x" aria-label="닫기">×</button></div>
+    <div id="space-btns"></div>
     <!-- 2026-09-04(선혜님 지시 - "내가 추가로 쓸 수 있게 되었으면 하는데"):
          고정 버튼(거실/안방/자녀방/서재/주방/욕실/기타)에 없는 공간(드레스룸,
          펜트리, 다용도실 등)을 자유롭게 쓸 수 있는 직접입력 칸 신설. -->
-    <div style="display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
-      <input type="text" id="space-custom-input" placeholder="직접 입력 (예: 드레스룸)" style="flex:1;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit" onkeydown="if(event.key==='Enter'){event.preventDefault();pickCustomSpace();}">
-      <button type="button" onclick="pickCustomSpace()" style="padding:8px 14px;background:var(--dark);color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap">확인</button>
+    <div class="dp-foot">
+      <input type="text" id="space-custom-input" placeholder="직접 입력 (예: 드레스룸)" class="dp-text" onkeydown="if(event.key==='Enter'){event.preventDefault();pickCustomSpace();}">
+      <button type="button" onclick="pickCustomSpace()" class="dp-btn is-lime">확인</button>
     </div>
   </div>
 </div>
@@ -967,7 +967,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/shared-optimistic-lock.js?v=6937130d3492"></script>
 <script src="/est-sync-queue.js?v=27440060ba29"></script>
 <script src="/dash-supabase-auth.js?v=70d0fe31c31d"></script>
-<script src="/est-form-controls.js?v=1e1027a2f281"></script>
+<script src="/est-form-controls.js?v=228ccf44c439"></script>
 <script src="/est-calc-rules.js?v=feb384a5c006"></script>
 <script src="/est-product-calc.js?v=8a255c3a07d6"></script>
 <script src="/est-app-ui.js?v=48a600040d49"></script>
@@ -983,8 +983,8 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/est-space-order.js?v=20180ff6de71"></script>
 <script src="/est-doc-customer.js?v=2bca1149eb88"></script>
 <script src="/est-doc-vendor.js?v=d2f511383050"></script>
-<script src="/est-doc-vendor-ui.js?v=19d08d4fc4f6"></script>
-<script src="/est-doc-request.js?v=35fd76a5cb19"></script>
+<script src="/est-doc-vendor-ui.js?v=a47219b44bd4"></script>
+<script src="/est-doc-request.js?v=d9a6f710882a"></script>
 <script src="/est-customer-load.js?v=f74da336c859"></script>
 <script src="/est-misc.js?v=442abf76d13c"></script>
 <script>

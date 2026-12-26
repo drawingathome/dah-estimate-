@@ -550,37 +550,39 @@ function openInstallerInfoModal(label, currentName, currentPhone, onConfirm, ini
 
   var ov = document.createElement('div');
   ov.id = 'installer-info-modal';
-  ov.className = 'print-hide';
-  ov.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#F5F2EE;z-index:10000;overflow-y:auto;display:flex;flex-direction:column';
+  ov.className = 'print-hide dp-ov';
+  
 
   var nav = document.createElement('div');
-  nav.style.cssText = 'position:sticky;top:0;z-index:10001;background:#282828;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;flex-shrink:0';
+  nav.className = 'dp-hd';
   var navLabel = document.createElement('span');
   navLabel.textContent = label + ' 담당자 정보';
-  navLabel.style.cssText = 'color:rgba(255,255,255,0.9);font-size:13px;font-weight:700;white-space:nowrap';
+  navLabel.className = 'dp-title';
   var closeBtn = document.createElement('button');
-  closeBtn.textContent = '✕ 닫기';
+  closeBtn.textContent = '×';
+  closeBtn.title = '닫기';
+  closeBtn.className = 'dp-x';
   closeBtn.onclick = function(){ ov.remove(); };
-  closeBtn.style.cssText = 'padding:7px 16px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:4px;cursor:pointer;font-size:11px;font-family:inherit;white-space:nowrap';
+  
   nav.appendChild(navLabel);
   nav.appendChild(closeBtn);
 
   var content = document.createElement('div');
-  content.style.cssText = 'flex:1;padding:24px 16px 60px;display:flex;justify-content:center';
+  
   var wrap = document.createElement('div');
-  wrap.style.cssText = 'width:100%;max-width:420px;background:#fff;border-radius:12px;padding:20px';
+  
 
   function makeField(labelText, placeholder, value) {
     var fieldWrap = document.createElement('div');
-    fieldWrap.style.cssText = 'margin-bottom:14px';
+    fieldWrap.className = 'dp-field';
     var lbl = document.createElement('div');
     lbl.textContent = labelText;
-    lbl.style.cssText = 'font-size:12px;font-weight:700;color:#282828;margin-bottom:6px';
+    
     var input = document.createElement('input');
     input.type = 'text';
     input.placeholder = placeholder;
     input.value = value || '';
-    input.style.cssText = 'width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;box-sizing:border-box';
+    input.className = 'dp-text';
     fieldWrap.appendChild(lbl); fieldWrap.appendChild(input);
     wrap.appendChild(fieldWrap);
     return input;
@@ -591,25 +593,29 @@ function openInstallerInfoModal(label, currentName, currentPhone, onConfirm, ini
 
   var noteLbl = document.createElement('div');
   noteLbl.textContent = '비고 (선택)';
-  noteLbl.style.cssText = 'font-size:12px;font-weight:700;color:#282828;margin-bottom:6px';
+  noteLbl.className = 'dp-field';
   var noteInput = document.createElement('textarea');
   noteInput.placeholder = '담당자에게 남길 메모가 있으면 입력하세요';
   noteInput.value = initialNote || ''; // 2026-11-28(N-231): 이전에 저장한 비고를 미리 채움
-  noteInput.style.cssText = 'width:100%;min-height:80px;padding:11px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;box-sizing:border-box;resize:vertical';
+  noteInput.className = 'dp-text dp-area';
   wrap.appendChild(noteLbl); wrap.appendChild(noteInput);
 
   var confirmBtn = document.createElement('button');
   confirmBtn.textContent = '확인 → ' + label + '요청서 보기';
-  confirmBtn.style.cssText = 'width:100%;padding:12px;background:#282828;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:6px';
+  confirmBtn.className = 'dp-btn is-lime is-grow';
   confirmBtn.onclick = function(){
     ov.remove();
     onConfirm(nameInput.value, phoneInput.value, noteInput.value);
   };
-  wrap.appendChild(confirmBtn);
+  var foot = document.createElement('div');
+  foot.className = 'dp-foot';
+  foot.appendChild(confirmBtn);
 
   content.appendChild(wrap);
-  ov.appendChild(nav);
-  ov.appendChild(content);
+  var win = document.createElement('div');
+  win.className = 'dp-box';
+  win.appendChild(nav); win.appendChild(content); win.appendChild(foot);
+  ov.appendChild(win);
   document.body.appendChild(ov);
 }
 

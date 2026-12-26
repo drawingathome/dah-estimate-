@@ -45,27 +45,29 @@ function openVendorInfoInputModal() {
 
   var ov = document.createElement('div');
   ov.id = 'vendor-info-input-modal';
-  ov.className = 'print-hide';
-  ov.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#F5F2EE;z-index:10000;overflow-y:auto;display:flex;flex-direction:column';
+  ov.className = 'print-hide dp-ov dp-form';
+  
 
   var nav = document.createElement('div');
-  nav.style.cssText = 'position:sticky;top:0;z-index:10001;background:#282828;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;flex-shrink:0';
+  nav.className = 'dp-hd';
   var navLabel = document.createElement('span');
   navLabel.textContent = '발주 정보 입력';
-  navLabel.style.cssText = 'color:rgba(255,255,255,0.9);font-size:13px;font-weight:700;white-space:nowrap';
+  navLabel.className = 'dp-title';
   var closeBtn = document.createElement('button');
-  closeBtn.textContent = '✕ 닫기';
+  closeBtn.textContent = '×';
+  closeBtn.title = '닫기';
+  closeBtn.className = 'dp-x';
   closeBtn.onclick = function(){ ov.remove(); };
-  closeBtn.style.cssText = 'padding:7px 16px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2);border-radius:4px;cursor:pointer;font-size:11px;font-family:inherit;white-space:nowrap';
+  
   nav.appendChild(navLabel); nav.appendChild(closeBtn);
 
   var content = document.createElement('div');
-  content.style.cssText = 'flex:1;padding:20px 16px 60px;display:flex;justify-content:center';
+  content.className = 'dp-body';
   var wrap = document.createElement('div');
-  wrap.style.cssText = 'width:100%;max-width:560px';
+  
 
   var card = document.createElement('div');
-  card.style.cssText = 'background:#fff;border-radius:12px;padding:20px;margin-bottom:16px';
+  
 
   // 가공소(제작)/레일·부자재 자동배정 안내 - 커튼은 예외 없이 항상
   // 제작을 거침(선혜님 확인: "커튼은 무조건 제작을 해애해") - 항목별
@@ -74,10 +76,10 @@ function openVendorInfoInputModal() {
     var prodName = (typeof getAutoProductionVendorName === 'function') ? getAutoProductionVendorName() : '';
     var materialName = (typeof getAutoMaterialVendorName === 'function') ? getAutoMaterialVendorName() : '';
     var infoBox = document.createElement('div');
-    infoBox.style.cssText = 'font-size:12px;color:var(--sub);line-height:1.7;margin-bottom:16px;padding:10px 12px;background:#F5F2EE;border-radius:8px';
+    infoBox.className = 'dp-info dp-auto';
     infoBox.innerHTML =
-      '제작(가공소): ' + (prodName ? '<b style="color:#282828">'+escHtml(prodName)+'</b> (자동배정)' : '거래처 관리에 production 카테고리 거래처를 등록해주세요') + '<br>' +
-      '레일·부자재: ' + (materialName ? '<b style="color:#282828">'+escHtml(materialName)+'</b> (자동배정)' : '해당 항목이 있으면 거래처 관리에서 material 카테고리로 등록해주세요');
+      '제작(가공소): ' + (prodName ? '<b>'+escHtml(prodName)+'</b> (자동배정)' : '거래처 관리에 production 카테고리 거래처를 등록해주세요') + '<br>' +
+      '레일·부자재: ' + (materialName ? '<b>'+escHtml(materialName)+'</b> (자동배정)' : '해당 항목이 있으면 거래처 관리에서 material 카테고리로 등록해주세요');
     card.appendChild(infoBox);
   }
 
@@ -86,45 +88,64 @@ function openVendorInfoInputModal() {
   function addSectionTitle(text) {
     var t = document.createElement('div');
     t.textContent = text;
-    t.style.cssText = 'font-size:13px;font-weight:700;color:#282828;margin:14px 0 8px';
+    t.className = 'dp-sec';
     card.appendChild(t);
   }
-  function addRow(labelHtml, inputEl) {
-    var row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)';
+  var itemBox = null;
+  function addRow(labelHtml, inputEl, inputName) {
+    itemBox = document.createElement('div');
+    itemBox.className = 'dp-item';
     var label = document.createElement('div');
-    label.style.cssText = 'flex:1;font-size:12px;color:#282828;min-width:0;line-height:1.4';
+    label.className = 'dp-item-title';
     label.innerHTML = labelHtml;
-    inputEl.style.cssText += ';width:130px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;flex-shrink:0;box-sizing:border-box';
-    row.appendChild(label); row.appendChild(inputEl);
-    card.appendChild(row);
+    var lab = document.createElement('label');
+    lab.className = 'dp-field';
+    lab.appendChild(document.createTextNode(inputName));
+    inputEl.className = 'dp-text';
+    lab.appendChild(inputEl);
+    itemBox.appendChild(label); itemBox.appendChild(lab);
+    card.appendChild(itemBox);
   }
 
   // 2026-12-24(선혜님 - "발주정보 빼자"): 제품 줄의 '발주정보' 버튼을 없애고 그 칸들을 이 창에서 입력.
   // 값은 지금까지와 똑같이 제품 줄의 숨은 칸에 저장되므로, 전에 적은 값이 그대로 보이고 저장·발주서 동작은 같음.
   function addExtras(tr, defs) {
     var grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 12px';
+    grid.className = 'dp-fields';
+    var hidden = [];
     defs.forEach(function(d) {
       var real = tr.querySelector('.' + d[0]);
       if (!real) return;
       var lab = document.createElement('label');
-      lab.style.cssText = 'font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:3px;min-width:0';
+      lab.className = 'dp-field';
       lab.appendChild(document.createTextNode(d[1]));
       var el = document.createElement('input');
       if (real.type === 'checkbox') {
         el.type = 'checkbox'; el.checked = real.checked;
-        el.style.cssText = 'width:22px;height:22px;margin:8px 0;accent-color:#2E2A26';
+        lab.className = 'dp-field is-check';
       } else {
         el.type = 'text'; el.value = real.value;
         if (real.getAttribute('list')) el.setAttribute('list', real.getAttribute('list'));
-        el.style.cssText = 'width:100%;min-height:44px;padding:0 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;box-sizing:border-box';
+        el.className = 'dp-text';
+        // 자주 쓰는 칸(레일 거래처)만 바로 보이고, 나머지는 적어 둔 값이 없으면 접음
+        if (d[0] === 'c-rail-vendor') lab.className = 'dp-field is-wide';
+        else hidden.push(lab);
       }
       el.setAttribute('data-extra', d[0]);
       lab.appendChild(el); grid.appendChild(lab);
       rowInputs.push({ tr: tr, field: d[0], input: el, onlyIfChanged: true });
     });
-    card.appendChild(grid);
+    itemBox.appendChild(grid);
+    var filled = hidden.some(function(l) { var i = l.querySelector('input'); return i && i.value; });
+    if (hidden.length && !filled) {
+      hidden.forEach(function(l) { l.style.display = 'none'; });
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'dp-btn dp-more';
+      more.textContent = '원단명 · 컬러 등 더 적기 ▾';
+      more.addEventListener('click', function() { hidden.forEach(function(l) { l.style.display = ''; }); more.remove(); });
+      itemBox.appendChild(more);
+    }
   }
 
   if (curtainRows.length > 0) {
@@ -135,13 +156,13 @@ function openVendorInfoInputModal() {
       var mw = tr.querySelector('.mw')?.value || '';
       var mh = tr.querySelector('.mh')?.value || '';
       var currentVendor = tr.querySelector('.c-vendor')?.value || '';
-      var labelHtml = '<b>'+escHtml(space||'—')+'</b> ' + escHtml(name||'') + (mw&&mh ? ' <span style="color:var(--sub)">'+escHtml(mw)+'×'+escHtml(mh)+'</span>' : '');
+      var labelHtml = '<b>'+escHtml(space||'—')+'</b> ' + escHtml(name||'') + (mw&&mh ? ' <span>'+escHtml(mw)+'×'+escHtml(mh)+'</span>' : '');
       var input = document.createElement('input');
       input.type = 'text';
       input.setAttribute('list', 'fabric-vendor-list');
       input.placeholder = '원단 거래처';
       input.value = currentVendor;
-      addRow(labelHtml, input);
+      addRow(labelHtml, input, '원단 거래처');
       rowInputs.push({ tr: tr, field: 'c-vendor', input: input });
       addExtras(tr, [['c-fabric','원단명'],['c-color','컬러'],['c-yardage','원단량'],['c-fabric-unit-price','마당 단가'],['c-rail-vendor','레일·부자재 거래처'],['c-shape-process','형상가공']]);
     });
@@ -158,7 +179,7 @@ function openVendorInfoInputModal() {
       var bmw = tr.querySelector('.bmw')?.value || '';
       var bmh = tr.querySelector('.bmh')?.value || '';
       var currentVendor = tr.querySelector('.b-vendor')?.value || '';
-      var labelHtml = '<b>'+escHtml(space||'—')+'</b> ' + escHtml(name||'') + (bmw&&bmh ? ' <span style="color:var(--sub)">'+escHtml(bmw)+'×'+escHtml(bmh)+'</span>' : '');
+      var labelHtml = '<b>'+escHtml(space||'—')+'</b> ' + escHtml(name||'') + (bmw&&bmh ? ' <span>'+escHtml(bmw)+'×'+escHtml(bmh)+'</span>' : '');
       var select = document.createElement('select');
       select.required = true;
       var optsHtml = '<option value="">거래처 선택</option>';
@@ -167,7 +188,7 @@ function openVendorInfoInputModal() {
       });
       select.innerHTML = optsHtml;
       if (currentVendor) select.value = currentVendor;
-      addRow(labelHtml, select);
+      addRow(labelHtml, select, '블라인드 거래처');
       rowInputs.push({ tr: tr, field: 'b-vendor', input: select });
       addExtras(tr, [['b-fabric','원단명'],['b-color','컬러'],['b-comment','코멘트']]);
     });
@@ -177,7 +198,7 @@ function openVendorInfoInputModal() {
 
   var confirmBtn = document.createElement('button');
   confirmBtn.textContent = '확인 → 발주서 만들기';
-  confirmBtn.style.cssText = 'width:100%;padding:12px;background:#282828;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer';
+  confirmBtn.className = 'dp-btn is-lime is-grow';
   confirmBtn.onclick = function() {
     // 핵심 설계 원칙: 팝업 값을 원래 화면의 실제 input에 그대로 반영.
     // 새 데이터 구조를 만들지 않아서 기존 발주서 생성 코드는 그대로 작동함.
@@ -199,11 +220,15 @@ function openVendorInfoInputModal() {
     ov.remove();
     openVendorOrderPicker();
   };
-  wrap.appendChild(confirmBtn);
+  var foot = document.createElement('div');
+  foot.className = 'dp-foot';
+  foot.appendChild(confirmBtn);
 
   content.appendChild(wrap);
-  ov.appendChild(nav);
-  ov.appendChild(content);
+  var win = document.createElement('div');
+  win.className = 'dp-box';
+  win.appendChild(nav); win.appendChild(content); win.appendChild(foot);
+  ov.appendChild(win);
   document.body.appendChild(ov);
 }
 
@@ -212,27 +237,34 @@ function openVendorOrderPicker() {
   if (existing) existing.remove();
   var ov = document.createElement('div');
   ov.id = 'vendor-order-picker';
-  ov.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:9998;display:flex;align-items:flex-end;justify-content:center';
+  ov.className = 'dp-ov';
   ov.onclick = function(e){ if (dahIsBackdropClick(e, ov)) ov.remove(); };
   var sheet = document.createElement('div');
-  sheet.style.cssText = 'background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:480px;padding:20px;box-sizing:border-box';
-  sheet.innerHTML = '<div style="font-size:15px;font-weight:700;margin-bottom:14px">어떤 발주서를 보시겠어요?</div>';
+  sheet.className = 'dp-box';
+  sheet.innerHTML = '<div class="dp-hd"><div class="dp-title">어떤 발주서를 보시겠어요?</div></div>';
+  var closeX = document.createElement('button');
+  closeX.type = 'button';
+  closeX.className = 'dp-x';
+  closeX.textContent = '×';
+  closeX.title = '닫기';
+  closeX.onclick = function(){ ov.remove(); };
+  sheet.firstChild.appendChild(closeX);
+  var grid = document.createElement('div');
+  grid.className = 'dp-grid';
+  var foot = document.createElement('div');
+  foot.className = 'dp-foot';
   var options = DAH_ORDER_DEFS.map(function(d){ return { key: d.key, label: d.docTitle }; }); // 2026-11-15 N-165 P3: 이름은 shared-order-defs.js 한 곳
   options.push({ key: null, label: '전체 보기 (다 같이)' });
   options.forEach(function(opt){
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = opt.label;
-    btn.style.cssText = 'display:block;width:100%;text-align:left;padding:14px 12px;background:none;border:none;border-bottom:1px solid #EEE6DC;font-size:14px;font-family:inherit;cursor:pointer;color:#282828';
+    btn.className = opt.key ? 'dp-btn' : 'dp-btn is-lime is-grow';
     btn.onclick = function(){ ov.remove(); printForVendor(opt.key || undefined); };
-    sheet.appendChild(btn);
+    (opt.key ? grid : foot).appendChild(btn);
   });
-  var cancelBtn = document.createElement('button');
-  cancelBtn.type = 'button';
-  cancelBtn.textContent = '취소';
-  cancelBtn.style.cssText = 'display:block;width:100%;text-align:center;padding:14px 12px;background:none;border:none;font-size:14px;font-family:inherit;cursor:pointer;color:#B0A99F;margin-top:6px';
-  cancelBtn.onclick = function(){ ov.remove(); };
-  sheet.appendChild(cancelBtn);
+  sheet.appendChild(grid);
+  sheet.appendChild(foot);
   ov.appendChild(sheet);
   document.body.appendChild(ov);
 }

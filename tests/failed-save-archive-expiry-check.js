@@ -82,7 +82,7 @@ t = make(st, () => [row]); r = run(t);
 ok(r.deleted === 5 && t.reqs.length === 5, '⑫다음 번에는 24시간 안에 본 20건을 건너뛰고 나머지 5건을 확인해 정리함(굶지 않음)');
 ok(JSON.parse(st.dah_failed_saves_archive).length === 20 && JSON.parse(st.dah_failed_saves_archive).every(e => e.expiryCheckedAt), '⑫남은 20건에는 확인한 시각이 적히고 내용은 그대로');
 // ⑬ 안내 문구가 자동 정리를 사실대로 알림
-ok(/30일이 넘고 내용이 이미 서버에 그대로 있는 것만 자동으로 정리/.test(t.ctx.buildFailedSaveArchiveHtml([{ type: 'estimate', label: 'x', archivedAt: '', archiveReason: '', payload: {} }])), '⑬보관함 안내문이 "지워지지 않아요"가 아니라 자동 정리 조건을 사실대로 알림');
+ok(/30일이 지나고 내용이 서버와 똑같은 기록만 자동으로 지워져요/.test(t.ctx.buildFailedSaveArchiveHtml([{ type: 'estimate', label: 'x', archivedAt: '', archiveReason: '', payload: {} }])), '⑬보관함 안내문이 "지워지지 않아요"가 아니라 자동 정리 조건을 사실대로 알림');
 // ⑩ 연결(관찰형)
 ok(/expireArchivedFailedSaves\(function/.test(fs.readFileSync(path.resolve(__dirname, '..', 'dash-render.js'), 'utf8')), '[관찰형] 홈 화면을 열 때 보관함 정리를 부름(dash-render.js)');
 console.log(fail ? '\n❌ 실패 ' + fail : '\n✅ 전부 통과'); process.exit(fail ? 1 : 0);

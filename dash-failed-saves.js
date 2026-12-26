@@ -275,13 +275,14 @@ function _fsEsc(v) {
 }
 
 function buildFailedSaveArchiveHtml(entries) {
-  if (!entries.length) return '<div style="text-align:center;color:#B0A99F;padding:60px 20px;font-size:13px">보관된 기록이 없어요.</div>';
-  var html = '<div style="font-size:12px;color:#8E8078;margin-bottom:12px;line-height:1.6">서버에 이미 더 새로운 저장이 있어서 경고에서 빼고 옮겨 둔 것들이에요. <b>이 기기에 있던 내용이 서버에 없을 수도 있으니</b>, 필요하면 열어서 확인해 주세요. 보관한 지 30일이 넘고 내용이 이미 서버에 그대로 있는 것만 자동으로 정리되고, 나머지는 계속 남아 있어요.</div>';
+  if (!entries.length) return '<div class="dp-empty">보관된 기록이 없어요.</div>';
+  var html = '<div class="dp-info dp-intro">서버에 더 새 저장이 있어 보관함에 따로 모아 둔 기록이에요.<br><b>서버에 없는 내용이 있을 수 있으니, 필요하면 열어 보세요.</b><br><span>30일이 지나고 내용이 서버와 똑같은 기록만 자동으로 지워져요.</span></div>';
   entries.forEach(function (e) {
-    html += '<div style="background:#fff;border:1px solid #EEE6DC;border-radius:8px;padding:12px;margin-bottom:10px">' +
-      '<div style="font-size:13px;font-weight:700">' + (e.type === 'customer' ? '👤 ' : '📋 ') + _fsEsc(e.label) + '</div>' +
-      '<div style="font-size:11px;color:#B0A99F;margin-top:2px">보관된 시각 ' + _fsEsc(String(e.archivedAt).slice(0, 16).replace('T', ' ')) + ' · ' + _fsEsc(e.archiveReason) + '</div>' +
-      '<pre style="background:#FAF7F5;padding:8px;border-radius:6px;font-size:11px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:8px 0 0">' + _fsEsc(JSON.stringify(e.payload, null, 2)) + '</pre></div>';
+    var at = String(e.archivedAt).slice(0, 16).replace('T', ' ').replace(/^\d{4}-(\d\d)-(\d\d)/, function (m, mo, d) { return Number(mo) + '월 ' + Number(d) + '일'; });
+    html += '<div class="dp-item">' +
+      '<div class="dp-item-title"><b>' + _fsEsc(e.label) + '</b></div>' +
+      '<div class="dp-meta">' + _fsEsc(at) + '에 따로 보관' + (e.type === 'customer' ? ' · 고객 정보' : ' · 견적서') + '</div>' +
+      '<details class="dp-detail"><summary class="dp-btn">이 기기에 남은 내용 보기 ▾</summary><pre>' + _fsEsc(JSON.stringify(e.payload, null, 2)) + '</pre></details></div>';
   });
   return html;
 }
@@ -292,20 +293,24 @@ function openFailedSaveArchiveModal() {
   var entries = getArchivedFailedSaveEntries();
   var ov = document.createElement('div');
   ov.id = 'failed-save-archive-modal';
-  ov.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:#F5F2EE;z-index:10000;overflow-y:auto';
+  ov.className = 'dp-ov';
+  var box = document.createElement('div');
+  box.className = 'dp-box';
   var nav = document.createElement('div');
-  nav.style.cssText = 'position:sticky;top:0;background:#282828;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;z-index:1';
-  nav.innerHTML = '<span style="font-size:14px;font-weight:700">낡은 저장 실패 기록 보관함 (' + entries.length + '건)</span>';
+  nav.className = 'dp-hd';
+  nav.innerHTML = '<div class="dp-title">지난 저장 기록 ' + entries.length + '건</div>';
   var closeBtn = document.createElement('button');
-  closeBtn.textContent = '✕ 닫기';
-  closeBtn.style.cssText = 'padding:6px 12px;background:none;color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:4px;cursor:pointer;font-size:12px;font-family:inherit';
+  closeBtn.type = 'button';
+  closeBtn.className = 'dp-x';
+  closeBtn.textContent = '×';
+  closeBtn.title = '닫기';
   closeBtn.onclick = function () { ov.remove(); };
   nav.appendChild(closeBtn);
-  ov.appendChild(nav);
+  box.appendChild(nav);
   var content = document.createElement('div');
-  content.style.cssText = 'padding:16px';
   content.innerHTML = buildFailedSaveArchiveHtml(entries);
-  ov.appendChild(content);
+  box.appendChild(content);
+  ov.appendChild(box);
   document.body.appendChild(ov);
 }
 

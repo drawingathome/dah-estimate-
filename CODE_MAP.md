@@ -45,7 +45,7 @@
 | 34 | `dash-customer-estimates.js` | DAH 대시보드 — 고객상세: 견적서 탭 · 견적서 이력/열기/불러오기 | 10 |
 | 35 | `dash-customer-add.js` | 고객 추가/수정 모달 (React 전환 2호) | 3 |
 | 36 | `dash-auth.js` | DAH 대시보드 — 로그인/세션/권한 기능 | 5 |
-| 37 | `dash-settings.js` | DAH 대시보드 — 설정 화면 기능 | 8 |
+| 37 | `dash-settings.js` | DAH 대시보드 — 설정 화면 기능 | 9 |
 | 38 | `dash-settings-sections.js` | DAH 대시보드 — 설정 화면 구역별 렌더링 (거래처/메모/지역비/쿠폰/연동/데이터) | 6 |
 | 39 | `dash-reconcile.js` | dash-reconcile.js | 11 |
 | 40 | `dash-tax-export.js` | dash-tax-export.js | 3 |
@@ -186,6 +186,7 @@
 | `archiveEstimate` | `dash-api-writes.js` |
 | `archiveFailedSaveEntry` | `dash-failed-saves.js` |
 | `ASSection` | `dash-customer-as.js` |
+| `auditRowHtml` | `dash-settings.js` |
 | `autoAddBlindSvc` | `est-calc-blind.js` |
 | `autoAddSvcFee` | `est-calc-svc.js` |
 | `autoSave` | `est-misc.js` |

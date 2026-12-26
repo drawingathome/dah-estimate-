@@ -114,23 +114,17 @@ function toggleDateTbd(dateFieldId) {
 
 function openSpacePicker(inp) {
   _spaceTarget = inp;
-  var rect = inp.getBoundingClientRect();
-  var box = document.getElementById('space-picker-box');
-  var top = rect.bottom + 4;
-  var left = rect.left;
-  if(top + 260 > window.innerHeight) top = rect.top - 260;
-  if(left + 260 > window.innerWidth) left = window.innerWidth - 272;
-  if(left < 8) left = 8;
-  box.style.top = top+'px'; box.style.left = left+'px';
   document.getElementById('space-btns').innerHTML = SPACES.map(function(s){
     var on = inp.value === s ? ' on' : '';
-    return '<button class="space-btn'+on+'" data-space="'+s+'" onclick="pickSpace(this)">'+s+'</button>';
+    return '<button type="button" class="space-btn dp-btn'+(on ? ' is-ink' : '')+on+'" data-space="'+s+'" onclick="pickSpace(this)">'+s+'</button>';
   }).join('');
   // 2026-09-04: 이미 입력된 값이 고정 버튼 목록에 없는 직접입력 값이면
   // (예: "드레스룸"), 다시 열었을 때도 그 값이 보이도록 미리 채워둠 -
   // 프리셋 중 하나면 버튼 클릭이 명확하니 직접입력 칸은 비워둠.
   var customInp = document.getElementById('space-custom-input');
   if (customInp) customInp.value = (inp.value && SPACES.indexOf(inp.value) < 0) ? inp.value : '';
+  var x = document.getElementById('space-picker-x');
+  if (x) x.onclick = function () { document.getElementById('space-picker').style.display = 'none'; };
   document.getElementById('space-picker').style.display = 'block';
 }
 

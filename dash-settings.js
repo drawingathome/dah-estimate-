@@ -464,19 +464,33 @@ function formatAuditEvent(ev) {
       return ev.event_type;
   }
 }
+// 종류 표시(색으로 구분). 글은 formatAuditEvent 그대로 쓰고, 맨 앞 고객 이름만 제목으로 올림.
+function auditRowHtml(ev) {
+  var d = ev.event_detail || {};
+  var chips = { payment_save:['결제','is-pay'], stage_change:['단계','is-stage'], alimtalk_send:['알림톡','is-talk'], claim_unassigned:['담당','is-staff'], staff_offboard:['이관','is-staff'] };
+  var chip = chips[ev.event_type] || ['기타','is-staff'];
+  var name = d.customerName || (ev.event_type === 'claim_unassigned' ? d.name : '') || '';
+  var text = formatAuditEvent(ev);
+  if (name && text.indexOf(name) === 0) text = text.slice(name.length).replace(/^(에게)?\s*/, '');
+  var time = new Date(ev.created_at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  return '<div class="dp-log"><span class="dp-kind ' + chip[1] + '">' + chip[0] + '</span><div class="dp-log-main">' +
+    (name ? '<div class="dp-log-name">' + escHtml(name) + '</div>' : '') +
+    '<div class="dp-log-text">' + escHtml(text) + '</div>' +
+    '<div class="dp-meta">' + escHtml(time + (ev.staff_name ? ' · ' + ev.staff_name : '')) + '</div></div></div>';
+}
 function showAuditLogModal() {
   var existing = document.getElementById('audit-log-overlay');
   if (existing) existing.remove();
   var overlay = document.createElement('div');
   overlay.id = 'audit-log-overlay';
-  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99998;display:flex;align-items:center;justify-content:center';
+  overlay.className = 'dp-ov';
   var box = document.createElement('div');
-  box.style.cssText = 'background:#fff;border-radius:12px;padding:var(--sp-5);width:380px;max-width:90vw;max-height:80vh;overflow-y:auto';
-  box.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--dark);margin-bottom:var(--sp-3)">📋 변경 이력</div><div id="audit-log-list" style="font-size:12px;color:var(--sub)">불러오는 중...</div>' +
-    '<button id="audit-log-close-btn" style="margin-top:var(--sp-3);width:100%;padding:11px;background:#fff;border:1px solid var(--border);border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--dark)">닫기</button>';
+  box.className = 'dp-box';
+  box.innerHTML = '<div class="dp-hd"><div class="dp-title">변경 이력</div><button type="button" id="audit-log-close-btn" class="dp-x" title="닫기">×</button></div><div id="audit-log-list" class="dp-meta">불러오는 중...</div>';
   overlay.appendChild(box);
   document.body.appendChild(overlay);
   document.getElementById('audit-log-close-btn').addEventListener('click', function(){ overlay.remove(); });
+  overlay.addEventListener('click', function(e){ if (dahIsBackdropClick(e, overlay)) overlay.remove(); });
 
   var filterParam = 'event_type=in.(' + AUDIT_EVENT_TYPES.join(',') + ')';
   sbXHR('GET', 'analytics_events?' + filterParam + '&order=created_at.desc&limit=100', null, function(err, rows) {
@@ -484,13 +498,13 @@ function showAuditLogModal() {
     if (!listEl) return; // 로딩 중 모달 닫힘
     if (err || !Array.isArray(rows)) { listEl.textContent = '불러오지 못했어요. 다시 시도해주세요.'; return; }
     if (rows.length === 0) { listEl.textContent = '아직 기록된 변경 이력이 없어요.'; return; }
+    var lastDay = '';
     listEl.innerHTML = rows.map(function(ev) {
       var dt = new Date(ev.created_at);
-      var dateStr = (dt.getMonth()+1) + '/' + dt.getDate() + ' ' + dt.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
-      return '<div style="padding:8px 0;border-bottom:1px solid var(--ivory1)">' +
-        '<div style="font-size:11px;color:var(--sub);margin-bottom:2px">' + escHtml(dateStr) + ' · ' + escHtml(ev.staff_name||'') + '</div>' +
-        '<div style="font-size:12px;color:var(--dark)">' + escHtml(formatAuditEvent(ev)) + '</div>' +
-      '</div>';
+      var day = (dt.getMonth()+1) + '월 ' + dt.getDate() + '일';
+      var head = day !== lastDay ? '<div class="dp-sec">' + escHtml(day) + '</div>' : '';
+      lastDay = day;
+      return head + auditRowHtml(ev);
     }).join('');
   });
 }
