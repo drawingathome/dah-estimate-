@@ -30,7 +30,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     });
     console.log((bad.length ? '❌ ' : '✅ ') + tag + ' 안 보이는 글씨 ' + bad.length + '건 ' + JSON.stringify(bad.slice(0, 8)));
     if (bad.length) fail++;
-    await (await page.$('#est-side')).screenshot({ path: '/tmp/w/side-' + tag + '.png' });
     await page.close();
   }
   await browser.close(); server.close && server.close(); process.exit(fail ? 1 : 0);
