@@ -34,9 +34,9 @@ async function run() {
   await new Promise(res => setTimeout(res, 500));
 
   const infoResult = await page.evaluate(() => {
-    var body = document.getElementById('detail-body');
+    var body = document.getElementById('detail-dock'); // 2026-12-26 새 디자인: 할 일은 아래 고정 칸
     var text = body ? body.textContent : '';
-    var moreMatch = text.match(/(\d+)건 더 남음/);
+    var moreMatch = text.match(/(\d+)건 더/);
     return { hasTodo: text.indexOf('지금 해야 할 일') !== -1, moreCount: moreMatch ? parseInt(moreMatch[1]) : 0, snippet: text.slice(0, 300) };
   });
 

@@ -22,24 +22,27 @@ function renderDetailTodoSection(c, body) {
       if (currentDetailId === c.id && typeof renderDetailTodoSection === 'function') renderDetailTodoSection(c, body);
     });
   }
+  // 다시 그릴 때(서버에서 발송 기록을 확인한 뒤) 앞서 그린 것은 지우고 새로 그림
+  var oldDock = document.getElementById('detail-dock');
+  if (oldDock) Array.from(oldDock.querySelectorAll('.dt-todo,.dt-more')).forEach(function(n){ n.remove(); });
   var manualKeys = todoKeys; // '선택' 태그가 있던 옛 22개 체계의 흔적 - 지금 13개엔 '선택' 태그 자체가 없어져서 그대로 사용
   if (manualKeys.length > 0) {
-    var todoSec = div('margin-bottom:14px;padding:var(--sp-3);background:var(--ivory1);border:1.5px solid var(--dark);border-radius:12px', []);
+    var todoSec = div('margin-bottom:8px', []);
+    todoSec.className = 'dt-todo';
     todoSec.appendChild(el('div', {style:'font-size:12px;font-weight:700;color:var(--dark);letter-spacing:1.5px;margin-bottom:var(--sp-2)', text:'지금 해야 할 일'}));
     // 가장 급한 것 1개만 크게 보여주고, 나머지는 "N건 더 남음" 뒤에 접어둠(눌러야만 펼쳐짐)
     var firstKey = manualKeys[0];
     var firstMeta = ALIM_META[firstKey];
-    var primaryBtn = btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:6px', String(firstMeta.label).replace(/\s*발송$/, '') + ' 발송하기', function(){ sendAlimtalk(firstKey); });
+    var primaryBtn = btn('width:100%;min-height:52px;padding:11px;background:#C1F525;color:#2E2A26;border:none;border-radius:8px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;margin-bottom:6px', String(firstMeta.label).replace(/\s*발송$/, '') + ' 발송하기', function(){ sendAlimtalk(firstKey); });
     todoSec.appendChild(primaryBtn);
     if (manualKeys.length > 1) {
-      var moreRow = div('display:flex;align-items:center;justify-content:space-between', [
-        el('span', {style:'font-size:11px;color:var(--sub)', text:(manualKeys.length-1)+'건 더 남음'}),
-        btn('font-size:11px;color:var(--dark);background:none;border:1px solid var(--border);padding:4px 10px;border-radius:10px;cursor:pointer;font-family:inherit;min-height:32px', '전체 보기', function(){
-          var wrap = document.getElementById('todo-rest');
-          if (wrap) wrap.style.display = wrap.style.display === 'none' ? '' : 'none';
-        })
-      ]);
-      todoSec.appendChild(moreRow);
+      var moreBtn = btn('', '전체 보기 · ' + (manualKeys.length-1) + '건 더', function(){
+        var wrap = document.getElementById('todo-rest');
+        if (wrap) wrap.style.display = wrap.style.display === 'none' ? '' : 'none';
+      });
+      moreBtn.className = 'dt-more';
+      var actionRow = document.querySelector('#detail-dock .dt-actions');
+      if (actionRow) actionRow.insertBefore(moreBtn, actionRow.firstChild); else todoSec.appendChild(moreBtn);
       var restWrap = div('display:none;margin-top:var(--sp-2)', []);
       restWrap.id = 'todo-rest';
       manualKeys.slice(1).forEach(function(key) {
@@ -56,7 +59,8 @@ function renderDetailTodoSection(c, body) {
       });
       todoSec.appendChild(restWrap);
     }
-    body.appendChild(todoSec);
+    var dockEl = document.getElementById('detail-dock');
+    if (dockEl) dockEl.insertBefore(todoSec, dockEl.firstChild); else body.appendChild(todoSec);
   }
 
 }
@@ -90,7 +94,8 @@ function renderDetailInfoSection(c, body) {
   function saveMemoDraft(v) { try { localStorage.setItem(memoDraftKey, JSON.stringify({ v: v, base: c.memo || '', day: todayStr() })); } catch(e) {} }
   function clearMemoDraft() { try { localStorage.removeItem(memoDraftKey); } catch(e) {} }
 
-  var memoBlock = div('background:#F4F3F1;border:1px solid #D9D6D3;border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-2);cursor:pointer', []);
+  var memoBlock = div('border-bottom:1px solid #E3E0DC;padding:10px 24px 10px 0;cursor:pointer', []);
+  memoBlock.className = 'dt-row';
   renderMemoDisplay(memoBlock, c.memo || '');
   memoBlock.addEventListener('click', function() {
     if (memoBlock.querySelector('textarea')) return; // 이미 편집중이면 무시
@@ -146,7 +151,8 @@ function renderDetailInfoSection(c, body) {
     block.appendChild(el('div', {style:'font-size:11px;color:var(--terra);letter-spacing:0.8px;margin-bottom:3px', text:'결제 링크 (탭해서 편집 · #{결제링크} 변수로 사용)'}));
     block.appendChild(el('div', {style:'font-size:11px;color:'+(val?'var(--dark)':'var(--light)')+';line-height:1.6;word-break:break-all', text: val || '결제 링크를 추가하려면 눌러주세요'}));
   }
-  var paymentLinkBlock = div('background:#F4F3F1;border:1px solid #D9D6D3;border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-2);cursor:pointer', []);
+  var paymentLinkBlock = div('border-bottom:1px solid #E3E0DC;padding:10px 24px 10px 0;margin-bottom:8px;cursor:pointer', []);
+  paymentLinkBlock.className = 'dt-row';
   renderPaymentLinkDisplay(paymentLinkBlock, c.paymentLink || '');
   paymentLinkBlock.addEventListener('click', function() {
     if (paymentLinkBlock.querySelector('input')) return;
@@ -189,7 +195,7 @@ function renderDetailInfoSection(c, body) {
     {label:'시공 예정', value:c.installDate||'—', key:'installDate'}
   ];
   dateFields.forEach(function(item){
-    var box = div('background:var(--ivory1);border:1px solid var(--border);border-radius:12px;padding:10px 8px;text-align:center;position:relative'+(item.key?';cursor:pointer':''),[
+    var box = div('padding:8px 4px;min-height:44px;text-align:center;position:relative'+(item.key?';cursor:pointer':''),[
       el('div',{style:'font-size:11px;color:var(--sub);letter-spacing:0.8px;margin-bottom:var(--sp-1)',text:item.label}),
       el('div',{style:'font-size:12px;font-weight:700;color:'+(item.value==='—'?'var(--light)':'var(--dark)'),text:item.value})
     ]);
@@ -316,7 +322,8 @@ function renderDetailInfoSection(c, body) {
     }
     dateGrid.appendChild(box);
   });
-  infoSec.appendChild(dateGrid);
+  var dateSlot = document.getElementById('detail-date-slot');
+  (dateSlot || infoSec).appendChild(dateGrid);
   body.appendChild(infoSec);
 
 }

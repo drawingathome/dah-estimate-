@@ -233,6 +233,8 @@ function openDetailInner(name, id, forceTab) {
 
   var body = document.getElementById('detail-body');
   body.innerHTML = '';
+  var dock = document.getElementById('detail-dock'); if (dock) dock.innerHTML = '';
+  var editSlot = document.getElementById('detail-edit-slot'); if (editSlot) editSlot.innerHTML = '';
   var payBody = document.getElementById('detail-pay-body'); if (payBody) payBody.innerHTML = '';
   var alimBody = document.getElementById('detail-alim-body'); if (alimBody) alimBody.innerHTML = '';
   var orderBody = document.getElementById('detail-order-body'); if (orderBody) orderBody.innerHTML = '';
@@ -265,10 +267,10 @@ function openDetailInner(name, id, forceTab) {
   var cntEl = document.getElementById('dtab-est-cnt');
   if (cntEl) cntEl.textContent = estCnt > 0 ? estCnt+'건' : '';
 
-  
+
   renderDetailStageSection(c, body, isMaster);
 
-  
+
   renderDetailTodoSection(c, body);
 
   // 2026-09-21(선혜님 - "그럼 언제 하라는거지??????" → 견적서별 결제
@@ -381,7 +383,7 @@ function openDetailInner(name, id, forceTab) {
     });
   }
 
-  
+
   renderAlimSection(c, alimBody);
 
   // 고객 정보 섹션
@@ -389,7 +391,7 @@ function openDetailInner(name, id, forceTab) {
 
   renderEstimateHistory(body, c.clientName, c.id);
 
-  
+
   body.appendChild(btn('width:100%;padding:var(--sp-3);background:var(--ivory1);color:var(--dark);border:1px solid var(--border);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border-radius:10px;margin-bottom:6px', '견적서 앱에서 열기', function(){ openEstimate(currentDetailName); }));
   renderOrderSection(c, orderBody);
 
@@ -495,7 +497,7 @@ function renderDetailHeader(c) {
       curEstBox.style.display = 'block';
     } else {
       curEstBox.innerHTML =
-        '<div style="font-size:12px;color:var(--sub)">아직 저장된 견적서가 없어요</div>';
+        '<div class="dt-noest" style="font-size:12px;color:var(--sub)">아직 저장된 견적서가 없어요</div>';
       curEstBox.style.display = 'block';
     }
     // 2026-08-05: 위 "진행중인 견적"은 최신 견적서 금액(참고용)이고, 매출/성과
@@ -523,7 +525,7 @@ function renderDetailHeader(c) {
         priceEditRow.innerHTML = '<span style="font-size:11px;color:var(--sub)">매출 반영 금액 = 위 견적 금액과 동일 · <span id="price-edit-trigger" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;color:var(--dark);font-weight:600">직접 수정</span></span>';
       } else {
         priceEditRow.innerHTML =
-          '<span style="font-size:11px;color:var(--sub)">매출 계산 기준금액 (견적과 다름)</span>' +
+          '<span style="font-size:11px;color:var(--sub)">매출 계산 기준금액' + (latestEst ? ' (견적과 다름)' : '') + '</span>' +
           '<span style="font-size:12px;font-weight:700;color:var(--dark);cursor:pointer;text-decoration:underline;text-decoration-style:dotted" id="price-edit-trigger">' + (Number(c.price)||0).toLocaleString() + '원 (수정)</span>';
       }
       document.getElementById('price-edit-trigger').onclick = function() {
@@ -554,6 +556,8 @@ function renderDetailHeader(c) {
     }
     renderPriceRow();
   }
+
+  renderDetailMoney(c);
 
   // 핵심 정보 (연락처/담당자 — 아이콘형 인라인, 박스 없이)
   var infoBar = document.getElementById('detail-info-bar');
@@ -606,6 +610,31 @@ function renderDetailHeader(c) {
 
 }
 
+// 2026-12-26 새 디자인: 맨 위에 남은 잔금(완납)을 크게 보여 줌. 결제 탭·목록과 같은 '받은 돈' 계산(getReceivedAmount)을 씀.
+function renderDetailMoney(c) {
+  var box = document.getElementById('detail-money');
+  if (!box) return;
+  var total = Number(c.price) || 0;
+  var got = (typeof getReceivedAmount === 'function') ? (Number(getReceivedAmount(c)) || 0) : 0;
+  var won = function (n) { return n.toLocaleString() + '원'; };
+  var label = '결제', big = '받은 금액 없음', sub = '';
+  if (got > 0 && total > 0 && got < total) { label = '남은 잔금'; big = won(total - got); sub = won(got) + ' 받음'; }
+  else if (got > 0 && total > 0 && got === total) { big = '✓ 완납'; sub = won(got) + ' 받음'; }
+  else if (got > 0 && total > 0) { label = '초과 입금'; big = won(got - total); sub = won(got) + ' 받음'; }
+  else if (got > 0) { label = '받은 금액'; big = won(got); }
+  var pct = total > 0 ? Math.max(0, Math.min(100, Math.round(got / total * 100))) : 0;
+  box.innerHTML = '<div class="dt-money-label">' + label + '</div><div class="dt-money-big' + (got > 0 ? '' : ' is-none') + '">' + big + '</div>' +
+    (total > 0 && got > 0 ? '<div class="dt-gauge"><i style="width:' + pct + '%"></i></div>' : '') +
+    (sub ? '<div class="dt-money-label">' + sub + '</div>' : '');
+}
+
+// '잔금결제로' / '상담으로' — 받침에 맞는 조사
+function dtWithRo(word) {
+  var code = String(word).charCodeAt(String(word).length - 1) - 0xAC00;
+  var jong = (code >= 0 && code <= 11171) ? code % 28 : 0;
+  return word + ((jong === 0 || jong === 8) ? '로' : '으로');
+}
+
 function renderDetailStageSection(c, body, isMaster) {
   var stageNum = STAGE_NUM[c.stage] || 1;
   var stageSec = div('margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)', []);
@@ -652,19 +681,18 @@ function renderDetailStageSection(c, body, isMaster) {
     kebabWrap.appendChild(kebabMenu);
   }
 
-  var stageTop = div('display:flex;justify-content:space-between;align-items:center;margin-bottom:10px', [
-    div('display:flex;align-items:center;gap:var(--sp-2)', [
-      // 2026-09-14(선혜님 지시 - "진행 단계를 숫자로 바꾸기"): 아래 진행바가
-      // 점(선)만 있고 숫자가 없어서 "지금 전체 몇 단계 중 몇 번째인지"를
-      // 한눈에 못 봤음 - 배지에 "8/9"처럼 전체 대비 현재 위치를 명시.
-      el('span', {style:'display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:20px;padding:0 6px;border-radius:10px;background:var(--dark);color:#fff;font-size:11px;font-weight:700;flex-shrink:0', text: stageNum + '/' + STAGES.length}),
-      el('span', {style:'font-size:12px;font-weight:700;color:var(--dark);letter-spacing:-0.3px', text:getDisplayStageLabel(c) + ' 단계'})
+  var inFlow = STAGES.indexOf(c.stage) >= 0;
+  var stageTop = div('display:flex;justify-content:space-between;align-items:center;margin-bottom:8px', [
+    div('display:flex;align-items:baseline;gap:6px', [
+      el('span', {style:'font-size:15px;font-weight:800;color:var(--dark)', text:'진행 단계'}),
+      el('span', {style:'font-size:12px;font-weight:700;color:var(--sub)', text: inFlow ? (stageNum + ' / ' + STAGES.length) : ''})
     ]),
-    div('display:flex;align-items:center;gap:2px', [
-      isMaster ? btn('font-size:11px;color:var(--dark);background:var(--ivory1);border:1px solid var(--border);padding:5px 10px;cursor:pointer;font-family:inherit;border-radius:10px;min-height:32px', '수정', function(){ closeDetail(); openAdd(c.clientName); }) : el('span',{}),
-      kebabWrap
-    ])
+    kebabWrap
   ]);
+  if (isMaster) {
+    var editSlot = document.getElementById('detail-edit-slot');
+    if (editSlot) editSlot.appendChild(btn('', '수정', function(){ closeDetail(); openAdd(c.clientName); }));
+  }
   stageSec.appendChild(stageTop);
 
   // 2026-10-26(N-12, 선혜님 위임 "추천대로"): 단계가 시스템 규칙으로 자동 이동됐으면 그 이유를 고객상세에 계속 보여준다.
@@ -698,18 +726,23 @@ function renderDetailStageSection(c, body, isMaster) {
     }
   } catch (eN) {}
 
-  
-  var progressBar = div('display:flex;gap:3px;margin-bottom:10px', []);
-  STAGES.forEach(function(s) {
-    var done = STAGE_NUM[s] <= STAGE_NUM[c.stage];
-    var seg  = div(
-      'flex:1;height:3px;border-radius:2px;background:'+(done?'var(--dark)':'var(--border)'),[]
-    );
-    progressBar.appendChild(seg);
-  });
-  stageSec.appendChild(progressBar);
 
-  
+  var at = STAGES.indexOf(c.stage);
+  var tile = function (cls, cap, name) {
+    return div('', [el('span', {text: cap}), el('b', {text: name})]);
+  };
+  var flow = div('', []);
+  flow.className = 'dt-flow';
+  [['prev', '이전', at > 0 ? getDisplayStageLabel(c, STAGES[at - 1]) : '—'],
+   ['now', '지금', getDisplayStageLabel(c)],
+   ['next', '다음', (at >= 0 && at < STAGES.length - 1) ? getDisplayStageLabel(c, STAGES[at + 1]) : '—']].forEach(function (x) {
+    var t = tile(x[0], x[1], x[2]); t.className = 'dt-flow-' + x[0]; flow.appendChild(t);
+  });
+  stageSec.appendChild(flow);
+  var dateSlot = div('margin-top:10px', []);
+  dateSlot.id = 'detail-date-slot';
+  stageSec.appendChild(dateSlot);
+
   // 다음 단계 계산 (완료/취소/노쇼는 다음 단계 없음)
   var curIdx = STAGES.indexOf(c.stage);
   var nextStage = (curIdx >= 0 && curIdx < STAGES.length - 1) ? STAGES[curIdx + 1] : null;
@@ -718,7 +751,7 @@ function renderDetailStageSection(c, body, isMaster) {
   if (nextStage) {
     stageActionRow.appendChild(btn(
       'flex:1;padding:11px;border:none;background:var(--dark);color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;border-radius:10px',
-      getDisplayStageLabel(c, nextStage) + '으로 진행 →', function(){ changeStage(nextStage); }
+      dtWithRo(getDisplayStageLabel(c, nextStage)) + ' 진행 →', function(){ changeStage(nextStage); }
     ));
   }
   var toggleStageBtn = btn(
@@ -729,7 +762,11 @@ function renderDetailStageSection(c, body, isMaster) {
     }
   );
   stageActionRow.appendChild(toggleStageBtn);
-  stageSec.appendChild(stageActionRow);
+  stageActionRow.className = 'dt-actions';
+  var actionBox = div('', [stageActionRow]);
+  actionBox.id = 'detail-dock-actions';
+  var dockEl = document.getElementById('detail-dock');
+  (dockEl || stageSec).appendChild(actionBox);
 
   // 평소엔 접혀있고, "다른 단계로" 눌렀을 때만 펼쳐지는 전체 단계 선택
   var stageBar = div('display:flex;flex-wrap:wrap;gap:6px', []);
@@ -748,8 +785,9 @@ function renderDetailStageSection(c, body, isMaster) {
     stageBar.appendChild(pill);
   });
 
-  
-  stageSec.appendChild(stageBar);
+
+  actionBox.appendChild(stageBar);
+  stageSec.className = 'dt-stage';
   body.appendChild(stageSec);
 
 }

@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/dash-styles.css?v=b2f920a73017">
+<link rel="stylesheet" href="/dash-styles.css?v=885736ad6cff">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
 <script src="/dash-utils.js?v=245ba4c56237"></script>
@@ -64,8 +64,8 @@
 <script src="/vendor/react.production.min.js?v=e91b26166297"></script>
 <script src="/vendor/react-dom.production.min.js?v=7d4842a904e5"></script>
 <script src="/dash-customer-as.js?v=0969c3514dda"></script>
-<script src="/dash-customer-detail.js?v=5aac36fcc921"></script>
-<script src="/dash-customer-detail-tabs.js?v=31aaaf91d63b"></script>
+<script src="/dash-customer-detail.js?v=e3a4523780b9"></script>
+<script src="/dash-customer-detail-tabs.js?v=b9b62fdaf5b7"></script>
 <script src="/dash-customer-estimates.js?v=9dbc3366ee59"></script>
 <script src="/dash-customer-add.js?v=5c5b0a7a3289"></script>
 <script src="/dash-auth.js?v=767a051b06c1"></script>
@@ -730,27 +730,27 @@ document.addEventListener('DOMContentLoaded', function(){ if (window.innerWidth 
 
 <!-- 고객 상세 모달 -->
 <div class="overlay" id="detail-overlay" style="display:none">
-  <div class="modal-box">
+  <div class="modal-box dt-box">
     <div class="modal-top-bar"></div>
-    <!-- 상단 헤더 -->
-    <div style="padding:16px 16px 0;border-bottom:1px solid #EEE6DC">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0">
-          <div id="detail-avatar" style="width:36px;height:36px;border-radius:50%;background:#E5E2DE;color:#2E2A26;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0"></div>
-          <div style="min-width:0">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span style="font-size:16px;font-weight:600;color:#282828" id="detail-name"></span>
-              <span id="detail-stage-badge" style="font-size:10px;font-weight:600;color:#2E2A26;background:#F4F3F1;padding:2px 8px;border-radius:20px;white-space:nowrap"></span>
-            </div>
-            <div id="detail-addr" style="font-size:11px;color:#9A9490;margin-top:2px;display:none"></div>
-          </div>
+    <div class="dt-side">
+      <div class="dt-head">
+        <div class="dt-name-row">
+          <div id="detail-avatar" style="display:none"></div>
+          <div id="detail-name"></div><span id="detail-edit-slot"></span>
+          <span id="detail-stage-badge" style="display:none"></span>
+          <button class="dt-close" onclick="closeDetail()" aria-label="닫기">✕</button>
         </div>
-        <button onclick="closeDetail()" aria-label="닫기" style="background:none;border:none;font-size:18px;cursor:pointer;color:#C7C0B8;line-height:1.2;padding:2px 4px;flex-shrink:0;min-width:32px;min-height:32px">✕</button>
+        <div id="detail-addr" style="display:none"></div>
+        <div id="detail-info-bar"></div>
+        <div id="detail-summary-row"></div>
       </div>
-      <div id="detail-summary-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;color:#9A9490"></div>
-      <div id="detail-current-est" style="display:none;margin:0 0 12px;padding:14px 16px;background:linear-gradient(180deg,#FFF9F4,#FFFFFF);border:1px solid #F5DDC8;border-radius:12px"></div>
-      <div id="detail-info-bar" style="display:flex;align-items:center;gap:16px;padding:0 0 12px;font-size:12px;color:#6B6560"></div>
-      <div style="display:flex;margin-top:0;overflow-x:auto">
+      <div class="dt-money">
+        <div id="detail-money"></div>
+        <div id="detail-current-est" style="display:none"></div>
+      </div>
+    </div>
+    <div class="dt-main">
+      <div class="dt-tabs">
         <button id="dtab-info" onclick="switchDetailTab('info')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid #282828;color:#282828;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">정보</button>
         <button id="dtab-pay" onclick="switchDetailTab('pay')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">결제</button>
         <button id="dtab-alim" onclick="switchDetailTab('alim')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">소통</button>
@@ -758,15 +758,16 @@ document.addEventListener('DOMContentLoaded', function(){ if (window.innerWidth 
         <button id="dtab-est" onclick="switchDetailTab('est')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">이력 <span id="dtab-est-cnt" style="color:#2E2A26;font-weight:700"></span></button>
         <button id="dtab-as" onclick="switchDetailTab('as')" style="flex:1;min-width:0;padding:10px 0;background:none;border:none;font-family:inherit;font-size:12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--light);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">AS</button>
       </div>
+      <div class="dt-scroll">
+        <div id="detail-body"></div>
+        <div id="detail-pay-body" style="display:none"></div>
+        <div id="detail-alim-body" style="display:none"></div>
+        <div id="detail-order-body" style="display:none"></div>
+        <div id="detail-est-body" style="display:none"></div>
+        <div id="detail-as-body" style="display:none"></div>
+      </div>
     </div>
-    <div style="max-height:65vh;overflow-y:auto">
-      <div id="detail-body" style="padding:16px"></div>
-      <div id="detail-pay-body" style="padding:16px;display:none"></div>
-      <div id="detail-alim-body" style="padding:16px;display:none"></div>
-      <div id="detail-order-body" style="padding:16px;display:none"></div>
-      <div id="detail-est-body" style="padding:16px;display:none"></div>
-      <div id="detail-as-body" style="padding:16px;display:none"></div>
-    </div>
+    <div class="dt-dock" id="detail-dock"></div>
   </div>
 </div>
 

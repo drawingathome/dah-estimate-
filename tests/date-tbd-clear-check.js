@@ -81,7 +81,7 @@ async function run() {
     // 매칭이 어긋날 수 있어 안전하게 텍스트 기준으로 직접 탐색.
     var allDivs = Array.from(document.querySelectorAll('div'));
     var measureBox = allDivs.find(function(d){
-      return d.children.length === 2 && d.textContent.indexOf('실측 예정') !== -1;
+      return d.children.length >= 2 && d.children[0].textContent === '실측 예정';
     });
     if (!measureBox) return { found: false };
     measureBox.click();

@@ -40,7 +40,7 @@
 | 29 | `dash-customer-alim.js` | 고객상세 - 소통(알림톡) 탭 렌더링 | 11 |
 | 30 | `dash-customer-order.js` | 고객상세 - 발주 탭 렌더링 | 15 |
 | 31 | `dash-customer-as.js` | 고객상세 - AS 탭 렌더링 (React 전환 1호) | 2 |
-| 32 | `dash-customer-detail.js` | DAH 대시보드 — 고객상세 모달 기능 | 8 |
+| 32 | `dash-customer-detail.js` | DAH 대시보드 — 고객상세 모달 기능 | 10 |
 | 33 | `dash-customer-detail-tabs.js` | DAH 대시보드 — 고객상세 모달: 정보탭/할일 + 하단 버튼·단계변경·삭제·복구 | 8 |
 | 34 | `dash-customer-estimates.js` | DAH 대시보드 — 고객상세: 견적서 탭 · 견적서 이력/열기/불러오기 | 10 |
 | 35 | `dash-customer-add.js` | 고객 추가/수정 모달 (React 전환 2호) | 3 |
@@ -338,6 +338,7 @@
 | `div` | `dash-ui-helpers.js` |
 | `doGet` | `apps-script-automation-hub.js`, `apps-script-daily-backup.js` |
 | `doPost` | `apps-script-automation-hub.js` |
+| `dtWithRo` | `dash-customer-detail.js` |
 | `el` | `dash-ui-helpers.js` |
 | `enableManualBaseAddr` | `shared-common-utils.js` |
 | `ensureEstimateSavedThen` | `est-save.js` |
@@ -603,6 +604,7 @@
 | `renderDetailEstTabInner` | `dash-customer-estimates.js` |
 | `renderDetailHeader` | `dash-customer-detail.js` |
 | `renderDetailInfoSection` | `dash-customer-detail-tabs.js` |
+| `renderDetailMoney` | `dash-customer-detail.js` |
 | `renderDetailStageSection` | `dash-customer-detail.js` |
 | `renderDetailTodoSection` | `dash-customer-detail-tabs.js` |
 | `renderEmptyState` | `est-misc.js` |

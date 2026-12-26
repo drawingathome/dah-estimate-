@@ -12,7 +12,7 @@ async function openMemo(page, draftRaw) {
     openDetail('메모초안고객', 8801);
     await new Promise(r => setTimeout(r, 600));
     if (draftRaw !== null) localStorage.setItem('dah_memo_draft_8801', draftRaw); // 초안은 메모를 누르는 순간 읽으므로 화면이 열린 뒤에 심음
-    var blocks = Array.from(document.querySelectorAll('div')).filter(d => d.style && d.style.cursor === 'pointer' && d.textContent.indexOf('서버의 새 메모') !== -1 && d.style.background.indexOf('244, 243, 241') !== -1);
+    var blocks = Array.from(document.querySelectorAll('div')).filter(d => d.style && d.style.cursor === 'pointer' && d.textContent.indexOf('서버의 새 메모') !== -1 && d.classList.contains('dt-row'));
     var blk = blocks[blocks.length - 1] || null;
     if (!blk) return { ok: false, why: '메모 블록 없음' };
     blk.click();

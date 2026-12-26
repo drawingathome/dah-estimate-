@@ -27,7 +27,7 @@ async function run() {
 
   let r = await page.evaluate(() => {
     var body = document.getElementById('detail-body');
-    return body ? body.textContent.slice(0, 100) : '';
+    return body ? body.textContent.replace(/ \/ /g, '/').slice(0, 100) : '';
   });
   ok('1. "8/9" 형식으로 전체 대비 현재 단계가 표시됨(시공준비중=8번째/총 9단계)', r.indexOf('8/9') !== -1, r);
 
@@ -39,7 +39,7 @@ async function run() {
   await new Promise(res => setTimeout(res, 500));
   r = await page.evaluate(() => {
     var body = document.getElementById('detail-body');
-    return body ? body.textContent.slice(0, 100) : '';
+    return body ? body.textContent.replace(/ \/ /g, '/').slice(0, 100) : '';
   });
   ok('2. 상담 단계(2번째)도 "2/9"로 정확히 표시됨', r.indexOf('2/9') !== -1, r);
 

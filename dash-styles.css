@@ -2021,3 +2021,84 @@ body { background: #EFEDEA !important; }
 @media screen and (max-width:1180px){ #dah-build-badge{position:static!important;display:block;text-align:right;padding:4px 12px calc(64px + env(safe-area-inset-bottom));box-sizing:border-box} }
 /* 2026-12-26 점검: 좁은 왼쪽 메뉴(아이패드 세로)에서 '견적서' 버튼 아이콘이 삐져나옴 */
 @media (min-width:641px) and (max-width:1024px){ .hd .hd-btn-est{padding-left:0!important;padding-right:0!important} .hd .hd-btn-est::before{display:none!important} }
+
+/* ── 2026-12-26 고객 상세 새 디자인 (승인 견본): 휴대폰 한 줄 / 아이패드 할 일이 위 / 컴퓨터 두 칸 ── */
+#detail-overlay .modal-box.dt-box{display:flex;flex-direction:column;overflow:hidden;background:#EFEDEA !important;max-height:94vh}
+.dt-box .modal-top-bar{display:none}
+.dt-side{order:1;flex-shrink:0}
+.dt-main{order:2;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.dt-dock{order:3;flex-shrink:0;background:#fff;border-top:1px solid #D9D6D3;padding:10px 12px;max-height:45vh;overflow-y:auto;color:#2E2A26}
+.dt-head{background:#2E2A26;color:#fff;padding:12px 16px}
+.dt-name-row{display:flex;align-items:center;gap:8px}
+#detail-name{font-size:22px;font-weight:800;line-height:1.35;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#detail-edit-slot button,.dt-close{min-width:44px;min-height:44px;border-radius:8px;background:none;color:#fff;font-family:inherit;font-weight:700;cursor:pointer}
+#detail-edit-slot button{border:1px solid #8A847D;font-size:13px;padding:0 12px}
+.dt-close{border:0;font-size:17px;margin-left:auto;flex-shrink:0}
+#detail-addr{font-size:13px;color:#D9D6D3;margin-top:2px}
+#detail-info-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:#D9D6D3}
+.dt-head #detail-info-bar a{color:#fff !important;text-decoration:underline !important;min-height:44px;display:inline-flex;align-items:center}
+.dt-head #detail-info-bar > span{color:#D9D6D3 !important}
+.dt-head #detail-info-bar button{color:#fff !important;border-color:#D9D6D3 !important;min-height:44px;padding:0 12px !important;font-size:12px !important}
+#detail-summary-row{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:#D9D6D3}
+.dt-head #detail-summary-row span{color:#D9D6D3 !important}
+.dt-money{background:#fff;border-radius:12px;margin:8px 12px 0;padding:10px 14px;color:#2E2A26}
+.dt-money-label{font-size:12px;color:#625D57}
+.dt-money-big{font-size:26px;font-weight:800;line-height:1.3}
+.dt-money-big.is-none{font-size:17px}
+.dt-gauge{height:6px;border-radius:3px;background:#E3E0DC;margin:4px 0;overflow:hidden}
+.dt-gauge i{display:block;height:100%;background:#2E2A26}
+#detail-current-est{margin-top:4px}
+#detail-price-edit-row{gap:8px;flex-wrap:wrap}
+#price-edit-trigger{display:inline-flex;align-items:center;min-height:32px}
+.dt-tabs{display:flex;flex-shrink:0;margin:4px 12px 0;border-bottom:1px solid #D9D6D3;overflow-x:auto}
+.dt-tabs button{min-height:44px}
+.dt-scroll{flex:1 1 auto;min-height:0;overflow-y:auto}
+.dt-scroll > div{background:#fff;border-radius:16px;margin:8px 12px 12px;padding:14px}
+.dt-stage{margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #E3E0DC}
+.dt-flow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;text-align:center}
+.dt-flow > div{border-radius:8px;padding:8px 4px;min-width:0}
+.dt-flow span{display:block;font-size:12px;color:#625D57}
+.dt-flow b{display:block;font-size:13px;font-weight:600;word-break:keep-all}
+.dt-flow-prev{background:#F4F3F1}
+.dt-flow-now{background:#EEFBC0}
+.dt-flow .dt-flow-now b{font-size:17px;font-weight:800}
+.dt-flow-next{border:1px solid #D9D6D3}
+.dt-todo > div:first-child{display:none}
+.dt-todo button{min-height:44px}
+.dt-actions button{flex:1;min-height:44px !important;background:#fff !important;color:#2E2A26 !important;border:1px solid #D9D6D3 !important;border-radius:8px !important;font-size:13px !important;font-weight:700 !important}
+@media (max-height:640px){
+  #detail-overlay .modal-box.dt-box{display:block;overflow-y:auto}
+  .dt-scroll{overflow:visible}
+}
+@media (min-width:641px) and (max-width:1099px){
+  #detail-overlay .modal-box.dt-box{max-width:772px;border-radius:16px}
+  .dt-dock{order:2;border:0;border-radius:12px;margin:8px 16px 0}
+  .dt-main{order:3}
+  .dt-money,.dt-tabs{margin-left:16px;margin-right:16px}
+}
+@media (min-width:1100px){
+  #detail-overlay .modal-box.dt-box{display:grid;max-width:1120px;width:calc(100% - 48px);height:min(760px,90vh);grid-template-columns:380px minmax(0,1fr);grid-template-rows:minmax(0,auto) minmax(0,1fr);grid-template-areas:"side main" "dock main";background:linear-gradient(90deg,#2E2A26 380px,#EFEDEA 380px) !important}
+  .dt-side{grid-area:side;overflow-y:auto;padding-top:8px}
+  .dt-dock{grid-area:dock;align-self:start;max-height:100%;box-sizing:border-box;border:0;border-radius:16px;margin:12px 12px 12px}
+  .dt-main{grid-area:main;padding-top:8px}
+  .dt-close{position:absolute;top:14px;right:14px;color:#2E2A26;background:#fff;z-index:3}
+  .dt-tabs{margin-right:70px}
+}
+.dt-row{position:relative;min-height:44px}
+.dt-row::after{content:'›';position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:17px;color:#625D57}
+.dt-row:has(textarea)::after,.dt-row:has(input)::after{content:none}
+#detail-overlay .modal-box.dt-box{height:94vh}
+.dt-actions button{flex:1 1 auto !important;padding:4px 6px !important;word-break:keep-all}
+@media (min-width:1100px){ #detail-overlay .modal-box.dt-box{height:min(760px,90vh)} }
+@media (max-width:640px){
+  .dt-head{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;padding:8px 14px}
+  .dt-name-row{width:100%}
+  #detail-addr{display:block;margin:0}
+  .dt-head #detail-info-bar a{margin:-8px 0}
+  .dt-money{padding:8px 14px}
+  .dt-money-big{font-size:22px;line-height:1.25}
+  .dt-money .dt-noest{display:none}
+  #detail-current-est > div:not(#detail-price-edit-row):not(.dt-noest){display:inline-flex;margin:0 8px 0 0 !important;font-size:13px !important}
+  #detail-price-edit-row{margin-top:4px !important;padding-top:4px !important}
+  .dt-tabs{margin-top:0}
+}
