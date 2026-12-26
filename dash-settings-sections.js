@@ -46,7 +46,7 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
       var isOn = v.categories.indexOf(c.key) >= 0;
       var tag = btn(
         'font-size:11px;font-weight:700;border-radius:20px;padding:6px 12px;cursor:pointer;font-family:inherit;min-height:32px;border:1px solid ' +
-        (isOn ? 'var(--terra)' : 'var(--border)') + ';background:' + (isOn ? 'var(--terra)' : '#fff') + ';color:' + (isOn ? '#fff' : 'var(--sub)'),
+        (isOn ? 'var(--terra)' : '#CCCAC8') + ';background:' + (isOn ? 'var(--terra)' : '#fff') + ';color:' + (isOn ? '#fff' : 'var(--sub)'),
         c.label,
         function() {
           var list = getVendorList();
@@ -90,12 +90,12 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
     // 손으로 입력하지 않아도 되게) - 거래처마다 기본 도착 소요일수/기본
     // 도착장소를 여기서 한 번만 등록해두면, 발주정보 팝업에서 자동으로
     // 채워지고, 그때그때 바뀌면 팝업에서 그대로 수정 가능.
-    var arrivalRow = div('display:flex;align-items:center;gap:8px;margin-top:8px', [
+    var arrivalRow = div('display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px', [
       span('font-size:11px;color:var(--sub);flex-shrink:0;white-space:nowrap', '기본 도착')
     ]);
     var leadDaysInput = el('input', {
-      type: 'number', placeholder: '소요일수(예: 5)', value: v.defaultArrivalDays || '',
-      style: 'width:110px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box'
+      type: 'number', placeholder: '소요일수 (예: 5)', value: v.defaultArrivalDays || '',
+      style: 'width:136px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box'
     });
     leadDaysInput.addEventListener('change', function() {
       var list = getVendorList();
@@ -107,7 +107,7 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
     });
     var locationInput = el('input', {
       type: 'text', placeholder: '기본 도착장소(비우면 회사주소)', value: v.defaultLocation || '',
-      style: 'flex:1;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box'
+      style: 'flex:1 1 200px;min-width:0;padding:7px 10px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box'
     });
     locationInput.addEventListener('change', function() {
       var list = getVendorList();
