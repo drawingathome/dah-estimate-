@@ -7,9 +7,39 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <style>
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif; background:#F5F2EE; word-break:keep-all; -webkit-font-smoothing:antialiased; }
-    input,button,textarea,select { font-family:inherit; }
-    button:active { opacity:0.85; transform:scale(0.99); }
+    body { font-family:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif; background:#EFEDEA; color:#2E2A26; word-break:keep-all; -webkit-font-smoothing:antialiased; font-size:13px; line-height:1.6; }
+    input,button,textarea,select { font-family:inherit; color:inherit; }
+    button { cursor:pointer; min-height:48px; border-radius:10px; border:1px solid #CCCAC8; background:#fff; padding:8px 14px; }
+    button:active { opacity:0.85; }
+    .sv-wrap { max-width:600px; margin:0 auto; padding:16px 16px 0; }
+    .sv-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:16px; font-size:12px; color:#625D57; }
+    .sv-top img { height:18px; }
+    h1 { font-size:22px; } .sv-lead { font-size:12px; color:#625D57; margin-bottom:12px; }
+    h2 { font-size:22px; line-height:1.4; } .sv-sub { color:#625D57; margin:4px 0 16px; }
+    .sv-bar { display:flex; gap:4px; } .sv-bar i { flex:1; height:6px; border-radius:3px; background:#fff; } .sv-bar i.d { background:#2E2A26; }
+    .sv-num { text-align:right; font-size:12px; font-weight:700; margin:4px 0 8px; }
+    .sv-card { background:#fff; border-radius:16px; padding:20px; }
+    .sv-f { margin-top:12px; }
+    .sv-label { font-size:13px; font-weight:700; margin-bottom:8px; }
+    .sv-req { font-size:11px; font-weight:400; background:#F4F3F1; border-radius:6px; padding:2px 6px; margin-left:6px; }
+    input,textarea { width:100%; border:1px solid #CCCAC8; border-radius:10px; padding:12px 14px; font-size:15px; background:#fff; }
+    input { min-height:48px; } textarea { min-height:112px; resize:vertical; }
+    .sv-f.bad input, .sv-f.bad .sv-chips button { border-color:#2E2A26; border-width:2px; }
+    .sv-err { font-size:12px; font-weight:700; margin-top:6px; } .sv-err::before { content:'! '; }
+    .sv-chips { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; } .sv-chips.c3 { grid-template-columns:repeat(3,1fr); }
+    .sv-chips button { min-width:0; min-height:44px; padding:8px; font-size:12px; }
+    .sv-chips button.on { background:#2E2A26; border-color:#2E2A26; color:#fff; font-weight:700; } .sv-chips button.on::after { content:' ✓'; color:#C1F525; }
+    .sv-etc { margin-top:8px; }
+    .sv-nav { position:sticky; bottom:0; background:#EFEDEA; padding:12px 0 16px; }
+    .sv-row { display:flex; gap:8px; } .sv-prev { width:88px; }
+    .sv-go { flex:1; background:#C1F525; border-color:#C1F525; font-weight:700; font-size:15px; }
+    .sv-skip { width:100%; border:0; background:transparent; color:#625D57; min-height:44px; margin-top:4px; text-decoration:underline; }
+    .sv-done { background:#2E2A26; color:#fff; border-radius:16px; padding:28px 20px; text-align:center; margin-bottom:12px; }
+    .sv-done p { color:#EFEDEA; margin-top:8px; }
+    .sv-mark { width:56px; height:56px; border-radius:28px; background:#C1F525; color:#2E2A26; margin:0 auto 12px; font-size:26px; font-weight:700; line-height:56px; }
+    .sv-kakao { display:flex; align-items:center; justify-content:center; min-height:48px; background:#FAE100; color:#2E2A26; border-radius:10px; font-weight:700; text-decoration:none; margin-top:12px; }
+    .sv-foot { font-size:12px; color:#625D57; text-align:center; margin-top:12px; }
+    @media (min-width:700px) { .sv-chips { grid-template-columns:repeat(3,1fr); } .sv-card { padding:28px; } }
   </style>
 </head>
 <body>
@@ -315,6 +345,6 @@ function(a,b,c){if(!Vd(b))throw Error(n(200));return Wd(null,a,b,!1,c)};Q.unmoun
 })();
 </script>
   
-  <script src="/survey-app.js?v=d53db5dc13ca"></script>
+  <script src="/survey-app.js?v=440f41996591"></script>
 </body>
 </html>

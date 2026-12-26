@@ -90,7 +90,7 @@
 
 | # | 파일 | 역할 | 함수 수 |
 |---|---|---|---|
-| 1 | `survey-app.js` | DAH 설문지 앱 — React 앱 로직 | 6 |
+| 1 | `survey-app.js` | DAH 설문지 앱 — React 앱 로직 | 2 |
 
 ## 그 밖의 파일 (앱 화면이 직접 불러오지 않는 것들)
 
@@ -220,7 +220,6 @@
 | `changeStageByName` | `dash-kanban.js` |
 | `checkDuplicate` | `dash-ui-helpers.js` |
 | `checkMoneyMismatch` | `dash-utils.js` |
-| `Chip` | `survey-app.js` |
 | `claimCustomer` | `dash-api-writes.js` |
 | `claimUnassignedCustomer` | `dash-render.js` |
 | `classifySvcRow` | `est-calc-rules.js` |
@@ -401,7 +400,6 @@
 | `fetchUsedCouponIdsFromCloud` | `dash-api-settings.js` |
 | `fetchVendorListFromCloud` | `est-utils.js` |
 | `fetchWithRetry` | `shared-optimistic-lock.js` |
-| `FieldLabel` | `survey-app.js` |
 | `fillAlimTemplate` | `dash-customer-alim.js` |
 | `filterCustLoad` | `est-customer-load.js` |
 | `filterForStaffWithUnassigned` | `dash-utils.js` |
@@ -564,7 +562,6 @@
 | `printForVendor` | `est-doc-vendor-ui.js` |
 | `printRequest` | `est-doc-request.js` |
 | `processNewSurveys` | `apps-script-survey-to-customer.js` |
-| `ProgressBar` | `survey-app.js` |
 | `railInstallSpec` | `est-calc-rules.js` |
 | `railMaterialSpec` | `est-calc-rules.js` |
 | `recalcBlindOptionExtras` | `est-calc-blind.js` |
@@ -733,7 +730,6 @@
 | `testProcessSurveys` | `apps-script-survey-to-customer.js` |
 | `testSaveDocument` | `apps-script-automation-hub.js` |
 | `testSyncCustomer` | `apps-script-automation-hub.js` |
-| `TextInput` | `survey-app.js` |
 | `thisMonthStr` | `dash-utils.js` |
 | `todayStr` | `dash-utils.js` |
 | `toggleConfirmEstimate` | `est-form-controls.js` |
