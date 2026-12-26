@@ -7,7 +7,7 @@ await db.exec(`
 create role anon;
 create table public.estimates(id uuid primary key, customer_name text, phone text, staff_name text, install_date text, estimate_status text, line_items jsonb, is_archived boolean default false);
 insert into public.estimates values
- ('00000000-0000-4000-8000-000000000001','가림시험','010-7282-4432','마스터','2026-11-20','가견적','[{"a":1}]',false),
+ ('00000000-0000-4000-8000-000000000001','가림시험','010-0000-0003','마스터','2026-11-20','가견적','[{"a":1}]',false),
  ('00000000-0000-4000-8000-000000000002','붙여쓴번호','01012345678','오지은 실장',null,'확정','[]',false),
  ('00000000-0000-4000-8000-000000000003','공백있는번호','010 9999 0001','마스터',null,'가견적','[]',false),
  ('00000000-0000-4000-8000-000000000004','번호없음',null,'마스터',null,'가견적','[]',false),
@@ -19,7 +19,7 @@ grant execute on function public.get_public_estimate(uuid) to anon;
 `);
 const get = async (n) => (await db.query('select * from public.get_public_estimate($1)', ['00000000-0000-4000-8000-00000000000' + n])).rows;
 const before = (await get(1))[0];
-ok('역검증: 적용 전에는 전화번호 전체가 그대로 내려옴(지금 운영과 같음)', before.phone === '010-7282-4432', before.phone);
+ok('역검증: 적용 전에는 전화번호 전체가 그대로 내려옴(지금 운영과 같음)', before.phone === '010-0000-0003', before.phone);
 await db.exec(fs.readFileSync(R + '2026-11-05_n115_public_phone_mask_apply.sql', 'utf8'));
 const a = (await get(1))[0];
 ok('적용 후: 뒤 4자리만(***-****-4432)', a.phone === '***-****-4432', a.phone);
@@ -31,5 +31,5 @@ ok('보관된 견적서는 여전히 안 보임(0행)', (await get(6)).length ==
 const acl = (await db.query("select has_function_privilege('anon','public.get_public_estimate(uuid)','execute') x")).rows[0].x;
 ok('익명(anon) 실행 권한이 그대로 유지됨(공개 링크가 계속 열림)', acl === true);
 await db.exec(fs.readFileSync(R + '2026-11-05_n115_public_phone_mask_rollback.sql', 'utf8'));
-ok('되돌린 뒤: 전화번호 전체 복원', (await get(1))[0].phone === '010-7282-4432');
+ok('되돌린 뒤: 전화번호 전체 복원', (await get(1))[0].phone === '010-0000-0003');
 console.log(out.join('\n')); const bad = out.some(l => l.startsWith('❌')); console.log(bad ? '\n❌ 실패 있음' : '\n✅ 모두 통과'); process.exit(bad ? 1 : 0);
