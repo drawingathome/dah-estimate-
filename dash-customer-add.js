@@ -357,74 +357,76 @@ function AddCustomerModal({ editName, registerApi }) {
     showToast('고객이 추가됐습니다');
   }
 
-  const inputStyle = { width: '100%', boxSizing: 'border-box' };
+  // 2026-12-26 고객 추가 창 새 디자인(선혜님 승인 견본): PC 두 칸 · 아이패드 위아래 · 휴대폰 전체 화면. 입력칸 id와 동작은 그대로.
+  function errorLine(msg) { return msg ? e('div', { className: 'field-err ca-err' }, msg) : null; }
+  function label(text, required) { return e('label', { className: 'ca-label' }, text, required ? e('span', { className: 'form-required' }, ' *') : null); }
+  function errStyle(key) { return fieldErrors[key] ? { borderColor: 'var(--danger)' } : {}; }
 
   return e(React.Fragment, {},
-    e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 20px 16px', background: '#fff', borderRadius: '14px 14px 0 0', borderBottom: '1px solid #EEE6DC' } },
-      e('div', { style: { fontSize: '12px', fontWeight: 700, color: '#282828' }, id: 'add-modal-title' }, isEdit ? '고객 정보 수정' : '고객 추가'),
-      e('button', { id: 'add-close-btn', 'aria-label': '닫기', onClick: closeAdd, style: { background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer', color: 'var(--light)', lineHeight: '1.2', padding: '2px 4px', minWidth: '32px', minHeight: '32px' } }, '✕')
+    e('div', { className: 'ca-head' },
+      e('div', { id: 'add-modal-title' }, isEdit ? '고객 정보 수정' : '고객 추가'),
+      e('button', { id: 'add-close-btn', 'aria-label': '닫기', onClick: closeAdd }, '✕')
     ),
-    e('div', { style: { padding: '20px 20px 0' } },
-      e('div', { style: { background: '#FAF7F5', border: '1px solid #EEE6DC', borderRadius: '12px', padding: '10px 14px', marginBottom: '14px', fontSize: '11px', color: '#6B6B6B', lineHeight: '1.6' } },
-        '네이버 예약 정보만 입력하세요', e('br'), '나머지 정보는 상담 후 고객 상세에서 추가할 수 있어요'),
-      e('div', { style: { background: 'var(--ivory1)', borderRadius: '12px', padding: '12px 14px', marginBottom: '14px' } },
-        e('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--terra)', marginBottom: '6px' } }, '📋 네이버 예약 화면 붙여넣기'),
-        e('textarea', { id: 'add-naver-paste', value: naverPaste, onChange: function (ev) { setNaverPaste(ev.target.value); }, placeholder: '네이버 예약 상세화면 내용을 통째로 복사해서 여기 붙여넣으면 이름/전화번호/일시가 자동으로 채워져요', style: { width: '100%', minHeight: '52px', padding: '8px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '11px', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical', marginBottom: '6px' } }),
-        e('button', { type: 'button', onClick: handleNaverParse, style: { width: '100%', padding: '8px', background: 'var(--dark)', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '11px', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' } }, '자동 채우기')
+    e('div', { className: 'ca-body' },
+      e('div', { className: 'ca-naver' },
+        e('div', { className: 'ca-naver-title' }, '네이버 예약 붙여넣기'),
+        e('p', { className: 'ca-hint ca-naver-hint' }, '예약 상세 화면을 복사해 붙여넣으면 이름·전화번호·날짜가 채워져요'),
+        e('textarea', { id: 'add-naver-paste', 'aria-label': '네이버 예약 붙여넣기', value: naverPaste, onChange: function (ev) { setNaverPaste(ev.target.value); }, placeholder: '여기에 붙여넣기' }),
+        e('button', { type: 'button', className: 'ca-btn-dark ca-wide', onClick: handleNaverParse }, '자동 채우기')
       ),
-      e('div', { style: { background: '#fff', borderRadius: '12px', padding: '16px 16px 4px', marginBottom: '12px', border: '1px solid #EEE6DC' } },
-        e('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--sub)', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '14px' } }, '예약 정보'),
-        e('div', { className: 'form-row' },
-          e('label', { className: 'form-label' }, '고객명 ', e('span', { className: 'form-required' }, '*')),
-          e('input', { className: 'form-input', id: 'add-name', 'aria-label': '고객명', placeholder: '홍길동', value: name, onChange: function (ev) { setName(ev.target.value); }, style: fieldErrors.name ? { borderColor: 'var(--danger)' } : {} }),
-          fieldErrors.name ? e('div', { className: 'field-err', style: { fontSize: '11px', color: 'var(--danger)', marginTop: 'var(--sp-1)', fontWeight: 600 } }, fieldErrors.name) : null
+      e('div', { className: 'ca-main' },
+        e('div', { className: 'ca-form' },
+          e('div', { className: 'ca-row' },
+            label('고객명', true),
+            e('input', { className: 'form-input', id: 'add-name', 'aria-label': '고객명', placeholder: '홍길동', value: name, onChange: function (ev) { setName(ev.target.value); }, style: errStyle('name') }),
+            errorLine(fieldErrors.name)
+          ),
+          e('div', { className: 'ca-row' },
+            label('연락처', true),
+            e('input', { className: 'form-input', id: 'add-phone', 'aria-label': '연락처', placeholder: '010-0000-0000', inputMode: 'numeric', value: phone, onChange: function (ev) { handlePhoneInput(ev.target.value); }, onBlur: function (ev) { var r = validatePhone(ev.target.value); setFieldErrors(function (prev) { var next = Object.assign({}, prev); if (!r.ok && ev.target.value) next.phone = r.msg; else delete next.phone; return next; }); }, style: errStyle('phone') }),
+            errorLine(fieldErrors.phone)
+          ),
+          e('div', { className: 'ca-row' },
+            label('방문 예정일', true),
+            e('input', { className: 'form-input', type: 'date', id: 'add-date', 'aria-label': '방문예정일', value: date, onChange: function (ev) { setDate(ev.target.value); }, style: errStyle('date') }),
+            errorLine(fieldErrors.date)
+          ),
+          e('div', { className: 'ca-row' },
+            label('담당자'),
+            e('div', { id: 'staff-btn-wrap' },
+              staffList.map(function (sn) {
+                var isActive = sn === staffName;
+                return e('button', {
+                  type: 'button', key: sn, 'data-staff': sn, className: 'staff-btn' + (isActive ? ' active' : ''),
+                  onClick: function () { if (!isStaffUser) setStaffName(sn); },
+                  style: isStaffUser ? { cursor: 'default', pointerEvents: 'none', opacity: isActive ? '1' : '0.3' } : {}
+                }, sn);
+              })
+            )
+          ),
+          e('div', { className: 'ca-row ca-full' },
+            label('주소 (선택)'),
+            e('div', { className: 'ca-addr' },
+              e('input', { className: 'form-input', id: 'add-addr', 'aria-label': '주소', placeholder: addrManual ? '시/구/도로명부터 입력 (예: 경기 안산시 단원구 ...)' : '주소 검색을 눌러주세요', readOnly: !addrManual, value: addr, onChange: function (ev) { setAddr(ev.target.value); }, onClick: addrManual ? undefined : function () { openKakaoAddr('add-addr', 'add-addr-detail'); }, style: { cursor: addrManual ? 'text' : 'pointer' } }),
+              e('button', { type: 'button', className: 'ca-btn-dark', onClick: function () { openKakaoAddr('add-addr', 'add-addr-detail'); } }, '주소 검색')
+            ),
+            // 2026-10-05: 같은 줄에 두면 모바일에서 기본주소 칸이 더 좁아져(긴 도로명주소가 잘림) 입력줄 밖으로 분리
+            e('div', { className: 'ca-manual' },
+              e('button', { type: 'button', id: 'add-addr-manual-btn', onClick: function () { setAddrManual(true); } }, '검색에 안 나오면 직접 입력')
+            ),
+            e('input', { className: 'form-input', id: 'add-addr-detail', 'aria-label': '상세주소', placeholder: '상세주소 (동/호수 등)', value: addrDetail, onChange: function (ev) { setAddrDetail(ev.target.value); } }),
+            errorLine(fieldErrors.addr)
+          ),
+          e('div', { className: 'ca-row ca-full' },
+            label('공간 (선택 · 견적서 저장 시 자동으로 채워져요)'),
+            e('input', { className: 'form-input', id: 'add-space', 'aria-label': '공간', placeholder: '예: 거실, 안방', value: space, onChange: function (ev) { setSpace(ev.target.value); } }),
+            e('p', { className: 'ca-hint' }, '나머지 정보는 상담 후 고객 상세에서 추가할 수 있어요')
+          )
         ),
-        e('div', { className: 'form-row' },
-          e('label', { className: 'form-label' }, '연락처 ', e('span', { className: 'form-required' }, '*')),
-          e('input', { className: 'form-input', id: 'add-phone', 'aria-label': '연락처', placeholder: '010-0000-0000', inputMode: 'numeric', value: phone, onChange: function (ev) { handlePhoneInput(ev.target.value); }, onBlur: function (ev) { var r = validatePhone(ev.target.value); setFieldErrors(function (prev) { var next = Object.assign({}, prev); if (!r.ok && ev.target.value) next.phone = r.msg; else delete next.phone; return next; }); }, style: fieldErrors.phone ? { borderColor: 'var(--danger)' } : {} }),
-          fieldErrors.phone ? e('div', { className: 'field-err', style: { fontSize: '11px', color: 'var(--danger)', marginTop: 'var(--sp-1)', fontWeight: 600 } }, fieldErrors.phone) : null
-        ),
-        e('div', { className: 'form-row' },
-          e('label', { className: 'form-label' }, '방문 예정일 ', e('span', { className: 'form-required' }, '*')),
-          e('input', { className: 'form-input', type: 'date', id: 'add-date', 'aria-label': '방문예정일', value: date, onChange: function (ev) { setDate(ev.target.value); }, style: Object.assign({ padding: '10px 8px', fontSize: '11px' }, fieldErrors.date ? { borderColor: 'var(--danger)' } : {}) }),
-          fieldErrors.date ? e('div', { className: 'field-err', style: { fontSize: '11px', color: 'var(--danger)', marginTop: 'var(--sp-1)', fontWeight: 600 } }, fieldErrors.date) : null
+        e('div', { className: 'ca-foot' },
+          e('button', { id: 'add-save-btn', disabled: saving, onClick: handleSave, style: { opacity: saving ? 0.6 : 1 } }, saving ? '확인 중…' : '저장하기')
         )
       ),
-      e('div', { style: { marginBottom: '16px' } },
-        e('label', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--sub)', letterSpacing: '1px', textTransform: 'uppercase', display: 'block', marginBottom: '8px' } }, '담당자'),
-        e('div', { id: 'staff-btn-wrap', style: { display: 'flex', gap: '8px' } },
-          staffList.map(function (sn) {
-            var isActive = sn === staffName;
-            return e('button', {
-              key: sn, 'data-staff': sn, className: 'staff-btn' + (isActive ? ' active' : ''),
-              onClick: function () { if (!isStaffUser) setStaffName(sn); },
-              style: {
-                padding: '6px 12px', borderRadius: '10px', border: isActive ? '1px solid #282828' : '1.5px solid #EEE6DC',
-                fontSize: '11px', fontWeight: isActive ? '700' : '400', background: isActive ? '#282828' : '#fff', color: isActive ? '#fff' : '#8E8078',
-                cursor: isStaffUser ? 'default' : 'pointer', pointerEvents: isStaffUser ? 'none' : '', opacity: isStaffUser ? (isActive ? '1' : '0.3') : ''
-              }
-            }, sn);
-          })
-        )
-      ),
-      e('div', { style: { marginBottom: '16px' } },
-        e('label', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--sub)', letterSpacing: '1px', textTransform: 'uppercase', display: 'block', marginBottom: '8px' } }, '주소 (선택)'),
-        e('div', { style: { display: 'flex', gap: '6px', marginBottom: '6px' } },
-          e('input', { className: 'form-input', id: 'add-addr', 'aria-label': '주소', placeholder: addrManual ? '시/구/도로명부터 입력 (예: 경기 안산시 단원구 ...)' : '주소 검색을 눌러주세요', readOnly: !addrManual, value: addr, onChange: function (ev) { setAddr(ev.target.value); }, onClick: addrManual ? undefined : function () { openKakaoAddr('add-addr', 'add-addr-detail'); }, style: { flex: 1, background: addrManual ? '#fff' : 'var(--ivory1)', cursor: addrManual ? 'text' : 'pointer' } }),
-          e('button', { type: 'button', onClick: function () { openKakaoAddr('add-addr', 'add-addr-detail'); }, style: { flexShrink: 0, padding: '0 16px', background: 'var(--dark)', color: '#fff', border: 'none', borderRadius: '10px', fontSize: '11px', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' } }, '주소 검색')
-        ),
-        // 2026-10-05: 같은 줄에 두면 모바일에서 기본주소 칸이 264px→188px로 줄어(긴 도로명주소가 더 잘림) 입력줄 밖으로 분리
-        e('div', { style: { textAlign: 'right', marginBottom: '6px' } },
-          e('button', { type: 'button', id: 'add-addr-manual-btn', onClick: function () { setAddrManual(true); }, style: { padding: '6px 10px', minHeight: '32px', background: '#fff', color: '#8E8078', border: '1px solid var(--border)', borderRadius: '10px', fontSize: '11px', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' } }, '검색에 안 나오면 직접 입력')
-        ),
-        e('input', { className: 'form-input', id: 'add-addr-detail', 'aria-label': '상세주소', placeholder: '상세주소 (동/호수 등)', value: addrDetail, onChange: function (ev) { setAddrDetail(ev.target.value); }, style: inputStyle }),
-        fieldErrors.addr ? e('div', { className: 'field-err', style: { fontSize: '11px', color: 'var(--danger)', marginTop: 'var(--sp-1)', fontWeight: 600 } }, fieldErrors.addr) : null
-      ),
-      e('div', { style: { marginBottom: '16px' } },
-        e('label', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--sub)', letterSpacing: '1px', textTransform: 'uppercase', display: 'block', marginBottom: '8px' } }, '공간 (선택)'),
-        e('input', { className: 'form-input', id: 'add-space', 'aria-label': '공간', placeholder: '예: 거실, 안방 (견적서 저장 시 자동으로 채워져요)', value: space, onChange: function (ev) { setSpace(ev.target.value); }, style: inputStyle })
-      ),
-      e('button', { id: 'add-save-btn', disabled: saving, onClick: handleSave, style: { width: '100%', padding: '14px', background: '#C1F525', color: '#2E2A26', border: 'none', fontSize: '12px', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', borderRadius: '10px', marginBottom: '16px', letterSpacing: '0.5px', opacity: saving ? 0.6 : 1 } }, saving ? '확인 중…' : '저장하기'),
       // 화면엔 안 보이지만 원본(정적 HTML 시절)과 같은 DOM 인터페이스를 유지 - 다른 코드가 참조할 수 있음
       e('input', { type: 'hidden', id: 'add-memo', value: memo, readOnly: true }),
       e('input', { type: 'hidden', id: 'add-stage', value: stage, readOnly: true }),
