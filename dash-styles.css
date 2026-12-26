@@ -1734,25 +1734,47 @@ button:active:not(:disabled) { filter: brightness(0.9); }
 #detail-overlay.open, #add-overlay.open { animation: dahModalBgFade 0.18s ease; }
 #detail-overlay.open .modal-box, #add-overlay.open .modal-box { animation: dahModalSlideUp 0.22s cubic-bezier(0.2,0.8,0.3,1); }
 
-/* 2026-08-06 디자인개선 3단계: PC(1024px+) 견적서목록도 고객목록과 동일하게
-   카드 그리드로 재배치 — 한 줄에 하나씩만 넓게 늘어나서 오른쪽 여백이
-   크게 남던 문제 해결. */
-@media (min-width: 1024px) {
-  #est-list-body .card {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-    gap: 10px;
-    padding: 12px;
-  }
-  #est-list-body .card-head {
-    grid-column: 1 / -1;
-    padding: 0 0 8px;
-  }
-  #est-list-body .est-list-item {
-    border: 1px solid var(--border);
-    border-radius: var(--r-card);
-    padding: 14px 16px;
-  }
+/* 2026-12-26 승인 견본: 견적서 목록 — 좁으면 카드, 중간은 2칸, 넓으면 한 줄 표(화면이 아니라 목록 폭 기준) */
+#est-list-body { container-type: inline-size; }
+#est-list-body .er-card { background:#fff; border:0; border-radius:16px; padding:0 12px; box-shadow:none; }
+#est-list-body .er-th { display:none; }
+#est-list-body .er-row { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"who price" "tags tags" "note note" "no acts" "meta acts"; gap:6px 12px; align-items:center; padding:14px 0; border-top:1px solid #EFEDEA; cursor:pointer; color:#2E2A26; }
+#est-list-body .er-row:first-of-type { border-top:0; }
+#est-list-body .er-who { display:contents; }
+#est-list-body .er-name { grid-area:who; display:flex; align-items:center; gap:8px; font-size:15px; font-weight:700; min-width:0; flex-wrap:wrap; }
+#est-list-body .er-no { grid-area:no; font-size:12px; color:#625D57; align-self:end; }
+#est-list-body .er-tags { grid-area:tags; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+#est-list-body .er-tag { font-size:12px; font-weight:700; border-radius:6px; padding:2px 8px; background:#F4F3F1; color:#625D57; white-space:nowrap; }
+#est-list-body .er-tag.is-final { background:#2E2A26; color:#fff; }
+#est-list-body .er-tag.is-paid { background:#FDECEA; color:#C0392B; }
+#est-list-body .er-stage { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; white-space:nowrap; }
+#est-list-body .er-stage i { width:10px; height:10px; border-radius:50%; background:#C1F525; box-shadow:0 0 0 1px #2E2A26; }
+#est-list-body .er-stage.is-pre i { background:#fff; }
+#est-list-body .er-price { grid-area:price; font-size:17px; font-weight:700; text-align:right; white-space:nowrap; }
+#est-list-body .er-note { grid-area:note; font-size:12px; line-height:1.5; color:#625D57; background:#F4F3F1; border-radius:6px; padding:6px 10px; }
+#est-list-body .er-note.is-empty { display:none; }
+#est-list-body .er-note b, #est-list-body .er-note .est-wait-note { color:#2E2A26; }
+#est-list-body .er-meta { grid-area:meta; display:flex; gap:6px; flex-wrap:wrap; font-size:12px; color:#625D57; align-self:start; }
+#est-list-body .er-acts { grid-area:acts; display:flex; justify-content:flex-end; margin-right:60px; }
+#est-list-body .er-doc { min-height:44px; min-width:88px; padding:0 12px; background:#fff; border:1px solid #CCCAC8; border-radius:10px; font:700 13px/1 inherit; font-family:inherit; color:#2E2A26; cursor:pointer; }
+#est-list-body .er-del { grid-area:acts; justify-self:end; width:44px; height:44px; background:none; border:0; font-family:inherit; font-size:12px; color:#625D57; text-decoration:underline; cursor:pointer; }
+@container (min-width:600px) {
+  #est-list-body .er-row { grid-template-areas:"who price" "tags acts" "no acts" "meta acts" "note note"; }
+  #est-list-body .er-card { padding:0 16px; }
+}
+@container (min-width:960px) {
+  #est-list-body .er-th, #est-list-body .er-row { display:grid; grid-template-columns:130px 220px minmax(0,1fr) 116px 90px 88px 44px; gap:12px; align-items:center; }
+  #est-list-body .er-th { font-size:12px; color:#625D57; min-height:40px; }
+  #est-list-body .er-th span:nth-child(4) { text-align:right; }
+  #est-list-body .er-th span:nth-child(5) { padding-left:12px; }
+  #est-list-body .er-row, #est-list-body .er-row:first-of-type { grid-template-areas:none; min-height:72px; padding:8px 0; border-top:1px solid #EFEDEA; }
+  #est-list-body .er-row > *, #est-list-body .er-who > * { grid-area:auto; }
+  #est-list-body .er-who { display:block; min-width:0; }
+  #est-list-body .er-no { margin-top:4px; }
+  #est-list-body .er-note.is-empty { display:block; visibility:hidden; }
+  #est-list-body .er-note { background:none; padding:0; }
+  #est-list-body .er-meta { flex-direction:column; gap:0; padding-left:12px; align-self:center; }
+  #est-list-body .er-acts { margin:0; }
 }
 
 /* ══════════════════════════════════════════════════
@@ -2148,3 +2170,10 @@ body:has(#detail-overlay.open) #sync-pending-banner{top:6px !important;bottom:au
   #add-overlay #add-naver-paste{flex:none;height:56px;min-height:56px}
   #add-modal-box .ca-foot{position:sticky;bottom:0;padding:8px 24px}
 }
+
+/* 2026-12-26 견적서 목록 위쪽: 필터 44px·진한 선택 표시, 휴대폰은 짧은 이름 */
+#est-list .search-top { background:#EFEDEA; }
+#est-list .sort-btn { min-height:44px; padding:0 14px; border-radius:8px !important; border:0 !important; background:#fff !important; color:#625D57 !important; font-size:13px; font-weight:700; }
+#est-list .sort-btn.on { background:#2E2A26 !important; color:#fff !important; }
+#est-list .er-short { display:none; }
+@media (max-width:600px) { #est-list .er-long { display:none; } #est-list .er-short { display:inline; } #est-list .sort-wrap .sort-btn { flex:1; padding:0 4px; } }

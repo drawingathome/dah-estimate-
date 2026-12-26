@@ -76,79 +76,77 @@ function renderEstList() {
     return;
   }
 
-  var card = el('div', {class:'card'});
-  var hd = el('div', {class:'card-head'});
-  var hdRow = el('div', {class:'card-head-row'});
-  var lbl = el('span', {class:'card-title'}); lbl.textContent = '견적서 목록';
-  var cnt = el('span', {class:'card-count'}); cnt.textContent = list.length + '건';
-  hdRow.appendChild(lbl); hdRow.appendChild(cnt);
-  hd.appendChild(hdRow); card.appendChild(hd);
+  // 2026-12-26 승인 견본: PC는 한 줄 표, 아이패드는 2칸, 휴대폰은 카드. 한 가지 DOM을 CSS(dash-styles .er-*)로 배치
+  var card = el('div', {class:'card er-card'});
+  var th = el('div', {class:'er-th'});
+  ['고객 · 견적번호','구분 · 단계','메모 · 대기 사유','금액','품목 · 저장일','서류',''].forEach(function(t){ var c = el('span'); c.textContent = t; th.appendChild(c); });
+  card.appendChild(th);
 
-  list.forEach(function(e, i) {
-    var isLast = i === list.length - 1;
-    // 2026-09-09(코드정리 중 발견 - 오늘 세 번째로 찾은 쌍둥이 함수):
-    // renderDetailEstTabInner/renderEstimateHistory와 정확히 같은 문제
-    // (계약상태 contract_status를 보여주고 있었는데, 이건 사람이 직접
-    // 눌러야만 바뀌는 별도 필드라 실제 진행상황과 어긋나기 쉬움) - 이
-    // 목록 화면에도 독립적으로 존재하고 있었음. 실제 현재단계로 통일.
+  list.forEach(function(e) {
     var isFinal = e.status === 'final';
+    // 계약상태(contractStatus)가 아니라 실제 현재 단계를 보여준다(2026-09-09)
     var currentStage = (typeof getCustomerCurrentStage === 'function') ? getCustomerCurrentStage(e.clientName, e.clientId) : '';
+    var row = el('div', {class:'est-list-item er-row'});
 
-    var row = el('div', {class: 'est-list-item', style:
-      'padding:12px 16px;border-bottom:' + (isLast?'none':'1px solid var(--border)') + ';' +
-      'cursor:pointer;transition:background 0.12s'
-    });
-    row.addEventListener('mouseover', function(){ this.style.background='var(--ivory1)'; });
-    row.addEventListener('mouseout',  function(){ this.style.background=''; });
+    var who = el('div', {class:'er-who'});
+    var nameEl = el('div', {class:'er-name'});
+    nameEl.innerHTML = (typeof renderStaffBadge === 'function' ? renderStaffBadge(e.staffName, 22) : '') +
+      '<span>' + escHtml(e.clientName || '—') + '</span>' +
+      (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag({ id: e.clientId || ((linkedCustomer(e) || {}).id), staffName: e.staffName }) : '');
+    var noEl = el('div', {class:'er-no'}); noEl.textContent = e.no || '—';
+    who.appendChild(nameEl); who.appendChild(noEl);
 
-    // 상단 행: 번호 + 유형 + 계약상태
-    var top = el('div', {style:'display:flex;align-items:center;gap:6px;margin-bottom:6px'});
-
-    var noSpan = el('span', {style:'font-size:12px;font-weight:700;color:var(--dark)'});
-    noSpan.textContent = e.no || '—';
-
-    var typeTag = el('span', {style:
-      'font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;' +
-      'background:' + (isFinal?'var(--dark)':'#F5F2EE') + ';' +
-      'color:' + (isFinal?'#fff':'var(--sub)')
-    });
-    typeTag.textContent = STATUS_KO[e.status] || '가견적서';
-
-    var csBadge = el('span', {style:
-      'margin-left:auto;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;' +
-      'background:#F5F2EE;color:' + (typeof stageColorFor === 'function' ? stageColorFor(currentStage) : 'var(--sub)')
-    });
-    csBadge.textContent = currentStage || '—';
-
-    top.appendChild(noSpan); top.appendChild(typeTag);
-    if (e.custType === 'rebuy') {
-      var rebuyTag = el('span', {style:
-        'font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;' +
-        'background:#F4F3F1;color:var(--orange)'
-      });
-      rebuyTag.textContent = '재구매';
-      top.appendChild(rebuyTag);
+    var tags = el('div', {class:'er-tags'});
+    var addTag = function(text, cls) { var t = el('span', {class:'er-tag' + (cls ? ' ' + cls : '')}); t.textContent = text; tags.appendChild(t); };
+    addTag(STATUS_KO[e.status] || '가견적서', isFinal ? 'is-final' : '');
+    if (e.custType === 'rebuy') addTag('재구매', '');
+    if (e.custType === 'as' && e.asFeeType === 'paid') addTag('유상 AS', 'is-paid');
+    if (currentStage && currentStage !== '가견적') {
+      var st = el('span', {class:'er-stage' + ((currentStage === '방문예약' || currentStage === '상담') ? ' is-pre' : '')});
+      st.appendChild(el('i')); st.appendChild(document.createTextNode(currentStage)); tags.appendChild(st);
     }
-    if (e.custType === 'as' && e.asFeeType === 'paid') {
-      var paidAsTag = el('span', {style:
-        'font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;' +
-        'background:#FDECEA;color:#C0392B'
-      });
-      paidAsTag.textContent = '유상 AS';
-      top.appendChild(paidAsTag);
-    }
-    top.appendChild(csBadge);
 
-    // 2026-08-24: 목록에서 바로 삭제(보관처리) 가능하게 — 고객 연결이 없는
-    // 견적(client_id가 비어있어 고객상세로 진입 자체가 안 되는 테스트/오류
-    // 데이터 등)도 지울 방법이 있어야 해서 추가.
-    var delBtn = el('button', {type:'button', title:'삭제', style:
-      'margin-left:6px;flex-shrink:0;width:22px;height:22px;border:none;background:transparent;' +
-      'color:var(--sub);font-size:13px;cursor:pointer;border-radius:6px;line-height:1'
-    });
-    delBtn.textContent = '🗑';
-    delBtn.addEventListener('mouseover', function(){ this.style.background='#FDECEA'; this.style.color='#C0392B'; });
-    delBtn.addEventListener('mouseout',  function(){ this.style.background='transparent'; this.style.color='var(--sub)'; });
+    var price = el('div', {class:'er-price'}); price.textContent = (Number(e.price)||0).toLocaleString() + '원';
+
+    var meta = el('div', {class:'er-meta'});
+    var itemCount = Number(e.itemCount) || 0;
+    var dateStr = e.savedAt ? e.savedAt.slice(0,10) : (e.date||'');
+    if (itemCount > 0) { var s1 = el('span'); s1.textContent = itemCount + '개 품목'; meta.appendChild(s1); }
+    if (dateStr) { var s3 = el('span'); s3.textContent = dateStr; meta.appendChild(s3); }
+
+    // 2026-11-12(N-162): 입금은 끝났는데 '잔금결제'에 머무는 이유(안 끝난 발주)를 한 줄로 보여 준다
+    var note = el('div', {class:'er-note'});
+    if (currentStage === '잔금결제' && typeof getOrderWaitLabels === 'function') {
+      try {
+        var waitCust = loadCustomers().find(function(x){ return e.clientId ? x.id === e.clientId : x.clientName === e.clientName; });
+        var waitLabels = getOrderWaitLabels(waitCust);
+        var waitText = '';
+        // 2026-12-20(N-390): 배송 전용은 시공일 대신 '발송 처리(단계 직접 이동)'를 기다림
+        if (waitCust && typeof isDeliveryOnlyCustomer === 'function' && isDeliveryOnlyCustomer(waitCust)) {
+          waitText = '입금은 완료 · 발송 처리 대기: 발송하면 고객 단계를 ' + getDisplayStageLabel(waitCust, '시공준비중') + ' → ' + getDisplayStageLabel(waitCust, '시공완료') + '로 직접 옮겨 주세요';
+        } else if (waitLabels.length > 0) {
+          waitText = '입금은 완료 · 시공준비중 대기: ' + waitLabels.join(', ');
+        }
+        if (waitText) { var w = el('div', {class:'est-wait-note'}); w.textContent = waitText; note.appendChild(w); }
+      } catch(eWait) {}
+    }
+    if (e.memo && e.memo.trim()) {
+      var memoRow = el('div', {class:'er-memo'});
+      var mb = el('b'); mb.textContent = '메모 '; memoRow.appendChild(mb);
+      memoRow.appendChild(document.createTextNode(e.memo.trim()));
+      note.appendChild(memoRow);
+    }
+
+    // 목록에는 발주서만(실측·시공 의뢰서는 고객 상세에서) - 2026-12-26 승인 견본
+    var acts = el('div', {class:'er-acts'});
+    if (e.lineItems && e.lineItems.length > 0) {
+      var vb = el('button', {type:'button', class:'er-doc'}); vb.textContent = '발주서';
+      vb.addEventListener('click', function(ev){ ev.stopPropagation(); showVendorOrderFromEstimate(e); });
+      acts.appendChild(vb);
+    }
+
+    var delBtn = el('button', {type:'button', class:'er-del', title:'삭제'});
+    delBtn.textContent = '삭제';
     delBtn.addEventListener('click', function(ev){
       ev.stopPropagation(); // row 클릭(고객상세 이동)으로 안 번지게
       var label = (e.clientName || '이름없음') + ' · ' + (Number(e.price)||0).toLocaleString() + '원';
@@ -163,73 +161,9 @@ function renderEstList() {
       });
       });
     });
-    top.appendChild(delBtn);
 
-    // 중간 행: 고객명 + 금액
-    var mid = el('div', {style:'display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-1)'});
-    var nameEl = el('span', {style:'font-size:12px;font-weight:700;color:var(--dark);display:flex;align-items:center;gap:5px'});
-    // 2026-08-28(선혜님 지시 — 담당자 구분 표시): 칸반과 동일한 공용 뱃지
-    // 재사용(체크리스트 24번 - 같은 표시를 여러 화면에 따로 안 짜기 위함).
-    nameEl.innerHTML = (typeof renderStaffBadge === 'function' ? renderStaffBadge(e.staffName, 15) : '') +
-      '<span>' + escHtml(e.clientName || '—') + '</span>' +
-      (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag({ id: e.clientId || ((linkedCustomer(e) || {}).id), staffName: e.staffName }) : '');
-    var priceEl = el('span', {style:'font-size:11px;font-weight:800;color:var(--dark);letter-spacing:-0.5px'});
-    priceEl.textContent = (Number(e.price)||0).toLocaleString() + '원';
-    mid.appendChild(nameEl); mid.appendChild(priceEl);
-
-    // 하단 행: 총 품목 개수 + 날짜 (공간/원단 상세는 대부분 집 전체 시공이라 나열해도 의미 없어서 제거)
-    var bot = el('div', {style:'font-size:11px;color:var(--sub);display:flex;gap:var(--sp-2);flex-wrap:wrap'});
-    var itemCount = Number(e.itemCount) || 0;
-    if (itemCount > 0) { var s1=el('span'); s1.textContent='총 '+itemCount+'개 품목'; bot.appendChild(s1); }
-    var dateStr = e.savedAt ? e.savedAt.slice(0,10) : (e.date||'');
-    if (dateStr) { var s3=el('span',{style:'margin-left:auto'}); s3.textContent=dateStr; bot.appendChild(s3); }
-
-    // 2026-11-12(N-162): 입금은 끝났는데 '잔금결제'에 머무는 이유(안 끝난 발주)를 한 줄로 보여 준다 — 이유를 모르면 오류로 보임.
-    var waitNote = null;
-    if (currentStage === '잔금결제' && typeof getOrderWaitLabels === 'function') {
-      try {
-        var waitCust = loadCustomers().find(function(x){ return e.clientId ? x.id === e.clientId : x.clientName === e.clientName; });
-        var waitLabels = getOrderWaitLabels(waitCust);
-        // 2026-12-20(N-390): 배송 전용은 시공일 대신 '발송 처리(단계 직접 이동)'를 기다림
-        if (waitCust && typeof isDeliveryOnlyCustomer === 'function' && isDeliveryOnlyCustomer(waitCust)) {
-          waitNote = el('div', {class:'est-wait-note', style:'font-size:11px;color:var(--terra);margin-top:4px;line-height:1.4'});
-          waitNote.textContent = '입금은 완료 · 발송 처리 대기: 발송하면 고객 단계를 ' + getDisplayStageLabel(waitCust, '시공준비중') + ' → ' + getDisplayStageLabel(waitCust, '시공완료') + '로 직접 옮겨 주세요';
-        } else if (waitLabels.length > 0) {
-          waitNote = el('div', {class:'est-wait-note', style:'font-size:11px;color:var(--terra);margin-top:4px;line-height:1.4'});
-          waitNote.textContent = '입금은 완료 · 시공준비중 대기: ' + waitLabels.join(', ');
-        }
-      } catch(eWait) {}
-    }
-    row.appendChild(top); row.appendChild(mid); row.appendChild(bot);
-    if (waitNote) row.appendChild(waitNote);
-
-    // 2026-08-10: 견적서의 "내부 메모"(현장 참고용, 예: 이사 날짜)가 저장은
-    // 되는데 목록 어디에서도 다시 안 보이던 문제 - 선혜님 요청으로 추가.
-    if (e.memo && e.memo.trim()) {
-      var memoRow = el('div', {style:
-        'font-size:11px;color:var(--terra);background:#F4F3F1;border-radius:6px;' +
-        'padding:5px 8px;margin-top:6px;line-height:1.4'
-      });
-      memoRow.textContent = '📝 ' + e.memo.trim();
-      row.appendChild(memoRow);
-    }
-
-    // 2026-08-29(선혜님 지시 - "견적서목록/고객상세의 이력탭에 버튼으로
-    // 다시 붙이기"): 저장된 lineItems로 발주서/실측·시공 의뢰서를 다시
-    // 만드는 기능 복원. 목록 화면이라 공간이 좁아 작은 아이콘 버튼으로.
-    if (e.lineItems && e.lineItems.length > 0) {
-      var reGenRow = el('div', {style:'display:flex;gap:5px;margin-top:6px'});
-      var mkMiniBtn = function(label, fn) {
-        var b = el('button', {style:'flex:1;padding:6px 0;background:#fff;border:1px solid var(--border);border-radius:8px;font-size:10px;font-weight:700;color:var(--sub);font-family:inherit;cursor:pointer'});
-        b.textContent = label;
-        b.addEventListener('click', function(ev){ ev.stopPropagation(); fn(); });
-        return b;
-      };
-      reGenRow.appendChild(mkMiniBtn('📋 발주서', function(){ showVendorOrderFromEstimate(e); }));
-      reGenRow.appendChild(mkMiniBtn('📐 실측', function(){ showRequestFromEstimate('measure', e); }));
-      reGenRow.appendChild(mkMiniBtn('🔧 시공', function(){ showRequestFromEstimate('install', e); }));
-      row.appendChild(reGenRow);
-    }
+    [who, tags, note, price, meta, acts, delBtn].forEach(function(x){ row.appendChild(x); });
+    if (!note.childNodes.length) note.classList.add('is-empty');
 
     // 클릭 시 고객 상세 (이력 탭에 카카오복사/견적서앱 액션이 이미 있어 여기선 중복 버튼 생략)
     (function(entry){ row.addEventListener('click', function(ev){
