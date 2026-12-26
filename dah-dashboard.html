@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/dash-styles.css?v=3613e7feee69">
+<link rel="stylesheet" href="/dash-styles.css?v=db1c14955876">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
 <script src="/dash-utils.js?v=245ba4c56237"></script>
@@ -52,7 +52,7 @@
 <script src="/dash-render-search.js?v=f8b96eaf342c"></script>
 <script src="/dash-memo.js?v=6accd7e61057"></script>
 <script src="/dash-chart.js?v=7dd10d2046e9"></script>
-<script src="/dash-calendar.js?v=538c213b0256"></script>
+<script src="/dash-calendar.js?v=d3276d0bd8e4"></script>
 <script src="/dash-kanban.js?v=bee70e643d1d"></script>
 <script src="/dash-pay-history.js?v=66415685d4f5"></script>
 <script src="/dash-refund.js?v=88fe32d72bee"></script>
@@ -671,37 +671,30 @@ document.addEventListener('DOMContentLoaded', function(){ if (window.innerWidth 
   </div>
 </div>
 <div id="cal" style="display:none" class="wrap">
-  <!-- 달력 카드 -->
-  <!-- 캘린더 월 매출 요약바 -->
-  <div id="cal-summary-bar" style="background:#fff;border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:10px 16px;display:flex;gap:0;margin-bottom:10px"></div>
-  <div class="card" style="padding:14px 14px 10px">
+  <div class="cal2">
     <!-- 월 네비 -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-      <button id="cal-prev" style="background:none;border:none;font-size:17px;cursor:pointer;color:#282828;padding:8px 14px;line-height:1;min-height:36px;min-width:36px">‹</button>
-      <div id="cal-month-label" style="font-size:12px;font-weight:700;color:#282828;letter-spacing:0.3px"></div>
-      <button id="cal-next" style="background:none;border:none;font-size:17px;cursor:pointer;color:#282828;padding:8px 14px;line-height:1;min-height:36px;min-width:36px">›</button>
+    <div class="cal-nav">
+      <button id="cal-prev" aria-label="이전 달">‹</button>
+      <div id="cal-month-label"></div>
+      <button id="cal-next" aria-label="다음 달">›</button>
     </div>
-    <!-- 요일 헤더 -->
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px">
-      <div style="text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding:3px 0">일</div>
-      <div style="text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding:3px 0">월</div>
-      <div style="text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding:3px 0">화</div>
-      <div style="text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding:3px 0">수</div>
-      <div style="text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding:3px 0">목</div>
-      <div style="text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding:3px 0">금</div>
-      <div style="text-align:center;font-size:11px;font-weight:700;color:var(--sub);padding:3px 0">토</div>
+    <!-- 캘린더 월 매출 요약바 -->
+    <div id="cal-summary-bar"></div>
+    <div class="card cal-grid-card">
+      <div class="cal-dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
+      <!-- 날짜 그리드 -->
+      <div id="cal-grid"></div>
+      <div class="cal-legend"><span><i class="m"></i>실측</span><span><i class="i"></i>시공</span><span><i class="c"></i>상담</span></div>
     </div>
-    <!-- 날짜 그리드 -->
-    <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px"></div>
-  </div>
-  <!-- 일정 목록 -->
-  <div class="card">
-    <div class="card-head">
-      <div class="card-head-row">
-        <span class="card-title" id="cal-list-label">6월 전체 일정</span>
+    <!-- 일정 목록 -->
+    <div class="card cal-list-card">
+      <div class="cal-list-head">
+        <span id="cal-list-label"></span>
+        <button type="button" id="cal-show-all" style="display:none">월 전체 보기</button>
       </div>
+      <div id="cal-list"></div>
+      <div id="cal-others"></div>
     </div>
-    <div id="cal-list"></div>
   </div>
 </div>
 <div id="chart" style="display:none" class="wrap">

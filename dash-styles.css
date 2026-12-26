@@ -662,81 +662,70 @@ button[onclick="exportExcel()"] {
   flex-shrink: 0;
 }
 
-/* ══════════════ 캘린더(일정) 탭 ══════════════ */
-.cal-day-cell {
-  min-height: 56px;
-  padding: 4px 2px;
-  background: #fff;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  box-sizing: border-box;
-  transition: background 0.15s;
+/* ══════════════ 캘린더(일정) 탭 — 2026-12-26 새 디자인(승인 견본) ══════════════ */
+#cal .cal2{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'nav' 'sum' 'grid' 'list';gap:16px;word-break:keep-all}
+#cal .cal2 .card{margin:0;background:#fff;border-radius:16px;box-shadow:none}
+.cal-nav{grid-area:nav;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-nav button{width:44px;height:44px;border-radius:10px;border:1px solid #CCCAC8;background:#fff;color:#2E2A26;font-size:17px;cursor:pointer;flex:none}
+#cal-month-label{font-size:22px;font-weight:700;color:#2E2A26;white-space:nowrap}
+#cal-summary-bar{grid-area:sum;display:flex;align-items:center;min-height:72px;background:#2E2A26;border-radius:16px;color:#fff}
+#cal-summary-bar>div{flex:1;min-width:0;text-align:center;border-left:1px solid #4a453f;padding:0 8px}
+#cal-summary-bar>div:first-child{border-left:0}
+#cal-summary-bar small{display:block;font-size:12px;color:#CFCAC3}
+#cal-summary-bar b{font-size:22px;white-space:nowrap}
+#cal-summary-bar>div:first-child b{color:#C1F525}
+#cal .cal-grid-card{grid-area:grid;padding:16px}
+.cal-dow,#cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-dow div{text-align:center;font-size:12px;color:#625D57;padding:4px 0 8px}
+.cal-day-cell{min-width:0;min-height:90px;padding:6px;gap:4px;border-top:1px solid #EFEDEA;display:flex;flex-direction:column;align-items:stretch;cursor:pointer;box-sizing:border-box}
+.cal-day-cell:hover{background:#FAF9F8}
+.cal-day-cell.other-month .cal-day-num{color:#B5B0A9;font-weight:400}
+.cal-day-num{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:13px;font-size:13px;font-weight:700;color:#2E2A26}
+.cal-day-cell.today .cal-day-num{background:#2E2A26;color:#fff}
+.cal-day-cell.selected{background:#F4F3F1;box-shadow:inset 0 0 0 2px #2E2A26;border-radius:10px;border-top-color:transparent}
+.cal-chip{font-size:12px;font-weight:700;border-radius:6px;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-chip.m{background:#2E2A26;color:#fff}
+.cal-chip.i{background:#C1F525;color:#2E2A26}
+.cal-more{font-size:11px;font-weight:700;color:#625D57;text-align:center}
+.cal-dots{display:flex;gap:3px;justify-content:flex-start;padding-left:10px}
+.cal-dots i,.cal-legend i{display:block;width:8px;height:8px;border-radius:4px;box-sizing:border-box;flex:none}
+.cal-dots i.m,.cal-dots i.i{display:none}
+.cal-dots i.c,.cal-legend i.c{width:6px;height:6px;background:#8a847d}
+.cal-dots i.m,.cal-legend i.m{background:#2E2A26}
+.cal-dots i.i,.cal-legend i.i{background:#C1F525;border:1px solid #2E2A26}
+.cal-legend{display:flex;gap:14px;font-size:12px;color:#625D57;padding:12px 8px 0}
+.cal-legend span{display:flex;align-items:center;gap:5px}
+#cal .cal-list-card{grid-area:list;padding:8px 16px}
+.cal-list-head{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:8px;font-size:17px;font-weight:700}
+#cal-show-all{min-height:44px;background:none;border:0;color:#625D57;font-size:12px;font-weight:700;font-family:inherit;text-decoration:underline;cursor:pointer}
+.cal-ev-row{display:flex;align-items:center;gap:12px;min-height:72px;padding:6px 0;border-top:1px solid #EFEDEA;cursor:pointer}
+.cal-ev-date{display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0}
+.cal-ev-day{color:#2E2A26}
+.cal-ev-dow{font-size:11px;color:#625D57}
+.cal-ev-info{flex:1;min-width:0}
+.cal-ev-name{color:#2E2A26}
+.cal-ev-sub{font-size:12px;color:#625D57;margin-top:2px}
+.cal-ev-badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:6px;background:#F4F3F1;color:#625D57}
+.cal-ev-badge.type-실측{background:#2E2A26;color:#fff}
+.cal-ev-badge.type-시공{background:#C1F525;color:#2E2A26}
+.cal-ev-type{display:none}
+.cal-sub{font-size:12px;font-weight:700;color:#625D57;padding:20px 0 8px;margin:0}
+#cal-others{display:none}
+@media (min-width:1100px){
+  #cal .cal2{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:'nav sum' 'grid list';align-items:stretch}
+  .cal-nav{justify-content:flex-start}
+  #cal-others{display:block}
+  #cal-others .cal-ev-row{min-height:60px}
 }
-.cal-day-cell:hover { background: #FAF7F5; }
-.cal-day-cell.other-month { opacity: 0.35; }
-.cal-day-cell.today .cal-day-num {
-  background: var(--orange, #2E2A26);
-  color: #fff;
+@media (max-width:640px){
+  #cal .cal2{gap:12px;padding:0 12px}
+  #cal .cal-grid-card{padding:12px 8px}
+  #cal .cal-list-card{padding:4px 12px}
+  .cal-day-cell{min-height:48px;padding:4px 0;align-items:center}
+  .cal-chip,.cal-more{display:none}
+  .cal-dots{padding-left:0;justify-content:center}
+  .cal-dots i.m,.cal-dots i.i{display:block}
 }
-.cal-day-cell.selected {
-  background: #F5F2EE;
-  outline: 1.5px solid #282828;
-  outline-offset: -1.5px;
-}
-.cal-day-num {
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
-  color: #282828;
-}
-.cal-ev-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 4px;
-  border-bottom: 1px solid #EEE6DC;
-}
-.cal-ev-date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 36px;
-  flex-shrink: 0;
-}
-.cal-ev-day { color: #282828; }
-.cal-ev-dow { font-size: 11px; color: #756E62; }
-.cal-ev-info { flex: 1; min-width: 0; }
-.cal-ev-name { color: #282828; }
-.cal-ev-sub { font-size: 12px; color: #756E62; margin-top: 2px; }
-.cal-ev-badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: 4px;
-  color: #fff;
-  flex-shrink: 0;
-}
-.cal-ev-badge.type-상담 { background: #282828; }
-.cal-ev-badge.type-실측 { background: #2E2A26; }
-.cal-ev-badge.type-시공 { background: #C1F525; color: #2E2A26; }
-.cal-ev-type {
-  width: 4px;
-  align-self: stretch;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-.cal-ev-type.type-상담 { background: #282828; }
-.cal-ev-type.type-실측 { background: #2E2A26; }
-.cal-ev-type.type-시공 { background: #C1F525; color: #2E2A26; }
 
 /* ══════════════ 칸반 카드 ══════════════ */
 
@@ -1998,7 +1987,7 @@ body { background: #EFEDEA !important; }
 @media print { body { padding-left:0 !important; } .hd, .tabs { display:none !important; } }
 
 /* 2026-12-25 색 정리: 주황 대신 우리 색 — 주 버튼은 형광그린 바탕 + 먹색 글씨 */
-.mob-fab, #add-save-btn, .cal-day-cell.today .cal-day-num { background:#C1F525 !important; color:#2E2A26 !important; border-color:#C1F525 !important; }
+.mob-fab, #add-save-btn { background:#C1F525 !important; color:#2E2A26 !important; border-color:#C1F525 !important; }
 
 /* 2026-12-25 승인 견본(메인): 처리 필요는 한 사람 한 줄, 사이드바 설정 이름표·견적서 아이콘 */
 #sec-todo .todo-body { line-height:1.7; word-break:keep-all; }

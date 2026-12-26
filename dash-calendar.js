@@ -55,14 +55,11 @@ function renderCal() {
   var sumBar = document.getElementById('cal-summary-bar');
   if (sumBar) {
     sumBar.innerHTML = [
-      {label:'매출', value: Math.round(monRev/10000).toLocaleString()+'만원', color:'var(--dark)'},
-      {label:'실측', value: monMeasure+'건', color:'#2F6690'},
-      {label:'시공', value: monInstall+'건', color:'var(--terra)'}
-    ].map(function(item, i) {
-      return '<div style="flex:1;text-align:center;' + (i>0?'':'') + '">' +
-        '<div style="font-size:11px;color:var(--sub);letter-spacing:0.5px;margin-bottom:3px">' + item.label + '</div>' +
-        '<div style="font-size:11px;font-weight:800;color:' + item.color + ';letter-spacing:-0.5px">' + item.value + '</div>' +
-        '</div>';
+      {label:'매출', value: Math.round(monRev/10000).toLocaleString()+'만원'},
+      {label:'실측', value: monMeasure+'건'},
+      {label:'시공', value: monInstall+'건'}
+    ].map(function(item) {
+      return '<div><small>' + item.label + '</small><b>' + item.value + '</b></div>';
     }).join('');
   }
 
@@ -90,10 +87,7 @@ function renderCal() {
   var daysInPrev = new Date(yr, mo, 0).getDate();
   var totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
 
-  // 이벤트 타입 색상
-  var TYPE_DOT_COLOR = {상담:'#A8A29A', 실측:'#2E2A26', 시공:'#C1F525'};
-  var TYPE_TEXT_COLOR = {상담:'var(--dark)', 실측:'#2E2A26', 시공:'#2E2A26'};
-  var TYPE_BG_COLOR = {실측:'#E5E2DE', 시공:'#C1F525', 상담:'#F4F3F1'};
+  var TYPE_CLASS = {실측:'m', 시공:'i', 상담:'c'};
 
   for (var i = 0; i < totalCells; i++) {
     var cell = document.createElement('div');
@@ -120,45 +114,32 @@ function renderCal() {
     numEl.textContent = dayNum;
     cell.appendChild(numEl);
 
-    // 이벤트 표시 - 실측/시공은 텍스트, 상담은 점만
+    // 이벤트 표시 - 실측/시공은 글자(휴대폰에서는 점), 상담은 점만
     if (!isOther && evMap[dateStr]) {
       var evData = evMap[dateStr];
-      // 실측/시공 먼저 텍스트로
-      var mainItems = evData.items.filter(function(item){ return !item.dotOnly; });
-      var dotItems  = evData.items.filter(function(item){ return item.dotOnly; });
+      var mainItems = evData.items.filter(function(item){ return item.type !== '상담'; });
+      var dotItems  = evData.items.filter(function(item){ return item.type === '상담'; });
 
       mainItems.slice(0,2).forEach(function(item) {
         var evLabel = document.createElement('div');
-        // 2026-08-05: background:var(--dark)+'22' 처럼 CSS변수 뒤에 투명도
-        // 숫자를 그냥 이어붙이면 무효한 CSS라 배경이 아예 안 먹혔음(실측만
-        // 하드코딩된 헥스값(#A67C52)이라 우연히 정상 작동, 상담/시공은 안 됨)
-        // — 하단 목록에 이미 있던 정확한 배경색 맵으로 통일
-        evLabel.style.cssText =
-          'width:100%;font-size:12px;font-weight:700;line-height:1.3;' +
-          'padding:1px 3px;border-radius:var(--r-btn);margin-top:1px;' +
-          'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' +
-          'background:' + (TYPE_BG_COLOR[item.type]||'#F5F2EE') + ';' +
-          'color:' + (TYPE_TEXT_COLOR[item.type]||'var(--dark)');
+        evLabel.className = 'cal-chip ' + TYPE_CLASS[item.type];
         evLabel.textContent = item.type + ' ' + item.name;
         cell.appendChild(evLabel);
       });
       if (mainItems.length > 2) {
         var moreEl = document.createElement('div');
-        moreEl.style.cssText = 'font-size:11px;color:var(--sub);margin-top:1px;text-align:center;cursor:pointer;font-weight:600';
+        moreEl.className = 'cal-more';
         moreEl.textContent = '+' + (mainItems.length - 2);
         cell.appendChild(moreEl);
       }
-      // 상담은 작은 점으로만
-      if (dotItems.length > 0) {
-        var dotsWrap = document.createElement('div');
-        dotsWrap.style.cssText = 'display:flex;gap:2px;justify-content:center;margin-top:2px;flex-wrap:wrap';
-        dotItems.slice(0,3).forEach(function(){
-          var dot = document.createElement('div');
-          dot.style.cssText = 'width:4px;height:4px;border-radius:50%;background:var(--sub);flex-shrink:0';
-          dotsWrap.appendChild(dot);
-        });
-        cell.appendChild(dotsWrap);
-      }
+      var dotsWrap = document.createElement('div');
+      dotsWrap.className = 'cal-dots';
+      mainItems.slice(0,2).concat(dotItems.slice(0,2)).forEach(function(item){
+        var dot = document.createElement('i');
+        dot.className = TYPE_CLASS[item.type];
+        dotsWrap.appendChild(dot);
+      });
+      if (dotsWrap.firstChild) cell.appendChild(dotsWrap);
     }
 
     (function(ds, isOth) {
@@ -187,6 +168,12 @@ function renderCalList(customers, selectedDate) {
   var lblEl = document.getElementById('cal-list-label');
   if (!listEl) return;
   listEl.innerHTML = '';
+  var othersEl = document.getElementById('cal-others');
+  if (othersEl) othersEl.innerHTML = '';
+  var allBtn = document.getElementById('cal-show-all');
+  if (allBtn) {
+    allBtn.style.display = selectedDate ? '' : 'none';
+  }
 
   var events;
   if (selectedDate) {
@@ -206,16 +193,29 @@ function renderCalList(customers, selectedDate) {
 
   if (events.length === 0) {
     var empty = document.createElement('div');
-    empty.style.cssText = 'text-align:center;padding:16px 0;font-size:11px;color:var(--sub)';
+    empty.style.cssText = 'text-align:center;padding:16px 0;font-size:13px;color:var(--sub)';
     empty.textContent = selectedDate ? '이 날 일정이 없습니다' : '이번 달 일정이 없습니다';
-    listEl.appendChild(empty); return;
+    listEl.appendChild(empty);
   }
 
-  var DOW3 = ['일','월','화','수','목','금','토'];
-  var TYPE_BG_COLOR = {실측:'#E5E2DE', 시공:'#C1F525', 상담:'#F4F3F1'};
-  var TYPE_FONT_COLOR = {실측:'#2E2A26', 시공:'#2E2A26', 상담:'var(--sub)'};
 
-  events.forEach(function(ev) {
+  events.forEach(function(ev) { appendCalRow(listEl, ev); });
+
+  // PC 넓은 화면에서 날짜를 골랐을 때: 같은 달의 다른 실측·시공을 날짜순으로 함께 보여 줌(화면 너비 조건은 CSS)
+  if (selectedDate && othersEl) {
+    var others = getCalEvents(customers, yr, mo).filter(function(ev){ return ev.date !== selectedDate && ev.type !== '상담'; });
+    if (others.length) {
+      var sub = document.createElement('p');
+      sub.className = 'cal-sub';
+      sub.textContent = (mo+1) + '월 다른 일정';
+      othersEl.appendChild(sub);
+      others.forEach(function(ev) { appendCalRow(othersEl, ev); });
+    }
+  }
+}
+
+function appendCalRow(target, ev) {
+  var DOW3 = ['일','월','화','수','목','금','토'];
     var isMain = ev.type !== '상담'; // 실측/시공이 메인
     var d = new Date(ev.date);
     var row = document.createElement('div');
@@ -244,8 +244,7 @@ function renderCalList(customers, selectedDate) {
     var right = document.createElement('div');
     right.style.cssText = 'text-align:right;flex-shrink:0';
     var badge = document.createElement('div');
-    badge.className = 'cal-ev-badge';
-    badge.style.cssText += ';background:' + (TYPE_BG_COLOR[ev.type]||'#F5F2EE') + ';color:' + (TYPE_FONT_COLOR[ev.type]||'var(--dark)') + ';font-size:'+(isMain?'12px':'11px');
+    badge.className = 'cal-ev-badge type-' + ev.type;
     badge.textContent = ev.type;
     right.appendChild(badge);
     if (isMain && ev.price > 0) {
@@ -266,7 +265,7 @@ function renderCalList(customers, selectedDate) {
       var bal = Number(estPayForCal.balanceAmount) || 0;
       if (dep > 0 || bal > 0) {
         var payWrap = document.createElement('div');
-        payWrap.style.cssText = 'font-size:11px;margin-top:2px;display:flex;gap:4px;justify-content:flex-end';
+        payWrap.style.cssText = 'font-size:12px;font-weight:700;margin-top:2px;display:flex;gap:6px;justify-content:flex-end';
         var checkSvg = '<svg width="11" height="11" viewBox="0 0 20 20" style="vertical-align:-1px;margin-left:2px"><circle cx="10" cy="10" r="10" fill="#2F6690"/><path d="M6 10l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         if (dep > 0) payWrap.appendChild((function(){ var s=document.createElement('span'); s.style.cssText='color:#2F6690'; s.innerHTML='선금' + checkSvg; return s; })());
         if (bal > 0) payWrap.appendChild((function(){ var s=document.createElement('span'); s.style.cssText='color:#2F6690'; s.innerHTML='잔금' + checkSvg; return s; })());
@@ -280,9 +279,13 @@ function renderCalList(customers, selectedDate) {
     row.appendChild(info);
     row.appendChild(right);
     (function(name, id){ row.addEventListener('click', function(){ openDetail(name, id); }); })(ev.name, ev.cust && ev.cust.id);
-    listEl.appendChild(row);
-  });
-}
+    target.appendChild(row);
+  }
+
+// '월 전체 보기' — 고른 날짜를 풀고 그 달 전체 목록으로
+document.addEventListener('click', function(e) {
+  if (e.target && /** @type {HTMLElement} */ (e.target).id === 'cal-show-all') { calSelectedDate = null; renderCal(); }
+});
 
 // 2026-09-04(선혜님 지시 - "달력 부분 만들어줘"): 네이티브 <input type="date">는
 // 브라우저(특히 iOS 사파리)가 직접 그리는 시스템 UI라, 날짜 셀을 탭하는

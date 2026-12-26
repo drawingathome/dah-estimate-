@@ -30,7 +30,7 @@
 | 19 | `dash-render-search.js` | 고객목록(검색) 탭 렌더링 | 2 |
 | 20 | `dash-memo.js` | DAH 대시보드 — 빠른 메모 문구 기능 | 2 |
 | 21 | `dash-chart.js` | DAH 대시보드 — 매출 차트 기능 | 25 |
-| 22 | `dash-calendar.js` | DAH 대시보드 — 일정(캘린더) 기능 | 5 |
+| 22 | `dash-calendar.js` | DAH 대시보드 — 일정(캘린더) 기능 | 6 |
 | 23 | `dash-kanban.js` | DAH 대시보드 — 진행현황(칸반) 기능 | 10 |
 | 24 | `dash-pay-history.js` | 고객상세 - 결제 탭의 "입금 내역 보기" (읽기 전용) | 3 |
 | 25 | `dash-refund.js` | 고객상세 - 결제 탭의 "환불" 영역 (2026-10-14) | 4 |
@@ -172,6 +172,7 @@
 | `addToPendingSyncQueue` | `dash-sync-queue.js` |
 | `adoptSelfLock` | `shared-optimistic-lock.js` |
 | `App` | `survey-app.js` |
+| `appendCalRow` | `dash-calendar.js` |
 | `appendExtraPaySection` | `dash-extra-pay.js` |
 | `appendPasswordResetFlow` | `dash-settings.js` |
 | `appendPayHistory` | `dash-pay-history.js` |
