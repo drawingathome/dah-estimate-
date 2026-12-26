@@ -125,7 +125,7 @@ body > #lockable-rail-svc{max-width:980px;margin:0 auto 32px}
 #est-side .discount-wrap{background:transparent!important;border-color:#4E4842!important}
 #est-side .sum-row{flex-shrink:0;flex-wrap:wrap;padding-left:2px;padding-right:2px;background:transparent;border-color:#4E4842}
 #est-side .lbl,#est-side .sum-sub,#est-side .discount-wrap,#est-side .action-bar span{color:#CFC9C1!important}
-#est-side .val,#est-side #coupon-list,#est-side #coupon-list *,#est-side #discount-breakdown{color:#fff!important}
+#est-side .val,#est-side #discount-breakdown{color:#fff!important}
 #est-side input:not([type=checkbox]),#est-side select{background:#47413B!important;border:1px solid #47413B!important;color:#fff!important;min-height:40px}
 #est-side input[type=checkbox]{accent-color:#C1F525}
 #est-side .summary-section button{background:transparent!important;border:1px solid #6B645C!important;color:#fff!important;min-height:40px}
@@ -270,7 +270,7 @@ body:has(> #est-side) .container{padding-top:76px}
 #est-side #est-summary:not([style*="display: none"]){background:#2E2A26!important;border-radius:16px;padding:16px!important;margin:0 12px 14px;box-sizing:border-box}
 #est-side #est-summary .sum-row{background:transparent!important;border-color:#4E4842!important}
 #est-side #est-summary .lbl,#est-side #est-summary .sum-sub,#est-side #est-summary .discount-wrap{color:#CFC9C1!important}
-#est-side #est-summary .val,#est-side #coupon-list,#est-side #coupon-list *,#est-side #discount-breakdown{color:#fff!important}
+#est-side #est-summary .val,#est-side #discount-breakdown{color:#fff!important}
 #est-side #est-summary .discount-wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent!important;border:0!important;padding:0!important;margin:0;font-size:13px!important}
 #est-side #est-summary .discount-wrap > #discount{flex:1;text-align:right}
 #est-side #est-summary input:not([type=checkbox]),#est-side #est-summary select{background:#47413B!important;border:1px solid #47413B!important;color:#fff!important;border-radius:8px;min-width:0}
@@ -349,3 +349,5 @@ body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!import
 }
 @media screen{ #dah-build-badge{position:static!important;display:block;text-align:right;padding:4px 12px 12px;box-sizing:border-box}
 }
+/* 2026-12-26 쿠폰 칸은 흰 바탕이라 글씨를 진하게 (먹색 금액 칸의 흰 글씨 규칙에 묻혀 안 보였음) */
+@media screen{ #est-side #coupon-list label,#est-side #coupon-list label span{color:#2E2A26!important} #est-side #coupon-list input[type=checkbox]{accent-color:#2E2A26!important} }
