@@ -28,7 +28,8 @@ async function run() {
     if (vp.name === 'PC') {
       console.log(`  → 중앙정렬 확인:`, pos.alignItems === 'center' ? '✅' : '❌');
     } else {
-      console.log(`  → 바텀시트 유지 확인:`, /^(flex-end|flow-end)$/.test(pos.alignItems) ? '✅' : (process.exitCode = 1, '❌'));
+      console.log(`  → 휴대폰 전체 화면 확인:`, // 2026-12-26 새 디자인: 휴대폰 고객 추가 창은 화면 전체를 채움
+      (pos.alignItems === 'stretch' && Math.abs(pos.top) < 2 && Math.abs(pos.bottom - pos.windowHeight) < 2) ? '✅' : (process.exitCode = 1, '❌'));
     }
 
     await browser.close();
