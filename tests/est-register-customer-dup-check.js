@@ -73,7 +73,7 @@ async function run() {
       };
       window.loadCustomers = function() { return []; };
       window._estCreatedCustomerByEstId = {};
-      localStorage.setItem('dah_saved', JSON.stringify([{ id: 'd-' + tag, no: 'N-' + tag, clientName: '소지선' + tag, phone: '010-6258-8804', price: 1000, status: 'ga', savedAt: new Date().toISOString() }]));
+      localStorage.setItem('dah_saved', JSON.stringify([{ id: 'd-' + tag, no: 'N-' + tag, clientName: '소지선' + tag, phone: '010-0000-0002', price: 1000, status: 'ga', savedAt: new Date().toISOString() }]));
       if (typeof setEstArchiveFilter === 'function') setEstArchiveFilter('all');
       renderEstList();
       var host = document.getElementById('est-list-body'); var cards = host ? host.querySelectorAll('div') : []; var target = null;

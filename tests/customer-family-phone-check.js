@@ -40,7 +40,7 @@ async function scenario(idx, rpcRow, typedName, accept) {
   await page.evaluate(() => openAdd());
   await new Promise(r => setTimeout(r, 250));
   await setNative('add-name', typedName);
-  await setNative('add-phone', '01072824432');
+  await setNative('add-phone', '01000000003');
   await page.click('#add-save-btn');
   await new Promise(r => setTimeout(r, 900));
   const names = await page.evaluate(() => loadCustomers().map(c => c.clientName));

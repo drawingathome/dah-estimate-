@@ -35,7 +35,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     await page.evaluate(() => {
       window._estEditState = window._estEditState || {}; window._estEditState.estSaveCustomerId = null;
       localStorage.setItem('dah_customers', '[]');
-      document.getElementById('c-name').value = '김태연'; document.getElementById('c-phone').value = '010-7502-7924';
+      document.getElementById('c-name').value = '김태연'; document.getElementById('c-phone').value = '010-0000-0004';
       var tr = document.querySelector('.row-curtain'); tr.querySelector('.space-inp').value = '거실';
       tr.querySelector('.mw').value = 100; calcCurtainRow(tr.querySelector('.mw')); tr.querySelector('.mh').value = 100; calcCurtainRow(tr.querySelector('.mh'));
       tr.querySelector('.cprice').value = 10000; calcCurtainRow(tr.querySelector('.cprice'));
@@ -45,7 +45,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     const st = await page.evaluate(() => ({ custId: window._estEditState && window._estEditState.estSaveCustomerId }));
     await page.close(); return { cap, st, errs };
   }
-  let r = await scenario([{ id: 555, client_name: '김태연', phone: '01075027924', stage: '상담' }]);
+  let r = await scenario([{ id: 555, client_name: '김태연', phone: '01000000004', stage: '상담' }]);
   ok('A. 새 고객 등록(POST)은 한 번만 시도됨', r.cap.postCust === 1, JSON.stringify(r.cap));
   ok('A. 기존 고객을 찾아 그 고객에 이어서 저장(PATCH 1번)', r.cap.patchCust === 1, JSON.stringify(r.cap));
   ok('A. 견적서가 기존 고객 번호(555)로 저장됨', r.cap.postEst.length >= 1 && String(r.cap.postEst[0].client_id) === '555', JSON.stringify(r.cap.postEst.map(x => x && x.client_id)));
@@ -55,7 +55,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
   ok('B. 찾기(GET)는 한 번만', r.cap.getCust === 1, JSON.stringify(r.cap));
   ok('B. 다른 고객에 덮어쓰기(PATCH) 없음', r.cap.patchCust === 0, JSON.stringify(r.cap));
   ok('B. 화면 오류(JS) 없음', r.errs.length === 0, r.errs.join(';'));
-  r = await scenario([{ id: 777, client_name: '김태연', phone: '01075027924', stage: '시공완료' }]);
+  r = await scenario([{ id: 777, client_name: '김태연', phone: '01000000004', stage: '시공완료' }]);
   ok('C. 시공완료 고객만 보이면 그 고객에 덮어쓰지 않음(재구매는 새 건)', r.cap.patchCust === 0 && r.cap.postCust === 1, JSON.stringify(r.cap));
   await browser.close(); server.close && server.close();
   console.log(fail ? '❌ 실패 ' + fail + '건' : '✅ 모두 통과'); process.exit(fail ? 1 : 0);

@@ -39,7 +39,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     await page.evaluate(() => {
       window._estEditState = window._estEditState || {}; window._estEditState.estSaveCustomerId = null;
       localStorage.setItem('dah_customers', '[]');
-      document.getElementById('c-name').value = '김태연'; document.getElementById('c-phone').value = '010-7502-7924';
+      document.getElementById('c-name').value = '김태연'; document.getElementById('c-phone').value = '010-0000-0004';
       var tr = document.querySelector('.row-curtain'); tr.querySelector('.space-inp').value = '거실';
       tr.querySelector('.mw').value = 100; calcCurtainRow(tr.querySelector('.mw')); tr.querySelector('.mh').value = 100; calcCurtainRow(tr.querySelector('.mh'));
       tr.querySelector('.cprice').value = 10000; calcCurtainRow(tr.querySelector('.cprice'));
@@ -49,7 +49,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 90000);
     const st = await page.evaluate(() => ({ custId: window._estEditState && window._estEditState.estSaveCustomerId }));
     await page.close(); return { cap, st, errs, dialogs };
   }
-  const row = (staff, stage) => [{ id: 555, client_name: '김태연', phone: '01075027924', stage: stage || '상담', staff_name: staff }];
+  const row = (staff, stage) => [{ id: 555, client_name: '김태연', phone: '01000000004', stage: stage || '상담', staff_name: staff }];
   let r = await scenario(row('다른실장'));
   ok('D. 실장: 다른 담당자 고객에는 이어 저장(PATCH) 안 함', r.cap.patchCust === 0, JSON.stringify(r.cap));
   ok('D. 실장: 견적서가 남의 고객 번호(555)로 저장되지 않음', !r.cap.postEst.some(x => x && String(x.client_id) === '555'), JSON.stringify(r.cap.postEst.map(x => x && x.client_id)));

@@ -49,8 +49,8 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 120000)
     await page.evaluate((kid) => {
       window._estEditState = window._estEditState || {};
       // 이미 아는 고객(E)은 이 기기 고객 목록에도 있어야 현실과 같음(저장 단계가 목록에서 번호를 다시 정함)
-      localStorage.setItem('dah_customers', kid ? JSON.stringify([{ id: kid, clientName: '소지선', phone: '010-6258-8804', stage: '가견적', price: 0 }]) : '[]');
-      document.getElementById('c-name').value = '소지선'; document.getElementById('c-phone').value = '010-6258-8804';
+      localStorage.setItem('dah_customers', kid ? JSON.stringify([{ id: kid, clientName: '소지선', phone: '010-0000-0002', stage: '가견적', price: 0 }]) : '[]');
+      document.getElementById('c-name').value = '소지선'; document.getElementById('c-phone').value = '010-0000-0002';
       var tr = document.querySelector('.row-curtain'); tr.querySelector('.space-inp').value = '거실';
       tr.querySelector('.mw').value = 100; calcCurtainRow(tr.querySelector('.mw')); tr.querySelector('.mh').value = 100; calcCurtainRow(tr.querySelector('.mh'));
       tr.querySelector('.cprice').value = 10000; calcCurtainRow(tr.querySelector('.cprice'));
@@ -99,12 +99,12 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 120000)
   ok('E. 기존 고객 수정은 새 고객 POST 없이 PATCH', r.cap.postCust === 0 && r.cap.patchCust >= 1, JSON.stringify(r.cap));
 
   // F. 같은 이름·번호인데 내가 볼 수 있는 진행 중(가견적) 고객 — 새로 만들지 않고 그 고객에 이어서 저장
-  r = await scenario({ status: 200, body: [{ exists_flag: true, staff_name: '오지은 실장', same_name: true }] }, true, null, [{ id: 555, client_name: '소지선', phone: '01062588804', stage: '가견적' }]);
+  r = await scenario({ status: 200, body: [{ exists_flag: true, staff_name: '오지은 실장', same_name: true }] }, true, null, [{ id: 555, client_name: '소지선', phone: '01000000002', stage: '가견적' }]);
   ok('F. 내 진행 중 고객이면 새 고객 POST 없음', r.cap.postCust === 0, JSON.stringify(r.cap));
   ok('F. 그 고객에 이어서 저장(PATCH)·견적서 저장', r.cap.patchCust >= 1 && r.cap.postEst >= 1, JSON.stringify(r.cap));
   ok('F. 안내·확인창 없이 이어서 저장', r.dialogs.length === 0, JSON.stringify(r.dialogs));
   // G. 보이는 것이 시공완료 고객뿐(마스터 화면 등) — 그 고객에 덮어쓰지 않고, 알린 뒤 확인하면 재구매 새 건으로 저장
-  r = await scenario({ status: 200, body: [{ exists_flag: true, staff_name: '마스터', same_name: true }] }, true, null, [{ id: 112, client_name: '소지선', phone: '01062588804', stage: '시공완료' }]);
+  r = await scenario({ status: 200, body: [{ exists_flag: true, staff_name: '마스터', same_name: true }] }, true, null, [{ id: 112, client_name: '소지선', phone: '01000000002', stage: '시공완료' }]);
   ok('G. 시공완료 고객에 덮어쓰지 않음(PATCH 없음)', r.cap.patchCust === 0, JSON.stringify(r.cap));
   ok('G. 담당자 안내 확인창이 뜸', r.dialogs.some(d => d.type === 'confirm' && /마스터/.test(d.msg)), JSON.stringify(r.dialogs));
   ok('G. 확인하면 새 건으로 저장(고객 1·견적서 1)', r.cap.postCust === 1 && r.cap.postEst >= 1, JSON.stringify(r.cap));

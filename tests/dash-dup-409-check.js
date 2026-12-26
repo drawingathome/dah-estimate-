@@ -22,7 +22,7 @@ setTimeout(() => { console.log('❌ 시간 초과'); process.exit(1); }, 60000);
       window.XMLHttpRequest = FakeXHR;
       window.addToPendingSyncQueue = function (k, m, p) { out.queued.push(m + ' ' + p); };
       window.showToast = function (t) { out.toasts.push(t); };
-      const call = () => new Promise(res => saveCustomerToDb({ clientName: '김태연', phone: '01075027924', staffName: '마스터', stage: '상담' }, (e, d) => res({ e: !!e, status: e && e.status })));
+      const call = () => new Promise(res => saveCustomerToDb({ clientName: '김태연', phone: '01000000004', staffName: '마스터', stage: '상담' }, (e, d) => res({ e: !!e, status: e && e.status })));
       mode = 409; out.r409 = await call(); out.q409 = out.queued.length; out.t409 = out.toasts.slice();
       out.queued = []; out.toasts = []; mode = 500; out.r500 = await call(); out.q500 = out.queued.length;
       return out;

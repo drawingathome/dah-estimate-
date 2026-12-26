@@ -13,7 +13,7 @@ await db.exec(apply);
 ok('적용 성공(중복 없는 상태)', true);
 ok('시공완료 고객과 같은 번호·이름의 새 진행 건 허용(재구매)', (await fails(db, `insert into public.customers values (5,'소지선','01000000002','방문예약',false)`)) === null);
 let e = await fails(db, `insert into public.customers values (6,'김태연','01000000004','가견적',false)`); ok('진행 중 같은 번호·같은 이름 두 번째 등록은 거절', !!e && /unique|duplicate/i.test(e), e);
-e = await fails(db, `insert into public.customers values (7,' 김태연 ','010 7502 7924','상담',false)`); ok('번호 모양·이름 공백이 달라도 거절', !!e, e);
+e = await fails(db, `insert into public.customers values (7,' 김태연 ','010 0000 0004','상담',false)`); ok('번호 모양·이름 공백이 달라도 거절', !!e, e);
 ok('같은 번호·다른 이름(가족)은 허용', (await fails(db, `insert into public.customers values (8,'김가족','01000000004','상담',false)`)) === null);
 ok('보관된 고객과 같은 번호·이름의 새 등록은 허용', (await fails(db, `insert into public.customers values (9,'보관','01033334444','상담',false)`)) === null);
 ok('보관 고객끼리·번호 없는 고객 여러 명은 허용', (await fails(db, `insert into public.customers values (10,'보관','01033334444','상담',true),(11,'무번호',null,'상담',false),(12,'무번호','', '상담',false)`)) === null);
