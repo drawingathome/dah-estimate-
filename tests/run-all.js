@@ -40,6 +40,7 @@ if (/dah-dashboard/.test(target)) {
   // 돌려보고 통과하는 것만 등록함(staff-full-sweep류는 전체탐색형
   // 도구라 별개로 수동 실행하는 게 맞아서 제외).
   scripts.push(['add_modal_position_check.js', []]);
+  scripts.push(['est-pays-parse-once-check.js', []]); // 저장 견적 반복 해석(고객 등록 4초 멈춤) 재발 방지
   scripts.push(['cloud_estimate_convert_check.js', []]);
   scripts.push(['modal_mobile_position_check.js', []]);
   scripts.push(['modal_pc_position_check.js', []]);

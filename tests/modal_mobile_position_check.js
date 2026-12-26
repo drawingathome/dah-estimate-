@@ -26,13 +26,14 @@ async function run() {
     var cs = getComputedStyle(document.getElementById('detail-overlay'));
     return { bottom: rect.bottom, windowHeight: window.innerHeight, alignItems: cs.alignItems, top: rect.top };
   });
-  console.log('모바일에서 align-items:', pos.alignItems, pos.alignItems === 'flex-end' ? '✅ (바텀시트 유지)' : '❌ (모바일 스타일 깨짐!)');
+  console.log('모바일에서 align-items:', pos.alignItems, /^(flex-end|flow-end)$/.test(pos.alignItems) ? '✅ (바텀시트 유지)' : '❌ (모바일 스타일 깨짐!)');
   console.log('모달이 화면 하단에 붙어있음:', Math.abs(pos.bottom - pos.windowHeight) < 5 ? '✅' : '❌ (bottom=' + pos.bottom + ', window=' + pos.windowHeight + ')');
 
   await page.screenshot({ path: path.join(dir, 'qa', 'modal_mobile_check.png') });
 
   await browser.close();
-  process.exit(0);
+  const ok = /^(flex-end|flow-end)$/.test(pos.alignItems) && Math.abs(pos.bottom - pos.windowHeight) < 5;
+  process.exit(ok ? 0 : 1);
 }
 run().catch(e => { console.error(e); process.exit(1); });
 setTimeout(() => process.exit(1), 20000);
