@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/est-styles.css?v=1c3fc948aad6">
+<link rel="stylesheet" href="/est-styles.css?v=d1338fd8c677">
 <link rel="stylesheet" href="/est-app-theme.css?v=d3c3f3c71f0c">
 </style>
 <meta charset="UTF-8">
@@ -762,7 +762,11 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
         <!-- 2026-08-14: 쿠폰 다중선택 방식(선혜님 확인) - 등록된 쿠폰들을 체크해서
              여러개 동시 적용 가능(순차: 앞쿠폰 뺀 금액에서 다음 쿠폰 적용),
              직접입력도 그 뒤에 이어서 적용됨. 쿠폰 목록은 설정에서 마스터가 관리. -->
-        <div id="coupon-list" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        <!-- 2026-12-27(선혜님): 할인 목록은 접어 두고, 누르면 한 번에 펼쳐서 내려가며 고름 -->
+        <details id="coupon-box">
+          <summary id="coupon-summary">할인 선택</summary>
+          <div id="coupon-list"></div>
+        </details>
         <span class="discount-wrap">
           <select id="discount-type" onchange="calcTotal()">
             <option value="won">원</option>
@@ -961,7 +965,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
   <option value="허니콤 No.1">허니콤 No.1</option>
   <option value="알루미늄 No.1">알루미늄 No.1</option>
 </datalist>
-<script src="/est-utils.js?v=9cb907d75093"></script>
+<script src="/est-utils.js?v=e1bd3f9c9900"></script>
 <script src="/shared-common-utils.js?v=90907a7a2a53"></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
 <script src="/shared-optimistic-lock.js?v=6937130d3492"></script>
@@ -969,7 +973,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/dash-supabase-auth.js?v=70d0fe31c31d"></script>
 <script src="/est-form-controls.js?v=228ccf44c439"></script>
 <script src="/est-calc-rules.js?v=feb384a5c006"></script>
-<script src="/est-product-calc.js?v=8a255c3a07d6"></script>
+<script src="/est-product-calc.js?v=c9ddfa45322e"></script>
 <script src="/est-app-ui.js?v=48a600040d49"></script>
 <script src="/est-calc-curtain.js?v=0e02cd2e344e"></script>
 <script src="/est-calc-blind.js?v=326b4dd41a3c"></script>
@@ -982,7 +986,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/est-stale-watch.js?v=f318e803ad70"></script>
 <script src="/est-space-order.js?v=20180ff6de71"></script>
 <script src="/est-doc-customer.js?v=2bca1149eb88"></script>
-<script src="/est-doc-vendor.js?v=d2f511383050"></script>
+<script src="/est-doc-vendor.js?v=d3ecd56a8c81"></script>
 <script src="/est-doc-vendor-ui.js?v=a47219b44bd4"></script>
 <script src="/est-doc-request.js?v=d9a6f710882a"></script>
 <script src="/est-customer-load.js?v=f74da336c859"></script>

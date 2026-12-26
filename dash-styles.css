@@ -2414,3 +2414,10 @@ button.dp-row { cursor:pointer; }
 .dp-detail summary::-webkit-details-marker { display:none; }
 .dp-detail pre { background:#F4F3F1; border-radius:8px; padding:10px; font-size:11px; white-space:pre-wrap; word-break:break-all; margin:8px 0 0; }
 @media (max-width:699px){ .dp-form .dp-box { height:100%; max-height:100%; border-radius:0; } }
+
+/* 2026-12-27 검수: 고객 상세 결제 탭 — 누르는 높이 44px, 날짜 칸 잘림 */
+#detail-pay-body button,
+#detail-pay-body select,
+#detail-pay-body input:not([type=checkbox]){min-height:44px!important}
+#detail-pay-body input[type=date]{min-width:150px!important}
+#detail-pay-body input[type=text]{min-width:130px!important}

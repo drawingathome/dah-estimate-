@@ -647,7 +647,7 @@ function renderDetailStageSection(c, body, isMaster) {
 
   var kebabWrap = div('position:relative', []);
   if (canCancelOrNoshow) {
-    var kebabBtn = btn('font-size:15px;color:var(--sub);background:none;border:none;padding:5px 8px;cursor:pointer;line-height:1;min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center', '⋮', function(e){
+    var kebabBtn = btn('font-size:15px;color:var(--sub);background:none;border:none;padding:5px 8px;cursor:pointer;line-height:1;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center', '⋮', function(e){
       var menu = document.getElementById('stage-kebab-menu');
       if (menu) menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
     });

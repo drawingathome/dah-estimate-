@@ -214,6 +214,24 @@ function fetchDiscountCouponsFromCloud(callback) {
   xhr.onerror = function() { if (callback) callback(); };
   xhr.send();
 }
+// 접힌 단추에 지금 고른 할인을 보여 줌(금액 계산은 calcTotal 이 그대로 함)
+function dahUpdateCouponSummary() {
+  var box = document.getElementById('coupon-box');
+  var sum = document.getElementById('coupon-summary');
+  if (!box || !sum) return;
+  var all = document.querySelectorAll('.coupon-check');
+  var checked = /** @type {HTMLInputElement[]} */ (Array.from(document.querySelectorAll('.coupon-check:checked')));
+  var names = checked.map(function (cb) {
+    return (cb.dataset.name || '') + ' ' + (cb.dataset.value || '') + (cb.dataset.type === 'pct' ? '%' : '원');
+  });
+  box.style.display = all.length ? '' : 'none';
+  sum.textContent = names.length ? names.join(', ') : '할인 선택';
+  sum.classList.toggle('is-on', names.length > 0);
+}
+document.addEventListener('click', function (e) {
+  var box = document.getElementById('coupon-box');
+  if (box && box.hasAttribute('open') && e.target instanceof Node && !box.contains(e.target)) box.removeAttribute('open');
+});
 function renderCouponList() {
   var wrap = document.getElementById('coupon-list');
   if (!wrap) return;
@@ -243,7 +261,7 @@ function renderCouponList() {
   wrap.innerHTML = '';
   coupons.forEach(function(c) {
     var label = document.createElement('label');
-    label.style.cssText = 'display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:5px 9px;border:1px solid #EEE6DC;border-radius:20px;cursor:pointer;background:#fff;min-height:32px;box-sizing:border-box';
+    label.className = 'coupon-row';
     var cb = document.createElement('input');
     cb.type = 'checkbox';
     cb.className = 'coupon-check';
@@ -252,7 +270,6 @@ function renderCouponList() {
     cb.dataset.type = c.type;
     cb.dataset.value = c.value;
     cb.checked = !!previouslyChecked[c.id];
-    cb.style.cssText = 'margin:0;width:14px;height:14px';
     cb.onchange = function() {
       // 2026-08-14: 쿠폰을 해제해서 금액이 바뀌면 안내 토스트 표시(선혜님 요청).
       // 체크 해제(할인 제거) 시에만 - 체크(할인 추가)는 이미 화면 금액이
@@ -276,6 +293,7 @@ function renderCouponList() {
   // 자동으로 발생하지 않으므로, 체크 상태를 복원한 경우 금액도 최신
   // 상태로 맞춰지도록 명시적으로 재계산.
   if (Object.keys(previouslyChecked).length > 0 && typeof calcTotal === 'function') calcTotal();
+  dahUpdateCouponSummary();
 }
 // 2026-08-14: 불러오기(견적서앱에서열기/열어서수정/복사) 시 저장된
 // applied_discounts를 정확히 복원 — 쿠폰목록이 클라우드에서 아직 로딩중일

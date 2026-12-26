@@ -59,7 +59,7 @@
 |---|---|---|---|
 | 1 | `shared-staging-guard.js` | DAH 공용 — 스테이징 환경 쓰기 차단 안전장치 | 0 |
 | 2 | `est-public-view.js` | DAH 견적서 앱 — 고객용 공개보기 모드 | 5 |
-| 3 | `est-utils.js` | DAH 견적서 앱 — 유틸함수 + API 설정 | 25 |
+| 3 | `est-utils.js` | DAH 견적서 앱 — 유틸함수 + API 설정 | 26 |
 | 4 | `shared-common-utils.js` | DAH 공용 — 두 앱(대시보드/견적서)에서 완전히 동일하게 써야 하는 | 12 |
 | 5 | `shared-order-defs.js` | shared-order-defs.js — 발주 종류 '정의 한 곳' (두 앱 공용: dah-dashboard.html / dah-estimate.html) | 3 |
 | 6 | `shared-optimistic-lock.js` | DAH 공용 — 낙관적 잠금(동시저장충돌) 락값 갱신 | 5 |
@@ -308,6 +308,7 @@
 | `dahStructDiffCells` | `est-doc-vendor-ui.js` |
 | `dahTaskName` | `dash-render.js` |
 | `dahTopTask` | `dash-render.js` |
+| `dahUpdateCouponSummary` | `est-utils.js` |
 | `dahUrgencyByCustomer` | `dash-render.js` |
 | `dahVendorCellKeys` | `est-doc-vendor-ui.js` |
 | `dahVendorCollectEdits` | `est-doc-vendor-ui.js` |

@@ -204,6 +204,7 @@ function calcTotal() {
   }
   window._estEditState.lastDiscountBreakdown = discountBreakdown; // 영수증 표시용
   window._estEditState.lastAppliedDiscounts = { coupons: appliedCoupons, manual: manualDiscount }; // 저장용(쿠폰ID 포함)
+  if (typeof dahUpdateCouponSummary === 'function') dahUpdateCouponSummary();
   // N-210: 끝자리 처리가 기본(1,000원 절사)이 아닐 때만 저장 → 기존 견적 저장 형태는 그대로
   if (truncMode !== 'k') window._estEditState.lastAppliedDiscounts.truncMode = truncMode;
   var breakdownEl = document.getElementById('discount-breakdown');

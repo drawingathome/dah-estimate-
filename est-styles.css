@@ -2304,3 +2304,22 @@ button.dp-row { cursor:pointer; }
 .dp-detail summary::-webkit-details-marker { display:none; }
 .dp-detail pre { background:#F4F3F1; border-radius:8px; padding:10px; font-size:11px; white-space:pre-wrap; word-break:break-all; margin:8px 0 0; }
 @media (max-width:699px){ .dp-form .dp-box { height:100%; max-height:100%; border-radius:0; } }
+
+/* 2026-12-27 할인 목록 접기 */
+#coupon-box summary { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:44px; box-sizing:border-box; padding:8px 12px; border:1px solid #CCCAC8; border-radius:10px; background:#fff; color:#2E2A26; font-size:13px; font-weight:700; list-style:none; cursor:pointer; word-break:keep-all; }
+#coupon-box summary::-webkit-details-marker { display:none; }
+#coupon-box summary::after { content:'▾'; flex:none; }
+#coupon-box[open] summary::after { content:'▴'; }
+#coupon-box summary.is-on { background:#C1F525; border-color:#C1F525; }
+#coupon-list { max-height:264px; overflow-y:auto; margin-top:6px; border:1px solid #CCCAC8; border-radius:10px; background:#fff; }
+#coupon-list .coupon-row { display:flex; align-items:center; gap:10px; min-height:44px; box-sizing:border-box; padding:0 12px; border-bottom:1px solid #EFEDEA; font-size:13px; color:#2E2A26; cursor:pointer; }
+#coupon-list .coupon-row:last-child { border-bottom:0; }
+#coupon-list .coupon-row input { width:18px; height:18px; margin:0; flex:none; accent-color:#2E2A26; }
+
+/* 2026-12-27 검수: 서류 미리보기 위쪽 버튼 누르는 높이 44px */
+#pv-overlay > div:first-child button,
+#pv-overlay > div:first-child label{min-height:44px}
+/* 2026-12-27 검수: '맞추기' 금액칸 글자가 테두리에 붙던 것 */
+#target-total{padding-left:10px!important}
+/* 2026-12-27 검수: 폰·아이패드에서 '총 견적 금액'이 위 줄들과 어긋나던 것 */
+@media screen and (max-width:1180px){ body #est-side #est-summary .summary-total-block{padding-left:16px!important;padding-right:16px!important} }
