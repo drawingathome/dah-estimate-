@@ -147,30 +147,54 @@ function renderSettings() {
     return;
   }
 
-  // 아코디언 그룹 컨테이너 생성 헬퍼 — 헤더 클릭시 펼침/접힘, 기본은 접힌 상태
+  // 2026-12-26 승인 견본: 700px 이상은 왼쪽 목록 + 오른쪽 내용, 휴대폰은 한 번에 하나만 펼침(배치는 dash-styles.css)
+  var ICONS = {
+    goal: 'M4 19V11M10 19V5M16 19v-6M21 19H3', account: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', vendor: 'M3 20V9l9-5 9 5v11M9 20v-6h6v6',
+    memo: 'M4 5h16v11H9l-5 4z', regionfees: 'M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 8v4M10 10h4', coupons: 'M3 8h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4zM10 8v10',
+    integration: 'M3 6h18v12H3zM3 10h18M7 15h4', reconcile: 'M7 8h13l-4-4M17 16H4l4 4', data: 'M12 3c5 0 8 1.3 8 3s-3 3-8 3-8-1.3-8-3 3-3 8-3zM4 6v12c0 1.7 3 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3 3 8 3s8-1.3 8-3'
+  };
+  function subtitle(key) {
+    var st = getSettings ? getSettings() : {};
+    if (key === 'goal') return '월 목표 ' + (st.monthlyGoal || '5000') + '만원';
+    if (key === 'account') return '비밀번호 · 담당자';
+    if (key === 'vendor') return '거래처 ' + getVendorList().length + '곳';
+    if (key === 'memo') return '문구 ' + ((typeof getMempoPhrases === 'function') ? getMempoPhrases().length : 0) + '개 · ' + ((typeof getLeadStaleDays === 'function') ? getLeadStaleDays() : 7) + '일';
+    if (key === 'regionfees') return '서울 · 경기';
+    if (key === 'coupons') return '등록 ' + ((typeof getDiscountCoupons === 'function') ? getDiscountCoupons().length : 0) + '개';
+    if (key === 'integration') return '입금 계좌 · 알림톡';
+    if (key === 'reconcile') return '엑셀 붙여넣기 · CSV';
+    return '내보내기 · 백업';
+  }
+  var wide = window.matchMedia('(min-width: 700px)');
+  function setOpen(group, on) {
+    group.classList.toggle('is-open', on);
+    group.children[1].style.display = on ? 'block' : 'none';
+  }
+  function openOnly(target) {
+    Array.from(wrap.querySelectorAll('.set-group')).forEach(function(g) { setOpen(g, g === target); });
+    _openSettingsGroupId = target ? target.id : '';
+  }
   function makeGroup(id, title, cards, openByDefault) {
-    // 이 화면을 처음 그릴 때(_openSettingsGroupId가 아직 아무것도 안 정해졌을 때)만
-    // openByDefault를 기준으로 삼고, 그 이후엔 사용자가 마지막으로 연 섹션을 기억해서 그대로 유지
-    var isOpen = (_openSettingsGroupId === null) ? !!openByDefault : (_openSettingsGroupId === id);
-    var group = div('background:#fff;margin-bottom:10px;border-radius:12px;border:1px solid var(--border);overflow:hidden', []);
-    group.className = 'settings-acc-group';
+    // 처음 그릴 때: 넓은 화면은 첫 메뉴를 열고, 휴대폰은 모두 접음. 그 뒤엔 마지막에 연 메뉴를 유지
+    var isOpen = (_openSettingsGroupId === null) ? (!!openByDefault && wide.matches) : (_openSettingsGroupId === id);
+    var key = id.replace('sec-set-', '');
+    var group = div('', []);
+    group.className = 'settings-acc-group set-group';
     group.id = id;
-    var body = div('padding:0 16px 16px', []);
-    body.style.display = isOpen ? 'block' : 'none';
+    var header = document.createElement('div'); header.className = 'set-mi';
+    header.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[key] || '') + '"/></svg>' +
+      '<span class="set-mt"><b>' + escHtml(title) + '</b><small>' + escHtml(String(subtitle(key))) + '</small></span><span class="set-arrow" aria-hidden="true"></span>';
+    var body = div('', []);
+    body.className = 'set-body';
+    var h = document.createElement('h2'); h.textContent = title; body.appendChild(h);
     cards.forEach(function(c){ body.appendChild(c); });
-    var chevron = span('font-size:11px;color:var(--sub);transition:transform 0.15s', isOpen ? '▾' : '▸');
-    var header = div('display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer', [
-      span('font-size:12px;font-weight:700;color:var(--dark);letter-spacing:0.02em', title),
-      chevron
-    ]);
     header.addEventListener('click', function(){
-      var nowOpen = body.style.display !== 'none';
-      body.style.display = nowOpen ? 'none' : 'block';
-      chevron.textContent = nowOpen ? '▸' : '▾';
-      _openSettingsGroupId = nowOpen ? null : id;
+      if (!wide.matches && group.classList.contains('is-open')) openOnly(null);
+      else openOnly(group);
     });
     group.appendChild(header);
     group.appendChild(body);
+    setOpen(group, isOpen);
     return group;
   }
 
@@ -219,7 +243,7 @@ function renderSettings() {
 
 
   // ── 전체 저장 (항상 최상단 고정) ──
-  var saveAllBtn = btn('width:100%;padding:14px;background:#C1F525;color:#2E2A26;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:10px', '전체 저장', function() {
+  var saveAllBtn = btn('', '전체 저장', function() {
     saveSettings();
     // 2026-11-15 N-172 ⑧: 옛 '담당자별 목표' 저장(data-staff-goal·staff_goals 서버 쓰기)은 달별 목표(staff_goals_monthly)로 대체돼 제거 — 화면에 그 입력칸이 없는데 저장 때마다 옛 값을 서버에 다시 쓰던 부분
     var wh = document.getElementById('set-webhook-url');
@@ -243,7 +267,10 @@ function renderSettings() {
     if (Object.keys(newRegionFees).length > 0) setRegionFees(newRegionFees);
     showToast('전체 설정이 저장되고 클라우드에 동기화됐습니다');
   });
-  wrap.appendChild(saveAllBtn);
+  var head = div('', []); head.className = 'set-top';
+  var h1 = document.createElement('h1'); h1.textContent = '설정';
+  head.appendChild(h1); head.appendChild(saveAllBtn);
+  wrap.appendChild(head);
 
   var groupGoal = makeGroup('sec-set-goal', '매출 · 목표', [goalCard, labelDiv('담당자별 월 목표'), staffGoalCard], true);
   wrap.appendChild(groupGoal);
@@ -372,7 +399,7 @@ function renderSettings() {
   }));
   staffCard.appendChild(addStaffWrap);
   staffCard.appendChild(div('margin-top:10px;padding-top:10px;border-top:1px solid var(--border)', [
-    btn('font-size:12px;font-weight:700;color:var(--dark);background:none;border:none;cursor:pointer;font-family:inherit;padding:0', '📋 변경 이력 보기', function() {
+    btn('', '변경 이력 보기', function() {
       showAuditLogModal();
     })
   ]));
@@ -406,16 +433,10 @@ function renderSettings() {
   ]);
   wrap.appendChild(logoutStandalone);
 
-  // 빠른이동 내비게이션 (PC 전용) — 그룹 단위로 축소
-  if (typeof renderQuickNav === 'function') {
-    renderQuickNav([
-      {id:'sec-set-goal', label:'매출목표'},
-      {id:'sec-set-account', label:'계정보안'},
-      {id:'sec-set-integration', label:'계좌연동'},
-      {id:'sec-set-reconcile', label:'입금대조'},
-      {id:'sec-set-data', label:'데이터관리'}
-    ]);
-  }
+  logoutStandalone.className = 'set-logout';
+  // 왼쪽 목록이 생겨 '빠른이동' 띠는 쓰지 않음. 넓은 화면에서 열린 메뉴가 없으면 첫 메뉴를 엶
+  if (typeof hideQuickNav === 'function') hideQuickNav();
+  if (wide.matches && !wrap.querySelector('.set-group.is-open')) openOnly(wrap.querySelector('.set-group'));
 }
 
 function labelDiv(text) { return span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-2)', text); }

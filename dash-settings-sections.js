@@ -15,22 +15,32 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
   var vendorCard = div('padding-top:4px', [
     span('font-size:11px;color:var(--sub);display:block;margin-bottom:12px', '발주탭에서 업체명을 고를 때 자동완성으로 뜨는 목록입니다. 아래 태그를 탭해서 이 업체가 담당하는 분야를 켜고 끌 수 있어요(여러 개 겸해도 되고, 하나도 안 켜면 모든 항목에 다 나와요).')
   ]);
-  var vendorListWrap = div('display:flex;flex-direction:column;gap:10px;margin-bottom:14px', []);
+  var vendorListWrap = div('', []);
   var vendorList = getVendorList();
   vendorList.forEach(function(v) {
     if (!Array.isArray(v.categories)) v.categories = [];
-    var row = div('background:var(--ivory1);border:1px solid var(--border);border-radius:14px;padding:10px 12px', []);
-    var topLine = div('display:flex;align-items:center;justify-content:space-between;margin-bottom:8px', [
-      span('font-size:13px;font-weight:700;color:var(--dark)', v.name)
-    ]);
-    var removeBtn = btn('width:32px;height:32px;min-width:32px;border-radius:50%;background:transparent;color:var(--sub);border:none;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0', '\u00D7', function() {
+    // 2026-12-26 승인 견본: 거래처는 접어 두고 누르면 펼침(다시 그려도 펼친 상태 유지)
+    var self = /** @type {any} */ (renderSettingsVendorGroup);
+    var opened = self.opened || (self.opened = {});
+    var row = div('', []); row.className = 'set-vendor';
+    var topLine = document.createElement('button'); topLine.type = 'button'; topLine.className = 'set-vh';
+    var picked = VENDOR_CATEGORIES.filter(function(c) { return v.categories.indexOf(c.key) >= 0; }).map(function(c) { return c.label; });
+    topLine.innerHTML = '<b>' + escHtml(v.name) + '</b><span><em' + (picked.length ? ' class="has"' : '') + '>' + escHtml(picked.length ? picked.join(' · ') : '전체 항목') + '</em><i></i></span>';
+    var vb = div('', []); vb.className = 'set-vb';
+    vb.hidden = !opened[v.name]; row.classList.toggle('is-open', !!opened[v.name]);
+    topLine.addEventListener('click', function() {
+      opened[v.name] = !opened[v.name];
+      vb.hidden = !opened[v.name]; row.classList.toggle('is-open', opened[v.name]);
+    });
+    var removeBtn = btn('', '거래처 삭제', function() {
       if (!confirm(v.name + ' 거래처를 목록에서 삭제할까요? (이미 저장된 견적서/발주기록엔 영향 없어요)')) return;
       var list = getVendorList().filter(function(x){ return x.name !== v.name; });
       setVendorList(list);
       renderSettings(); showToast(v.name + ' 거래처가 삭제됐습니다');
     });
-    topLine.appendChild(removeBtn);
+    removeBtn.className = 'set-del';
     row.appendChild(topLine);
+    row.appendChild(vb);
     var tagWrap = div('display:flex;flex-wrap:wrap;gap:6px', []);
     VENDOR_CATEGORIES.forEach(function(c) {
       var isOn = v.categories.indexOf(c.key) >= 0;
@@ -51,7 +61,7 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
       );
       tagWrap.appendChild(tag);
     });
-    row.appendChild(tagWrap);
+    vb.appendChild(tagWrap);
     // 2026-08-26(선혜님 발견 — "거래처 등록을 했는데 왜 수기로 다 써야 하지"):
     // 거래처 항목에 연락처 필드 자체가 없어서, 실측·시공 의뢰서 만들 때마다
     // 담당 설치기사 연락처를 매번 손으로 입력해야 했음. 연락처를 여기서
@@ -73,7 +83,7 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
       showToast(v.name + ' 연락처가 저장됐습니다');
     });
     phoneRow.appendChild(phoneInput);
-    row.appendChild(phoneRow);
+    vb.appendChild(phoneRow);
     // 2026-09-11(선혜님 지시 - "도착일/도착장소는 조율을 해야 해... 기본
     // 세트는 내가 하나하나 정리해주고 수정도 되게 할까?? 보통은 잘
     // 안바뀌는데 바뀌는 경우도 있어서"): 연락처와 정확히 같은 이유(매번
@@ -109,7 +119,7 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
     });
     arrivalRow.appendChild(leadDaysInput);
     arrivalRow.appendChild(locationInput);
-    row.appendChild(arrivalRow);
+    vb.appendChild(arrivalRow);
     // 2026-09-11(선혜님 확인 - "우리는 거의 모든 제품이 형상가공 들어가기
     // 때문에 기본이 O 야"): 캔가공소(제작) 거래처에만 의미 있는 설정이라
     // production 카테고리가 켜진 거래처에만 노출. 기본은 항상 O(체크됨) -
@@ -135,15 +145,15 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
       shapeProcessLabel.appendChild(shapeProcessCheckbox);
       shapeProcessLabel.appendChild(span('', '커튼 추가 시 기본 형상가공 O'));
       shapeProcessRow.appendChild(shapeProcessLabel);
-      row.appendChild(shapeProcessRow);
+      vb.appendChild(shapeProcessRow);
     }
+    vb.appendChild(removeBtn);
     vendorListWrap.appendChild(row);
   });
   if (vendorList.length === 0) {
     vendorListWrap.appendChild(span('font-size:12px;color:var(--sub)', '등록된 거래처가 없어요'));
   }
-  vendorCard.appendChild(vendorListWrap);
-  var addVendorWrap = div('display:flex;gap:var(--sp-2)', []);
+  var addVendorWrap = div('display:flex;gap:var(--sp-2);margin-bottom:8px', []);
   var vendorInput = el('input', {type:'text', placeholder:'새 거래처 이름', style:'flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box'});
   addVendorWrap.appendChild(vendorInput);
   addVendorWrap.appendChild(btn('padding:9px 16px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;min-height:32px', '추가', function() {
@@ -157,6 +167,7 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
     renderSettings(); showToast(name + ' 거래처가 추가됐습니다 — 아래에서 담당 분야를 켜주세요');
   }));
   vendorCard.appendChild(addVendorWrap);
+  vendorCard.appendChild(vendorListWrap);
 
 
   var groupVendor = makeGroup('sec-set-vendor', '거래처 관리', [vendorCard], false);
