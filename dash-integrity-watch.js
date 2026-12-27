@@ -74,7 +74,7 @@ function renderIntegrityBanner(forceFetch) {
     box.id = 'integrity-banner';
     if (failed) {
       // 점검 실패를 숨기면 "이상 없음"으로 오해하므로 눈에 띄게 알림(이전 결과가 있으면 그 시각도 함께)
-      box.style.cssText = 'background:#EEE;border-bottom:1px solid #CCC;padding:6px 20px;font-size:11px;color:#666;cursor:pointer';
+      box.style.cssText = 'background:#fff;border-radius:12px;margin:10px 12px 0;padding:10px 16px;font-size:12px;color:#625D57;cursor:pointer';
       box.textContent = '⚠️ 데이터 점검을 불러오지 못했어요 (이상이 없다는 뜻이 아니에요) — 눌러서 다시 시도' + (_integrityCache.at ? ' · 마지막 성공 ' + _integrityTime(_integrityCache.at) : '');
       box.onclick = function () { renderIntegrityBanner(true); };
       wrap.insertBefore(box, wrap.firstChild);
@@ -83,7 +83,7 @@ function renderIntegrityBanner(forceFetch) {
     var shown = (rows || []).filter(function (r) { return !acks[_integrityKey(r)]; });
     var timeLabel = '마지막 점검 ' + _integrityTime(checkedAt);
     if (!shown.length) {
-      box.style.cssText = 'background:#F1F6EE;border-bottom:1px solid #D5E3CC;padding:6px 20px;font-size:11px;color:#4C6B3C';
+      box.style.cssText = 'background:#fff;border-radius:12px;margin:10px 12px 0;padding:10px 16px;font-size:12px;color:#625D57';
       box.textContent = '✅ 데이터 점검 정상 · ' + timeLabel;
       wrap.insertBefore(box, wrap.firstChild);
       return;

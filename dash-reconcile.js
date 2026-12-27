@@ -309,9 +309,9 @@ function renderReconResult(box, bank, app, res) {
   var sumB = res.bankOnly.reduce(function (s, b) { return s + b.amount; }, 0);
   var sumA = res.appOnly.reduce(function (s, a) { return s + a.amount; }, 0);
   var head = '<div style="font-size:12px;line-height:1.7;color:var(--dark);margin-bottom:10px">' +
-    '통장 입금 <b>' + bank.length + '건</b> 중 <b style="color:#2E7D32">' + res.matched.length + '건 일치</b> · ' +
-    '<b style="color:' + (res.bankOnly.length ? '#B3261E' : '#2E7D32') + '">통장에만 있음 ' + res.bankOnly.length + '건(' + _reconWon(sumB) + ')</b> · ' +
-    '<b style="color:' + (res.appOnly.length ? '#B3261E' : '#2E7D32') + '">앱에만 있음 ' + res.appOnly.length + '건(' + _reconWon(sumA) + ')</b>' +
+    '통장 입금 <b>' + bank.length + '건</b> 중 <b style="color:#2E2A26">' + res.matched.length + '건 일치</b> · ' +
+    '<b style="color:' + (res.bankOnly.length ? '#B3261E' : '#2E2A26') + '">통장에만 있음 ' + res.bankOnly.length + '건(' + _reconWon(sumB) + ')</b> · ' +
+    '<b style="color:' + (res.appOnly.length ? '#B3261E' : '#2E2A26') + '">앱에만 있음 ' + res.appOnly.length + '건(' + _reconWon(sumA) + ')</b>' +
     '</div>';
   var html = head;
   var table = function (title, hint, rows, cols) {

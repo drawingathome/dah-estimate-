@@ -27,7 +27,7 @@ function estPayBadge(e, customerStage) {
   var extra = 0;
   try { extra = (typeof getEstExtraRows === 'function') ? getEstExtraRows(e).reduce(function (t, x) { return t + x.amount; }, 0) : 0; } catch (err) {}
   var got = dep + bal + extra;
-  if (price > 0 && got >= price) return { text: '완납', color: '#2E7D32' };
+  if (price > 0 && got >= price) return { text: '완납', color: '#2E2A26' };
   if (got > 0 && !(bal > 0)) return { text: '선금 입금', color: stageColorFor(customerStage) };
   if (got > 0) return { text: '입금 ' + got.toLocaleString() + '원', color: stageColorFor(customerStage) };
   // 2026-10-23: 단계 이름이 화면에 뜨는 곳은 모두 getDisplayStageLabel을 거침(배송 주문만 제작/발송 이름) — 이 배지만 빠져 있었음
@@ -404,9 +404,9 @@ function openEstimate(name, id) {
 var STATUS_LABELS = {ga:'가견적서', final:'최종견적서'};
 
 function renderEstimateHistory(container, clientName, clientId) {
-  var estSec = el('div', {style:'margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)'});
+  var estSec = el('div', {style:'margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)', class:'dt-sec'});
   var hd = el('div', {style:'display:flex;align-items:center;justify-content:space-between;margin-bottom:10px'});
-  var lbl = el('div', {style:'font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1px;text-transform:uppercase', text:'견적서'});
+  var lbl = el('div', {style:'font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1px;text-transform:uppercase', class:'dt-sec-title', text:'견적서'});
   hd.appendChild(lbl);
   estSec.appendChild(hd);
 
@@ -431,7 +431,7 @@ function renderEstimateHistory(container, clientName, clientId) {
     var isLast = ei === estimates.length - 1;
     var card = el('div', {style:
       'border:1px solid var(--border);border-radius:12px;padding:12px 14px;' +
-      'margin-bottom:' + (isLast?'0':'8px') + ';background:#fff'
+      'margin-bottom:' + (isLast?'0':'8px') + ';background:#fff', class:'dt-estcard'
     });
 
     

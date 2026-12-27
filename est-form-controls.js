@@ -449,9 +449,9 @@ function renderConfirmBadge() {
     var d = new Date(window._estEditState.estimateConfirmedAt);
     var dateStr = d.getFullYear() + '.' + (d.getMonth()+1) + '.' + d.getDate();
     badge.textContent = '✓ 확정됨 (' + dateStr + ')';
-    badge.style.background = '#3B6D11';
-    badge.style.borderColor = '#3B6D11';
-    badge.style.color = '#EAF3DE';
+    badge.style.background = '#2E2A26';
+    badge.style.borderColor = '#2E2A26';
+    badge.style.color = '#fff';
   } else if (typeof currentTab !== 'undefined' && currentTab === 'final') {
     // 최종견적서 탭을 보고 있는데 확정이 안 된 상태 - 눈에 띄게 표시(눌러서 확정)
     badge.textContent = '⚠ 확정 안 됨 — 눌러서 확정';

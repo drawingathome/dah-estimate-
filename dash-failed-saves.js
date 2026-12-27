@@ -508,7 +508,7 @@ function openFailedSavesModal() {
           lineItemsNote = '<div style="font-size:11px;margin-top:6px;' + (curCount === backedCount ? 'color:#8E8078' : 'color:#C0392B') + '">품목 개수 — 백업: ' + backedCount + '개 / 지금: ' + curCount + '개' + (curCount === backedCount ? '' : ' (달라요)') + '</div>';
           if (curCount !== backedCount) allMatch = false;
         }
-        diffBox.innerHTML = '<div style="font-size:12px;font-weight:500;margin-bottom:6px;color:' + (allMatch ? '#3A7D44' : '#C0392B') + '">' + (allMatch ? '✅ 지금 저장된 값과 완전히 일치해요 — 안심하고 지우셔도 돼요' : '⚠️ 지금 값과 다른 부분이 있어요 — 아래 빨간 글씨 확인해주세요') + '</div>' +
+        diffBox.innerHTML = '<div style="font-size:12px;font-weight:500;margin-bottom:6px;color:' + (allMatch ? '#2E2A26' : '#C0392B') + '">' + (allMatch ? '✅ 지금 저장된 값과 완전히 일치해요 — 안심하고 지우셔도 돼요' : '⚠️ 지금 값과 다른 부분이 있어요 — 아래 빨간 글씨 확인해주세요') + '</div>' +
           '<table style="width:100%;font-size:11px;border-collapse:collapse"><tr style="font-weight:500;border-bottom:1px solid #EEE6DC"><td style="padding:3px 6px">항목</td><td style="padding:3px 6px">백업된 값</td><td style="padding:3px 6px">지금 값</td></tr>' + rowsHtml + '</table>' + lineItemsNote;
       });
     };

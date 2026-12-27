@@ -187,7 +187,7 @@ input::placeholder, textarea::placeholder {
   --terra:    #2E2A26;
   --mid:      #756E62;
   --light:    #756E62;
-  --green:    #2F6690;
+  --green:    #2E2A26;
   --blue:     #282828;
   --terra-dark:#17140F;
 }
@@ -1461,7 +1461,7 @@ textarea:focus{border-color:#282828}
   font-size:11px;font-weight:500;padding:3px 8px;
   border-radius:12px;margin-left:8px
 }
-.expiry-badge.ok{background:#F5F2EE;color:#2F6690}
+.expiry-badge.ok{background:#F5F2EE;color:#2E2A26}
 .expiry-badge.warn{background:#F4F3F1;color:#2E2A26}
 .expiry-badge.over{background:#FDECEA;color:#C0392B}
 
@@ -1626,7 +1626,7 @@ input.error { border-color: #C0392B !important; box-shadow: 0 0 0 3px rgba(192,5
   transition: all 0.25s ease; white-space: nowrap;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.toast.success { background: #2F6690; }
+.toast.success { background: #2E2A26; }
 .toast.error   { background: #C0392B; }
 
 

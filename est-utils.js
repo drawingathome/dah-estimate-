@@ -539,7 +539,7 @@ function renderWorkStatusCards() {
       var orderCats = dahOrderKeys().filter(function(c){ return status[c] && status[c].done; });
       if (orderCats.length > 0) {
         orderEl.textContent = orderCats.length + '건 완료';
-        orderEl.style.color = '#2F6690';
+        orderEl.style.color = '#2E2A26';
       } else {
         orderEl.textContent = '아직 없음';
       }
@@ -549,7 +549,7 @@ function renderWorkStatusCards() {
       if (!el) return;
       if (status[key] && status[key].done) {
         el.textContent = (status[key].orderDate || '완료') + ' 완료';
-        el.style.color = '#2F6690';
+        el.style.color = '#2E2A26';
       } else {
         el.textContent = '아직 없음';
       }

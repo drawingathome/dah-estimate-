@@ -21,7 +21,7 @@ function getCustomerCurrentStage(clientName, clientId) {
 }
 function stageColorFor(stage) {
   if (DAH_PRE_CONTRACT_STAGES.indexOf(stage) >= 0) return '#8A8378';
-  if (stage === '시공완료') return '#2F6690';
+  if (stage === '시공완료') return '#2E2A26';
   return 'var(--terra)';
 }
 

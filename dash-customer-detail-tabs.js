@@ -67,7 +67,8 @@ function renderDetailTodoSection(c, body) {
 
 function renderDetailInfoSection(c, body) {
   var infoSec = div('margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)', []);
-  infoSec.appendChild(el('div', {style:'font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px', text:'고객 정보'}));
+  infoSec.className = 'dt-sec';
+  infoSec.appendChild(el('div', {style:'font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px', class:'dt-sec-title', text:'고객 정보'}));
 
   // 연락처/주소는 헤더에 항상 고정 표시되므로 여기선 생략 (중복 방지).
   // 단, 전화 클릭 기능은 정보바의 연락처 칸에서 그대로 사용 가능.
@@ -194,6 +195,7 @@ function renderDetailInfoSection(c, body) {
     {label:'실측 예정', value:c.measureDate||'—', key:'measureDate'},
     {label:'시공 예정', value:c.installDate||'—', key:'installDate'}
   ];
+  dateGrid.className = 'dt-dates';
   dateFields.forEach(function(item){
     var box = div('padding:8px 4px;min-height:44px;text-align:center;position:relative'+(item.key?';cursor:pointer':''),[
       el('div',{style:'font-size:11px;color:var(--sub);letter-spacing:0.8px;margin-bottom:var(--sp-1)',text:item.label}),
@@ -320,6 +322,7 @@ function renderDetailInfoSection(c, body) {
         });
       });
     }
+    box.className = 'dt-date';
     dateGrid.appendChild(box);
   });
   var dateSlot = document.getElementById('detail-date-slot');
@@ -345,7 +348,9 @@ function renderDetailBottomButtons(c, isMaster, body) {
   } else {
     bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--border);font-size:11px;font-family:inherit;cursor:pointer;color:var(--dark);border-radius:12px', '삭제', deleteCustomer));
   }
-  body.appendChild(div('display:flex;gap:var(--sp-2)', bottomBtns));
+  var foot = div('display:flex;gap:var(--sp-2)', bottomBtns);
+  foot.className = 'dt-foot';
+  body.appendChild(foot);
 
 }
 
