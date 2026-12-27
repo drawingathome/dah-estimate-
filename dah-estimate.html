@@ -2,7 +2,7 @@
 <!-- DAH-ESTIMATE-VERSION-20260621 -->
 <html lang="ko">
 <head>
-<script src="/shared-staging-guard.js?v=82da1587b24f"></script>
+<script src="/shared-staging-guard.js?v=d3131933fdb7"></script>
 <script>
 // ── 캐시/서비스워커 강제 정리 (반드시 head 최상단) ──
 // 대시보드에서 등록된 서비스워커가 Service-Worker-Allowed:/ 설정으로 이 페이지도
@@ -29,8 +29,8 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/est-styles.css?v=d1338fd8c677">
-<link rel="stylesheet" href="/est-app-theme.css?v=d3c3f3c71f0c">
+<link rel="stylesheet" href="/est-styles.css?v=8caf098dd52a">
+<link rel="stylesheet" href="/est-app-theme.css?v=e911a2e62d7c">
 </style>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -72,20 +72,20 @@ document.addEventListener('DOMContentLoaded', function(){ document.body.appendCh
 <!-- 비밀번호 재설정 화면 (재설정 이메일 링크를 눌러서 돌아왔을 때만 표시) -->
 <div id="recovery-error-screen" style="display:none;position:fixed;inset:0;z-index:9999999;background:#282828;align-items:center;justify-content:center;flex-direction:column;padding:20px;box-sizing:border-box;font-family:'Pretendard Variable',-apple-system,sans-serif;">
   <div style="width:100%;max-width:340px;background:#fff;border-radius:16px;padding:28px 24px;box-sizing:border-box;">
-    <div style="font-size:15px;font-weight:700;color:#282828;margin-bottom:10px;">링크를 사용할 수 없어요</div>
+    <div style="font-size:15px;font-weight:500;color:#282828;margin-bottom:10px;">링크를 사용할 수 없어요</div>
     <div id="recovery-error-msg" style="font-size:12px;color:#8E8078;line-height:1.6;margin-bottom:20px;"></div>
-    <button id="recovery-error-retry-btn" type="button" style="width:100%;height:44px;background:#282828;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;">확인</button>
+    <button id="recovery-error-retry-btn" type="button" style="width:100%;height:44px;background:#282828;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;">확인</button>
   </div>
 </div>
 <div id="recovery-screen" style="display:none;position:fixed;inset:0;z-index:9999999;background:#282828;align-items:center;justify-content:center;flex-direction:column;padding:20px;box-sizing:border-box;font-family:'Pretendard Variable',-apple-system,sans-serif;">
   <div style="width:100%;max-width:340px;background:#fff;border-radius:16px;padding:28px 24px;box-sizing:border-box;">
-    <div style="font-size:15px;font-weight:700;color:#282828;margin-bottom:6px;">새 비밀번호 설정</div>
+    <div style="font-size:15px;font-weight:500;color:#282828;margin-bottom:6px;">새 비밀번호 설정</div>
     <div style="font-size:12px;color:#8E8078;margin-bottom:20px;">새로 사용하실 비밀번호를 입력해주세요</div>
     <input type="password" id="recovery-new-pw" placeholder="새 비밀번호 (6자 이상)" autocomplete="new-password"
       style="width:100%;height:44px;border:1px solid #EEE6DC;border-radius:8px;padding:0 14px;font-size:13px;box-sizing:border-box;margin-bottom:10px;font-family:inherit;">
     <input type="password" id="recovery-new-pw-confirm" placeholder="새 비밀번호 확인" autocomplete="new-password"
       style="width:100%;height:44px;border:1px solid #EEE6DC;border-radius:8px;padding:0 14px;font-size:13px;box-sizing:border-box;margin-bottom:10px;font-family:inherit;">
-    <button id="recovery-confirm-btn" type="button" style="width:100%;height:44px;background:#282828;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;">비밀번호 변경</button>
+    <button id="recovery-confirm-btn" type="button" style="width:100%;height:44px;background:#282828;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;">비밀번호 변경</button>
     <div id="recovery-error" style="display:none;color:#E4483A;font-size:11px;margin-top:8px;"></div>
   </div>
 </div>
@@ -153,14 +153,14 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <div id="public-view-container"></div>
 <div id="est-auth-gate" style="display:none;position:fixed;inset:0;z-index:999999;background:#282828;align-items:center;justify-content:center;flex-direction:column;padding:20px;box-sizing:border-box;font-family:'Pretendard Variable',-apple-system,sans-serif;">
   <div style="width:100%;max-width:320px;background:#fff;border-radius:16px;padding:32px 24px;text-align:center;">
-    <div style="font-size:15px;font-weight:700;color:#282828;margin-bottom:6px;">드로잉엣홈 견적서</div>
+    <div style="font-size:15px;font-weight:500;color:#282828;margin-bottom:6px;">드로잉엣홈 견적서</div>
     <div style="font-size:12px;color:#8E8078;margin-bottom:20px;">이메일과 비밀번호를 입력해주세요</div>
     <input type="email" id="est-auth-email" placeholder="이메일" autocomplete="username"
       style="width:100%;height:44px;border:1px solid #EEE6DC;border-radius:8px;padding:0 14px;font-size:13px;box-sizing:border-box;margin-bottom:10px;font-family:inherit;">
     <input type="password" id="est-auth-pw" placeholder="비밀번호" maxlength="20" autocomplete="current-password"
       style="width:100%;height:44px;border:1px solid #EEE6DC;border-radius:8px;padding:0 14px;font-size:13px;box-sizing:border-box;margin-bottom:10px;font-family:inherit;">
     <button id="est-auth-btn" type="button"
-      style="width:100%;height:44px;border:none;border-radius:8px;background:#C1F525;color:#2E2A26;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">확인</button>
+      style="width:100%;height:44px;border:none;border-radius:8px;background:#C1F525;color:#2E2A26;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;">확인</button>
     <div id="est-auth-error" style="display:none;color:#C0392B;font-size:12px;margin-top:10px;">비밀번호가 올바르지 않습니다</div>
   </div>
 </div>
@@ -462,7 +462,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
                확정 전엔 display:none으로 아예 숨어 클릭할 게 없었음), 이 배지
                하나가 "지금 상태 표시"와 "클릭해서 토글"을 겸함. -->
           <button id="hd-confirm-badge" class="print-hide" onclick="toggleConfirmEstimate()"
-            style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.5);background:transparent;border:1px solid rgba(255,255,255,0.25);padding:3px 10px;border-radius:20px;letter-spacing:0.3px;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center;box-sizing:border-box">✓ 확정</button>
+            style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.5);background:transparent;border:1px solid rgba(255,255,255,0.25);padding:3px 10px;border-radius:20px;letter-spacing:0.3px;cursor:pointer;font-family:inherit;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center;box-sizing:border-box">✓ 확정</button>
     </div>
     </div>
   </div>
@@ -484,7 +484,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
         <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
           <input type="text" id="c-addr" placeholder="주소 검색을 눌러주세요" readonly onclick="openKakaoAddr('c-addr','c-addr2')" style="flex:1;min-width:0;background:#f7f5f0;cursor:pointer">
           <button type="button" onclick="openKakaoAddr('c-addr','c-addr2')"
-            style="padding:6px 12px;min-height:32px;background:#282828;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">
+            style="padding:6px 12px;min-height:32px;background:#282828;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0">
             검색
           </button>
         </div>
@@ -492,7 +492,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
              (터치타겟 검사가 실제로 잡아냄) - 입력줄 밖 아래 줄로 분리 -->
         <div style="text-align:right;margin:0 0 6px">
           <button type="button" id="c-addr-manual-btn" onclick="enableManualBaseAddr('c-addr')"
-            style="padding:6px 10px;min-height:32px;background:#fff;color:#8E8078;border:1px solid #ddd;border-radius:8px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap">
+            style="padding:6px 10px;min-height:32px;background:#fff;color:#8E8078;border:1px solid #ddd;border-radius:8px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap">
             직접입력
           </button>
         </div>
@@ -583,7 +583,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
       </div>
       <div class="info-item">
         <label>AS 유형</label>
-        <select id="as-type-sel" style="width:100%;border:none;background:transparent;font-size:11px;font-weight:600;font-family:inherit;outline:none;color:#282828">
+        <select id="as-type-sel" style="width:100%;border:none;background:transparent;font-size:11px;font-weight:500;font-family:inherit;outline:none;color:#282828">
           <option>커튼 수선</option><option>블라인드 수선</option>
           <option>레일 교체</option><option>재시공</option><option>기타</option>
         </select>
@@ -598,7 +598,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
       <input type="text" id="as-photo-memo" placeholder="사진 수량, 특이사항 등" style="width:100%;border:none;border-bottom:1.5px solid #EEE6DC;font-size:11px;font-family:inherit;outline:none;padding:4px 0;background:transparent">
     </div>
     <div style="margin-top:14px;padding-top:12px;border-top:1px dashed #EEE6DC;display:flex;align-items:center;gap:16px">
-      <span style="font-size:11px;font-weight:700;color:#6F685E;letter-spacing:0.8px;text-transform:uppercase">AS 비용</span>
+      <span style="font-size:11px;font-weight:500;color:#6F685E;letter-spacing:0.8px;text-transform:uppercase">AS 비용</span>
       <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#282828;cursor:pointer"><input type="radio" name="as-fee" value="free" checked onchange="setAsFee(this)"> 무상 (하자)</label>
       <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#282828;cursor:pointer"><input type="radio" name="as-fee" value="paid" onchange="setAsFee(this)"> 유상 (고객 변심)</label>
       <span id="as-fee-note" style="font-size:11px;color:#6F685E">무상 처리</span>
@@ -706,7 +706,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
     <!-- 빈 상태 안내 -->
     <div id="empty-hint" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;gap:10px">
       <div style="font-size:22px;opacity:0.25">🪟</div>
-      <div style="font-size:11px;font-weight:700;color:#6F685E;letter-spacing:0.3px">아래 버튼으로 제품을 추가해주세요</div>
+      <div style="font-size:11px;font-weight:500;color:#6F685E;letter-spacing:0.3px">아래 버튼으로 제품을 추가해주세요</div>
     </div>
     <div class="add-row-btns print-hide">
       <button class="add-btn" onclick="addCurtainRow()">+ 커튼 추가</button>
@@ -722,7 +722,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
       <span class="sec-title">레일 · 시공비 · 기타</span>
     </div>
     <div id="svc-summary-card" style="background:#F5F2EE;border-radius:8px;padding:12px 16px;margin-bottom:8px"></div>
-    <button type="button" class="print-hide" id="svc-detail-toggle" onclick="toggleSvcDetail()" style="width:100%;padding:8px 0;background:none;border:1px dashed #D8CFC3;border-radius:6px;color:#8E8078;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:8px">상세 항목 펼치기 ▾</button>
+    <button type="button" class="print-hide" id="svc-detail-toggle" onclick="toggleSvcDetail()" style="width:100%;padding:8px 0;background:none;border:1px dashed #D8CFC3;border-radius:6px;color:#8E8078;font-size:11px;font-weight:500;font-family:inherit;cursor:pointer;margin-bottom:8px">상세 항목 펼치기 ▾</button>
     <div id="svc-detail-wrap" style="display:none">
     <div class="tbl-outer"><div class="tbl-wrap">
       <table id="svc-table">
@@ -777,7 +777,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
         <!-- 2026-11-28(N-224): 원하는 최종 금액을 넣으면 직접입력 할인(원)을 자동 계산. 선택된 쿠폰·끝자리 절사 설정은 그대로 반영 -->
         <span class="discount-wrap" style="font-size:11px;color:var(--sub)">최종 금액으로 맞추기
           <input type="number" id="target-total" min="0" placeholder="예: 600000" style="width:110px">
-          <button type="button" id="btn-target-total" onclick="applyTargetTotal()" style="padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;font-size:11px;font-weight:700;cursor:pointer">맞추기</button>
+          <button type="button" id="btn-target-total" onclick="applyTargetTotal()" style="padding:4px 10px;border:1px solid var(--border);border-radius:6px;background:#fff;font-size:11px;font-weight:500;cursor:pointer">맞추기</button>
         </span>
         <!-- 2026-11-23(N-210): 끝자리 처리 선택. 기본=1,000원 단위 절사(지금까지와 동일) -->
         <span class="discount-wrap" style="font-size:11px;color:var(--sub)">끝자리
@@ -855,16 +855,16 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
            지적으로 만든 업무처리 통합 UI): 각 버튼에 현재 진행상태를
            함께 보여줌(id=work-*-status) - renderWorkStatusCards()가
            order_status를 조회해서 채움. 클릭 동작 자체는 기존과 동일. -->
-      <div style="margin-top:14px;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0.04em">업무 처리</div>
+      <div style="margin-top:14px;font-size:11px;font-weight:500;color:var(--sub);letter-spacing:0.04em">업무 처리</div>
       <div class="est-tiles" style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
-        <button onclick="openVendorInfoInputModal()" style="padding:12px 14px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:-0.3px;display:flex;justify-content:space-between;align-items:center;width:100%">
-          <span class="est-tile-name ic-box">발주서</span><span class="work-status" id="work-order-status" style="font-size:11px;font-weight:600;color:var(--sub)">—</span>
+        <button onclick="openVendorInfoInputModal()" style="padding:12px 14px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;letter-spacing:-0.3px;display:flex;justify-content:space-between;align-items:center;width:100%">
+          <span class="est-tile-name ic-box">발주서</span><span class="work-status" id="work-order-status" style="font-size:11px;font-weight:500;color:var(--sub)">—</span>
         </button>
-        <button onclick="printRequest('measure')" style="padding:12px 14px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:-0.3px;display:flex;justify-content:space-between;align-items:center;width:100%">
-          <span class="est-tile-name ic-ruler">실측</span><span class="work-status" id="work-measure-status" style="font-size:11px;font-weight:600;color:var(--sub)">—</span>
+        <button onclick="printRequest('measure')" style="padding:12px 14px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;letter-spacing:-0.3px;display:flex;justify-content:space-between;align-items:center;width:100%">
+          <span class="est-tile-name ic-ruler">실측</span><span class="work-status" id="work-measure-status" style="font-size:11px;font-weight:500;color:var(--sub)">—</span>
         </button>
-        <button onclick="printRequest('install')" style="padding:12px 14px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:-0.3px;display:flex;justify-content:space-between;align-items:center;width:100%">
-          <span class="est-tile-name ic-tool">시공</span><span class="work-status" id="work-install-status" style="font-size:11px;font-weight:600;color:var(--sub)">—</span>
+        <button onclick="printRequest('install')" style="padding:12px 14px;background:#F5F2EE;color:#282828;border:1px solid #EEE6DC;border-radius:8px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;letter-spacing:-0.3px;display:flex;justify-content:space-between;align-items:center;width:100%">
+          <span class="est-tile-name ic-tool">시공</span><span class="work-status" id="work-install-status" style="font-size:11px;font-weight:500;color:var(--sub)">—</span>
         </button>
       </div>
       <!-- 2026-09-09: "문서 자료 > 엑셀 다운로드"(전체 견적서 다운로드)
@@ -969,26 +969,26 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/shared-common-utils.js?v=90907a7a2a53"></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
 <script src="/shared-optimistic-lock.js?v=6937130d3492"></script>
-<script src="/est-sync-queue.js?v=27440060ba29"></script>
+<script src="/est-sync-queue.js?v=7e235459833c"></script>
 <script src="/dash-supabase-auth.js?v=70d0fe31c31d"></script>
 <script src="/est-form-controls.js?v=228ccf44c439"></script>
 <script src="/est-calc-rules.js?v=feb384a5c006"></script>
-<script src="/est-product-calc.js?v=c9ddfa45322e"></script>
+<script src="/est-product-calc.js?v=3c38e037d9e2"></script>
 <script src="/est-app-ui.js?v=48a600040d49"></script>
-<script src="/est-calc-curtain.js?v=0e02cd2e344e"></script>
-<script src="/est-calc-blind.js?v=326b4dd41a3c"></script>
-<script src="/est-calc-svc.js?v=a7f6e57ad7f3"></script>
-<script src="/est-survey.js?v=11ddcc5b2998"></script>
-<script src="/est-save.js?v=be249cd3fcba"></script>
-<script src="/est-click-watch.js?v=2d39bad29db7"></script>
+<script src="/est-calc-curtain.js?v=bc06de374796"></script>
+<script src="/est-calc-blind.js?v=bbeaede1acb0"></script>
+<script src="/est-calc-svc.js?v=67fa4c3b0a99"></script>
+<script src="/est-survey.js?v=1fdf079cf6e7"></script>
+<script src="/est-save.js?v=43de36f79978"></script>
+<script src="/est-click-watch.js?v=8ea776df453c"></script>
 <script src="/est-save-diff.js?v=8e7bc14a30a2"></script>
 <script src="/est-save-stages.js?v=1dac95ae4c3b"></script>
-<script src="/est-stale-watch.js?v=f318e803ad70"></script>
+<script src="/est-stale-watch.js?v=bb94a480a6a1"></script>
 <script src="/est-space-order.js?v=20180ff6de71"></script>
-<script src="/est-doc-customer.js?v=2bca1149eb88"></script>
-<script src="/est-doc-vendor.js?v=d3ecd56a8c81"></script>
-<script src="/est-doc-vendor-ui.js?v=a47219b44bd4"></script>
-<script src="/est-doc-request.js?v=d9a6f710882a"></script>
+<script src="/est-doc-customer.js?v=033b002ce496"></script>
+<script src="/est-doc-vendor.js?v=b2d4991c744a"></script>
+<script src="/est-doc-vendor-ui.js?v=1fa85d2c3f3a"></script>
+<script src="/est-doc-request.js?v=e703c5151852"></script>
 <script src="/est-customer-load.js?v=f74da336c859"></script>
 <script src="/est-misc.js?v=442abf76d13c"></script>
 <script>
@@ -1636,7 +1636,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // 자동저장 인디케이터 생성
   var indicator = document.createElement('div');
   indicator.id = 'auto-save-indicator';
-  indicator.style.cssText = 'position:fixed;bottom:80px;right:16px;background:#282828;color:#fff;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:600;opacity:0;transition:opacity 0.3s;z-index:9999;pointer-events:none;font-family:inherit';
+  indicator.style.cssText = 'position:fixed;bottom:80px;right:16px;background:#282828;color:#fff;padding:6px 12px;border-radius:4px;font-size:11px;font-weight:500;opacity:0;transition:opacity 0.3s;z-index:9999;pointer-events:none;font-family:inherit';
   document.body.appendChild(indicator);
 
   // 2026-08-26(선혜님과 함께 진행한 "내부견적서 한눈에 안 들어옴" 개선 2단계):
@@ -1656,8 +1656,8 @@ document.addEventListener('DOMContentLoaded', function() {
       'box-shadow:0 -2px 12px rgba(0,0,0,0.15);font-family:inherit';
     bar.innerHTML =
       '<span style="display:flex;align-items:baseline;gap:10px"><span style="font-size:12px;color:#CFC9C1">총 견적 금액</span>'+
-      '<span id="sticky-total-amount" style="font-size:22px;font-weight:700;color:#C1F525">0원</span></span>'+
-      '<button type="button" id="sticky-save-btn" style="min-height:44px;min-width:120px;border:0;border-radius:8px;background:#C1F525;color:#2E2A26;font:700 15px inherit;font-family:inherit;cursor:pointer">저장</button>';
+      '<span id="sticky-total-amount" style="font-size:22px;font-weight:600;color:#C1F525">0원</span></span>'+
+      '<button type="button" id="sticky-save-btn" style="min-height:44px;min-width:120px;border:0;border-radius:8px;background:#C1F525;color:#2E2A26;font:600 15px inherit;font-family:inherit;cursor:pointer">저장</button>';
     document.body.appendChild(bar);
     bar.querySelector('#sticky-save-btn').addEventListener('click', function () { document.getElementById('btn-save-estimate').click(); });
 

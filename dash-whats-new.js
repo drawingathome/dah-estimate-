@@ -29,7 +29,7 @@ function showWhatsNew() {
   var text = document.createElement('div');
   text.style.cssText = 'flex:1;min-width:0';
   var title = document.createElement('div');
-  title.style.cssText = 'font-weight:700;margin-bottom:2px';
+  title.style.cssText = 'font-weight:500;margin-bottom:2px';
   title.textContent = '새 소식 · ' + WHATS_NEW_LINES[0];
   text.appendChild(title);
   for (var i = 1; i < WHATS_NEW_LINES.length; i++) {

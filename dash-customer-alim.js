@@ -376,7 +376,7 @@ function _openAlimtalkPreview(meta, key, c, initialMsg) {
   box.innerHTML =
     '<div class="dp-dark"><div class="dp-dark-label">' + escHtml(headParts.join(' · ')) + '</div><div class="dp-dark-name">' + escHtml(meta.label) + '</div></div>' +
     (meta.button ? '<div class="dp-info">딜러사 등록 시 버튼: ' + escHtml(meta.button) + '</div>' : '') +
-    (c._estimateStaleWarning ? '<div class="dp-info" style="color:#B3261E;background:#FBEAE7;font-weight:700">' + escHtml(c._estimateStaleWarning) + '</div>' : '') +
+    (c._estimateStaleWarning ? '<div class="dp-info" style="color:#B3261E;background:#FBEAE7;font-weight:500">' + escHtml(c._estimateStaleWarning) + '</div>' : '') +
     '<textarea id="alimtalk-msg-textarea" class="dp-text" style="min-height:240px"></textarea>' +
     '<div class="dp-foot">' +
       '<button type="button" id="alimtalk-cancel-btn" class="dp-btn is-grow">취소</button>' +

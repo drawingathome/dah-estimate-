@@ -29,7 +29,7 @@ function dashShowCodeStaleBanner(diff) {
     var go = document.createElement('button');
     go.type = 'button'; go.id = 'dash-code-stale-reload';
     go.textContent = '새로고침';
-    go.style.cssText = 'padding:6px 12px;border:none;border-radius:8px;background:#282828;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer';
+    go.style.cssText = 'padding:6px 12px;border:none;border-radius:8px;background:#282828;color:#fff;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer';
     go.onclick = function () { location.reload(); };
     var close = document.createElement('button');
     close.type = 'button'; close.id = 'dash-code-stale-close';

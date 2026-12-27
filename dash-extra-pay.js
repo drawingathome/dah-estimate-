@@ -129,7 +129,7 @@ function appendExtraPaySection(paySec, est, c) {
   rcWrap.appendChild(rc); rcWrap.appendChild(document.createTextNode('현금영수증'));
   var save = document.createElement('button');
   save.type = 'button'; save.textContent = '추가 결제 저장';
-  save.style.cssText = 'width:100%;padding:9px;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:var(--sp-1)';
+  save.style.cssText = 'width:100%;padding:9px;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;margin-top:var(--sp-1)';
   var requestId = newExtraPayRequestId(); // 같은 입력을 두 번 눌러도 한 건만 저장되게(화면을 다시 열 때까지 같은 번호 유지)
   var saving = false;
   save.onclick = function () {

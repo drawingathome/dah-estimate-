@@ -80,7 +80,7 @@ function renderPaySection(c, payBody, est) {
     var payDiff = payBasisPrice - payTotalForBadge;
     paySecTitleRow.appendChild(el('span', {
       'class': 'pay-remain-chip',
-      style: 'font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;' + (payDiff > 0 ? 'color:#2E2A26;background:#fff;border:1px solid #CCCAC8' : 'color:#B3261E;background:#FDE7E5'),
+      style: 'font-size:11px;font-weight:500;padding:3px 10px;border-radius:10px;' + (payDiff > 0 ? 'color:#2E2A26;background:#fff;border:1px solid #CCCAC8' : 'color:#B3261E;background:#FDE7E5'),
       text: payDiff > 0 ? ('잔금 ' + payDiff.toLocaleString() + '원 남음') : ('⚠ ' + Math.abs(payDiff).toLocaleString() + '원 초과 입금')
     }));
   }
@@ -152,10 +152,10 @@ function renderPaySection(c, payBody, est) {
           try {
             var oldBar = payBody.querySelector('.pay-unsynced'); if (oldBar) oldBar.remove();
             var bar = document.createElement('div'); bar.className = 'pay-unsynced';
-            bar.style.cssText = 'margin:8px 0;padding:10px 12px;background:#FDECEA;border:1px solid #E5A19A;border-radius:10px;font-size:12px;color:#B3261E;font-weight:600;line-height:1.5';
+            bar.style.cssText = 'margin:8px 0;padding:10px 12px;background:#FDECEA;border:1px solid #E5A19A;border-radius:10px;font-size:12px;color:#B3261E;font-weight:500;line-height:1.5';
             bar.appendChild(document.createTextNode('⚠️ 방금 입력한 결제가 서버에 저장되지 않았어요. 다른 기기나 칸반에는 안 보일 수 있어요. '));
             var retryBtn = document.createElement('button'); retryBtn.type = 'button'; retryBtn.textContent = '다시 저장';
-            retryBtn.style.cssText = 'margin-left:6px;padding:4px 10px;border:1px solid #B3261E;border-radius:8px;background:#fff;color:#B3261E;font-size:12px;font-weight:700;cursor:pointer';
+            retryBtn.style.cssText = 'margin-left:6px;padding:4px 10px;border:1px solid #B3261E;border-radius:8px;background:#fff;color:#B3261E;font-size:12px;font-weight:500;cursor:pointer';
             retryBtn.onclick = function () {
               sbXHR('PATCH', estPatchPath, estPatchBody, function (e2) {
                 if (e2) { showToast('⚠️ 아직 저장되지 않았어요 - 잠시 후 다시 눌러주세요'); }
@@ -299,7 +299,7 @@ function renderPaySection(c, payBody, est) {
             var oldBar2 = payBody && payBody.querySelector('.pay-unsynced'); if (oldBar2) oldBar2.remove();
             if (payBody) {
               var bar2 = document.createElement('div'); bar2.className = 'pay-unsynced';
-              bar2.style.cssText = 'margin:8px 0;padding:10px 12px;background:#FDECEA;border:1px solid #E5A19A;border-radius:10px;font-size:12px;color:#B3261E;font-weight:600;line-height:1.5';
+              bar2.style.cssText = 'margin:8px 0;padding:10px 12px;background:#FDECEA;border:1px solid #E5A19A;border-radius:10px;font-size:12px;color:#B3261E;font-weight:500;line-height:1.5';
               bar2.textContent = '⚠️ 방금 입력한 결제가 서버에 저장되지 않았어요. 화면을 새로고침해서 확인한 뒤 다시 입력해 주세요.';
               payBody.insertBefore(bar2, payBody.firstChild);
             }

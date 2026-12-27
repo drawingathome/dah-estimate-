@@ -29,11 +29,11 @@ function renderDetailTodoSection(c, body) {
   if (manualKeys.length > 0) {
     var todoSec = div('margin-bottom:8px', []);
     todoSec.className = 'dt-todo';
-    todoSec.appendChild(el('div', {style:'font-size:12px;font-weight:700;color:var(--dark);letter-spacing:1.5px;margin-bottom:var(--sp-2)', text:'지금 해야 할 일'}));
+    todoSec.appendChild(el('div', {style:'font-size:12px;font-weight:500;color:var(--dark);letter-spacing:1.5px;margin-bottom:var(--sp-2)', text:'지금 해야 할 일'}));
     // 가장 급한 것 1개만 크게 보여주고, 나머지는 "N건 더 남음" 뒤에 접어둠(눌러야만 펼쳐짐)
     var firstKey = manualKeys[0];
     var firstMeta = ALIM_META[firstKey];
-    var primaryBtn = btn('width:100%;min-height:52px;padding:11px;background:#C1F525;color:#2E2A26;border:none;border-radius:8px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;margin-bottom:6px', String(firstMeta.label).replace(/\s*발송$/, '') + ' 발송하기', function(){ sendAlimtalk(firstKey); });
+    var primaryBtn = btn('width:100%;min-height:52px;padding:11px;background:#C1F525;color:#2E2A26;border:none;border-radius:8px;font-size:17px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:6px', String(firstMeta.label).replace(/\s*발송$/, '') + ' 발송하기', function(){ sendAlimtalk(firstKey); });
     todoSec.appendChild(primaryBtn);
     if (manualKeys.length > 1) {
       var moreBtn = btn('', '전체 보기 · ' + (manualKeys.length-1) + '건 더', function(){
@@ -49,10 +49,10 @@ function renderDetailTodoSection(c, body) {
         var meta = ALIM_META[key]; if(!meta) return;
         var row = div('display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:5px', [
           div('', [
-            el('span', {style:'font-size:12px;font-weight:700;color:var(--dark);display:block', text:meta.label}),
+            el('span', {style:'font-size:12px;font-weight:500;color:var(--dark);display:block', text:meta.label}),
             el('span', {style:'font-size:11px;color:var(--sub)', text:meta.desc})
           ]),
-          el('span', {style:'font-size:12px;font-weight:600;color:var(--dark);background:#fff;border:1px solid var(--dark);padding:5px 12px;border-radius:12px;flex-shrink:0', text:'발송'})
+          el('span', {style:'font-size:12px;font-weight:500;color:var(--dark);background:#fff;border:1px solid var(--dark);padding:5px 12px;border-radius:12px;flex-shrink:0', text:'발송'})
         ]);
         (function(k){ row.addEventListener('click', function(){ sendAlimtalk(k); }); })(key);
         restWrap.appendChild(row);
@@ -67,7 +67,7 @@ function renderDetailTodoSection(c, body) {
 
 function renderDetailInfoSection(c, body) {
   var infoSec = div('margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)', []);
-  infoSec.appendChild(el('div', {style:'font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px', text:'고객 정보'}));
+  infoSec.appendChild(el('div', {style:'font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px', text:'고객 정보'}));
 
   // 연락처/주소는 헤더에 항상 고정 표시되므로 여기선 생략 (중복 방지).
   // 단, 전화 클릭 기능은 정보바의 연락처 칸에서 그대로 사용 가능.
@@ -197,7 +197,7 @@ function renderDetailInfoSection(c, body) {
   dateFields.forEach(function(item){
     var box = div('padding:8px 4px;min-height:44px;text-align:center;position:relative'+(item.key?';cursor:pointer':''),[
       el('div',{style:'font-size:11px;color:var(--sub);letter-spacing:0.8px;margin-bottom:var(--sp-1)',text:item.label}),
-      el('div',{style:'font-size:12px;font-weight:700;color:'+(item.value==='—'?'var(--light)':'var(--dark)'),text:item.value})
+      el('div',{style:'font-size:12px;font-weight:500;color:'+(item.value==='—'?'var(--light)':'var(--dark)'),text:item.value})
     ]);
     if (item.key === 'measureDate' || item.key === 'installDate') { try { dahAppendFieldDoneUI(box, c, item.key === 'installDate' ? 'install' : 'measure'); } catch (eFd) {} } // 2026-12-23 N-426
     if (item.key === 'date') {
@@ -329,7 +329,7 @@ function renderDetailInfoSection(c, body) {
 }
 
 function renderDetailBottomButtons(c, isMaster, body) {
-  var bottomBtns = [btn('flex:2;padding:11px;background:var(--dark);color:#fff;border:none;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;border-radius:12px;letter-spacing:0.2px', '닫기', closeDetail)];
+  var bottomBtns = [btn('flex:2;padding:11px;background:var(--dark);color:#fff;border:none;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border-radius:12px;letter-spacing:0.2px', '닫기', closeDetail)];
   // 2026-08-27(선혜님 지시 - "실장도 삭제 권한 줘야 할 것 같아") →
   // 2026-08-28(선혜님 지시 - "삭제하면 보관처리 하지마", "실장도 완전삭제"):
   // 이제 "삭제"는 항상 완전삭제이므로, 앞으로는 이 isSoftDeleted 분기 자체를
@@ -339,8 +339,8 @@ function renderDetailBottomButtons(c, isMaster, body) {
   var canActOnThis = isMaster || (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'staff' && (c.staffName||'마스터') === currentUser.name);
   if (isSoftDeleted(c)) {
     if (canActOnThis) {
-      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--dark);font-size:11px;font-family:inherit;cursor:pointer;color:var(--dark);font-weight:700;border-radius:12px', '↩ 복구', function(){ restoreCustomer(c.clientName, c.id); }));
-      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid #C0392B;font-size:11px;font-family:inherit;cursor:pointer;color:#C0392B;font-weight:700;border-radius:12px', '완전 삭제', function(){ permanentlyDeleteCustomer(c); }));
+      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--dark);font-size:11px;font-family:inherit;cursor:pointer;color:var(--dark);font-weight:500;border-radius:12px', '↩ 복구', function(){ restoreCustomer(c.clientName, c.id); }));
+      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid #C0392B;font-size:11px;font-family:inherit;cursor:pointer;color:#C0392B;font-weight:500;border-radius:12px', '완전 삭제', function(){ permanentlyDeleteCustomer(c); }));
     }
   } else {
     bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--border);font-size:11px;font-family:inherit;cursor:pointer;color:var(--dark);border-radius:12px', '삭제', deleteCustomer));

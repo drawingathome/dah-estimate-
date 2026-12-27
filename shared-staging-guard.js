@@ -112,7 +112,7 @@
   window.addEventListener('DOMContentLoaded', function () {
     var badge = document.createElement('div');
     badge.textContent = '🧪 스테이징(읽기 전용) — 저장/수정/삭제 불가';
-    badge.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#B8860B;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:4px 8px;pointer-events:none';
+    badge.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:#B8860B;color:#fff;text-align:center;font-size:12px;font-weight:500;padding:4px 8px;pointer-events:none';
     document.body.appendChild(badge);
   });
 })();

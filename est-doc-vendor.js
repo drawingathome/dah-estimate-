@@ -21,8 +21,8 @@ function dahVendorQtySum(texts) {
 function dahVendorTotalRow(items, cols) {
   var total = dahVendorQtySum(items.map(function(it){ return it.qty; }));
   return '<tfoot class="pv-qty-total"' + (total ? '' : ' style="display:none"') + '><tr style="border-top:2px solid #2E2A26">'
-    + '<td colspan="' + (cols - 1) + '" style="padding:10px 6px;font-weight:800;font-size:15px">총 수량</td>'
-    + '<td class="pv-qty-sum" style="padding:10px 6px;text-align:right;font-weight:800;font-size:17px">' + escHtml(total) + '</td></tr></tfoot>';
+    + '<td colspan="' + (cols - 1) + '" style="padding:10px 6px;font-weight:500;font-size:15px">총 수량</td>'
+    + '<td class="pv-qty-sum" style="padding:10px 6px;text-align:right;font-weight:600;font-size:17px">' + escHtml(total) + '</td></tr></tfoot>';
 }
 // 수량 칸을 손으로 고치면 총 수량도 다시 계산
 document.addEventListener('input', function(e) {
@@ -74,7 +74,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
   // 2026-12-25 새 디자인: 로고 왼쪽·제목 오른쪽·굵은 줄. 로고는 실제 이미지(DAH_LOGO_B64) 그대로.
   out += '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #2E2A26;padding-bottom:10px">'
       +'<img class="pv-logo" style="height:28px;display:block;object-fit:contain;max-width:55%" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈">'
-      +'<div style="font-size:24px;font-weight:800;letter-spacing:6px;white-space:nowrap">발주서</div>'
+      +'<div style="font-size:24px;font-weight:600;letter-spacing:6px;white-space:nowrap">발주서</div>'
       +'</div>';
 
   // 2026-09-11(선혜님 지적 - "발주서 포멧이 마음에 안들어 그냥 길게
@@ -88,7 +88,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
     // 2026-09-11(선혜님 지적 - "도착일과 도착장소는 굵은 폰트를 사용해주고"):
     // 실제로 가장 중요한 정보(언제·어디로 보내야 하는지)만 굵게 강조하고
     // 나머지(요청일/발주처/업체명/담당자)는 일반 굵기로 낮춰서 대비를 줌.
-    var valStyle = cellStyle + (emphasize ? ';font-weight:700' : ';font-weight:400');
+    var valStyle = cellStyle + (emphasize ? ';font-weight:500' : ';font-weight:400');
     return '<tr>'
       + '<td style="'+labelStyle+'">'+label1+'</td>'
       + '<td style="'+valStyle+'"'+(editable1?' contenteditable="true" class="pv-editable-field"':'')+'>'+val1+'</td>'
@@ -105,8 +105,8 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
     var _cs = 'padding:8px;border:1px solid #D9D6D3;font-size:13px';
     var _ls = _cs + ';background:#F4F3F1;color:#625D57;white-space:nowrap;width:1%';
     var _vs = _cs + ';font-weight:400';
-    var _vsb = _cs + ';font-weight:700';
-    var _arrive = _cs + ';font-weight:800;font-size:15px';   // 도착일·도착장소는 가장 눈에 띄게
+    var _vsb = _cs + ';font-weight:500';
+    var _arrive = _cs + ';font-weight:500;font-size:15px';   // 도착일·도착장소는 가장 눈에 띄게
     var _ed = function(v, extra, bold, span, style) {
       return '<td style="' + (style || (bold ? _vsb : _vs)) + '"' + (span ? ' colspan="' + span + '"' : '') + ' contenteditable="true" class="pv-editable-field' + (extra ? ' ' + extra : '') + '">' + v + '</td>';
     };
@@ -142,7 +142,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
   var isUnassigned = (!vendor || vendor.indexOf('미지정') === 0);
   // 2026-11-06: 블라인드는 거래처가 정해졌으면 상단 '발주처'와 중복이라 배너를 만들지 않음(미지정일 때만 경고 배너).
   if (isUnassigned)
-  out += '<div class="pv-unassigned-banner print-hide" style="margin-top:var(--sp-5);padding:8px 14px;background:'+(isUnassigned?'#FBEAE7':'#F5F2EE')+';font-size:13px;font-weight:700;color:'+(isUnassigned?'#C0392B':'#282828')+'">'+(isUnassigned?'⚠️ '+escHtml(vendor||'거래처 미지정')+' — 아래 항목의 거래처를 정해주세요':'거래처: '+escHtml(vendor))+'</div>';
+  out += '<div class="pv-unassigned-banner print-hide" style="margin-top:var(--sp-5);padding:8px 14px;background:'+(isUnassigned?'#FBEAE7':'#F5F2EE')+';font-size:13px;font-weight:500;color:'+(isUnassigned?'#C0392B':'#282828')+'">'+(isUnassigned?'⚠️ '+escHtml(vendor||'거래처 미지정')+' — 아래 항목의 거래처를 정해주세요':'거래처: '+escHtml(vendor))+'</div>';
   // 2026-09-14(선혜님 - "아래 항목의 거래처를 정해달라는데 어떻게
   // 정하는데??"로 발견): 경고 문구는 "정해주세요"라고만 하지, 실제로
   // 어떻게(클릭해서 직접 타이핑) 정하는 건지 이 문서 어디에도 안내가
@@ -187,7 +187,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
       out += '<tr style="border-bottom:1px solid #D9D6D3">'
           +'<td class="pv-editable-field" contenteditable="true" data-ed="pspace" data-ed-idx="'+idx+'" style="padding:6px 4px">'+escHtml(it.space)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" data-ed="pname" data-ed-idx="'+idx+'" style="padding:6px 4px">'+escHtml(nameWithColor(it))+'</td>'
-          +'<td class="pv-editable-field" contenteditable="true" data-ed="psize" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:center;font-weight:700">'+escHtml(it.fabSize||it.size)+'</td>'
+          +'<td class="pv-editable-field" contenteditable="true" data-ed="psize" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:center;font-weight:500">'+escHtml(it.fabSize||it.size)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px;text-align:center">'+(it.shapeProcess?'O':'X')+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px;text-align:center">'+escHtml(it.hemType||'—')+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px">'+escHtml(it.content)+'</td>'
@@ -217,7 +217,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
           +'<td class="pv-editable-field" contenteditable="true" style="padding:8px 6px">'+escHtml(it.space)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" style="padding:8px 6px">'+escHtml(it.product)+'</td>'
           +(isUnassigned ? '<td style="padding:8px 6px">'+vendorCellHtml+'</td>' : '')
-          +'<td class="pv-editable-field pv-qty" contenteditable="true" style="padding:8px 6px;text-align:right;font-weight:700">'+escHtml(it.qty)+'</td>'
+          +'<td class="pv-editable-field pv-qty" contenteditable="true" style="padding:8px 6px;text-align:right;font-weight:500">'+escHtml(it.qty)+'</td>'
           +'</tr>';
     });
     out += '</tbody>' + dahVendorTotalRow(groupItems, isUnassigned ? 3 : 2) + '</table>';
@@ -266,7 +266,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
     _order.forEach(function(o){
       var it = groupItems[o.idx], idx = o.idx;
       var spaceCell = o.first
-        ? '<td class="pv-editable-field" contenteditable="true" rowspan="'+o.span+'" style="padding:6px 4px;vertical-align:middle;font-weight:700;border-right:1px solid #EEE6DC">'+escHtml(it.space)+'</td>'
+        ? '<td class="pv-editable-field" contenteditable="true" rowspan="'+o.span+'" style="padding:6px 4px;vertical-align:middle;font-weight:500;border-right:1px solid #EEE6DC">'+escHtml(it.space)+'</td>'
         : '';
       out += '<tr style="border-bottom:1px solid #D9D6D3">'
           +spaceCell
@@ -274,7 +274,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
           +(showItemVendor ? '<td style="padding:6px 4px">'+buildVendorSelectCell(it, idx, blindVendorOptions)+'</td>' : '')
           +'<td class="pv-editable-field" contenteditable="true" style="padding:6px 4px">'+escHtml(it.kind)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" data-ed="size" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:center">'+escHtml(it.size)+'</td>'
-          +'<td class="pv-editable-field" contenteditable="true" data-ed="qty" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:right;font-weight:700">'+escHtml(it.qty)+'</td>'
+          +'<td class="pv-editable-field" contenteditable="true" data-ed="qty" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:right;font-weight:500">'+escHtml(it.qty)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" data-ed="handle" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:center">'+escHtml(it.handle)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" data-ed="cord" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:center">'+escHtml(it.cordLength)+'</td>'
           +'<td class="pv-editable-field" contenteditable="true" data-ed="bar" data-ed-idx="'+idx+'" style="padding:6px 4px;text-align:center">'+escHtml(it.bottomBar)+'</td>'
@@ -316,15 +316,15 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
     out += '<tr style="border-bottom:1px solid #D9D6D3">'
         +'<td class="pv-editable-field" contenteditable="true"'+(it.yardageField ? ' data-ed="fname" data-ed-idx="'+idx+'"' : '')+' style="padding:8px 6px">'+escHtml(nameWithColor(it))+'</td>'
         +(isUnassigned ? '<td style="padding:8px 6px">'+vendorCellHtml+'</td>' : '')
-        +'<td class="pv-editable-field pv-qty" contenteditable="true"'+(it.yardageField ? ' data-ed="fqty" data-ed-idx="'+idx+'"' : '')+' style="padding:8px 6px;text-align:right;font-weight:700">'+escHtml(it.qty)+'</td>'
+        +'<td class="pv-editable-field pv-qty" contenteditable="true"'+(it.yardageField ? ' data-ed="fqty" data-ed-idx="'+idx+'"' : '')+' style="padding:8px 6px;text-align:right;font-weight:500">'+escHtml(it.qty)+'</td>'
         +'</tr>';
   });
   out += '</tbody>' + dahVendorTotalRow(groupItems, isUnassigned ? 3 : 2) + '</table>';
   }
 
   out += '<div style="margin-top:18px;border:1px solid #2E2A26;border-radius:8px">'
-      +'<div style="padding:8px 12px;border-bottom:1px solid #D9D6D3;font-size:13px;font-weight:800"><span style="display:inline-block;width:6px;height:14px;background:#C1F525;margin-right:8px;vertical-align:-2px"></span>코멘트</div>';
-  out += '<div class="pv-vendor-note-editable" contenteditable="true" style="min-height:80px;font-size:15px;color:#C0392B;font-weight:700;line-height:1.6;white-space:pre-wrap;outline:none;padding:10px 12px" data-placeholder="비고(클릭해서 직접 입력)">'+escHtml(extraNote||'')+'</div>';
+      +'<div style="padding:8px 12px;border-bottom:1px solid #D9D6D3;font-size:13px;font-weight:500"><span style="display:inline-block;width:6px;height:14px;background:#C1F525;margin-right:8px;vertical-align:-2px"></span>코멘트</div>';
+  out += '<div class="pv-vendor-note-editable" contenteditable="true" style="min-height:80px;font-size:15px;color:#C0392B;font-weight:500;line-height:1.6;white-space:pre-wrap;outline:none;padding:10px 12px" data-placeholder="비고(클릭해서 직접 입력)">'+escHtml(extraNote||'')+'</div>';
 
   out += '</div>';   // 코멘트 상자 닫기
 
@@ -694,7 +694,7 @@ function collectVendorGroups(categoryFilter) {
 // 2026-11-14(N-137 ⑦): 만들어지지 않은 발주서(캔가공소 제작·레일)가 있으면 그 이유를 발주서 위에 알림으로 보여 줌(인쇄에는 안 찍힘).
 function getVendorSkippedNotices(skipped, categoryFilter) {
   if (!skipped) return '';
-  var box = 'class="print-hide" style="max-width:720px;margin:0 auto 10px;padding:10px 14px;background:#FBEAE7;color:#C0392B;font-size:12px;font-weight:700;line-height:1.6;border-radius:6px"';
+  var box = 'class="print-hide" style="max-width:720px;margin:0 auto 10px;padding:10px 14px;background:#FBEAE7;color:#C0392B;font-size:12px;font-weight:500;line-height:1.6;border-radius:6px"';
   var out = '';
   if (skipped.production && (!categoryFilter || categoryFilter === 'production')) {
     out += '<div ' + box + '>⚠️ 캔가공소(제작) 발주서가 만들어지지 않았어요 — 거래처 설정에 "제작" 거래처가 정확히 1곳 등록돼 있어야 자동으로 만들어져요 (지금 ' + skipped.productionVendorCount + '곳)</div>';
@@ -716,7 +716,7 @@ function buildVendorHTML(extraNote, arrivalDatesByVendor, arrivalLocationsByVend
   if(collected.itemCount === 0) {
     var emptyMsgByCategory = dahOrderMap('emptyName'); // 2026-11-15 N-165 P3
     var emptyMsg = categoryFilter ? (emptyMsgByCategory[categoryFilter] || '해당') + ' 발주가 필요한 항목이 없어요.' : '거래처 또는 원단명이 입력된 항목이 없습니다.<br>커튼/블라인드 입력창의 "거래처" 필드를 채운 후 다시 시도해주세요.';
-    return '<div class="pv-wrap" style="max-width:720px;margin:0 auto;padding:60px 20px;text-align:center;color:#B0A99F;font-size:13px">'+emptyMsg+(skipNotes ? '<div style="margin-top:14px;color:#C0392B;font-weight:700;line-height:1.7">'+skipNotes.replace(/<div[^>]*>/g,'').replace(/<\/div>/g,'<br>')+'</div>' : '')+'</div>';
+    return '<div class="pv-wrap" style="max-width:720px;margin:0 auto;padding:60px 20px;text-align:center;color:#B0A99F;font-size:13px">'+emptyMsg+(skipNotes ? '<div style="margin-top:14px;color:#C0392B;font-weight:500;line-height:1.7">'+skipNotes.replace(/<div[^>]*>/g,'').replace(/<\/div>/g,'<br>')+'</div>' : '')+'</div>';
   }
 
   var todayStr = formatKoreanDate();

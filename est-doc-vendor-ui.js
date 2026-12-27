@@ -340,7 +340,7 @@ function printForVendor(categoryFilter) {
   var navLabel = document.createElement('span');
   var CATEGORY_TITLE = dahOrderMap('docTitle'); // 2026-11-15 N-165 P3: shared-order-defs.js 한 곳
   navLabel.textContent = categoryFilter ? (CATEGORY_TITLE[categoryFilter] || '발주서') : '발주서 — 거래처별 원단 발주 목록';
-  navLabel.style.cssText = 'color:rgba(255,255,255,0.6);font-size:11px;font-weight:600;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;margin-right:8px';
+  navLabel.style.cssText = 'color:rgba(255,255,255,0.6);font-size:11px;font-weight:500;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;margin-right:8px';
   var navBtns = document.createElement('div');
   navBtns.style.cssText = 'display:flex;gap:var(--sp-2);flex-shrink:0';
   var closeBtn = document.createElement('button');
@@ -402,7 +402,7 @@ function printForVendor(categoryFilter) {
     } catch (eSaveVendor) { console.warn('발주서 드라이브 저장 실패:', eSaveVendor); typeof reportClientError==='function' && reportClientError('발주서 드라이브 저장 실패: ' + (eSaveVendor && eSaveVendor.message || eSaveVendor), eSaveVendor && eSaveVendor.stack); }
     openPdfModal();
   };
-  printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   // 2026-09-11(선혜님 - "근데 발주는 바로 캡쳐해서 처리하는데"로 발견):
   // 방금 "완료 표시는 인쇄/PDF저장 눌렀을 때만 자동으로"라고 통일했는데,
   // 실제로는 이 화면을 캡쳐(스크린샷)해서 카톡 등으로 바로 보내는 게
@@ -431,7 +431,7 @@ function printForVendor(categoryFilter) {
     dahSaveEstimateIfVendorEdited(); // 2026-11-28 N-218: 발주서에서 고친 값(마수·원단코드·손잡이 등)이 있으면 견적서도 저장
     if (typeof renderWorkStatusCards === 'function') setTimeout(renderWorkStatusCards, 800);
   };
-  doneBtn.style.cssText = 'padding:7px 14px;background:none;color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  doneBtn.style.cssText = 'padding:7px 14px;background:none;color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   navBtns.appendChild(closeBtn);
   navBtns.appendChild(doneBtn);
   navBtns.appendChild(printBtn);
@@ -718,7 +718,7 @@ function dahShowVendorSavedToast(msg, noSaveBtn) {
   msgSpan.textContent = msg;
   var saveBtn = document.createElement('button');
   saveBtn.textContent = '지금 저장';
-  saveBtn.style.cssText = 'background:#fff;color:#282828;border:none;border-radius:14px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap';
+  saveBtn.style.cssText = 'background:#fff;color:#282828;border:none;border-radius:14px;padding:4px 10px;font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap';
   saveBtn.onclick = function(){
     toast.remove();
     if (typeof saveEstimate === 'function') saveEstimate();
@@ -908,7 +908,7 @@ function dahRefreshStructBanner(container) {
   if (!bar) {
     bar = document.createElement('div'); bar.id = 'pv-diff-banner'; bar.className = 'print-hide';
     bar.setAttribute('contenteditable', 'false');
-    bar.style.cssText = 'background:#FDECEA;border:2px solid #C0392B;color:#8E2A1F;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:700;line-height:1.6;text-align:center';
+    bar.style.cssText = 'background:#FDECEA;border:2px solid #C0392B;color:#8E2A1F;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:500;line-height:1.6;text-align:center';
     container.insertBefore(bar, container.firstChild);
   }
   bar.textContent = '✏️ 발주서에서 직접 고친 칸 ' + n + '개 (노란 칸) — 견적서와 다르게 나가요. 견적서에는 반영되지 않아요';

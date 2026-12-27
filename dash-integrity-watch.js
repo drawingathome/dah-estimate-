@@ -47,7 +47,7 @@ function _integrityAutoNote() {
     n.className = 'integrity-auto';
     var at = _integrityCache.autoRun;
     var stale = !at || (Date.now() - new Date(at).getTime() > 36 * 3600 * 1000);
-    n.style.cssText = 'margin-top:4px;font-size:10px;' + (stale ? 'color:#B3261E;font-weight:700' : 'color:#888');
+    n.style.cssText = 'margin-top:4px;font-size:10px;' + (stale ? 'color:#B3261E;font-weight:500' : 'color:#888');
     n.textContent = stale
       ? '⚠️ 매일 자동 점검이 멈췄을 수 있어요' + (at ? ' (마지막 ' + (new Date(at).getMonth() + 1) + '/' + new Date(at).getDate() + ' ' + _integrityTime(new Date(at).getTime()) + ')' : ' (기록 없음)')
       : '🕖 자동 점검 ' + _integrityTime(new Date(at).getTime()) + ' · ' + _integrityCache.autoTotal + '건';
@@ -57,7 +57,7 @@ function _integrityAutoNote() {
     if (_integrityCache.autoSelfFail) {
       var sf = document.createElement('div');
       sf.className = 'integrity-selftest';
-      sf.style.cssText = 'margin-top:4px;font-size:11px;color:#B3261E;font-weight:700';
+      sf.style.cssText = 'margin-top:4px;font-size:11px;color:#B3261E;font-weight:500';
       sf.textContent = '🚨 실장 권한 자동 시험이 실패했어요 — 실장 계정이 남의 고객 정보를 볼 수 있는 상태일 수 있어요. 바로 확인이 필요해요.';
       box.appendChild(sf);
     }
@@ -91,7 +91,7 @@ function renderIntegrityBanner(forceFetch) {
     var warnCount = shown.filter(function (r) { return r.severity === 'warn'; }).length;
     var color = warnCount ? '#C0392B' : '#8A6D1D';
     box.style.cssText = 'background:' + (warnCount ? '#FBEAE7' : '#FBF4DF') + ';border-bottom:2px solid ' + (warnCount ? '#E4483A' : '#D9B44A') + ';padding:12px 20px';
-    var head = '<div id="integrity-head" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px;font-weight:700;color:' + color + '">🔎 데이터 점검: 확인할 항목 ' + shown.length + '건' + (warnCount ? ' (중요 ' + warnCount + ')' : '') + '</span><span style="font-size:12px;font-weight:700;color:' + color + '">펼치기 ▾</span></div>';
+    var head = '<div id="integrity-head" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px;font-weight:500;color:' + color + '">🔎 데이터 점검: 확인할 항목 ' + shown.length + '건' + (warnCount ? ' (중요 ' + warnCount + ')' : '') + '</span><span style="font-size:12px;font-weight:500;color:' + color + '">펼치기 ▾</span></div>';
     var list = shown.map(function (r, i) {
       return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid rgba(0,0,0,0.08);font-size:12px;color:#333">' +
         '<span><b>' + _integrityEsc(r.client_name || '(이름 없음)') + '</b> · ' + _integrityEsc(INTEGRITY_LABELS[r.code] || r.code) + ' — ' + _integrityEsc(_integrityDetail(r)) + '</span>' +

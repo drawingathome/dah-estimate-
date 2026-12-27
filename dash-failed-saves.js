@@ -340,11 +340,11 @@ function renderFailedSavesBanner() {
   var redCount = entries.filter(function (e) { return failedSaveVerdictOf(e) === 'pending'; }).length;
   var yellowCount = entries.length - redCount;
   if (redCount > 0) {
-    banner.innerHTML = '<span style="font-size:13px;font-weight:700;color:#C0392B">⚠️ 서버에 아직 저장되지 않은 저장 실패가 ' + redCount + '건 있어요' + (yellowCount ? ' <span style="font-weight:400">(서버와 비교하지 못한 ' + yellowCount + '건 별도)</span>' : '') + '</span><span style="font-size:12px;font-weight:700;color:#C0392B">확인하기 →</span>';
+    banner.innerHTML = '<span style="font-size:13px;font-weight:500;color:#C0392B">⚠️ 서버에 아직 저장되지 않은 저장 실패가 ' + redCount + '건 있어요' + (yellowCount ? ' <span style="font-weight:400">(서버와 비교하지 못한 ' + yellowCount + '건 별도)</span>' : '') + '</span><span style="font-size:12px;font-weight:500;color:#C0392B">확인하기 →</span>';
   } else {
     banner.style.background = '#FFF8E1';
     banner.style.borderBottom = '2px solid #E0B040';
-    banner.innerHTML = '<span style="font-size:13px;font-weight:700;color:#8A6D1D">🟡 서버와 비교하지 못한 저장 실패 기록이 ' + yellowCount + '건 있어요 — 서버에 저장 안 된 내용일 수 있으니 직접 확인해 주세요</span><span style="font-size:12px;font-weight:700;color:#8A6D1D">확인하기 →</span>';
+    banner.innerHTML = '<span style="font-size:13px;font-weight:500;color:#8A6D1D">🟡 서버와 비교하지 못한 저장 실패 기록이 ' + yellowCount + '건 있어요 — 서버에 저장 안 된 내용일 수 있으니 직접 확인해 주세요</span><span style="font-size:12px;font-weight:500;color:#8A6D1D">확인하기 →</span>';
   }
   banner.onclick = openFailedSavesModal;
   wrap.insertBefore(banner, wrap.firstChild);
@@ -499,7 +499,7 @@ function openFailedSavesModal() {
           if (!match) allMatch = false;
           rowsHtml += '<tr><td style="padding:3px 6px;color:#8E8078">' + _fsEsc(key) + '</td>' +
             '<td style="padding:3px 6px;' + (match ? '' : 'color:#C0392B') + '">' + (backedUp === '' ? '(빈값)' : _fsEsc(String(backedUp))) + '</td>' +
-            '<td style="padding:3px 6px;' + (match ? '' : 'font-weight:700') + '">' + (currentVal === '' || currentVal == null ? '(빈값)' : _fsEsc(String(currentVal))) + '</td></tr>';
+            '<td style="padding:3px 6px;' + (match ? '' : 'font-weight:500') + '">' + (currentVal === '' || currentVal == null ? '(빈값)' : _fsEsc(String(currentVal))) + '</td></tr>';
         });
         var lineItemsNote = '';
         if (entry.payload.line_items) {
@@ -508,8 +508,8 @@ function openFailedSavesModal() {
           lineItemsNote = '<div style="font-size:11px;margin-top:6px;' + (curCount === backedCount ? 'color:#8E8078' : 'color:#C0392B') + '">품목 개수 — 백업: ' + backedCount + '개 / 지금: ' + curCount + '개' + (curCount === backedCount ? '' : ' (달라요)') + '</div>';
           if (curCount !== backedCount) allMatch = false;
         }
-        diffBox.innerHTML = '<div style="font-size:12px;font-weight:700;margin-bottom:6px;color:' + (allMatch ? '#3A7D44' : '#C0392B') + '">' + (allMatch ? '✅ 지금 저장된 값과 완전히 일치해요 — 안심하고 지우셔도 돼요' : '⚠️ 지금 값과 다른 부분이 있어요 — 아래 빨간 글씨 확인해주세요') + '</div>' +
-          '<table style="width:100%;font-size:11px;border-collapse:collapse"><tr style="font-weight:700;border-bottom:1px solid #EEE6DC"><td style="padding:3px 6px">항목</td><td style="padding:3px 6px">백업된 값</td><td style="padding:3px 6px">지금 값</td></tr>' + rowsHtml + '</table>' + lineItemsNote;
+        diffBox.innerHTML = '<div style="font-size:12px;font-weight:500;margin-bottom:6px;color:' + (allMatch ? '#3A7D44' : '#C0392B') + '">' + (allMatch ? '✅ 지금 저장된 값과 완전히 일치해요 — 안심하고 지우셔도 돼요' : '⚠️ 지금 값과 다른 부분이 있어요 — 아래 빨간 글씨 확인해주세요') + '</div>' +
+          '<table style="width:100%;font-size:11px;border-collapse:collapse"><tr style="font-weight:500;border-bottom:1px solid #EEE6DC"><td style="padding:3px 6px">항목</td><td style="padding:3px 6px">백업된 값</td><td style="padding:3px 6px">지금 값</td></tr>' + rowsHtml + '</table>' + lineItemsNote;
       });
     };
 

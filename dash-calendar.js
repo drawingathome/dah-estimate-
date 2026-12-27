@@ -249,7 +249,7 @@ function appendCalRow(target, ev) {
     right.appendChild(badge);
     if (isMain && ev.price > 0) {
       var priceEl = document.createElement('div');
-      priceEl.style.cssText = 'font-size:12px;font-weight:700;color:var(--dark);margin-top:var(--sp-1)';
+      priceEl.style.cssText = 'font-size:12px;font-weight:500;color:var(--dark);margin-top:var(--sp-1)';
       priceEl.textContent = Math.round(ev.price/10000).toLocaleString() + '만원';
       right.appendChild(priceEl);
     }
@@ -265,7 +265,7 @@ function appendCalRow(target, ev) {
       var bal = Number(estPayForCal.balanceAmount) || 0;
       if (dep > 0 || bal > 0) {
         var payWrap = document.createElement('div');
-        payWrap.style.cssText = 'font-size:12px;font-weight:700;margin-top:2px;display:flex;gap:6px;justify-content:flex-end';
+        payWrap.style.cssText = 'font-size:12px;font-weight:500;margin-top:2px;display:flex;gap:6px;justify-content:flex-end';
         var checkSvg = '<svg width="11" height="11" viewBox="0 0 20 20" style="vertical-align:-1px;margin-left:2px"><circle cx="10" cy="10" r="10" fill="#2F6690"/><path d="M6 10l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         if (dep > 0) payWrap.appendChild((function(){ var s=document.createElement('span'); s.style.cssText='color:#2F6690'; s.innerHTML='선금' + checkSvg; return s; })());
         if (bal > 0) payWrap.appendChild((function(){ var s=document.createElement('span'); s.style.cssText='color:#2F6690'; s.innerHTML='잔금' + checkSvg; return s; })());

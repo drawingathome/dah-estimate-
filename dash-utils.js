@@ -28,7 +28,7 @@ function renderStaffBadge(staffName, sizePx) {
     'display:inline-flex;align-items:center;justify-content:center;' +
     'width:' + size + 'px;height:' + size + 'px;border-radius:50%;' +
     'background:' + color + ';color:#fff;font-size:' + Math.round(size*0.55) + 'px;' +
-    'font-weight:700;flex-shrink:0;line-height:1">' + escHtml(initial) + '</span>';
+    'font-weight:500;flex-shrink:0;line-height:1">' + escHtml(initial) + '</span>';
 }
 
 // 2026-12-08(N-271, 선혜님 지시 — "오지은 실장 고객이 모두 마스터가 돼서 내 고객과 섞여 확인이 안 된다"):
@@ -59,7 +59,7 @@ function renderOrigStaffTag(c) {
   if (!from) return '';
   var short = String(from).replace(/\s*실장$/, '');
   return '<span class="orig-staff-tag" title="원래 ' + escHtml(from) + ' 고객 (퇴사 인수인계로 담당이 바뀜)" style="' +
-    'font-size:10px;font-weight:700;color:#8E6E53;background:#F3EBE3;border-radius:8px;padding:1px 6px;margin-left:4px;white-space:nowrap">원 ' + escHtml(short) + '</span>';
+    'font-size:10px;font-weight:500;color:#8E6E53;background:#F3EBE3;border-radius:8px;padding:1px 6px;margin-left:4px;white-space:nowrap">원 ' + escHtml(short) + '</span>';
 }
 
 // 2026-08-28(선혜님 요청 — "잔금 리마인더"): 미수금(전체금액-받은금액)

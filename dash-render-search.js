@@ -68,7 +68,7 @@ function renderSearch() {
     if (!unpaidSummaryEl) {
       unpaidSummaryEl = document.createElement('div');
       unpaidSummaryEl.id = 'search-unpaid-summary';
-      unpaidSummaryEl.style.cssText = 'background:#F4F3F1;border:1px solid var(--terra);border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:13px;font-weight:700;color:var(--terra)';
+      unpaidSummaryEl.style.cssText = 'background:#F4F3F1;border:1px solid var(--terra);border-radius:12px;padding:12px 16px;margin-bottom:12px;font-size:13px;font-weight:500;color:var(--terra)';
       listEl.parentNode.insertBefore(unpaidSummaryEl, listEl);
     }
     unpaidSummaryEl.textContent = '미수금 ' + customers.length + '건 합계: ' + totalUnpaid.toLocaleString() + '원';
@@ -122,13 +122,13 @@ function renderSearch() {
     var payStat = getPayStatus(c);
     var unpaidEl = null;
     if (payStat.state === 'full') {
-      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:12px;color:#625D57;font-weight:700;margin-top:2px'});
+      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:12px;color:#625D57;font-weight:500;margin-top:2px'});
       unpaidEl.textContent = '✓ 완납';
     } else if (payStat.state === 'over') {
-      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:11px;color:#B3261E;font-weight:700;margin-top:2px'});
+      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:11px;color:#B3261E;font-weight:500;margin-top:2px'});
       unpaidEl.textContent = '⚠ ' + Math.abs(payStat.diff).toLocaleString() + '원 초과 입금';
     } else if (unpaidAmt > 0 && Number(c.price) > 0) {
-      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:12px;color:#625D57;font-weight:700;margin-top:2px'});
+      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:12px;color:#625D57;font-weight:500;margin-top:2px'});
       unpaidEl.textContent = (payStat.state === 'partial' ? '잔금 ' : '미수금 ') + unpaidAmt.toLocaleString() + '원' + (payStat.state === 'partial' ? ' 남음' : '');
     }
 
@@ -144,7 +144,7 @@ function renderSearch() {
     right.appendChild(priceEl);
     if (unpaidEl) right.appendChild(unpaidEl);
     if (c.leadParked) {
-      var unparkBtn = el('button', {style:'margin-top:4px;padding:0 10px;min-height:32px;background:var(--dark);color:#fff;border:none;border-radius:8px;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer'});
+      var unparkBtn = el('button', {style:'margin-top:4px;padding:0 10px;min-height:32px;background:var(--dark);color:#fff;border:none;border-radius:8px;font-size:10px;font-weight:500;font-family:inherit;cursor:pointer'});
       unparkBtn.textContent = '복귀';
       unparkBtn.addEventListener('click', function(e) {
         e.stopPropagation();
@@ -174,13 +174,13 @@ function renderOtherStaffReadOnlyRows(q, listEl) {
   if (!q || !currentUser || currentUser.role !== 'staff' || !listEl) return;
   var others = getOtherStaffCustomers().filter(function(c) { return !isSoftDeleted(c) && searchMatch(c, q); });
   if (!others.length) return;
-  var head = el('div', {class:'other-staff-head', style:'margin:14px 4px 6px;font-size:12px;font-weight:700;color:var(--sub)'});
+  var head = el('div', {class:'other-staff-head', style:'margin:14px 4px 6px;font-size:12px;font-weight:500;color:var(--sub)'});
   head.textContent = '다른 담당자 고객 ' + others.length + '건 (보기만 가능)';
   listEl.appendChild(head);
   others.forEach(function(c) {
     var row = el('div', {class:'other-staff-row', style:'display:flex;justify-content:space-between;gap:8px;padding:10px 12px;margin:0 0 6px;border:1px dashed var(--line,#ddd);border-radius:10px;background:#FAFAFA;color:var(--sub)'});
     var left = el('div', {});
-    var nm = el('div', {style:'font-weight:700;color:var(--dark)'}); nm.textContent = c.clientName;
+    var nm = el('div', {style:'font-weight:500;color:var(--dark)'}); nm.textContent = c.clientName;
     var sub = el('div', {style:'font-size:11px;margin-top:2px'}); sub.textContent = [c.phone, c.space, (c.staffName || '마스터') + ' 담당'].filter(Boolean).join(' · ');
     left.appendChild(nm); left.appendChild(sub);
     var right = el('div', {style:'text-align:right;font-size:11px'});

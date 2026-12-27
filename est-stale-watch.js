@@ -14,13 +14,13 @@ function estShowStaleBanner(estId, samePc) {
     if (document.getElementById('est-stale-banner')) return;
     var bar = document.createElement('div');
     bar.id = 'est-stale-banner';
-    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999998;background:#FDE3E0;border-bottom:2px solid #D9534F;color:#6B1410;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;box-sizing:border-box';
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999998;background:#FDE3E0;border-bottom:2px solid #D9534F;color:#6B1410;padding:12px 14px;font-size:14px;font-weight:500;line-height:1.5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;box-sizing:border-box';
     var t = document.createElement('span');
     t.textContent = samePc ? '⚠️ 같은 PC의 다른 창에서 이 견적서를 방금 저장했어요. 이 창은 오래된 화면이니 저장하지 말고 최신으로 불러오세요.' : '⚠️ 이 견적서가 다른 곳(다른 기기나 같은 PC의 다른 창)에서 수정됐어요. 이 화면은 이전 내용이에요.';
     var load = document.createElement('button');
     load.type = 'button'; load.id = 'est-stale-load';
     load.textContent = '최신으로 불러오기';
-    load.style.cssText = 'padding:6px 12px;border:none;border-radius:8px;background:#282828;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer';
+    load.style.cssText = 'padding:6px 12px;border:none;border-radius:8px;background:#282828;color:#fff;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer';
     load.onclick = function () { location.href = location.pathname + '?loadEstDbId=' + encodeURIComponent(estId) + '&mode=edit'; };
     var close = document.createElement('button');
     close.type = 'button'; close.id = 'est-stale-close';
@@ -112,7 +112,7 @@ function estShowCodeStaleBanner(diff) {
     var go = document.createElement('button');
     go.type = 'button'; go.id = 'est-code-stale-reload';
     go.textContent = '새로고침';
-    go.style.cssText = 'padding:6px 12px;border:none;border-radius:8px;background:#282828;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer';
+    go.style.cssText = 'padding:6px 12px;border:none;border-radius:8px;background:#282828;color:#fff;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer';
     go.onclick = function () { location.reload(); };
     var close = document.createElement('button');
     close.type = 'button'; close.id = 'est-code-stale-close';

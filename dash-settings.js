@@ -16,7 +16,7 @@ function appendPasswordResetFlow(card, email) {
   var newPwInput = el('input', {type:'password', placeholder:'새 비밀번호 (6자 이상)', autocomplete:'new-password', style:'width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;font-family:inherit;outline:none;margin-bottom:8px;box-sizing:border-box'});
   var confirmPwInput = el('input', {type:'password', placeholder:'새 비밀번호 확인', autocomplete:'new-password', style:'width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;font-family:inherit;outline:none;margin-bottom:8px;box-sizing:border-box'});
   var codeError = span('font-size:11px;color:#E4483A;display:none;margin-bottom:8px', '');
-  var confirmBtn = btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer', '비밀번호 변경 확인', function() {
+  var confirmBtn = btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer', '비밀번호 변경 확인', function() {
     var code = codeInput.value.trim();
     var pw1 = newPwInput.value;
     var pw2 = confirmPwInput.value;
@@ -51,7 +51,7 @@ function appendPasswordResetFlow(card, email) {
   codeSection.appendChild(codeError);
   codeSection.appendChild(confirmBtn);
 
-  var sendBtn = btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;border-radius:10px', '비밀번호 재설정 이메일 받기', function() {
+  var sendBtn = btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border-radius:10px', '비밀번호 재설정 이메일 받기', function() {
     if (typeof sendPasswordResetEmail !== 'function') { showToast('재설정 기능을 불러오지 못했어요'); return; }
     sendBtn.disabled = true; sendBtn.textContent = '발송 중...';
     sendPasswordResetEmail(email, function(err) {
@@ -128,7 +128,7 @@ function renderSettings() {
     // 전체는 마스터 전용으로 유지하되, 본인 계정 비밀번호 재설정만은 열어줌.
     var myEmail = (typeof getStaffEmail === 'function' && currentUser) ? getStaffEmail(currentUser.name) : '';
     var staffAcctCard = div('padding:24px 16px', [
-      span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:10px', '내 계정'),
+      span('font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:10px', '내 계정'),
       span('font-size:11px;color:var(--sub);display:block;margin-bottom:14px', myEmail ? myEmail + ' 계정으로 로그인 중이에요.' : '계정 정보를 불러오는 중이에요.')
     ]);
     if (myEmail) {
@@ -138,7 +138,7 @@ function renderSettings() {
     staffAcctWrap.appendChild(span('font-size:11px;color:var(--sub);display:block;text-align:center;padding:16px 0', '그 외 설정은 마스터만 접근할 수 있습니다'));
     wrap.appendChild(staffAcctWrap);
     var staffLogoutCard = div('background:#fff;margin-bottom:10px;border-radius:12px;border:1px solid var(--border);padding:16px', [
-      btn('width:100%;padding:12px;background:#fff;color:#E4483A;border:1px solid #F3D9D5;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer', '로그아웃', function() {
+      btn('width:100%;padding:12px;background:#fff;color:#E4483A;border:1px solid #F3D9D5;border-radius:10px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer', '로그아웃', function() {
         if (typeof dahConfirmLogout === 'function' ? dahConfirmLogout() : confirm('로그아웃 하시겠습니까?')) logout();
       })
     ]);
@@ -203,7 +203,7 @@ function renderSettings() {
   var s = getSettings ? getSettings() : {};
   var goalCard = div('padding-top:4px', []);
   goalCard.innerHTML = '<div style="display:flex;align-items:center;padding-bottom:12px;border-bottom:1px solid #F5F2EE;margin-bottom:var(--sp-3)">' +
-      '<div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--dark)">월 목표 매출</div>' +
+      '<div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--dark)">월 목표 매출</div>' +
       '<div style="font-size:11px;color:var(--sub);margin-top:2px">홈 화면 목표 달성률 기준</div></div>' +
       '<input id="set-monthly-goal" type="text" value="' + escHtml(String(s.monthlyGoal || '5000')) + '" placeholder="5000" onchange="saveSettings()" style="text-align:right;border:none;outline:none;font-size:11px;color:var(--dark);background:transparent;font-family:inherit;width:70px">' +
       '<span style="font-size:11px;color:#8E8078;margin-left:4px">만원</span>' +
@@ -214,7 +214,7 @@ function renderSettings() {
   var staffGoalCard = div('', []);
   var _nowD = new Date();
   var _defMonth = _nowD.getFullYear() + '-' + String(_nowD.getMonth() + 1).padStart(2, '0');
-  var monthRow = div('margin-bottom:10px', [span('font-size:12px;font-weight:700;display:block;margin-bottom:var(--sp-1)', '목표 달 선택')]);
+  var monthRow = div('margin-bottom:10px', [span('font-size:12px;font-weight:500;display:block;margin-bottom:var(--sp-1)', '목표 달 선택')]);
   var monthInput = el('input', {type:'month', id:'set-staff-goal-month', value:_defMonth, style:'width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;font-size:11px;font-family:inherit;outline:none;box-sizing:border-box'});
   monthRow.appendChild(monthInput);
   staffGoalCard.appendChild(monthRow);
@@ -227,7 +227,7 @@ function renderSettings() {
     if (!staffs.length) { staffInputsBox.appendChild(span('font-size:11px;color:var(--sub)', '등록된 담당자가 없어요')); return; }
     staffs.forEach(function(staff) {
       var cur = getStaffMonthGoal(staff, mk);
-      var gRow = div('margin-bottom:10px', [span('font-size:12px;font-weight:700;display:block;margin-bottom:var(--sp-1)', staff + ' — ' + mk + ' 목표')]);
+      var gRow = div('margin-bottom:10px', [span('font-size:12px;font-weight:500;display:block;margin-bottom:var(--sp-1)', staff + ' — ' + mk + ' 목표')]);
       var gInput = el('input', {type:'number', 'data-staff-month-goal':staff, placeholder:'목표 금액 (원, 비우거나 0이면 해제)', value:cur ? String(cur) : '', style:'width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;font-size:11px;font-family:inherit;outline:none;box-sizing:border-box'});
       gInput.addEventListener('change', function() {
         var v = Number(String(this.value).replace(/[^0-9]/g, '')) || 0;
@@ -296,7 +296,7 @@ function renderSettings() {
   var _masterEmailNow = (typeof getMasterEmail === 'function') ? getMasterEmail() : '';
   if (_masterEmailNow) {
     pwCard = div('padding-top:12px;border-top:1px solid #F5F2EE;margin-top:var(--sp-3)', [
-      span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-1)', '비밀번호 변경'),
+      span('font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-1)', '비밀번호 변경'),
       span('font-size:11px;color:var(--sub);display:block;margin-bottom:10px', '실제 로그인 비밀번호는 "' + _masterEmailNow + '" 계정의 비밀번호입니다. 아래 버튼을 누르면 그 이메일로 재설정 링크가 발송돼요.')
     ]);
     appendPasswordResetFlow(pwCard, _masterEmailNow);
@@ -310,7 +310,7 @@ function renderSettings() {
   // 등록하는 것"이므로, 혼란을 주고 평문 비밀번호 위험만 남기던 예전
   // 방식 전체를 제거하고 올바른 경로로 안내만 함.
   pwCard = div('padding-top:12px;border-top:1px solid #F5F2EE;margin-top:var(--sp-3)', [
-    span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-1)', '비밀번호 변경'),
+    span('font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-1)', '비밀번호 변경'),
     span('font-size:11px;color:var(--sub);display:block', '먼저 위에서 마스터 로그인 이메일을 등록해주세요. 등록하면 이메일로 안전하게 비밀번호를 재설정할 수 있어요.')
   ]);
   }
@@ -318,7 +318,7 @@ function renderSettings() {
   
   // ── 담당자 관리 ──
   var staffCard = div('padding-top:12px;border-top:1px solid #F5F2EE;margin-top:var(--sp-3)', [
-    span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-1)', '담당자 관리'),
+    span('font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-1)', '담당자 관리'),
     span('font-size:11px;color:var(--sub);display:block;margin-bottom:10px', '로그인용 이메일과 비밀번호는 Supabase 대시보드(Authentication)에서 먼저 계정을 만든 뒤, 아래에 그 이메일을 연결해주세요.')
   ]);
   // 2026-09-11(선혜님 지시 — 퇴사 시 고객 일괄이관): 기존엔 "삭제" 버튼이
@@ -374,7 +374,7 @@ function renderSettings() {
     });
     var row = div('padding:8px 0;border-bottom:1px solid var(--border)', [
       div('display:flex;justify-content:space-between;align-items:center', [
-        span('font-size:12px;font-weight:700', name),
+        span('font-size:12px;font-weight:500', name),
         btn('font-size:11px;color:#E4483A;background:none;border:none;cursor:pointer;font-family:inherit', '퇴사 처리', function() {
           startStaffOffboarding(name);
         })
@@ -386,7 +386,7 @@ function renderSettings() {
   var addStaffWrap = div('display:flex;gap:var(--sp-2);margin-top:10px', []);
   var staffInput = el('input', {type:'text', placeholder:'새 담당자 이름', style:'flex:1;padding:9px 10px;border:1px solid var(--border);font-size:11px;font-family:inherit;outline:none'});
   addStaffWrap.appendChild(staffInput);
-  addStaffWrap.appendChild(btn('padding:9px 14px;background:var(--dark);color:#fff;border:none;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer', '추가', function() {
+  addStaffWrap.appendChild(btn('padding:9px 14px;background:var(--dark);color:#fff;border:none;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer', '추가', function() {
     var name = staffInput.value.trim();
     if(!name) return;
     var list = getStaffList();
@@ -399,7 +399,7 @@ function renderSettings() {
   }));
   staffCard.appendChild(addStaffWrap);
   staffCard.appendChild(div('margin-top:10px;padding-top:10px;border-top:1px solid var(--border)', [
-    btn('width:100%;min-height:44px;background:#fff;color:#2E2A26;border:1px solid #CCCAC8;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer', '변경 이력 보기', function() {
+    btn('width:100%;min-height:44px;background:#fff;color:#2E2A26;border:1px solid #CCCAC8;border-radius:10px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer', '변경 이력 보기', function() {
       showAuditLogModal();
     })
   ]));
@@ -427,7 +427,7 @@ function renderSettings() {
   // 어떤 아코디언에도 속하지 않는 독립 카드로 분리해서 설정 화면 맨 아래에
   // 항상(접지 않고) 보이게 함
   var logoutStandalone = div('background:#fff;margin-bottom:10px;border-radius:12px;border:1px solid var(--border);padding:16px', [
-    btn('width:100%;padding:12px;background:#fff;color:#E4483A;border:1px solid #F3D9D5;border-radius:10px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer', '로그아웃', function() {
+    btn('width:100%;padding:12px;background:#fff;color:#E4483A;border:1px solid #F3D9D5;border-radius:10px;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer', '로그아웃', function() {
       if (typeof dahConfirmLogout === 'function' ? dahConfirmLogout() : confirm('로그아웃 하시겠습니까?')) logout();
     })
   ]);
@@ -439,7 +439,7 @@ function renderSettings() {
   if (wide.matches && !wrap.querySelector('.set-group.is-open')) openOnly(wrap.querySelector('.set-group'));
 }
 
-function labelDiv(text) { return span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-2)', text); }
+function labelDiv(text) { return span('font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-2)', text); }
 
 // 2026-09-11(선혜님 지시 — 감사로그/변경이력 조회 화면): 오늘 만든 기능들
 // (퇴사이관/선착순배정)과 기존 핵심 변경(단계변경/결제/알림톡발송)을

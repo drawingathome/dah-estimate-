@@ -140,9 +140,9 @@ function _showRealtimeUpdateBanner(customer) {
   if (existing) existing.remove();
   var banner = document.createElement('div');
   banner.id = 'realtime-update-banner';
-  banner.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--dark);color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,0.25)';
+  banner.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--dark);color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,0.25)';
   banner.innerHTML = '📡 이 고객 정보가 다른 곳에서 방금 업데이트됐어요' +
-    '<button id="realtime-refresh-btn" style="background:#fff;color:var(--dark);border:none;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit">새로고침</button>' +
+    '<button id="realtime-refresh-btn" style="background:#fff;color:var(--dark);border:none;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:500;cursor:pointer;font-family:inherit">새로고침</button>' +
     '<button id="realtime-dismiss-btn" style="background:none;color:var(--sub);border:none;font-size:15px;cursor:pointer;padding:0 2px">✕</button>';
   document.body.appendChild(banner);
   document.getElementById('realtime-refresh-btn').addEventListener('click', function() {
@@ -220,7 +220,7 @@ function renderPresenceBanner(others, selfOtherSessions) {
   if (!body) return;
   var banner = document.createElement('div');
   banner.id = 'presence-warning-banner';
-  banner.style.cssText = 'background:#FBEAE7;border:1px solid #E4483A;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;font-weight:700;color:#C0392B';
+  banner.style.cssText = 'background:#FBEAE7;border:1px solid #E4483A;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;font-weight:500;color:#C0392B';
   // 2026-09-17(선혜님 - "내가 마스터인데 이런 글이 왜뜨지??"로 발견,
   // "전문업체도 이런식으로 하니??"로 확인): 구글독스/노션처럼 "본인의
   // 다른 탭·기기"와 "진짜 다른 사람"을 구분해서 다른 문구로 안내.

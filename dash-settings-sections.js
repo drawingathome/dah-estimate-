@@ -45,7 +45,7 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
     VENDOR_CATEGORIES.forEach(function(c) {
       var isOn = v.categories.indexOf(c.key) >= 0;
       var tag = btn(
-        'font-size:11px;font-weight:700;border-radius:20px;padding:6px 12px;cursor:pointer;font-family:inherit;min-height:32px;border:1px solid ' +
+        'font-size:11px;font-weight:500;border-radius:20px;padding:6px 12px;cursor:pointer;font-family:inherit;min-height:32px;border:1px solid ' +
         (isOn ? 'var(--terra)' : '#CCCAC8') + ';background:' + (isOn ? 'var(--terra)' : '#fff') + ';color:' + (isOn ? '#fff' : 'var(--sub)'),
         c.label,
         function() {
@@ -156,7 +156,7 @@ function renderSettingsVendorGroup(wrap, makeGroup) {
   var addVendorWrap = div('display:flex;gap:var(--sp-2);margin-bottom:8px', []);
   var vendorInput = el('input', {type:'text', placeholder:'새 거래처 이름', style:'flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box'});
   addVendorWrap.appendChild(vendorInput);
-  addVendorWrap.appendChild(btn('padding:9px 16px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;min-height:32px', '추가', function() {
+  addVendorWrap.appendChild(btn('padding:9px 16px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;min-height:32px', '추가', function() {
     var name = vendorInput.value.trim();
     if (!name) return;
     var list = getVendorList();
@@ -183,7 +183,7 @@ function renderSettingsMemoLeadGroup(wrap, makeGroup) {
   var memoPhrases = (typeof getMempoPhrases === 'function') ? getMempoPhrases() : [];
   memoPhrases.forEach(function(phrase) {
     var chip = div('display:inline-flex;align-items:center;gap:6px;background:var(--ivory1);border:1px solid var(--border);border-radius:20px;padding:7px 8px 7px 14px', [
-      span('font-size:12px;font-weight:600;color:var(--dark)', phrase)
+      span('font-size:12px;font-weight:500;color:var(--dark)', phrase)
     ]);
     var removeBtn = btn('width:32px;height:32px;min-width:32px;border-radius:50%;background:transparent;color:var(--sub);border:none;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0', '\u00D7', function() {
       if (!confirm('"' + phrase + '" 문구를 삭제할까요?')) return;
@@ -201,7 +201,7 @@ function renderSettingsMemoLeadGroup(wrap, makeGroup) {
   var addPhraseWrap = div('display:flex;gap:var(--sp-2)', []);
   var phraseInput = el('input', {type:'text', placeholder:'새 문구', style:'flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:10px;font-size:12px;font-family:inherit;outline:none;box-sizing:border-box'});
   addPhraseWrap.appendChild(phraseInput);
-  addPhraseWrap.appendChild(btn('padding:9px 16px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;min-height:32px', '추가', function() {
+  addPhraseWrap.appendChild(btn('padding:9px 16px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;min-height:32px', '추가', function() {
     var phrase = phraseInput.value.trim();
     if (!phrase) return;
     var list = getMempoPhrases();
@@ -217,7 +217,7 @@ function renderSettingsMemoLeadGroup(wrap, makeGroup) {
   // ── 놓친 리드 기준일수 ──
   var leadDaysCard = div('padding-top:12px;border-top:1px solid #F5F2EE;margin-top:var(--sp-3)', []);
   leadDaysCard.innerHTML = '<div style="display:flex;align-items:center">' +
-      '<div style="flex:1"><div style="font-size:12px;font-weight:600;color:var(--dark)">놓친 리드 기준일수</div>' +
+      '<div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--dark)">놓친 리드 기준일수</div>' +
       '<div style="font-size:11px;color:var(--sub);margin-top:2px">상담 후 이 기간 이상 진행없으면 홈화면에 알림</div></div>' +
       '<input id="set-lead-stale-days" type="number" value="' + ((typeof getLeadStaleDays === 'function') ? getLeadStaleDays() : 7) + '" style="text-align:right;border:none;outline:none;font-size:11px;color:var(--dark);background:transparent;font-family:inherit;width:50px">' +
       '<span style="font-size:11px;color:#8E8078;margin-left:4px">일</span>' +
@@ -236,7 +236,7 @@ function renderSettingsRegionFeesGroup(wrap, makeGroup) {
   ['서울', '경기'].forEach(function(region) {
     var rf = curRegionFees[region] || { '실측비': 0, '시공비': 0 };
     var row = div('padding:10px 0;border-bottom:1px solid var(--border)', [
-      span('font-size:12px;font-weight:700;display:block;margin-bottom:6px', region)
+      span('font-size:12px;font-weight:500;display:block;margin-bottom:6px', region)
     ]);
     var inputRow = div('display:flex;gap:8px', []);
     var measureWrap = div('flex:1', [ span('font-size:11px;color:var(--sub);display:block;margin-bottom:2px', '실측비') ]);
@@ -375,7 +375,7 @@ function renderSettingsCouponGroup(wrap, makeGroup) {
   newCouponType.appendChild(el('option', {value:'pct'}, ['%']));
   newCouponType.appendChild(el('option', {value:'won'}, ['원']));
   addCouponWrap.appendChild(newCouponName); addCouponWrap.appendChild(newCouponValue); addCouponWrap.appendChild(newCouponType);
-  addCouponWrap.appendChild(btn('padding:9px 16px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;min-height:32px', '추가', function(){
+  addCouponWrap.appendChild(btn('padding:9px 16px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;min-height:32px', '추가', function(){
     var name = newCouponName.value.trim();
     var value = parseFloat(newCouponValue.value) || 0;
     if (!name) { showToast('쿠폰명을 입력해주세요'); return; }
@@ -399,21 +399,21 @@ function renderSettingsIntegrationGroup(wrap, makeGroup, s) {
   // ── 계좌 정보 ──
   var acctCard = div('padding-top:4px', []);
   acctCard.innerHTML = '<div style="display:flex;align-items:center;border-bottom:1px solid #F5F2EE;padding-bottom:10px;margin-bottom:10px">' +
-      '<div style="font-size:12px;font-weight:600;color:var(--dark);flex:1">은행명</div>' +
+      '<div style="font-size:12px;font-weight:500;color:var(--dark);flex:1">은행명</div>' +
       '<input id="set-bank" type="text" value="' + escHtml(s.bank || '') + '" placeholder="예: 국민은행" onchange="saveSettings()" style="text-align:right;border:none;outline:none;font-size:11px;color:var(--dark);background:transparent;font-family:inherit">' +
     '</div>' +
     '<div style="display:flex;align-items:center;border-bottom:1px solid #F5F2EE;padding-bottom:10px;margin-bottom:10px">' +
-      '<div style="font-size:12px;font-weight:600;color:var(--dark);flex:1">계좌번호</div>' +
+      '<div style="font-size:12px;font-weight:500;color:var(--dark);flex:1">계좌번호</div>' +
       '<input id="set-account" type="text" value="' + escHtml(s.account || '015401-04-258798') + '" onchange="saveSettings()" style="text-align:right;border:none;outline:none;font-size:11px;color:var(--dark);background:transparent;font-family:inherit">' +
     '</div>' +
     '<div style="display:flex;align-items:center">' +
-      '<div style="font-size:12px;font-weight:600;color:var(--dark);flex:1">예금주</div>' +
+      '<div style="font-size:12px;font-weight:500;color:var(--dark);flex:1">예금주</div>' +
       '<input id="set-holder" type="text" value="' + escHtml(s.holder || '장선혜') + '" onchange="saveSettings()" style="text-align:right;border:none;outline:none;font-size:11px;color:var(--dark);background:transparent;font-family:inherit">' +
     '</div>';
 
   // ── Make.com 웹훅 ──
   var webhookCard = div('padding-top:12px;border-top:1px solid #F5F2EE;margin-top:var(--sp-3)', [
-    span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-1)', 'Make.com 웹훅 URL'),
+    span('font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:var(--sp-1)', 'Make.com 웹훅 URL'),
     span('font-size:11px;color:var(--sub);display:block;margin-bottom:10px', '알림톡 자동 발송 연동 (검수 완료 후 입력) · 입력 후 다른 곳을 클릭하면 자동 저장됩니다')
   ]);
   var curWebhook = localStorage.getItem('dah_webhook_url') || '';
@@ -433,9 +433,9 @@ function renderSettingsIntegrationGroup(wrap, makeGroup, s) {
 function renderSettingsDataGroup(wrap, makeGroup) {
   // ── 데이터 관리 ──
   var dataCard = div('padding-top:4px', []);
-  dataCard.appendChild(btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:var(--sp-2)', '고객목록 엑셀 내보내기', exportExcel));
-  dataCard.appendChild(btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:var(--sp-2)', '견적서목록 엑셀 내보내기', exportEstimatesExcel));
-  dataCard.appendChild(btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:var(--sp-2)', '세무용 월별 입금·환불 내보내기', function(){ exportTaxMonth(); }));
+  dataCard.appendChild(btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;margin-bottom:var(--sp-2)', '고객목록 엑셀 내보내기', exportExcel));
+  dataCard.appendChild(btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;margin-bottom:var(--sp-2)', '견적서목록 엑셀 내보내기', exportEstimatesExcel));
+  dataCard.appendChild(btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;margin-bottom:var(--sp-2)', '세무용 월별 입금·환불 내보내기', function(){ exportTaxMonth(); }));
   dataCard.appendChild(btn('width:100%;padding:11px;background:var(--ivory1);border:none;border-radius:10px;font-size:11px;font-family:inherit;cursor:pointer;margin-bottom:var(--sp-2);color:var(--dark)', '백업 (JSON 다운로드)', backupData));
   var lastBackupIso = null;
   try { lastBackupIso = localStorage.getItem('dah_last_backup'); } catch(e){}

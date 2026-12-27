@@ -216,7 +216,7 @@ function renderOrderSection(c, orderBody) {
     }
 
     var orderCard = div('background:#fff;margin-bottom:10px;padding:var(--sp-4)', [
-      span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:10px', '발주 현황')
+      span('font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:10px', '발주 현황')
     ]);
     // 2026-12-08(N-261 3단계): 발주서에서 손으로 고친 칸이 있으면 발주 기록에서도 보이게(견적서와 다르게 나간 발주를 나중에 찾을 수 있게)
     var docEditNote = dahOrderDocEditNote(orderStatus);
@@ -447,7 +447,7 @@ function dahAppendFieldDoneUI(box, c, kind) {
   var b = document.createElement('button'); b.type = 'button';
   b.setAttribute('data-fd-act', rec ? 'undo' : 'do'); b.setAttribute('data-fd-kind', kind); b.setAttribute('data-fd-id', String(c.id));
   b.textContent = rec ? ('✅ 완료 ' + String(rec.at).slice(5)) : '✓ 완료';
-  b.style.cssText = 'margin-top:6px;padding:4px 10px;min-height:26px;border-radius:8px;font-size:10px;font-weight:700;font-family:inherit;cursor:pointer;border:1px solid ' + (rec ? '#2F6690;background:#EAF2F8;color:#2F6690' : 'var(--terra);background:#fff;color:var(--terra)');
+  b.style.cssText = 'margin-top:6px;padding:4px 10px;min-height:26px;border-radius:8px;font-size:10px;font-weight:500;font-family:inherit;cursor:pointer;border:1px solid ' + (rec ? '#2F6690;background:#EAF2F8;color:#2F6690' : 'var(--terra);background:#fff;color:var(--terra)');
   box.appendChild(b);
 }
 if (typeof document !== 'undefined') document.addEventListener('click', function(e) {

@@ -93,16 +93,16 @@ function buildRequestHTML(kind, extraNote) {
 
   out += '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:3px solid #2E2A26;padding-bottom:10px">'
       +'<img class="pv-logo" style="height:28px;display:block;object-fit:contain;max-width:55%" src="'+DAH_LOGO_B64+'" alt="드로잉엣홈">'
-      +'<div style="font-size:24px;font-weight:800;letter-spacing:4px;white-space:nowrap">'+label+' 의뢰서</div>'
+      +'<div style="font-size:24px;font-weight:600;letter-spacing:4px;white-space:nowrap">'+label+' 의뢰서</div>'
       +'</div>';
 
   out += '<div style="margin-top:16px;border:2px solid #2E2A26;border-radius:10px;padding:14px 16px">'
       +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
-        +'<span style="font-size:13px;font-weight:700;color:#625D57">방문 고객</span>'
-        +'<span style="background:#C1F525;border:2px solid #2E2A26;border-radius:6px;padding:4px 12px;font-size:17px;font-weight:800">'+label+'일 '+(dateVal||'미정')+'</span>'
+        +'<span style="font-size:13px;font-weight:500;color:#625D57">방문 고객</span>'
+        +'<span style="background:#C1F525;border:2px solid #2E2A26;border-radius:6px;padding:4px 12px;font-size:17px;font-weight:600">'+label+'일 '+(dateVal||'미정')+'</span>'
       +'</div>'
-      +'<div style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-top:8px"><strong style="font-size:24px">'+(cName||'—')+'</strong><span style="font-size:18px;font-weight:700">'+(cPhone||'—')+'</span></div>'
-      +'<div style="font-size:17px;font-weight:700;margin-top:4px;line-height:1.5">'+(cAddr||'—')+'</div>'
+      +'<div style="display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin-top:8px"><strong style="font-size:24px">'+(cName||'—')+'</strong><span style="font-size:18px;font-weight:600">'+(cPhone||'—')+'</span></div>'
+      +'<div style="font-size:17px;font-weight:600;margin-top:4px;line-height:1.5">'+(cAddr||'—')+'</div>'
       +'</div>';
 
   out += '<div style="display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:12px;padding:9px 4px;border-top:1px solid #D9D6D3;border-bottom:1px solid #D9D6D3;font-size:13px">'
@@ -234,7 +234,7 @@ function buildRequestHTML(kind, extraNote) {
           +'<th style="'+thStyle+'width:22%">세로 (cm)</th>'
           +'</tr></thead><tbody>';
       items.forEach(function(txt, i){
-        out += '<tr style="border-bottom:1px solid #D9D6D3"><td style="padding:12px 8px;font-size:15px;font-weight:700">'+(i+1)+'. '+escHtml(txt)+'</td>'
+        out += '<tr style="border-bottom:1px solid #D9D6D3"><td style="padding:12px 8px;font-size:15px;font-weight:500">'+(i+1)+'. '+escHtml(txt)+'</td>'
             +'<td style="border-left:1px solid #D9D6D3"></td><td style="border-left:1px solid #D9D6D3"></td></tr>';
       });
       out += '</tbody></table></div>';
@@ -417,7 +417,7 @@ function buildRequestHTML(kind, extraNote) {
       var posCount = function(key) { return rows.map(function(r){ return r[key]; }).filter(function(v, i, a){ return v && a.indexOf(v) === i; }).length; };
       var curtainN = posCount('curtainPos'), blindN = posCount('blindPos');
       var summary = [curtainN ? '커튼 ' + curtainN + '곳' : '', blindN ? '블라인드 ' + blindN + '곳' : ''].filter(Boolean).join(' · ');
-      if (summary) out += '<div style="text-align:right;font-size:17px;font-weight:800;margin-top:4px">' + summary + '</div>';
+      if (summary) out += '<div style="text-align:right;font-size:17px;font-weight:600;margin-top:4px">' + summary + '</div>';
       out += '<div id="pv-request-editable" contenteditable="true" style="outline:none;margin-top:8px">';
       out += '<table style="width:100%;border-collapse:collapse">'
           +'<thead><tr>'
@@ -441,9 +441,9 @@ function buildRequestHTML(kind, extraNote) {
         var sizeCell = (r.size === lastSize) ? '' : escHtml(r.size);
         lastSize = r.size;
         out += '<tr style="border-bottom:1px solid #D9D6D3;vertical-align:top">'
-            +'<td style="padding:8px;font-size:15px;font-weight:800">'+spaceCell+'</td>'
-            +'<td style="padding:8px;font-size:15px;font-weight:700;white-space:nowrap">'+sizeCell+'</td>'
-            +'<td style="padding:8px;font-size:13px;font-weight:600;line-height:1.55">'+r.contentHtml+'</td>'
+            +'<td style="padding:8px;font-size:15px;font-weight:500">'+spaceCell+'</td>'
+            +'<td style="padding:8px;font-size:15px;font-weight:500;white-space:nowrap">'+sizeCell+'</td>'
+            +'<td style="padding:8px;font-size:13px;font-weight:500;line-height:1.55">'+r.contentHtml+'</td>'
             +'<td style="padding:8px;font-size:12px;color:#625D57">'+escHtml(r.etc)+'</td>'
             +'</tr>';
       });
@@ -454,8 +454,8 @@ function buildRequestHTML(kind, extraNote) {
 
   // 코멘트 칸은 내용이 없어도 항상 둠(선혜님 요청) — 미리보기에서 눌러 바로 적거나, 인쇄 후 손으로 적음
   out += '<div style="margin-top:18px;border:1px solid #2E2A26;border-radius:8px">'
-      +'<div style="padding:8px 12px;border-bottom:1px solid #D9D6D3;font-size:13px;font-weight:800"><span style="display:inline-block;width:6px;height:14px;background:#C1F525;margin-right:8px;vertical-align:-2px"></span>코멘트</div>'
-      +'<div id="pv-request-note-editable" contenteditable="true" style="min-height:80px;padding:10px 12px;font-size:15px;color:#C0392B;font-weight:700;line-height:1.6;white-space:pre-wrap;outline:none">'+escHtml(extraNote||'')+'</div>'
+      +'<div style="padding:8px 12px;border-bottom:1px solid #D9D6D3;font-size:13px;font-weight:500"><span style="display:inline-block;width:6px;height:14px;background:#C1F525;margin-right:8px;vertical-align:-2px"></span>코멘트</div>'
+      +'<div id="pv-request-note-editable" contenteditable="true" style="min-height:80px;padding:10px 12px;font-size:15px;color:#C0392B;font-weight:500;line-height:1.6;white-space:pre-wrap;outline:none">'+escHtml(extraNote||'')+'</div>'
       +'</div>';
 
   out += '</div>';
@@ -652,7 +652,7 @@ function _showRequestPreview(kind, label, extraNote) {
   ].join(';');
   var navLabel = document.createElement('span');
   navLabel.textContent = label+' 의뢰서 미리보기';
-  navLabel.style.cssText = 'color:rgba(255,255,255,0.6);font-size:11px;font-weight:600;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;margin-right:8px';
+  navLabel.style.cssText = 'color:rgba(255,255,255,0.6);font-size:11px;font-weight:500;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;margin-right:8px';
   var navBtns = document.createElement('div');
   navBtns.style.cssText = 'display:flex;gap:var(--sp-2);flex-shrink:0';
   var closeBtn = document.createElement('button');
@@ -737,8 +737,8 @@ function _showRequestPreview(kind, label, extraNote) {
     if (saveBtn.disabled) return; saveBtn.disabled = true; saveBtn.textContent = '저장 중…';
     doReqSave(function(ok) { saveBtn.disabled = false; saveBtn.textContent = '저장';
       if (typeof showToast === 'function') showToast(ok ? '✅ 저장됐어요 (' + label + ' 의뢰 완료로 기록)' : '⚠️ 서버에 저장되지 않았어요. 잠시 뒤 다시 눌러 주세요'); });});
-  saveBtn.style.cssText = 'padding:7px 18px;background:#C1F525;color:#2E2A26;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
-  printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  saveBtn.style.cssText = 'padding:7px 18px;background:#C1F525;color:#2E2A26;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   navBtns.appendChild(closeBtn);
   // 2026-12-22 N-416(선혜님 '예'): 실측·시공 의뢰서는 인쇄하지 않으므로 '인쇄 / PDF 저장' 단추는 화면에서 숨긴다(코드는 유지 — 되살리려면 display만 지우면 됨)
   printBtn.style.display = 'none';

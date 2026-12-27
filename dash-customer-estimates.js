@@ -67,7 +67,7 @@ function renderDetailEstTabInner(estEl) {
     estEl.innerHTML = '<div class="empty-state"><span class="empty-state-emoji">📋</span>' +
       '<div class="empty-state-title">저장된 견적서가 없습니다</div>' +
       '<div class="empty-state-desc">견적서 앱에서 작성 후 저장하면 여기에 표시됩니다</div>' +
-      '<button onclick="openEstimate(\''+currentDetailName+'\')" style="margin-top:14px;padding:10px 20px;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer">+ 견적서 작성하기</button></div>';
+      '<button onclick="openEstimate(\''+currentDetailName+'\')" style="margin-top:14px;padding:10px 20px;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer">+ 견적서 작성하기</button></div>';
     return;
   }
 
@@ -96,7 +96,7 @@ function renderDetailEstTabInner(estEl) {
   if (repeatVisitCount > 1) {
     var rebuyBanner = div('background:#F4F3F1;border:1px solid var(--terra);border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-3);display:flex;align-items:center;gap:var(--sp-2)', [
       el('span', {style:'font-size:11px', text:'🔄'}),
-      el('span', {style:'font-size:12px;font-weight:700;color:var(--terra)', text:'재구매 고객 — '+repeatVisitCount+'회 방문'})
+      el('span', {style:'font-size:12px;font-weight:500;color:var(--terra)', text:'재구매 고객 — '+repeatVisitCount+'회 방문'})
     ]);
     estEl.appendChild(rebuyBanner);
   }
@@ -406,7 +406,7 @@ var STATUS_LABELS = {ga:'가견적서', final:'최종견적서'};
 function renderEstimateHistory(container, clientName, clientId) {
   var estSec = el('div', {style:'margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)'});
   var hd = el('div', {style:'display:flex;align-items:center;justify-content:space-between;margin-bottom:10px'});
-  var lbl = el('div', {style:'font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1px;text-transform:uppercase', text:'견적서'});
+  var lbl = el('div', {style:'font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1px;text-transform:uppercase', text:'견적서'});
   hd.appendChild(lbl);
   estSec.appendChild(hd);
 
@@ -437,7 +437,7 @@ function renderEstimateHistory(container, clientName, clientId) {
     
     var top = el('div', {style:'display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)'});
     var noEl = el('div', {style:'display:flex;align-items:center;gap:6px'});
-    var noSpan = el('span', {style:'font-size:12px;font-weight:700;color:var(--dark)', text:e.no||'—'});
+    var noSpan = el('span', {style:'font-size:12px;font-weight:500;color:var(--dark)', text:e.no||'—'});
     var typeSpan = el('span', {style:
       'font-size:11px;color:#6B6B6B;border:1px solid var(--border);' +
       'padding:1px 6px;border-radius:var(--r-btn)',
@@ -445,13 +445,13 @@ function renderEstimateHistory(container, clientName, clientId) {
     });
     noEl.appendChild(noSpan); noEl.appendChild(typeSpan);
     if (e.confirmedAt) {
-      var confirmedSpan = el('span', {style:'font-size:11px;font-weight:700;color:#fff;background:var(--dark);padding:1px 8px;border-radius:20px', text:'✓ 확정'});
+      var confirmedSpan = el('span', {style:'font-size:11px;font-weight:500;color:#fff;background:var(--dark);padding:1px 8px;border-radius:20px', text:'✓ 확정'});
       noEl.appendChild(confirmedSpan);
     }
 
     
     var contractBadge = el('span', {style:
-      'font-size:12px;font-weight:700;padding:3px 10px;border-radius:6px;' +
+      'font-size:12px;font-weight:500;padding:3px 10px;border-radius:6px;' +
       'background:#F5F2EE;color:' + estPayBadge(e, currentCustomerStageForHistory).color,
       text: estPayBadge(e, currentCustomerStageForHistory).text
     });
@@ -462,7 +462,7 @@ function renderEstimateHistory(container, clientName, clientId) {
     
     var mid = el('div', {style:'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'});
     var spaceEl = el('span', {style:'font-size:11px;color:var(--dark)', text:e.space||'—'});
-    var priceEl = el('span', {style:'font-size:12px;font-weight:700;color:var(--dark)', text:(Number(e.price)||0).toLocaleString()+'원'});
+    var priceEl = el('span', {style:'font-size:12px;font-weight:500;color:var(--dark)', text:(Number(e.price)||0).toLocaleString()+'원'});
     mid.appendChild(spaceEl); mid.appendChild(priceEl);
     card.appendChild(mid);
 
@@ -481,7 +481,7 @@ function renderEstimateHistory(container, clientName, clientId) {
     if (e.dbId) {
       var actionRow = el('div', {style:'display:flex;gap:6px;margin-top:8px'});
       var editBtn = el('button', {style:
-        'flex:1;font-size:11px;font-weight:600;padding:7px;border-radius:8px;' +
+        'flex:1;font-size:11px;font-weight:500;padding:7px;border-radius:8px;' +
         'border:1px solid var(--border);background:#fff;color:var(--dark);cursor:pointer;font-family:inherit;min-height:32px'
       });
       editBtn.textContent = '열어서 수정';
@@ -492,7 +492,7 @@ function renderEstimateHistory(container, clientName, clientId) {
         });
       })(e.dbId);
       var copyBtn = el('button', {style:
-        'flex:1;font-size:11px;font-weight:600;padding:7px;border-radius:8px;' +
+        'flex:1;font-size:11px;font-weight:500;padding:7px;border-radius:8px;' +
         'border:1px solid var(--border);background:#fff;color:var(--dark);cursor:pointer;font-family:inherit;min-height:32px'
       });
       copyBtn.textContent = '복사해서 새로 만들기';
@@ -508,7 +508,7 @@ function renderEstimateHistory(container, clientName, clientId) {
       // 보고, 점3개(⋮) 메뉴 하나 뒤로 모아서 자주 쓰는 열기/복사 2개만
       // 눈에 띄게 남김.
       var moreBtn = el('button', {style:
-        'flex:0 0 36px;font-size:16px;font-weight:700;padding:7px 0;border-radius:8px;' +
+        'flex:0 0 36px;font-size:16px;font-weight:500;padding:7px 0;border-radius:8px;' +
         'border:1px solid var(--border);background:#fff;color:var(--sub);cursor:pointer;font-family:inherit;min-height:32px;position:relative'
       });
       moreBtn.className = 'est-card-more-btn';

@@ -12,7 +12,7 @@ body:has(> #est-side){background:#EFEDEA}
 :is(.container,#lockable-rail-svc,#est-side) .section{border:0;border-radius:16px;box-shadow:none;margin-bottom:14px;padding:20px}
 :is(.container,#lockable-rail-svc,#est-side) .sec-title{font-size:17px;letter-spacing:0;color:#2E2A26;text-transform:none}
 :is(.container,#lockable-rail-svc,#est-side) .info-item{border-bottom:0}
-:is(.container,#lockable-rail-svc,#est-side) .info-item label,:is(.container,#lockable-rail-svc,#est-side) .region-row label{font-size:13px;letter-spacing:0;color:#625D57;font-weight:600}
+:is(.container,#lockable-rail-svc,#est-side) .info-item label,:is(.container,#lockable-rail-svc,#est-side) .region-row label{font-size:13px;letter-spacing:0;color:#625D57;font-weight:500}
 :is(.container,#lockable-rail-svc,#est-side) .info-item input:not([type=checkbox]),:is(.container,#lockable-rail-svc,#est-side) .info-item select,:is(.container,#lockable-rail-svc,#est-side) .region-row select,:is(.container,#lockable-rail-svc,#est-side) .region-row input{background-color:#F4F3F1;border:1px solid transparent;border-radius:8px;min-height:44px;padding-left:12px;padding-right:12px;box-sizing:border-box}
 :is(.container,#lockable-rail-svc,#est-side) .info-item input:focus,:is(.container,#lockable-rail-svc,#est-side) .region-row select:focus{border-color:#2E2A26}
 :is(.container,#lockable-rail-svc,#est-side) .info-grid.schedule-fields,:is(.container,#lockable-rail-svc,#est-side) .region-row,:is(.container,#lockable-rail-svc,#est-side) .info-toggle{border-top:1px solid #E3E0DC!important}
@@ -25,8 +25,8 @@ body:has(> #est-side){background:#EFEDEA}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body .height-adjust{width:52px!important;text-align:center;padding:0}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="보정"] button{min-height:44px!important;min-width:44px!important;border-radius:8px!important}
 /* 자동 계산된 폭 = 글자만. 직접 고치면(data-manual) 네모칸 */
-:is(.container,#lockable-rail-svc,#est-side) #curtain-body input.pnum:not([data-manual]):not(:focus){background-color:transparent!important;font-weight:700;padding-left:2px}
-:is(.container,#lockable-rail-svc,#est-side) #curtain-body td.amt,:is(.container,#lockable-rail-svc,#est-side) #blind-body td.amt{font-size:15px;font-weight:700;white-space:nowrap}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body input.pnum:not([data-manual]):not(:focus){background-color:transparent!important;font-weight:500;padding-left:2px}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td.amt,:is(.container,#lockable-rail-svc,#est-side) #blind-body td.amt{font-size:15px;font-weight:500;white-space:nowrap}
 /* 발주정보 버튼은 빼고 입력은 발주서의 '발주 정보 입력' 창에서 */
 :is(.container,#lockable-rail-svc,#est-side) .inner-toggle-btn{display:none!important}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body .inner-fields,:is(.container,#lockable-rail-svc,#est-side) #blind-body .inner-fields{display:none!important}
@@ -62,7 +62,7 @@ body:has(> #est-side){background:#EFEDEA}
 #est-side .ic-tool{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M14 6a4 4 0 00-5 5l-6 6 4 4 6-6a4 4 0 005-5l-3 3-3-3z'/%3E%3C/svg%3E")}
 
 .est-topnav{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}
-.est-topnav button{min-height:44px;padding:0 16px;border:1px solid #D9D6D3;border-radius:8px;background:#fff;color:#2E2A26;font:700 13px inherit;font-family:inherit;cursor:pointer}
+.est-topnav button{min-height:44px;padding:0 16px;border:1px solid #D9D6D3;border-radius:8px;background:#fff;color:#2E2A26;font:600 13px inherit;font-family:inherit;cursor:pointer}
 /* 누르는 곳 44px */
 .container .cust-type-btn,.container .est-status-btn,.container #hd-confirm-badge,.container .load-cust-btn,.container #c-addr + button,.container #c-addr-manual-btn,.container #region-fee-readd,.container .add-btn{min-height:44px!important}
 .container #curtain-body select,.container #blind-body select{height:44px!important}
@@ -82,7 +82,7 @@ body > #lockable-rail-svc{width:calc(100% - 32px);box-sizing:border-box}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-table thead th,:is(.container,#lockable-rail-svc,#est-side) #blind-table thead th{display:block;text-align:left;border:0;background:transparent}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body tr,:is(.container,#lockable-rail-svc,#est-side) #blind-body tr{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:6px;row-gap:8px;padding:12px 0;border-top:1px solid #E3E0DC}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body td,:is(.container,#lockable-rail-svc,#est-side) #blind-body td{display:block;position:static!important;width:auto!important;border:0!important;padding:0!important;background:transparent!important;box-sizing:border-box}
-:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label]:before,:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label]:before{content:attr(data-label);display:block;font-size:12px;font-weight:600;color:#625D57;margin-bottom:3px}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label]:before,:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label]:before{content:attr(data-label);display:block;font-size:12px;font-weight:500;color:#625D57;margin-bottom:3px}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="공간"]:before,:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="제품명"]:before,:is(.container,#lockable-rail-svc,#est-side) #curtain-body td.amt:before,:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="공간"]:before,:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="제품명"]:before,:is(.container,#lockable-rail-svc,#est-side) #blind-body td.amt:before{display:none}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="폭"]:has(.pnum:not([data-manual])):before{content:'폭 · 자동'}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="폭"]:has(.pnum[data-manual]):before{content:'폭 · 직접 수정'}
@@ -191,7 +191,7 @@ body > #lockable-rail-svc{max-width:980px;margin:0 auto 32px}
 #self-diag-btn{display:none!important}
 .container .doc-header{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:'title title tabs' 'meta date tabs';align-items:center;column-gap:8px;background:transparent;padding:4px 0;border:0}
 .container .doc-header > *{padding:0!important;margin:0!important;border:0!important;background:transparent!important}
-.container .est-page-title{grid-area:title;font-size:22px;font-weight:800;line-height:1.3}
+.container .est-page-title{grid-area:title;font-size:22px;font-weight:600;line-height:1.3}
 .container .doc-header-type{grid-area:meta;text-align:left}
 .container .doc-header-logo{grid-area:date}
 .container .doc-header-logo img,.container .doc-header-logo svg,.container .doc-title,.container #hd-title,.container .doc-header-divider{display:none!important}
@@ -203,7 +203,7 @@ body > #lockable-rail-svc{max-width:980px;margin:0 auto 32px}
 .container .doc-header-tabbar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;overflow:visible;border:0;padding:0;margin:0}
 .container .doc-header-tabbar-left,.container .doc-header-tabbar-right{display:flex;gap:0;background:#E2DFDA;border-radius:10px;padding:3px;margin:0;border:0}
 .container .doc-header-tabbar .est-status-btn,.container .doc-header-tabbar .cust-type-btn{border:0!important;border-radius:8px!important;background:transparent!important;color:#625D57!important;padding:0 14px;min-height:44px!important;margin:0;white-space:nowrap}
-.container .doc-header-tabbar .est-status-btn.on,.container .doc-header-tabbar .cust-type-btn.on{background:#fff!important;color:#2E2A26!important;font-weight:700}
+.container .doc-header-tabbar .est-status-btn.on,.container .doc-header-tabbar .cust-type-btn.on{background:#fff!important;color:#2E2A26!important;font-weight:500}
 .container .doc-header-tabbar #hd-confirm-badge{align-self:center;border-radius:8px!important;padding:0 14px!important;font-size:13px!important}
 @media screen and (min-width:641px){
 .container .info-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)!important;column-gap:12px}
@@ -257,7 +257,7 @@ body:has(> #est-side) .container{padding-top:76px}
 }
 /* 2026-12-25 새 화면 점검에서 찾은 어색한 곳 */
 @media screen{
-.container #curtain-table thead th,.container #blind-table thead th{letter-spacing:0!important;font-size:13px!important;font-weight:700;color:#625D57!important}
+.container #curtain-table thead th,.container #blind-table thead th{letter-spacing:0!important;font-size:13px!important;font-weight:500;color:#625D57!important}
 .container .tbl-outer:has(#curtain-table)::after,.container .tbl-outer:has(#blind-table)::after{display:none!important}
 .container #curtain-body td[data-label="제품명"] input.c-display-name,.container #blind-body td[data-label="제품명"] input[type=text]{padding-left:10px!important;font-size:13px!important}
 }

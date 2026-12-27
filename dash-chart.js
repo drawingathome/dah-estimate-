@@ -248,7 +248,7 @@ function renderMonthClosePanel() {
       var cl = window._monthClose[key];
       var row = document.createElement('div'); row.className = 'month-close-row';
       var left = document.createElement('div');
-      var title = document.createElement('div'); title.style.fontWeight = '700';
+      var title = document.createElement('div'); title.style.fontWeight = '500';
       title.textContent = key + (cl ? '  🔒 마감됨' : '  미마감');
       var sub = document.createElement('div'); sub.style.cssText = 'font-size:11px;color:var(--sub);margin-top:2px';
       if (cl) {

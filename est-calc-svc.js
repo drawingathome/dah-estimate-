@@ -300,12 +300,12 @@ function refreshRegionMissingWarning() {
         hint.setAttribute('data-warn', '1');
         hint.innerHTML = '';
         var msg = document.createElement('span');
-        msg.style.cssText = 'color:#C0392B;font-weight:700';
+        msg.style.cssText = 'color:#C0392B;font-weight:500';
         msg.textContent = '⚠️ 실측비·시공비가 빠져 있어요 ';
         var btn = document.createElement('button');
         btn.type = 'button'; btn.id = 'region-fee-readd';
         btn.textContent = '자동으로 넣기';
-        btn.style.cssText = 'min-height:32px;padding:0 10px;border:1px solid #C0392B;background:#fff;color:#C0392B;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer';
+        btn.style.cssText = 'min-height:32px;padding:0 10px;border:1px solid #C0392B;background:#fff;color:#C0392B;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer';
         btn.onclick = function() { autoAddSvcFee(); };
         hint.appendChild(msg); hint.appendChild(btn);
       }
@@ -338,10 +338,10 @@ function renderSvcSummary() {
   var html = '';
   groupSummaries.forEach(function(g) {
     html += '<div style="display:flex;justify-content:space-between;align-items:baseline;padding:4px 0">'
-      + '<div><span style="font-size:12px;font-weight:700;color:#282828">' + escHtml(g.label) + '</span>'
+      + '<div><span style="font-size:12px;font-weight:500;color:#282828">' + escHtml(g.label) + '</span>'
       + (g.detailText ? '<div style="font-size:11px;color:#6F685E;margin-top:1px">' + escHtml(g.detailText) + '</div>' : '')
       + '</div>'
-      + '<span style="font-size:13px;font-weight:700;color:#282828;white-space:nowrap">' + g.sum.toLocaleString() + '원</span>'
+      + '<span style="font-size:13px;font-weight:500;color:#282828;white-space:nowrap">' + g.sum.toLocaleString() + '원</span>'
       + '</div>';
   });
   card.innerHTML = html || '<div style="font-size:11px;color:#6F685E">레일/시공비/기타 항목이 없습니다</div>';

@@ -308,7 +308,7 @@ function openDetailInner(name, id, forceTab) {
         sumBox.className = 'multi-est-pay-summary';
         sumBox.style.cssText = 'margin-bottom:12px;padding:12px;background:#FFF8E6;border:1px solid #F0D58A;border-radius:12px;font-size:12px;color:#5A4500;line-height:1.6';
         var sumTitle = document.createElement('div');
-        sumTitle.style.cssText = 'font-weight:800;font-size:13px;margin-bottom:2px';
+        sumTitle.style.cssText = 'font-weight:500;font-size:13px;margin-bottom:2px';
         sumTitle.textContent = '이 고객 앱 받은 돈 합계 ' + sumAll.toLocaleString() + '원 (견적서 ' + sorted.length + '개: ' + perEst.map(function(v){ return v.toLocaleString(); }).join(' + ') + ')';
         var sumNote = document.createElement('div');
         sumNote.textContent = '한 번에 받은 돈이 여러 견적서에 걸쳤다면 견적서별로 나눠 적고, 이 합계가 실제 통장 입금액과 같은지 확인해 주세요. 같은 돈을 두 견적서에 모두 적으면 중복이에요.';
@@ -392,7 +392,7 @@ function openDetailInner(name, id, forceTab) {
   renderEstimateHistory(body, c.clientName, c.id);
 
 
-  body.appendChild(btn('width:100%;padding:var(--sp-3);background:var(--ivory1);color:var(--dark);border:1px solid var(--border);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;border-radius:10px;margin-bottom:6px', '견적서 앱에서 열기', function(){ openEstimate(currentDetailName); }));
+  body.appendChild(btn('width:100%;padding:var(--sp-3);background:var(--ivory1);color:var(--dark);border:1px solid var(--border);font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border-radius:10px;margin-bottom:6px', '견적서 앱에서 열기', function(){ openEstimate(currentDetailName); }));
   renderOrderSection(c, orderBody);
 
   renderDetailBottomButtons(c, isMaster, body);
@@ -428,7 +428,7 @@ function renderDetailHeader(c) {
   if (c.visitCount > 1) {
     var reBadge = document.createElement('span');
     reBadge.textContent = '재구매 '+c.visitCount+'회';
-    reBadge.style.cssText = 'font-size:11px;font-weight:700;color:var(--terra)';
+    reBadge.style.cssText = 'font-size:11px;font-weight:500;color:var(--terra)';
     summaryRow.appendChild(reBadge);
   }
   // 2026-11-28 N-230 ③: 재구매를 새 고객 줄로 나눈 뒤(11-19 규칙 ②)에도 같은 이름+연락처의 다른 구매를 이어서 알려 줌(새 줄이 '0회 방문'처럼만 보이지 않게)
@@ -443,7 +443,7 @@ function renderDetailHeader(c) {
     var obBadge = document.createElement('span');
     obBadge.textContent = '같은 연락처 다른 구매 ' + _otherBuys + '건';
     obBadge.title = '같은 이름·연락처의 다른 고객 줄(이전/이후 구매)이 있어요. 재구매는 새 줄로 나뉘어 관리돼요.';
-    obBadge.style.cssText = 'font-size:11px;font-weight:700;color:var(--terra)';
+    obBadge.style.cssText = 'font-size:11px;font-weight:500;color:var(--terra)';
     summaryRow.appendChild(obBadge);
     var obDot = document.createElement('span'); obDot.textContent = '·'; obDot.style.color = 'var(--border)'; summaryRow.appendChild(obDot);
   }
@@ -491,9 +491,9 @@ function renderDetailHeader(c) {
       curEstBox.innerHTML =
         '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
           '<span style="width:6px;height:6px;border-radius:50%;background:var(--terra);display:inline-block"></span>' +
-          '<span style="font-size:11px;font-weight:600;color:#2E2A26;letter-spacing:0.3px">진행중인 견적' + (itemLabel ? ' · '+itemLabel : '') + countLabel + '</span>' +
+          '<span style="font-size:11px;font-weight:500;color:#2E2A26;letter-spacing:0.3px">진행중인 견적' + (itemLabel ? ' · '+itemLabel : '') + countLabel + '</span>' +
         '</div>' +
-        '<div style="font-size:22px;font-weight:700;color:var(--dark);letter-spacing:-0.5px">' + amt + '</div>';
+        '<div style="font-size:22px;font-weight:600;color:var(--dark);letter-spacing:-0.5px">' + amt + '</div>';
       curEstBox.style.display = 'block';
     } else {
       curEstBox.innerHTML =
@@ -522,11 +522,11 @@ function renderDetailHeader(c) {
       priceEditRow.style.display = 'flex';
       if (pricesMatch) {
         // 값이 같을 땐 숫자를 또 안 보여주고, 수정 링크만 작게 남겨둠(편집 기능은 유지)
-        priceEditRow.innerHTML = '<span style="font-size:11px;color:var(--sub)">매출 반영 금액 = 위 견적 금액과 동일 · <span id="price-edit-trigger" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;color:var(--dark);font-weight:600">직접 수정</span></span>';
+        priceEditRow.innerHTML = '<span style="font-size:11px;color:var(--sub)">매출 반영 금액 = 위 견적 금액과 동일 · <span id="price-edit-trigger" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;color:var(--dark);font-weight:500">직접 수정</span></span>';
       } else {
         priceEditRow.innerHTML =
           '<span style="font-size:11px;color:var(--sub)">매출 계산 기준금액' + (latestEst ? ' (견적과 다름)' : '') + '</span>' +
-          '<span style="font-size:12px;font-weight:700;color:var(--dark);cursor:pointer;text-decoration:underline;text-decoration-style:dotted" id="price-edit-trigger">' + (Number(c.price)||0).toLocaleString() + '원 (수정)</span>';
+          '<span style="font-size:12px;font-weight:500;color:var(--dark);cursor:pointer;text-decoration:underline;text-decoration-style:dotted" id="price-edit-trigger">' + (Number(c.price)||0).toLocaleString() + '원 (수정)</span>';
       }
       document.getElementById('price-edit-trigger').onclick = function() {
         var input = document.createElement('input');
@@ -580,7 +580,7 @@ function renderDetailHeader(c) {
   if (typeof currentUser !== 'undefined' && currentUser && (c.staffName || '마스터') !== currentUser.name) {
     var claimBtn = document.createElement('button');
     claimBtn.textContent = '내가 담당할게요';
-    claimBtn.style.cssText = 'font-size:11px;font-weight:700;color:var(--terra);background:none;border:1px solid var(--terra);border-radius:20px;padding:3px 10px;cursor:pointer;font-family:inherit;margin-left:6px';
+    claimBtn.style.cssText = 'font-size:11px;font-weight:500;color:var(--terra);background:none;border:1px solid var(--terra);border-radius:20px;padding:3px 10px;cursor:pointer;font-family:inherit;margin-left:6px';
     claimBtn.onclick = function () {
       if (!confirm('"' + (c.clientName || '') + '" 고객을 본인 담당으로 지정할까요?')) return;
       // 2026-09-15(선혜님 - "전문업체면 어떻게 하는게 나을까"로 결정):
@@ -684,8 +684,8 @@ function renderDetailStageSection(c, body, isMaster) {
   var inFlow = STAGES.indexOf(c.stage) >= 0;
   var stageTop = div('display:flex;justify-content:space-between;align-items:center;margin-bottom:8px', [
     div('display:flex;align-items:baseline;gap:6px', [
-      el('span', {style:'font-size:15px;font-weight:800;color:var(--dark)', text:'진행 단계'}),
-      el('span', {style:'font-size:12px;font-weight:700;color:var(--sub)', text: inFlow ? (stageNum + ' / ' + STAGES.length) : ''})
+      el('span', {style:'font-size:15px;font-weight:500;color:var(--dark)', text:'진행 단계'}),
+      el('span', {style:'font-size:12px;font-weight:500;color:var(--sub)', text: inFlow ? (stageNum + ' / ' + STAGES.length) : ''})
     ]),
     kebabWrap
   ]);
@@ -750,7 +750,7 @@ function renderDetailStageSection(c, body, isMaster) {
   var stageActionRow = div('display:flex;gap:var(--sp-2);align-items:center', []);
   if (nextStage) {
     stageActionRow.appendChild(btn(
-      'flex:1;padding:11px;border:none;background:var(--dark);color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;border-radius:10px',
+      'flex:1;padding:11px;border:none;background:var(--dark);color:#fff;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border-radius:10px',
       dtWithRo(getDisplayStageLabel(c, nextStage)) + ' 진행 →', function(){ changeStage(nextStage); }
     ));
   }

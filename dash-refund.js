@@ -126,7 +126,7 @@ function appendRefundSection(paySec, est, c) {
     amtIn.addEventListener('input', function () { var v = amtIn.value.replace(/[^0-9]/g, ''); amtIn.value = v ? Number(v).toLocaleString() : ''; });
     var go = document.createElement('button');
     go.type = 'button'; go.textContent = '환불 처리';
-    go.style.cssText = 'margin-top:8px;padding:7px 14px;border:none;border-radius:8px;background:#2E2A26;color:#fff;font-size:12px;font-weight:700;cursor:pointer';
+    go.style.cssText = 'margin-top:8px;padding:7px 14px;border:none;border-radius:8px;background:#2E2A26;color:#fff;font-size:12px;font-weight:500;cursor:pointer';
     var reqId = newRefundRequestId(); // 같은 화면에서 버튼을 두 번 눌러도 한 번만 기록됨
     go.onclick = function () {
       var amount = Number(amtIn.value.replace(/[^0-9]/g, '')) || 0;

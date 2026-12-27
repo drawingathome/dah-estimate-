@@ -293,7 +293,7 @@ function renderSettingsReconcileGroup(wrap, makeGroup) {
     if (loadE && loadC) { loadE(function () { loadC(function () { finish(); }, true); }, true); }
     else finish();
   }
-  card.appendChild(btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer', '대조하기', run));
+  card.appendChild(btn('width:100%;padding:11px;background:var(--dark);color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer', '대조하기', run));
   card.appendChild(result);
   wrap.appendChild(makeGroup('sec-set-reconcile', '입금 대조 (통장 ↔ 앱)', [card], false));
 }
@@ -316,9 +316,9 @@ function renderReconResult(box, bank, app, res) {
   var html = head;
   var table = function (title, hint, rows, cols) {
     if (!rows.length) return '';
-    var t = '<div style="font-size:12px;font-weight:700;color:var(--dark);margin:12px 0 2px">' + title + '</div><div style="font-size:11px;color:var(--sub);margin-bottom:6px">' + hint + '</div>' +
+    var t = '<div style="font-size:12px;font-weight:500;color:var(--dark);margin:12px 0 2px">' + title + '</div><div style="font-size:11px;color:var(--sub);margin-bottom:6px">' + hint + '</div>' +
       '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><tr>' +
-      cols.map(function (c) { return '<th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border);color:var(--sub);font-weight:600;white-space:nowrap">' + c + '</th>'; }).join('') + '</tr>';
+      cols.map(function (c) { return '<th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border);color:var(--sub);font-weight:500;white-space:nowrap">' + c + '</th>'; }).join('') + '</tr>';
     rows.forEach(function (r) { t += '<tr>' + r.map(function (c) { return '<td style="padding:4px 6px;border-bottom:1px solid #F5F2EE;white-space:nowrap">' + c + '</td>'; }).join('') + '</tr>'; });
     return t + '</table></div>';
   };
