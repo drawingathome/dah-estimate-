@@ -11,7 +11,7 @@
     "hasSymptomBox": true,
     "hasVisitDateBox": true
    },
-   "listText": "📋 AS 접수무상유상접수 등록등록된 AS 이력이 없어요",
+   "listText": "+ AS 접수 적기AS 접수방문 예정일무상유상접수 등록등록된 AS 이력이 없어요",
    "nextStepButtons": []
   },
   "dialogs": [],
@@ -26,7 +26,7 @@
     "hasSymptomBox": true,
     "hasVisitDateBox": true
    },
-   "listText": "📋 AS 접수무상유상접수 등록등록된 AS 이력이 없어요",
+   "listText": "+ AS 접수 적기AS 접수방문 예정일무상유상접수 등록등록된 AS 이력이 없어요",
    "nextStepButtons": []
   },
   "jsErrors": [],
@@ -59,7 +59,22 @@
   ]
  },
  "S2_접수_한건": {
-  "afterAction": null,
+  "afterAction": {
+   "form": {
+    "addButtonText": "접수 등록",
+    "feeAmountVisible": false,
+    "feeOptions": [
+     "무상",
+     "유상"
+    ],
+    "hasSymptomBox": true,
+    "hasVisitDateBox": true
+   },
+   "listText": "+ AS 접수 적기AS 접수방문 예정일무상유상접수 등록접수접수 2026-09-20블라인드 줄 끊어짐무상방문예정으로 변경",
+   "nextStepButtons": [
+    "방문예정으로 변경"
+   ]
+  },
   "dialogs": [],
   "initial": {
    "form": {
@@ -72,11 +87,24 @@
     "hasSymptomBox": true,
     "hasVisitDateBox": true
    },
-   "listText": "📋 AS 접수무상유상접수 등록2026-09-20접수블라인드 줄 끊어짐무상방문예정로 변경",
-   "nextStepButtons": []
+   "listText": "+ AS 접수 적기AS 접수방문 예정일무상유상접수 등록접수접수 2026-09-20블라인드 줄 끊어짐무상방문예정으로 변경",
+   "nextStepButtons": [
+    "방문예정으로 변경"
+   ]
   },
   "jsErrors": [],
   "requests": [
+   {
+    "method": "GET",
+    "path": "/rest/v1/as_records?customer_id=eq.ID&is_archived=eq.false&order=created_at.desc"
+   },
+   {
+    "body": {
+     "status": "방문예정"
+    },
+    "method": "PATCH",
+    "path": "/rest/v1/as_records?id=eq.ID"
+   },
    {
     "method": "GET",
     "path": "/rest/v1/as_records?customer_id=eq.ID&is_archived=eq.false&order=created_at.desc"
@@ -84,7 +112,22 @@
   ]
  },
  "S3_방문예정_유상": {
-  "afterAction": null,
+  "afterAction": {
+   "form": {
+    "addButtonText": "접수 등록",
+    "feeAmountVisible": false,
+    "feeOptions": [
+     "무상",
+     "유상"
+    ],
+    "hasSymptomBox": true,
+    "hasVisitDateBox": true
+   },
+   "listText": "+ AS 접수 적기AS 접수방문 예정일무상유상접수 등록방문예정접수 2026-09-18커튼 레일 처짐유상 · 30,000원 · 방문예정: 2026-09-25완료로 변경",
+   "nextStepButtons": [
+    "완료로 변경"
+   ]
+  },
   "dialogs": [],
   "initial": {
    "form": {
@@ -97,11 +140,24 @@
     "hasSymptomBox": true,
     "hasVisitDateBox": true
    },
-   "listText": "📋 AS 접수무상유상접수 등록2026-09-18방문예정커튼 레일 처짐유상 · 30,000원 · 방문예정: 2026-09-25완료로 변경",
-   "nextStepButtons": []
+   "listText": "+ AS 접수 적기AS 접수방문 예정일무상유상접수 등록방문예정접수 2026-09-18커튼 레일 처짐유상 · 30,000원 · 방문예정: 2026-09-25완료로 변경",
+   "nextStepButtons": [
+    "완료로 변경"
+   ]
   },
   "jsErrors": [],
   "requests": [
+   {
+    "method": "GET",
+    "path": "/rest/v1/as_records?customer_id=eq.ID&is_archived=eq.false&order=created_at.desc"
+   },
+   {
+    "body": {
+     "status": "완료"
+    },
+    "method": "PATCH",
+    "path": "/rest/v1/as_records?id=eq.ID"
+   },
    {
     "method": "GET",
     "path": "/rest/v1/as_records?customer_id=eq.ID&is_archived=eq.false&order=created_at.desc"
@@ -122,7 +178,7 @@
     "hasSymptomBox": true,
     "hasVisitDateBox": true
    },
-   "listText": "📋 AS 접수무상유상접수 등록2026-09-01완료블라인드 각도조절 안됨무상 · 방문예정: 2026-09-05",
+   "listText": "+ AS 접수 적기AS 접수방문 예정일무상유상접수 등록완료접수 2026-09-01블라인드 각도조절 안됨무상 · 방문예정: 2026-09-05",
    "nextStepButtons": []
   },
   "jsErrors": [],
@@ -147,8 +203,11 @@
     "hasSymptomBox": true,
     "hasVisitDateBox": true
    },
-   "listText": "📋 AS 접수무상유상접수 등록2026-09-22접수최신 접수건무상방문예정로 변경2026-09-15방문예정중간 접수건유상 · 15,000원 · 방문예정: 2026-09-28완료로 변경2026-09-01완료오래된 접수건무상 · 방문예정: 2026-09-05",
-   "nextStepButtons": []
+   "listText": "+ AS 접수 적기AS 접수방문 예정일무상유상접수 등록접수접수 2026-09-22최신 접수건무상방문예정으로 변경방문예정접수 2026-09-15중간 접수건유상 · 15,000원 · 방문예정: 2026-09-28완료로 변경완료접수 2026-09-01오래된 접수건무상 · 방문예정: 2026-09-05",
+   "nextStepButtons": [
+    "방문예정으로 변경",
+    "완료로 변경"
+   ]
   },
   "jsErrors": [],
   "requests": [
@@ -172,7 +231,7 @@
     "hasSymptomBox": true,
     "hasVisitDateBox": true
    },
-   "listText": "📋 AS 접수무상유상접수 등록AS 이력을 불러오지 못했어요",
+   "listText": "+ AS 접수 적기AS 접수방문 예정일무상유상접수 등록AS 이력을 불러오지 못했어요",
    "nextStepButtons": []
   },
   "jsErrors": [],

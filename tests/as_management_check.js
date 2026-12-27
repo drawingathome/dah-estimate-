@@ -68,7 +68,7 @@ async function run() {
 
   r = await page.evaluate(() => {
     var body = document.getElementById('detail-as-body');
-    return { hasSymptom: body.textContent.indexOf('리모컨 작동 안 됨') !== -1, hasStatus: body.textContent.indexOf('접수') !== -1, hasNextBtn: Array.from(body.querySelectorAll('button')).some(function(b){ return b.textContent.indexOf('방문예정로 변경') !== -1; }) };
+    return { hasSymptom: body.textContent.indexOf('리모컨 작동 안 됨') !== -1, hasStatus: body.textContent.indexOf('접수') !== -1, hasNextBtn: Array.from(body.querySelectorAll('button')).some(function(b){ return b.textContent.indexOf('방문예정으로 변경') !== -1; }) };
   });
   ok('5. 등록 후 목록에 증상 표시됨', r.hasSymptom);
   ok('6. 초기 상태(접수) 배지 표시', r.hasStatus);
@@ -77,7 +77,7 @@ async function run() {
   // 상태 변경 클릭
   r = await page.evaluate(() => {
     var body = document.getElementById('detail-as-body');
-    var nextBtn = Array.from(body.querySelectorAll('button')).find(function(b){ return b.textContent.indexOf('방문예정로 변경') !== -1; });
+    var nextBtn = Array.from(body.querySelectorAll('button')).find(function(b){ return b.textContent.indexOf('방문예정으로 변경') !== -1; });
     nextBtn.click();
     return { found: !!nextBtn };
   });

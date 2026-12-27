@@ -41,6 +41,7 @@ function ASSection({ customer }) {
   const [feeType, setFeeType] = React.useState('무상');
   const [feeAmount, setFeeAmount] = React.useState('');
   const [submitting, setSubmitting] = React.useState(false);
+  const [formOpen, setFormOpen] = React.useState(false); // 입력칸은 "+ AS 접수 적기"를 눌렀을 때만
   const [records, setRecords] = React.useState(null); // null=로딩중, []=빈목록, 배열=목록, 'error'=오류
   const [reloadTick, setReloadTick] = React.useState(0);
 
@@ -83,7 +84,7 @@ function ASSection({ customer }) {
       if (err) { showToast('등록 실패, 다시 시도해주세요'); return; }
       if (typeof logEvent === 'function') logEvent('as_receipt', { customerId: c.id, customerName: c.clientName, symptom: s });
       showToast('AS 접수가 등록됐어요');
-      setSymptom(''); setVisitDate(''); setFeeType('무상'); setFeeAmount('');
+      setSymptom(''); setVisitDate(''); setFeeType('무상'); setFeeAmount(''); setFormOpen(false);
       setReloadTick(function (n) { return n + 1; });
     });
   }
@@ -96,59 +97,44 @@ function ASSection({ customer }) {
     });
   }
 
-  const form = e('div', { style: { background: 'var(--ivory1)', borderRadius: 'var(--r-card)', padding: '10px 12px', marginBottom: '12px' } },
-    e('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--terra)', letterSpacing: '0.05em', marginBottom: '8px' } }, '📋 AS 접수'),
-    e('textarea', {
-      placeholder: '증상/요청 내용', value: symptom, onChange: function (ev) { setSymptom(ev.target.value); },
-      style: { width: '100%', minHeight: '56px', padding: '8px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '12px', fontFamily: 'inherit', boxSizing: 'border-box', resize: 'vertical', marginBottom: '6px' }
-    }),
-    e('input', {
-      type: 'date', value: visitDate, onChange: function (ev) { setVisitDate(ev.target.value); },
-      style: { width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '12px', fontFamily: 'inherit', boxSizing: 'border-box', marginBottom: '6px' }
-    }),
-    e('div', { style: { display: 'flex', gap: '6px', marginBottom: '8px' } },
-      e('select', {
-        value: feeType, onChange: function (ev) { setFeeType(ev.target.value); },
-        style: { flex: 1, padding: '8px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '12px', fontFamily: 'inherit' }
-      }, e('option', { value: '무상' }, '무상'), e('option', { value: '유상' }, '유상')),
-      e('input', {
-        type: 'number', placeholder: '금액(유상일 때만)', value: feeAmount, onChange: function (ev) { setFeeAmount(ev.target.value); },
-        style: { flex: 1, padding: '8px', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '12px', fontFamily: 'inherit', boxSizing: 'border-box', display: feeType === '유상' ? '' : 'none' }
-      })
-    ),
-    e('button', {
-      disabled: submitting, onClick: handleAdd,
-      style: { width: '100%', padding: '9px', background: 'var(--dark)', color: '#fff', border: 'none', borderRadius: '10px', fontSize: '12px', fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }
-    }, submitting ? '등록 중...' : '접수 등록')
+  const opener = e('button', { type: 'button', className: 'as-open', onClick: function () { setFormOpen(!formOpen); } }, formOpen ? '입력칸 닫기' : '+ AS 접수 적기');
+
+  const form = e('div', { className: 'money-card as-form', style: { display: formOpen ? '' : 'none' } },
+    e('div', { className: 'money-head' }, 'AS 접수'),
+    e('textarea', { placeholder: '증상/요청 내용', value: symptom, onChange: function (ev) { setSymptom(ev.target.value); } }),
+    e('div', { className: 'as-label' }, '방문 예정일'),
+    e('input', { type: 'date', value: visitDate, onChange: function (ev) { setVisitDate(ev.target.value); } }),
+    e('select', { value: feeType, onChange: function (ev) { setFeeType(ev.target.value); } },
+      e('option', { value: '무상' }, '무상'), e('option', { value: '유상' }, '유상')),
+    e('input', { type: 'number', placeholder: '금액(유상일 때만)', value: feeAmount, onChange: function (ev) { setFeeAmount(ev.target.value); }, style: { display: feeType === '유상' ? '' : 'none' } }),
+    e('button', { type: 'button', className: 'pay-save', disabled: submitting, onClick: handleAdd }, submitting ? '등록 중...' : '접수 등록')
   );
 
   let list;
   if (records === null) {
-    list = e('div', { style: { fontSize: '12px', color: 'var(--sub)' } }, '불러오는 중...');
+    list = e('div', { className: 'as-note' }, '불러오는 중...');
   } else if (records === 'error') {
-    list = e('div', { style: { fontSize: '12px', color: 'var(--sub)' } }, 'AS 이력을 불러오지 못했어요');
+    list = e('div', { className: 'as-note' }, 'AS 이력을 불러오지 못했어요');
   } else if (records.length === 0) {
-    list = e('div', { style: { fontSize: '12px', color: 'var(--sub)', padding: '8px 0' } }, '등록된 AS 이력이 없어요');
+    list = e('div', { className: 'as-note' }, '등록된 AS 이력이 없어요');
   } else {
     list = e('div', {}, records.map(function (rec) {
-      var statusColor = rec.status === '완료' ? '#2F6690' : (rec.status === '방문예정' ? 'var(--terra)' : '#8A8378');
+      var chipClass = rec.status === '완료' ? 'as-chip-done' : (rec.status === '방문예정' ? 'pay-chip-done' : 'as-chip-new');
       var metaLine = (rec.fee_type || '무상') + (rec.fee_type === '유상' ? (' · ' + Number(rec.fee_amount || 0).toLocaleString('ko-KR') + '원') : '') + (rec.visit_date ? (' · 방문예정: ' + rec.visit_date) : '');
       var nextIdx = AS_STATUS_STEPS.indexOf(rec.status) + 1;
       var nextStatus = (nextIdx > 0 && nextIdx < AS_STATUS_STEPS.length) ? AS_STATUS_STEPS[nextIdx] : null;
-      return e('div', { key: rec.id, style: { padding: '10px 0', borderBottom: '1px solid var(--ivory1)' } },
-        e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' } },
-          e('span', { style: { fontSize: '11px', color: 'var(--sub)' } }, rec.receipt_date || ''),
-          e('span', { style: { fontSize: '11px', fontWeight: 700, color: statusColor, background: 'var(--ivory1)', padding: '2px 8px', borderRadius: '10px' } }, rec.status)
+      return e('div', { key: rec.id, className: 'money-card' },
+        e('div', { className: 'money-head' },
+          e('span', { className: 'pay-chip ' + chipClass }, rec.status),
+          e('span', { className: 'as-date' }, rec.receipt_date ? ('접수 ' + rec.receipt_date) : '')
         ),
-        e('div', { style: { fontSize: '12px', color: 'var(--dark)', marginBottom: '4px' } }, rec.symptom || ''),
-        e('div', { style: { fontSize: '11px', color: 'var(--sub)', marginBottom: '6px' } }, metaLine),
-        nextStatus ? e('button', {
-          onClick: function () { handleAdvance(rec, nextStatus); },
-          style: { fontSize: '11px', fontWeight: 700, color: 'var(--dark)', background: 'none', border: '1px solid var(--border)', borderRadius: '8px', padding: '4px 10px', cursor: 'pointer' }
-        }, nextStatus + '로 변경') : null
+        e('div', { className: 'as-symptom' }, rec.symptom || ''),
+        e('div', { className: 'as-meta' }, metaLine),
+        nextStatus ? e('button', { type: 'button', className: 'as-open', onClick: function () { handleAdvance(rec, nextStatus); } },
+          nextStatus + (nextStatus === '완료' ? '로' : '으로') + ' 변경') : null
       );
     }));
   }
 
-  return e(React.Fragment, {}, form, list);
+  return e('div', { className: 'as-sec' }, opener, form, list);
 }

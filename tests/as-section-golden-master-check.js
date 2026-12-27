@@ -56,7 +56,7 @@ const EXTRACT = `(() => {
   };
   // 목록에 보이는 것 - 각 기록의 상태뱃지/증상/메타/다음단계버튼 존재 여부
   const listText = body.textContent.replace(/\\s+/g, ' ').trim();
-  const nextStepButtons = Array.from(body.querySelectorAll('button')).map(b => b.textContent.trim()).filter(t => t.includes('→'));
+  const nextStepButtons = Array.from(body.querySelectorAll('button')).map(b => b.textContent.trim()).filter(t => t.includes(' 변경'));
   return { form, listText, nextStepButtons };
 })()`;
 
@@ -138,15 +138,17 @@ async function runScenario(dir, sc, idx) {
         const body = document.getElementById('detail-as-body');
         window.__setNative(body.querySelectorAll('input[type=number]')[0], '20000');
       }, setNative.toString());
-      await page.click('#detail-as-body button');
+      await page.evaluate(() => { const bs = Array.from(document.querySelectorAll('#detail-as-body button')); bs.find(b => b.textContent === '+ AS 접수 적기').click(); });
+      await new Promise(r => setTimeout(r, 100));
+      await page.evaluate(() => Array.from(document.querySelectorAll('#detail-as-body button')).find(b => b.textContent === '접수 등록').click());
       await new Promise(r => setTimeout(r, 700));
       snap2 = await page.evaluate(EXTRACT);
     }
     // 다음 단계 버튼 클릭(있으면): 접수→방문예정, 방문예정→완료
     if (sc.records && sc.records.length && ['S2_접수_한건', 'S3_방문예정_유상'].includes(sc.name)) {
-      const has = await page.evaluate(() => !!Array.from(document.querySelectorAll('#detail-as-body button')).find(b => b.textContent.includes('→')));
+      const has = await page.evaluate(() => !!Array.from(document.querySelectorAll('#detail-as-body button')).find(b => b.textContent.includes(' 변경')));
       if (has) {
-        await page.evaluate(() => Array.from(document.querySelectorAll('#detail-as-body button')).find(b => b.textContent.includes('→')).click());
+        await page.evaluate(() => Array.from(document.querySelectorAll('#detail-as-body button')).find(b => b.textContent.includes(' 변경')).click());
         await new Promise(r => setTimeout(r, 700));
         snap2 = await page.evaluate(EXTRACT);
       }
