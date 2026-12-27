@@ -42,7 +42,7 @@
 | 31 | `dash-customer-as.js` | 고객상세 - AS 탭 렌더링 (React 전환 1호) | 2 |
 | 32 | `dash-customer-detail.js` | DAH 대시보드 — 고객상세 모달 기능 | 10 |
 | 33 | `dash-customer-detail-tabs.js` | DAH 대시보드 — 고객상세 모달: 정보탭/할일 + 하단 버튼·단계변경·삭제·복구 | 8 |
-| 34 | `dash-customer-estimates.js` | DAH 대시보드 — 고객상세: 견적서 탭 · 견적서 이력/열기/불러오기 | 10 |
+| 34 | `dash-customer-estimates.js` | DAH 대시보드 — 고객상세: 견적서 탭 · 견적서 이력/열기/불러오기 | 12 |
 | 35 | `dash-customer-add.js` | 고객 추가/수정 모달 (React 전환 2호) | 3 |
 | 36 | `dash-auth.js` | DAH 대시보드 — 로그인/세션/권한 기능 | 5 |
 | 37 | `dash-settings.js` | DAH 대시보드 — 설정 화면 기능 | 9 |
@@ -367,6 +367,7 @@
 | `estIsFinalTabUnconfirmed` | `est-form-controls.js` |
 | `estIsNonSpaceName` | `est-space-order.js` |
 | `estIsStaleLock` | `est-stale-watch.js` |
+| `estItemLine` | `dash-customer-estimates.js` |
 | `estMissingInstallRows` | `est-save.js` |
 | `estNormForDiff` | `est-save-diff.js` |
 | `estPayBadge` | `dash-customer-estimates.js` |
@@ -487,6 +488,7 @@
 | `hasOrderDataGap` | `dash-customer-order.js` |
 | `hideLoading` | `dash-ui-helpers.js` |
 | `hideQuickNav` | `dash-ui-helpers.js` |
+| `histBtn` | `dash-customer-estimates.js` |
 | `insertCustomer` | `apps-script-survey-to-customer.js` |
 | `invalidateServerMoney` | `dash-utils.js` |
 | `invalidateServerMonthDetail` | `dash-chart.js` |

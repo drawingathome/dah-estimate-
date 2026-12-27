@@ -2421,3 +2421,21 @@ button.dp-row { cursor:pointer; }
 #detail-pay-body input:not([type=checkbox]){min-height:44px!important}
 #detail-pay-body input[type=date]{min-width:150px!important}
 #detail-pay-body input[type=text]{min-width:130px!important}
+
+/* 고객 상세 이력 탭 카드 (2026-12-27) */
+.hist-card { margin-bottom:12px; color:#2E2A26; }
+.hist-card + .hist-card { border-top:1px solid #CCCAC8; padding-top:16px; }
+.hist-head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
+.hist-title { font-size:17px; font-weight:800; }
+.hist-kind { font-size:13px; font-weight:700; color:#625D57; }
+.hist-badge { display:inline-block; margin-left:6px; font-size:12px; font-weight:700; background:#F4F3F1; border-radius:6px; padding:2px 8px; vertical-align:2px; }
+.hist-date { font-size:12px; color:#625D57; }
+.hist-sum { background:#F4F3F1; border-radius:12px; padding:14px 16px; margin-top:12px; }
+.hist-items { font-size:13px; color:#625D57; word-break:keep-all; }
+.hist-price { font-size:28px; font-weight:800; }
+.hist-actions { display:flex; gap:8px; margin-top:12px; }
+.hist-btn { flex:1; min-height:44px; background:#fff; color:#2E2A26; border:1px solid #CCCAC8; border-radius:8px; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; padding:0 6px; }
+.hist-new { width:100%; }
+.hist-foot { display:flex; justify-content:space-between; align-items:center; margin-top:14px; border-top:1px solid #E5E3E0; }
+.hist-link { min-height:44px; min-width:44px; border:0; background:none; color:#2E2A26; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; padding:0; }
+.hist-link.is-del { color:#C0392B; }

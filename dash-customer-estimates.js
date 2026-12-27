@@ -102,102 +102,42 @@ function renderDetailEstTabInner(estEl) {
   }
 
   ests.forEach(function(e, i) {
-    var isFinal = e.status === 'final';
-    // 2026-09-08: isContracted도 위와 같은 이유로 stage 기준으로 통일 -
-    // 배지(현재단계)와 카드 배경색이 서로 다른 기준을 쓰면 오히려 더
-    // 헷갈림(예: 배지는 "시공준비중"인데 카드는 흰색/미계약 배경).
-        var isContracted = DAH_POST_CONTRACT_STAGES.indexOf(currentCustomerStage) >= 0;
-
-    var card = div(
-      'border:1px solid '+(isContracted?'#B0D4B0':'var(--border)')+';border-radius:12px;padding:14px;margin-bottom:10px;' +
-      'background:'+(isContracted?'#FAFFF9':'#fff'),
-      []
-    );
-
-    // 순번 표시 (최신순)
-    var orderBadge = el('span', {style:'font-size:11px;color:var(--sub)', text: (i+1)+'번째 견적'});
-
-    // 상단: 번호 + 유형 + 계약상태 + 확정여부
-    var topItems = [
-      orderBadge,
-      el('span', {style:'font-size:11px;font-weight:800;color:var(--dark)', text: e.no||'—'}),
-      el('span', {style:'font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;background:'+(isFinal?'var(--dark)':'#F5F2EE')+';color:'+(isFinal?'#fff':'var(--sub)'), text: STATUS_KO[e.status]||'가견적서'})
-    ];
-    if (e.confirmedAt) {
-      topItems.push(el('span', {style:'font-size:11px;font-weight:700;color:#fff;background:var(--dark);padding:2px 8px;border-radius:20px', text:'✓ 확정'}));
-    }
+    // 2026-12-27(선혜님 승인 "좋아, 이대로 올리기"): 다른 고객 상세 화면과 같은 모양. 공간·원단·실측일·시공일 칸과
+    // 발주서·의뢰서 버튼은 뺌(서류는 견적서 앱과 발주 탭에서 만듦). 입금 표시는 받은 돈이 있을 때만.
+    var head = el('div', {class:'hist-head'});
+    var title = el('div', {class:'hist-title', text:(i+1)+'번째 견적 '});
+    title.appendChild(el('span', {class:'hist-kind', text: STATUS_KO[e.status]||'가견적서'}));
+    if (e.confirmedAt) title.appendChild(el('span', {class:'hist-badge', text:'✓ 확정'}));
     var _pb = estPayBadge(e, currentCustomerStage);
-    topItems.push(el('span', {style:'margin-left:auto;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;background:#F5F2EE;color:'+_pb.color, text: _pb.text}));
-    var top = div('display:flex;align-items:center;gap:6px;margin-bottom:10px', topItems);
+    if (/^(완납|선금 입금|입금 )/.test(_pb.text)) title.appendChild(el('span', {class:'hist-badge', text:_pb.text}));
+    head.appendChild(title);
+    head.appendChild(el('div', {class:'hist-date', text: estSavedDateKst(e) + ' 저장'}));
 
-    // 금액 크게
-    var priceRow = div('margin-bottom:var(--sp-2)', [
-      el('div', {style:'font-size:22px;font-weight:900;color:var(--dark);letter-spacing:-1px', text: (Number(e.price)||0).toLocaleString()+'원'}),
-    ]);
+    var itemLine = estItemLine(e);
+    var sum = el('div', {class:'hist-sum'});
+    if (itemLine) sum.appendChild(el('div', {class:'hist-items', text:itemLine}));
+    sum.appendChild(el('div', {class:'hist-price', text:(Number(e.price)||0).toLocaleString()+'원'}));
 
-    // 상세 정보 그리드
-    var infoGrid = div('display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px', []);
-    var infoItems = [
-      {label:'공간', value: e.space||'—'},
-      {label:'원단', value: e.fabric||'—'},
-      {label:'실측일', value: e.date||'—'},
-      {label:'시공일', value: e.installDate||'—'},
-    ];
-    infoItems.forEach(function(item){
-      infoGrid.appendChild(div('background:#F5F2EE;border-radius:12px;padding:8px 10px', [
-        el('div', {style:'font-size:11px;color:var(--sub);margin-bottom:2px', text:item.label}),
-        el('div', {style:'font-size:12px;font-weight:700;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis', text:item.value})
-      ]));
-    });
-
-    // 저장일
-    var savedDate = estSavedDateKst(e);
-    var dateRow = el('div', {style:'font-size:11px;color:var(--sub);margin-bottom:10px', text:'저장일: ' + savedDate});
-
-    // 액션 버튼
-    var actions = div('display:flex;gap:6px', []);
-    var kakaoBtn = btn('flex:1;padding:9px 0;background:#FAE100;color:#3C1E1E;border:none;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer', '📋 카카오 복사', function(){
-      var text = '[드로잉엣홈] ' + (e.clientName||'') + '님 견적서\n' +
-        '견적번호: ' + (e.no||'—') + '\n' +
-        '금액: ' + (Number(e.price)||0).toLocaleString() + '원\n' +
-        '공간: ' + (e.space||'—') + '\n' +
-        '원단: ' + (e.fabric||'—');
-      navigator.clipboard.writeText(text)
-        .then(function(){ showToast('카카오톡에 붙여넣기 하세요 🙂'); })
-        .catch(function(){ showToast('복사됐습니다'); });
-    });
-    var openBtn = btn('flex:1;padding:9px 0;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer', '📄 견적서 앱', function(){
-      openEstimate(currentDetailName);
-    });
-    actions.appendChild(kakaoBtn);
-    actions.appendChild(openBtn);
-
-    // 세부내용 보기 (2026-08-04 신규) — 저장된 품목 문자열("이름(금액원), 이름(금액원)...")을
-    // 실제로 읽을 수 있는 목록으로 펼쳐서 보여줌. 예전엔 "공간"/"원단" 칸에 요약(또는
-    // 지나치게 긴 원문)만 보이고 실제 항목별 내역을 확인할 방법이 없었음.
-    // 2026-08-24(선혜님 요청 — "세부내용 보기 팝업은 의미없다, 대신 고객용
-    // 견적서를 보여줘"): 내부 요약 팝업 대신, 실제 고객용 견적서 문서를
-    // 저장 당시 금액 그대로 새 창에서 보여줌.
-    var detailBtn = btn('width:100%;margin-top:6px;padding:9px 0;background:#fff;color:var(--dark);border:1px solid var(--border);border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer', '📄 고객용 견적서 보기', function(){
+    var actions = el('div', {class:'hist-actions'});
+    actions.appendChild(histBtn('hist-btn', '고객용 견적서 보기', function(){
       if (!e.id) { showToast('이 견적은 세부 데이터가 없어서 미리보기를 만들 수 없어요'); return; }
       window.open('dah-estimate.html?loadEstDbId=' + encodeURIComponent(e.id) + '&mode=view', '_blank');
-    });
+    }));
+    actions.appendChild(histBtn('hist-btn', '견적서 앱에서 열기', function(){
+      openEstimate(currentDetailName);
+    }));
 
-    // 2026-08-29(선혜님 지시 - "견적서목록/고객상세의 이력탭에 버튼으로
-    // 다시 붙이기"): 저장된 lineItems로 발주서/실측·시공 의뢰서를 다시
-    // 만드는 기능 - 8/24에 세부내용팝업을 없애면서 같이 사라졌던 걸 복원.
-    // lineItems가 없는 예전 견적(요약 문자열만 있던 시절)은 재구성할
-    // 원본 데이터가 없으므로 버튼 자체를 안 보여줌.
-    var reGenActions = null;
-    if (e.lineItems && e.lineItems.length > 0) {
-      reGenActions = div('display:flex;gap:6px;margin-top:6px', [
-        btn('flex:1;padding:9px 0;background:#fff;color:var(--dark);border:1px solid var(--border);border-radius:12px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer', '📋 발주서', function(){ showVendorOrderFromEstimate(e); }),
-        btn('flex:1;padding:9px 0;background:#fff;color:var(--dark);border:1px solid var(--border);border-radius:12px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer', '📐 실측의뢰서', function(){ showRequestFromEstimate('measure', e); }),
-        btn('flex:1;padding:9px 0;background:#fff;color:var(--dark);border:1px solid var(--border);border-radius:12px;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer', '🔧 시공의뢰서', function(){ showRequestFromEstimate('install', e); })
-      ]);
-    }
-
-    var deleteEstBtn = btn('width:100%;margin-top:6px;padding:9px 0;background:#fff;color:#C0392B;border:1px solid #F5D6D0;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer', '삭제', function(){
+    var foot = el('div', {class:'hist-foot'});
+    foot.appendChild(histBtn('hist-link', '카카오톡 글 복사 ›', function(){
+      var text = '[드로잉엣홈] ' + (e.clientName||'') + '님 견적서\n' +
+        '견적번호: ' + (e.no||'—') + '\n' +
+        '금액: ' + (Number(e.price)||0).toLocaleString() + '원' +
+        (itemLine ? '\n품목: ' + itemLine : '');
+      navigator.clipboard.writeText(text)
+        .then(function(){ showToast('카카오톡에 붙여넣기 하세요'); })
+        .catch(function(){ showToast('복사됐습니다'); });
+    }));
+    foot.appendChild(histBtn('hist-link is-del', '삭제', function(){
       confirmEstimateDelete(e.id, e.clientId, '', function(){
       archiveEstimate(e, function(err){
         if (err) { showToast('⚠️ 삭제가 서버에 반영되지 않았어요' + (err.zeroRows ? '(권한 문제일 수 있어요)' : '') + ' — 새로고침해서 확인해주세요'); return; }
@@ -205,23 +145,35 @@ function renderDetailEstTabInner(estEl) {
         loadEstimatesAsync(function(){ renderDetailEstTab(); }, true); // 서버 최신상태로 강제 재동기화 후 다시 그림
       });
       });
-    });
+    }));
 
-    card.appendChild(top);
-    card.appendChild(priceRow);
-    card.appendChild(infoGrid);
-    card.appendChild(dateRow);
+    var card = el('div', {class:'hist-card'});
+    card.appendChild(head);
+    card.appendChild(sum);
     card.appendChild(actions);
-    card.appendChild(detailBtn);
-    if (reGenActions) card.appendChild(reGenActions);
-    card.appendChild(deleteEstBtn);
+    card.appendChild(foot);
     estEl.appendChild(card);
   });
 
   // 새 견적 버튼
-  var newEstBtn = btn('width:100%;padding:var(--sp-3);background:#F5F2EE;color:var(--dark);border:1px solid var(--border);border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:var(--sp-1)',
-    '+ 새 견적서 작성', function(){ openEstimate(currentDetailName); });
-  estEl.appendChild(newEstBtn);
+  estEl.appendChild(histBtn('hist-btn hist-new', '+ 새 견적서 작성', function(){ openEstimate(currentDetailName); }));
+}
+
+// 이력 카드의 품목 한 줄: "거실 속커튼, 안방 블라인드 외 1개". 품목이 저장되지 않은 옛 견적은 빈 글자
+function estItemLine(e) {
+  var names = [];
+  (e.lineItems || []).forEach(function(it){
+    if (it.type !== 'curtain' && it.type !== 'blind' && it.type !== 'other') return;
+    var n = [it.space, it.displayName || it.fabric].filter(Boolean).join(' · ');
+    if (n && names.indexOf(n) < 0) names.push(n);
+  });
+  return names.slice(0, 2).join(', ') + (names.length > 2 ? ' 외 ' + (names.length - 2) + '개' : '');
+}
+
+function histBtn(cls, text, onClick) {
+  var b = el('button', {type:'button', class:cls, text:text});
+  b.addEventListener('click', onClick);
+  return b;
 }
 
 
