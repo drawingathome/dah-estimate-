@@ -2493,3 +2493,19 @@ button.dp-row { cursor:pointer; }
 .as-symptom { font-size:16px; font-weight:800; line-height:1.5; white-space:pre-wrap; word-break:break-all; }
 .as-meta { font-size:12px; color:#625D57; margin:2px 0 10px; }
 .as-note { font-size:13px; color:#625D57; background:#fff; border:1px solid #CCCAC8; border-radius:12px; padding:16px 14px; }
+
+/* 2026-12-27 소통 탭: 결제·AS 탭과 같은 카드 */
+.alim-sec { color:#2E2A26; background:#EFEDEA; border-radius:12px; padding:10px; }
+.alim-btn { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:100%; height:48px; border:1px solid #CCCAC8; border-radius:8px; background:#fff; color:#2E2A26; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.alim-btn.is-dark { background:#2E2A26; border-color:#2E2A26; color:#fff; }
+.alim-pick { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-top:8px; }
+.alim-pick .alim-btn.is-on { background:#F3FAD9; border-color:#C9DE86; }
+.alim-title { font-size:16px; font-weight:800; line-height:1.5; }
+.alim-meta { font-size:12px; color:#625D57; margin:2px 0 10px; }
+.alim-master { margin-bottom:0; }
+.alim-sec .alim-hist { margin:10px 0 0; }
+.alim-hist-head { display:flex; align-items:center; justify-content:space-between; min-height:48px; font-size:14px; font-weight:700; cursor:pointer; border-bottom:1px solid #E5E3E0; }
+.alim-hist-head span:last-child { font-size:12px; color:#625D57; }
+.alim-hist-row { padding:6px 0; }
+.alim-hist-row .money-row-text { word-break:keep-all; }
+.alim-hist-row .alim-btn { flex:none; width:88px; }

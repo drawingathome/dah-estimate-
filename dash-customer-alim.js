@@ -129,44 +129,16 @@ function refreshAlimSentMapFromServer(c, onNewFound) {
 }
 
 function renderAlimSection(c, alimBody) {
-  var alimSec = div('margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)', []);
+  // 2026-12-27(선혜님 승인): 결제·AS 탭과 같은 카드 모양. 고른 단계의 알림만 카드로 보여주고,
+  // 다른 단계는 '다른 단계 보기', 전체는 맨 아래 '전체 이력 보기' 뒤에 둠.
+  var alimSec = div('', []);
+  alimSec.className = 'alim-sec';
 
   var sentMap = getAlimSentMap(c);
   refreshAlimSentMapFromServer(c, function() {
     if (currentDetailId === c.id && typeof renderAlimSection === 'function') renderAlimSection(c, alimBody);
   });
 
-  function makeRow(key) {
-    var meta = ALIM_META[key]; if(!meta) return null;
-    var sent = sentMap[key];
-    var tagColor = meta.tag==='자동'?'#6B6B6B':(meta.tag==='선택'?'var(--light)':'var(--dark)');
-    var row = div('display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--ivory1)', []);
-    var left = div('flex:1;min-width:0', []);
-    var labelRow = div('display:flex;align-items:center;gap:6px', []);
-    labelRow.appendChild(el('span', {style:'font-size:11px;font-weight:600;color:var(--dark)', text:meta.label}));
-    labelRow.appendChild(el('span', {style:'font-size:11px;color:'+tagColor+';background:var(--ivory1);padding:2px 5px;border-radius:var(--r-btn)', text:meta.tag}));
-    left.appendChild(labelRow);
-    if (sent) left.appendChild(el('span', {style:'font-size:11px;color:var(--sub)', text:sent.date+' '+sent.time+' 발송됨'}));
-    row.appendChild(left);
-    if (!sent) {
-      var sendBtn = el('span', {style:'font-size:12px;font-weight:700;color:var(--dark);cursor:pointer;flex-shrink:0;padding:4px 8px;border:1px solid var(--dark);border-radius:10px;min-height:32px;display:flex;align-items:center', text:'발송'});
-      (function(k){ sendBtn.addEventListener('click', function(){ sendAlimtalk(k); }); })(key);
-      row.appendChild(sendBtn);
-    } else {
-      var resendBtn = el('span', {style:'font-size:11px;color:var(--sub);cursor:pointer;flex-shrink:0;padding:4px 8px;min-height:32px;display:flex;align-items:center', text:'재발송'});
-      (function(k){ resendBtn.addEventListener('click', function(){ if(confirm('재발송할까요?')) sendAlimtalk(k); }); })(key);
-      row.appendChild(resendBtn);
-    }
-    return row;
-  }
-
-  // 2026-09-14(선혜님 지시 - "지금 해야 할 일을 정보탭 한 곳에만"):
-  // 소통 탭에도 똑같은 "지금 보낼 알림톡" 박스가 따로 있어서, 정보탭이랑
-  // 겹쳐 보이고 탭을 오가며 확인해야 했음. 소통 탭은 이제 "전체 이력/
-  // 전체 보기" 전용으로 단순화 - "지금 할 일" CTA는 정보 탭
-  // (renderDetailTodoSection) 한 곳에만 남김.
-
-  // ── 단계별 카테고리 아코디언 (전부 보기용) ──
   var categories = [
     ['방문예약', STAGE_ALIM.방문예약], ['상담', STAGE_ALIM.상담], ['가견적', STAGE_ALIM.가견적],
     ['선금결제', STAGE_ALIM.선금결제], ['실측준비중', STAGE_ALIM.실측준비중], ['확정견적', STAGE_ALIM.확정견적],
@@ -174,35 +146,113 @@ function renderAlimSection(c, alimBody) {
     // 2026-08-29: v3 재작성 시 추가 — 특정 단계에 속하지 않는 취소/노쇼/재고/AS 문구 모음
     ['취소·기타', OTHER_ALIM_KEYS]
   ];
-  // 2026-09-14(선혜님 지시 - "아코디언을 완전히 접어서 버튼 뒤로"):
-  // 10개 단계 헤더가 접혀있어도 목록 자체는 항상 화면에 쭉 나열돼있어서,
-  // 오늘 필요한 딱 하나를 찾으려면 눈으로 10줄을 지나쳐야 했음. 이제
-  // 목록 전체를 "전체 이력 보기" 버튼 하나 뒤로 완전히 숨김 - 평소엔
-  // 이 버튼 한 줄만 보임.
-  var stageListWrap = div('display:none;margin-top:6px', []);
-  categories.forEach(function(cat) {
-    var stageName = cat[0], keys = cat[1] || [];
-    var sentCount = keys.filter(function(k){ return sentMap[k]; }).length;
-    var displayStageName = (stageName !== '취소·기타') ? getDisplayStageLabel(c, stageName) : stageName;
-    var header = div('display:flex;align-items:center;justify-content:space-between;padding:8px 0;cursor:pointer', [
-      span('font-size:12px;font-weight:700;color:var(--dark)', displayStageName + ' (발송 ' + sentCount + '/' + keys.length + ')'),
-      span('font-size:11px;color:var(--sub)', '▸')
+  function stageLabel(name) { return name === '취소·기타' ? name : getDisplayStageLabel(c, name); }
+  var current = categories.filter(function(cat){ return cat[0] === c.stage; })[0] || categories[0];
+
+  // 버튼 안 글씨는 span(자동 시험이 '발송' span 을 찾음). 보낸 적 있으면 재확인 후 발송.
+  function sendButton(key) {
+    var sent = sentMap[key];
+    var btn = el('button', {type:'button', class: sent ? 'alim-btn' : 'alim-btn is-dark'});
+    btn.appendChild(el('span', {text: sent ? '재발송' : '발송'}));
+    btn.addEventListener('click', function(){ if (!sent || confirm('재발송할까요?')) sendAlimtalk(key); });
+    return btn;
+  }
+  function metaText(meta) {
+    var m = /^(\d+)\.\s*(.*)$/.exec(meta.label);
+    return { title: m ? m[2] : meta.label, sub: (m ? m[1] + '번 · ' : '') + meta.tag };
+  }
+  function makeCard(key) {
+    var meta = ALIM_META[key]; if (!meta) return null;
+    var sent = sentMap[key], t = metaText(meta);
+    var head = div('', [
+      el('b', {class: 'pay-chip ' + (sent ? 'pay-chip-done' : 'as-chip-done'), text: sent ? '✓ 보냄' : '안 보냄'}),
+      el('span', {text: sent ? sent.date + ' ' + sent.time : ''})
     ]);
-    header.onclick = function(){ toggleHomeAccordion(header); };
+    head.className = 'money-head';
+    var card = div('', [head,
+      el('div', {class:'alim-title', text:t.title}),
+      el('div', {class:'alim-meta', text:t.sub}),
+      sendButton(key)
+    ]);
+    card.className = 'money-card';
+    return card;
+  }
+
+  var stageTitle = el('b', {class:'alim-stage-name'});
+  var stageNow = el('span');
+  var stageHead = div('', [stageTitle, stageNow]);
+  stageHead.className = 'money-head';
+  var pickOpen = el('button', {type:'button', class:'alim-btn', text:'다른 단계 보기'});
+  var pick = div('display:none', []);
+  pick.className = 'alim-pick';
+  var cards = div('', []);
+  var picks = categories.map(function(cat) {
+    var b = el('button', {type:'button', class:'alim-btn', text:stageLabel(cat[0])});
+    b.addEventListener('click', function(){ select(cat); setPick(false); });
+    pick.appendChild(b);
+    return b;
+  });
+  function setPick(open) {
+    pick.style.display = open ? 'grid' : 'none';
+    pickOpen.textContent = open ? '닫기' : '다른 단계 보기';
+  }
+  function select(cat) {
+    stageTitle.textContent = stageLabel(cat[0]) + (cat[0] === '취소·기타' ? '' : ' 단계');
+    stageNow.textContent = cat[0] === c.stage ? '지금 단계' : '';
+    picks.forEach(function(b, i){ b.classList.toggle('is-on', categories[i] === cat); });
+    cards.textContent = '';
+    (cat[1] || []).forEach(function(k){ var card = makeCard(k); if (card) cards.appendChild(card); });
+  }
+  pickOpen.addEventListener('click', function(){ setPick(pick.style.display === 'none'); });
+  var stageCard = div('', [stageHead, pickOpen, pick]);
+  stageCard.className = 'money-card';
+  select(current);
+
+  // ── 전체 이력(단계별) — 평소엔 버튼 한 줄 ──
+  var stageListWrap = div('display:none', []);
+  categories.forEach(function(cat) {
+    var keys = cat[1] || [];
+    var sentCount = keys.filter(function(k){ return sentMap[k]; }).length;
+    var more = el('span', {text:'보기'});
+    var header = div('', [span('', stageLabel(cat[0]) + ' (발송 ' + sentCount + '/' + keys.length + ')'), more]);
+    header.className = 'alim-hist-head';
     var body = div('display:none', []);
-    keys.forEach(function(k){ var r = makeRow(k); if (r) body.appendChild(r); });
+    keys.forEach(function(k){
+      var meta = ALIM_META[k]; if (!meta) return;
+      var sent = sentMap[k], t = metaText(meta);
+      var info = div('', [el('b', {text:t.title}), el('div', {text:t.sub + (sent ? ' · ' + sent.date + ' ' + sent.time + ' 발송됨' : '')})]);
+      info.className = 'money-row-text';
+      var row = div('', [info, sendButton(k)]);
+      row.className = 'money-row alim-hist-row';
+      body.appendChild(row);
+    });
+    header.addEventListener('click', function(){
+      var open = body.style.display === 'none';
+      body.style.display = open ? 'block' : 'none';
+      more.textContent = open ? '닫기' : '보기';
+    });
     stageListWrap.appendChild(header);
     stageListWrap.appendChild(body);
   });
-  var masterToggle = div('display:flex;align-items:center;justify-content:space-between;padding:8px 0;cursor:pointer;border-top:1px solid var(--border);margin-top:4px', [
-    span('font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase', '전체 이력 보기'),
-    span('font-size:11px;color:var(--sub)', '▸')
-  ]);
-  masterToggle.onclick = function(){ toggleHomeAccordion(masterToggle); };
-  var catListWrap = div('', [masterToggle, stageListWrap]);
-  alimSec.appendChild(catListWrap);
+  stageListWrap.className = 'money-card alim-hist';
+  var masterToggle = div('', [span('', '전체 이력 보기'), span('', '')]);
+  masterToggle.className = 'alim-btn alim-master';
+  masterToggle.setAttribute('role', 'button');
+  masterToggle.tabIndex = 0;
+  function toggleAll() { stageListWrap.style.display = stageListWrap.style.display === 'none' ? 'block' : 'none'; }
+  masterToggle.addEventListener('click', toggleAll);
+  masterToggle.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAll(); } });
 
-  if (alimBody) alimBody.appendChild(alimSec);
+  alimSec.appendChild(stageCard);
+  alimSec.appendChild(cards);
+  alimSec.appendChild(div('', [masterToggle, stageListWrap]));
+
+  if (alimBody) {
+    // 서버 이력을 새로 받아 다시 그릴 때 화면이 두 벌 생기지 않게, 앞서 그린 것은 지움
+    var old = alimBody.querySelector('.alim-sec');
+    if (old) old.remove();
+    alimBody.appendChild(alimSec);
+  }
 }
 
 // ── 아래부터는 dash-customer-detail.js에서 이동됨 (2026-07-19, 파일명과 책임 일치시키기 위함) ──
