@@ -70,10 +70,9 @@ function renderPaySection(c, payBody, est) {
   var extraPaidTotal = est ? getEstExtraRows(est).reduce(function(s, x){ return s + x.amount; }, 0) : 0;
   var payTotalForBadge = Number(payData.depositAmount || 0) + Number(payData.balanceAmount || 0) + extraPaidTotal;
   if (payBasisPrice > 0 && payTotalForBadge > 0 && payTotalForBadge === payBasisPrice) {
-    paySecTitleRow.appendChild(el('span', {
-      style: 'font-size:11px;font-weight:700;color:#2E7D32;background:#E8F5E9;padding:3px 10px;border-radius:10px',
-      text: '✓ 완납'
-    }));
+    paySecTitleRow.classList.add('is-full');
+    paySecTitleRow.appendChild(el('span', {class: 'pay-chip pay-chip-full', text: '✓ 완납'}));
+    paySecTitleRow.appendChild(el('b', {class: 'pay-full-sum', text: payTotalForBadge.toLocaleString() + '원'}));
   } else if (payBasisPrice > 0 && payTotalForBadge > 0) {
     // 2026-10-10(선혜님 - "선금을 보내면 잔금이 얼마 남았는지 뜨고, 금액이 같으면 매칭되는지
     // 눈으로 확인돼야 한다"): 완납 배지는 딱 맞을 때만 떴기 때문에, 모자라거나 넘칠 때는
@@ -81,7 +80,7 @@ function renderPaySection(c, payBody, est) {
     var payDiff = payBasisPrice - payTotalForBadge;
     paySecTitleRow.appendChild(el('span', {
       'class': 'pay-remain-chip',
-      style: 'font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;' + (payDiff > 0 ? 'color:#8A5A00;background:#FFF3D6' : 'color:#B3261E;background:#FDE7E5'),
+      style: 'font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;' + (payDiff > 0 ? 'color:#2E2A26;background:#fff;border:1px solid #CCCAC8' : 'color:#B3261E;background:#FDE7E5'),
       text: payDiff > 0 ? ('잔금 ' + payDiff.toLocaleString() + '원 남음') : ('⚠ ' + Math.abs(payDiff).toLocaleString() + '원 초과 입금')
     }));
   }
@@ -365,11 +364,13 @@ function renderPaySection(c, payBody, est) {
   var depositDone = payData.depositAmount && payData.depositDate;
   var depSec = el('div', {class: 'pay-block' + (depositDone ? ' is-done' : '')});
   var depTitle = el('div', {class:'pay-block-head'}, [
-    el('div', {class:'pay-block-title', text: depositDone ? '선금 받음' : '선금 (계약금) 받기'})
+    el('div', {class:'pay-block-title', text: '선금'}),
+    el('span', {class:'pay-chip ' + (depositDone ? 'pay-chip-done' : 'pay-chip-wait'), text: depositDone ? '✓ 받음' : '아직 안 받음'})
   ]);
   if (depositDone) {
     var depEditBtn = btn('', '수정', function(){
-      depSec.classList.remove('is-done'); depSec.innerHTML = ''; buildDepForm();
+      depSec.classList.remove('is-done'); depSec.innerHTML = '';
+      depSec.appendChild(el('div', {class:'pay-block-head'}, [el('div', {class:'pay-block-title', text:'선금 수정'})])); buildDepForm();
     });
     depEditBtn.className = 'pay-edit';
     depTitle.appendChild(depEditBtn);
@@ -503,14 +504,16 @@ function renderPaySection(c, payBody, est) {
   var balanceDone = payData.balanceAmount && payData.balanceDate;
   var balSec = el('div', {class: 'pay-block' + ((balanceDone||noBalanceNeeded) ? ' is-done' : '')});
   var balTitle = el('div', {class:'pay-block-head'}, [
-    el('div', {class:'pay-block-title', text: balanceDone ? '잔금 받음' : (noBalanceNeeded ? '잔금' : '잔금 받기')})
+    el('div', {class:'pay-block-title', text: '잔금'})
   ]);
+  if (balanceDone || !noBalanceNeeded) balTitle.appendChild(el('span', {class:'pay-chip ' + (balanceDone ? 'pay-chip-done' : 'pay-chip-wait'), text: balanceDone ? '✓ 받음' : '아직 안 받음'}));
   if (noBalanceNeeded && !balanceDone) {
     balSec.appendChild(balTitle);
     balSec.appendChild(el('div', {class:'pay-meta', text:'잔금 없음(계약금으로 완납)'}));
   } else if (balanceDone) {
     var balEditBtn = btn('', '수정', function(){
-      balSec.classList.remove('is-done'); balSec.innerHTML = ''; buildBalForm();
+      balSec.classList.remove('is-done'); balSec.innerHTML = '';
+      balSec.appendChild(el('div', {class:'pay-block-head'}, [el('div', {class:'pay-block-title', text:'잔금 수정'})])); buildBalForm();
     });
     balEditBtn.className = 'pay-edit';
     balTitle.appendChild(balEditBtn);
@@ -616,13 +619,13 @@ function renderPaySection(c, payBody, est) {
   paySec.appendChild(balSec);
   // 추가 결제·입금 내역·환불은 접어 둠. 이미 추가 결제나 환불 기록이 있으면 돈 기록이 가려지지 않게 펼쳐 둠
   var more = el('details', {class:'pay-more'}, [el('summary', {text:'추가 결제 · 입금 내역 · 환불'})]);
-  if (est && (getEstExtraRows(est).length > 0 || (est.refundRows || []).length > 0)) more.open = true;
+  if (est && (getEstExtraRows(est).length > 0 || (est.refundRows || []).length > 0)) { more.open = true; more.classList.add('has-records'); }
   // 2026-10-19: 추가 결제(완납 뒤 증액 등) - dash-extra-pay.js
   if (est && typeof appendExtraPaySection === 'function') appendExtraPaySection(more, est, c);
-  // 2026-10-11: 견적서별 "입금 내역 보기"(읽기 전용, 이력에서 읽음) - dash-pay-history.js
-  if (est && typeof appendPayHistory === 'function') appendPayHistory(more, est);
   // 2026-10-14: 환불 영역(마스터 환불 등록·취소, 실장은 읽기 전용) - dash-refund.js
   if (est && typeof appendRefundSection === 'function') appendRefundSection(more, est, c);
+  // 2026-10-11: 견적서별 "입금 내역 보기"(읽기 전용, 이력에서 읽음) - dash-pay-history.js
+  if (est && typeof appendPayHistory === 'function') appendPayHistory(more, est);
   if (more.children.length > 1) paySec.appendChild(more);
   if (payBody) payBody.appendChild(paySec);
 }

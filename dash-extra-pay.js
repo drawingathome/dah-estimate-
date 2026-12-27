@@ -64,34 +64,32 @@ function appendExtraPaySection(paySec, est, c) {
   var price = Number(est.price) || 0;
 
   var box = document.createElement('div');
-  box.className = 'extra-pay-box';
-  box.style.cssText = 'margin-top:var(--sp-2);padding:var(--sp-3);background:var(--ivory1);border-radius:12px;border:1px solid var(--border)';
+  box.className = 'extra-pay-box money-card';
   var title = document.createElement('div');
-  title.style.cssText = 'font-size:12px;font-weight:700;color:var(--dark);margin-bottom:4px';
-  title.textContent = (rows.length ? '✔ ' : '') + '추가 결제' + (rows.length ? ' · 합계 ' + extraTotal.toLocaleString() + '원' : '');
+  title.className = 'money-head';
+  title.appendChild(document.createTextNode('더 받은 돈'));
+  if (rows.length) {
+    var sum = document.createElement('span');
+    sum.textContent = '합계 ' + extraTotal.toLocaleString() + '원';
+    title.appendChild(sum);
+  }
   box.appendChild(title);
-  var hint = document.createElement('div');
-  hint.style.cssText = 'font-size:11px;color:#6B6B6B;margin-bottom:8px;line-height:1.5';
-  hint.textContent = '선금·잔금을 받은 뒤 금액이 늘어(증액) 더 받은 돈을 한 건씩 기록해요. 받은 금액·미수금·월 매출에 자동으로 합산돼요.';
-  box.appendChild(hint);
 
   rows.forEach(function (x) {
     var line = document.createElement('div');
-    line.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--border);font-size:11px;color:var(--dark)';
+    line.className = 'money-row';
     var left = document.createElement('div');
-    left.style.cssText = 'flex:1;min-width:0;line-height:1.5';
-    var amt = document.createElement('div');
-    amt.style.cssText = 'font-weight:800';
+    left.className = 'money-row-text';
+    var amt = document.createElement('b');
     amt.textContent = x.amount.toLocaleString() + '원';
     var meta = document.createElement('div');
-    meta.style.cssText = 'color:#6B6B6B;word-break:break-all';
     meta.textContent = (x.method || '') + ' · ' + x.date + (x.receipt ? ' · 현금영수증 ✔' : '') + (x.memo ? ' · ' + x.memo : '');
     left.appendChild(amt); left.appendChild(meta);
     line.appendChild(left);
     if (isMaster) {
       var del = document.createElement('button');
       del.type = 'button'; del.textContent = '삭제';
-      del.style.cssText = 'font-size:11px;color:#B3261E;background:none;border:1px solid #E5A19A;border-radius:10px;padding:2px 8px;cursor:pointer;font-family:inherit';
+      del.className = 'money-act';
       del.onclick = function () {
         if (!confirm('이 추가 결제 ' + x.amount.toLocaleString() + '원(' + x.date + ')을 삭제할까요?\n잘못 입력한 경우에만 삭제하세요. 실제로 돌려준 돈은 삭제가 아니라 환불로 기록해야 해요.')) return;
         if (typeof logEvent === 'function') logEvent('extra_payment_delete', { estimateId: est.id, customerId: c.id, amount: x.amount });
@@ -109,9 +107,9 @@ function appendExtraPaySection(paySec, est, c) {
     box.appendChild(line);
   });
 
-  // 입력 폼
+  // 입력 폼 - 평소에는 숨기고 "+ 추가 결제 적기"를 누르면 열림
   var form = document.createElement('div');
-  form.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:8px';
+  form.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
   var inputCss = 'padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit';
   var method = document.createElement('select');
   method.style.cssText = 'flex:1;min-width:80px;background:#fff;' + inputCss;
@@ -176,10 +174,17 @@ function appendExtraPaySection(paySec, est, c) {
     });
   };
   form.appendChild(method); form.appendChild(amtIn); form.appendChild(dateIn); form.appendChild(memoIn); form.appendChild(rcWrap);
-  box.appendChild(form); box.appendChild(save);
-  var note = document.createElement('div');
-  note.style.cssText = 'font-size:10px;color:#9A9A9A;margin-top:6px;line-height:1.5';
-  note.textContent = '※ 추가 결제의 환불은 아직 화면에서 지원하지 않아요(선금·잔금 환불만 가능). 필요하면 마스터에게 알려 주세요.';
-  box.appendChild(note);
+  save.className = 'pay-save';
+  var panel = document.createElement('div');
+  panel.style.display = 'none';
+  panel.appendChild(form); panel.appendChild(save);
+  var opener = document.createElement('button');
+  opener.type = 'button'; opener.className = 'money-open'; opener.textContent = '+ 추가 결제 적기';
+  opener.addEventListener('click', function () {
+    var closed = panel.style.display === 'none';
+    panel.style.display = closed ? '' : 'none';
+    opener.textContent = closed ? '입력칸 닫기' : '+ 추가 결제 적기';
+  });
+  box.appendChild(opener); box.appendChild(panel);
   paySec.appendChild(box);
 }

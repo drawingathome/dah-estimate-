@@ -62,15 +62,15 @@ function appendPayHistory(paySec, est) {
   wrap.style.cssText = 'margin-top:10px';
   var btn = document.createElement('button');
   btn.type = 'button';
-  btn.textContent = '입금 내역 보기';
-  btn.style.cssText = 'padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer';
+  btn.textContent = '입금 내역 전체 보기 ›';
+  btn.className = 'money-history-btn';
   var box = document.createElement('div');
   box.className = 'pay-history-box';
   box.style.cssText = 'display:none;margin-top:8px;padding:10px 12px;background:#FAF8F5;border-radius:10px;font-size:12px;line-height:1.7;color:var(--dark)';
   var loaded = false;
   btn.addEventListener('click', function () {
     var open = box.style.display !== 'none';
-    if (open) { box.style.display = 'none'; btn.textContent = '입금 내역 보기'; return; }
+    if (open) { box.style.display = 'none'; btn.textContent = '입금 내역 전체 보기 ›'; return; }
     box.style.display = '';
     btn.textContent = '입금 내역 닫기';
     if (loaded) return;

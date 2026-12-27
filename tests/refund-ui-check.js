@@ -36,7 +36,7 @@ function ok(c, m) { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fail++; }
         appendRefundSection(sec, est, { clientName: '테스트', id: 7 });
         var out = {};
         out.text = sec.textContent;
-        out.openBtn = !!Array.from(sec.querySelectorAll('button')).find(b => b.textContent === '환불 등록');
+        out.openBtn = !!Array.from(sec.querySelectorAll('button')).find(b => b.textContent === '+ 환불 적기');
         out.cancelBtns = Array.from(sec.querySelectorAll('button')).filter(b => b.textContent === '환불 취소').length;
         out.strike = Array.from(sec.querySelectorAll('.refund-line')).filter(l => /line-through/.test(l.style.cssText)).length;
         if (out.openBtn) {
@@ -106,7 +106,7 @@ function ok(c, m) { console.log((c ? '✅ ' : '❌ ') + m); if (!c) fail++; }
         switchDetailTab('pay');
         await new Promise(r => setTimeout(r, 400));
         var sec = document.querySelector('.refund-section');
-        return { txt: sec ? sec.textContent : '', btn: !!Array.from(document.querySelectorAll('button')).find(b => b.textContent === '환불 등록') };
+        return { txt: sec ? sec.textContent : '', btn: !!Array.from(document.querySelectorAll('button')).find(b => b.textContent === '+ 환불 적기') };
       }, sn);
       ok(/통합확인/.test(t.txt) && /-300,000원/.test(t.txt), role + ': 실제 결제 탭에 환불 기록이 표시됨');
       ok(t.btn === (role === 'master'), role + ': 환불 등록 버튼은 마스터에게만');

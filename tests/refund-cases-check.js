@@ -110,7 +110,7 @@ const SETUP = function () {
       T.fill('balance', null, '2026-10-28', '잔금도 전액');
       T.btn('환불 처리').click();
       o.estAfter2 = { bal: T.est.balanceAmount };
-      o.openBtnGone = !T.btn('환불 등록');
+      o.openBtnGone = !T.btn('+ 환불 적기');
       o.cancelBtns2 = T.btns('환불 취소').length;
       o.lines2 = T.lines();
       return o;
@@ -151,7 +151,7 @@ const SETUP = function () {
     ok(/잔금 300,000원 중 100,000원/.test(r.confirmMsg) && /잔금은 200,000원이 됩니다/.test(r.confirmMsg), '잔금: 확인창이 "잔금 300,000원 중 100,000원 … 200,000원이 됩니다"', r.confirmMsg);
     ok(r.reg.length === 1 && r.reg[0].p_slot === 'balance' && r.reg[0].p_amount === 100000, '잔금: 서버로 p_slot=balance, 100000원', r.reg);
     ok(r.est.dep === 700000 && r.est.bal === 200000 && r.est.balDate === '2026-10-01', '잔금: 선금은 그대로, 잔금만 200,000원(입금일 유지 — 부분 환불)', r.est);
-    ok(r.lines.length === 1 && /잔금 -100,000원 \(원래 입금일 2026-10-01\)/.test(r.lines[0]), '잔금: 내역에 "잔금 -100,000원 (원래 입금일 2026-10-01)"', r.lines);
+    ok(r.lines.length === 1 && /-100,000원잔금 ·.*\(원래 입금일 2026-10-01\)/.test(r.lines[0]), '잔금: 내역에 "잔금 -100,000원 (원래 입금일 2026-10-01)"', r.lines);
     ok(/입금일\(2026-10-01\)보다 빠를 수 없/.test(r.earlyAlert || '') && r.estAfterEarly === 200000, '잔금: 입금일보다 빠른 환불일은 서버 문구 그대로 안내되고 금액은 안 바뀜', r.earlyAlert);
     ok(page.__errs.length === 0, '잔금: 자바스크립트 오류 없음 ' + page.__errs[0]);
     await page.close();
@@ -240,7 +240,7 @@ const SETUP = function () {
       // (d) 정상 취소: 선금 환불(두 번째 줄) 취소 → 선금 700,000 복구
       T.rejectReverse = null; T.promptAnswer = '고객이 다시 결제'; T.render();
       const lines0 = T.lines();
-      const idxDep = lines0.findIndex(l => /선금 -700,000원/.test(l));
+      const idxDep = lines0.findIndex(l => /-700,000원선금 /.test(l));
       const cancelBtns = T.btns('환불 취소');
       cancelBtns[idxDep].click();
       o.rev = T.revCalls().filter(c => c.d.p_reason === '고객이 다시 결제').map(c => c.d);

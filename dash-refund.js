@@ -38,18 +38,17 @@ function appendRefundSection(paySec, est, c) {
   if (!isMaster && refunds.length === 0) {
     if (dep + bal > 0) {
       var hint = document.createElement('div');
-      hint.style.cssText = 'margin-top:10px;font-size:11px;color:var(--sub);line-height:1.6';
+      hint.style.cssText = 'margin:0 0 10px;padding:0 6px;font-size:12px;color:#625D57;line-height:1.6';
       hint.textContent = '※ 이미 기록된 입금은 줄이거나 지울 수 없어요. 환불·정정이 필요하면 마스터에게 요청해 주세요.';
       paySec.appendChild(hint);
     }
     return;
   }
   var wrap = document.createElement('div');
-  wrap.className = 'refund-section';
-  wrap.style.cssText = 'margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)';
+  wrap.className = 'refund-section money-card';
   var title = document.createElement('div');
-  title.style.cssText = 'font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.5px;margin-bottom:6px';
-  title.textContent = '환불';
+  title.className = 'money-head';
+  title.textContent = '돌려준 돈';
   wrap.appendChild(title);
 
   var fmt = function (n) { return (Number(n) || 0).toLocaleString() + '원'; };
@@ -63,14 +62,21 @@ function appendRefundSection(paySec, est, c) {
   refunds.forEach(function (r) {
     var cancelled = !!reversed[r.id];
     var line = document.createElement('div');
-    line.className = 'refund-line';
-    line.style.cssText = 'font-size:12px;line-height:1.7;color:' + (cancelled ? 'var(--sub)' : '#B3261E') + (cancelled ? ';text-decoration:line-through' : '');
-    line.textContent = r.refund_date + ' · ' + slotLabel(r.slot) + ' -' + fmt(r.amount) + ' (원래 입금일 ' + r.paid_date + ') · 환불 방법: ' + (r.refund_method || '방법 미기록') + ' · ' + r.reason + (cancelled ? ' · 환불 취소됨' : '');
-    wrap.appendChild(line);
+    line.className = 'refund-line money-row-text';
+    line.style.cssText = cancelled ? 'color:#625D57;text-decoration:line-through' : 'color:#2E2A26';
+    var amtLine = document.createElement('b');
+    amtLine.textContent = '-' + fmt(r.amount);
+    var metaLine = document.createElement('div');
+    metaLine.textContent = slotLabel(r.slot) + ' · ' + r.refund_date + ' · 환불 방법: ' + (r.refund_method || '방법 미기록') + ' · ' + r.reason + ' (원래 입금일 ' + r.paid_date + ')' + (cancelled ? ' · 환불 취소됨' : '');
+    line.appendChild(amtLine); line.appendChild(metaLine);
+    var row = document.createElement('div');
+    row.className = 'money-row';
+    row.appendChild(line);
+    wrap.appendChild(row);
     if (isMaster && !cancelled) {
       var cb = document.createElement('button');
       cb.type = 'button'; cb.textContent = '환불 취소';
-      cb.style.cssText = 'margin:2px 0 6px;padding:3px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:11px;font-weight:700;color:var(--sub);cursor:pointer';
+      cb.className = 'money-act';
       cb.onclick = function () {
         var reason = prompt('환불을 취소(되돌림)하는 사유를 입력해 주세요.\n환불로 줄었던 ' + slotLabel(r.slot) + ' ' + fmt(r.amount) + '이 다시 입금으로 돌아옵니다.');
         if (reason === null) return;
@@ -82,16 +88,16 @@ function appendRefundSection(paySec, est, c) {
           reopenAfterRefund(c);
         });
       };
-      wrap.appendChild(cb);
+      row.appendChild(cb);
     }
   });
 
   if (isMaster && (dep > 0 || bal > 0)) {
     var openBtn = document.createElement('button');
-    openBtn.type = 'button'; openBtn.textContent = '환불 등록';
-    openBtn.style.cssText = 'margin-top:4px;padding:6px 12px;border:1px solid #B3261E;border-radius:8px;background:#fff;font-size:12px;font-weight:700;color:#B3261E;cursor:pointer';
+    openBtn.type = 'button'; openBtn.textContent = '+ 환불 적기';
+    openBtn.className = 'money-open';
     var form = document.createElement('div');
-    form.style.cssText = 'display:none;margin-top:8px;padding:10px 12px;background:#FDF6F5;border-radius:10px;font-size:12px';
+    form.style.cssText = 'display:none;margin-top:8px;padding:10px 12px;background:#F4F3F1;border-radius:10px;font-size:12px';
     var slotSel = document.createElement('select');
     slotSel.style.cssText = 'padding:6px;border:1px solid var(--border);border-radius:8px;margin-right:6px;font-size:12px';
     if (dep > 0) slotSel.appendChild(new Option('선금 ' + fmt(dep) + ' (입금일 ' + (est.depositDate || '-') + ')', 'deposit'));
@@ -120,7 +126,7 @@ function appendRefundSection(paySec, est, c) {
     amtIn.addEventListener('input', function () { var v = amtIn.value.replace(/[^0-9]/g, ''); amtIn.value = v ? Number(v).toLocaleString() : ''; });
     var go = document.createElement('button');
     go.type = 'button'; go.textContent = '환불 처리';
-    go.style.cssText = 'margin-top:8px;padding:7px 14px;border:none;border-radius:8px;background:#B3261E;color:#fff;font-size:12px;font-weight:700;cursor:pointer';
+    go.style.cssText = 'margin-top:8px;padding:7px 14px;border:none;border-radius:8px;background:#2E2A26;color:#fff;font-size:12px;font-weight:700;cursor:pointer';
     var reqId = newRefundRequestId(); // 같은 화면에서 버튼을 두 번 눌러도 한 번만 기록됨
     go.onclick = function () {
       var amount = Number(amtIn.value.replace(/[^0-9]/g, '')) || 0;
@@ -152,7 +158,7 @@ function appendRefundSection(paySec, est, c) {
       });
     };
     form.appendChild(slotSel); form.appendChild(methodSel); form.appendChild(amtIn); form.appendChild(dateIn); form.appendChild(reasonIn); form.appendChild(go);
-    openBtn.onclick = function () { form.style.display = form.style.display === 'none' ? '' : 'none'; };
+    openBtn.onclick = function () { var closed = form.style.display === 'none'; form.style.display = closed ? '' : 'none'; openBtn.textContent = closed ? '입력칸 닫기' : '+ 환불 적기'; };
     wrap.appendChild(openBtn); wrap.appendChild(form);
   }
   paySec.appendChild(wrap);
