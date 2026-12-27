@@ -225,7 +225,7 @@ function appendCalRow(target, ev) {
     var dateCol = document.createElement('div');
     dateCol.className = 'cal-ev-date';
     dateCol.innerHTML =
-      '<span class="cal-ev-day" style="font-size:'+(isMain?'15px':'13px')+';font-weight:'+(isMain?'800':'600')+'">' + d.getDate() + '</span>' +
+      '<span class="cal-ev-day" style="font-size:'+(isMain?'15px':'13px')+';font-weight:'+(isMain?'600':'500')+'">' + d.getDate() + '</span>' +
       '<span class="cal-ev-dow">' + DOW3[d.getDay()] + '</span>';
 
     var bar = document.createElement('div');
@@ -234,7 +234,7 @@ function appendCalRow(target, ev) {
     var info = document.createElement('div');
     info.className = 'cal-ev-info';
     info.innerHTML =
-      '<div class="cal-ev-name" style="font-size:'+(isMain?'15px':'13px')+';font-weight:'+(isMain?'700':'500')+';display:flex;align-items:center;gap:5px">' +
+      '<div class="cal-ev-name" style="font-size:'+(isMain?'15px':'13px')+';font-weight:500;display:flex;align-items:center;gap:5px">' +
         (typeof renderStaffBadge === 'function' ? renderStaffBadge(ev.cust && ev.cust.staffName, isMain?16:14) : '') +
         '<span>' + escHtml(ev.name || '') + '</span>' +
         (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag(ev.cust) : '') +

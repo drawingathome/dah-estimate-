@@ -402,7 +402,7 @@ function printForVendor(categoryFilter) {
     } catch (eSaveVendor) { console.warn('발주서 드라이브 저장 실패:', eSaveVendor); typeof reportClientError==='function' && reportClientError('발주서 드라이브 저장 실패: ' + (eSaveVendor && eSaveVendor.message || eSaveVendor), eSaveVendor && eSaveVendor.stack); }
     openPdfModal();
   };
-  printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  printBtn.style.cssText = 'min-height:44px;padding:7px 14px;background:#C1F525;color:#2E2A26;border:none;border-radius:8px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   // 2026-09-11(선혜님 - "근데 발주는 바로 캡쳐해서 처리하는데"로 발견):
   // 방금 "완료 표시는 인쇄/PDF저장 눌렀을 때만 자동으로"라고 통일했는데,
   // 실제로는 이 화면을 캡쳐(스크린샷)해서 카톡 등으로 바로 보내는 게
@@ -431,7 +431,7 @@ function printForVendor(categoryFilter) {
     dahSaveEstimateIfVendorEdited(); // 2026-11-28 N-218: 발주서에서 고친 값(마수·원단코드·손잡이 등)이 있으면 견적서도 저장
     if (typeof renderWorkStatusCards === 'function') setTimeout(renderWorkStatusCards, 800);
   };
-  doneBtn.style.cssText = 'padding:7px 14px;background:none;color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  doneBtn.style.cssText = 'min-height:44px;padding:7px 14px;background:none;color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:8px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   navBtns.appendChild(closeBtn);
   navBtns.appendChild(doneBtn);
   navBtns.appendChild(printBtn);

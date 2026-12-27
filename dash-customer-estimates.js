@@ -416,7 +416,9 @@ function renderEstimateHistory(container, clientName, clientId) {
     // 2026-08-31(선혜님 지시 - "더 디테일한 검사를 하길 바래"로 발견):
     // 고객상세 "정보" 탭의 견적서 목록도 id 체크 없이 무조건 이름으로만
     // 매칭하고 있었음 - 동명이인이면 여기서도 섞여 보일 수 있었음.
-    estimates = all.filter(function(e){ return (clientId && e.clientId) ? e.clientId === clientId : e.clientName === clientName; });
+    estimates = all.filter(function(e){ return ((clientId && e.clientId) ? e.clientId === clientId : e.clientName === clientName) && !e.isArchived; });
+    // 이력 탭과 같은 순서·번호(2026-12-28 검수 2번): 저장 번호 대신 'N번째 견적'
+    estimates.sort(function(a,b){ return (b.savedAt||b.date||'') > (a.savedAt||a.date||'') ? 1 : -1; });
   } catch(ex) {}
 
   if (estimates.length === 0) {
@@ -429,61 +431,27 @@ function renderEstimateHistory(container, clientName, clientId) {
   var currentCustomerStageForHistory = getCustomerCurrentStage(clientName, clientId);
   estimates.forEach(function(e, ei) {
     var isLast = ei === estimates.length - 1;
-    var card = el('div', {style:
-      'border:1px solid var(--border);border-radius:12px;padding:12px 14px;' +
-      'margin-bottom:' + (isLast?'0':'8px') + ';background:#fff', class:'dt-estcard'
-    });
+    var card = el('div', {class:'dt-estcard' + (isLast ? '' : ' is-divided')});
 
-    
-    var top = el('div', {style:'display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)'});
-    var noEl = el('div', {style:'display:flex;align-items:center;gap:6px'});
-    var noSpan = el('span', {style:'font-size:12px;font-weight:500;color:var(--dark)', text:e.no||'—'});
-    var typeSpan = el('span', {style:
-      'font-size:11px;color:#6B6B6B;border:1px solid var(--border);' +
-      'padding:1px 6px;border-radius:var(--r-btn)',
-      text: STATUS_LABELS[e.status]||'가견적서'
-    });
-    noEl.appendChild(noSpan); noEl.appendChild(typeSpan);
-    if (e.confirmedAt) {
-      var confirmedSpan = el('span', {style:'font-size:11px;font-weight:500;color:#fff;background:var(--dark);padding:1px 8px;border-radius:20px', text:'✓ 확정'});
-      noEl.appendChild(confirmedSpan);
-    }
-
-    
-    var contractBadge = el('span', {style:
-      'font-size:12px;font-weight:500;padding:3px 10px;border-radius:6px;' +
-      'background:#F5F2EE;color:' + estPayBadge(e, currentCustomerStageForHistory).color,
-      text: estPayBadge(e, currentCustomerStageForHistory).text
-    });
-
-    top.appendChild(noEl); top.appendChild(contractBadge);
+    var top = el('div', {class:'hist-head'});
+    var noEl = el('div', {class:'hist-title', text:(ei+1)+'번째 견적 '});
+    noEl.appendChild(el('span', {class:'hist-kind', text: STATUS_LABELS[e.status]||'가견적서'}));
+    if (e.confirmedAt) noEl.appendChild(el('span', {class:'hist-badge', text:'✓ 확정'}));
+    var pay = estPayBadge(e, currentCustomerStageForHistory);
+    noEl.appendChild(el('span', {class:'hist-badge', text:pay.text}));
+    top.appendChild(noEl);
+    top.appendChild(el('div', {class:'hist-date', text: estSavedDateKst(e) + (e.staffName ? ' · ' + e.staffName : '')}));
     card.appendChild(top);
 
-    
-    var mid = el('div', {style:'display:flex;justify-content:space-between;align-items:center;margin-bottom:6px'});
-    var spaceEl = el('span', {style:'font-size:11px;color:var(--dark)', text:e.space||'—'});
-    var priceEl = el('span', {style:'font-size:12px;font-weight:500;color:var(--dark)', text:(Number(e.price)||0).toLocaleString()+'원'});
-    mid.appendChild(spaceEl); mid.appendChild(priceEl);
+    var line = estItemLine(e) || [e.space, e.fabric].filter(Boolean).join(' · ');
+    var mid = el('div', {class:'hist-sum'});
+    if (line) mid.appendChild(el('div', {class:'hist-items', text:line}));
+    mid.appendChild(el('div', {class:'hist-price', text:(Number(e.price)||0).toLocaleString()+'원'}));
     card.appendChild(mid);
 
-    
-    if (e.fabric) {
-      var fabEl = el('div', {style:'font-size:11px;color:var(--sub);margin-bottom:var(--sp-1)', text:'원단: ' + e.fabric});
-      card.appendChild(fabEl);
-    }
-
-    
-    var bot = el('div', {style:'font-size:11px;color:var(--sub)'});
-    var dateStr = estSavedDateKst(e);
-    bot.textContent = dateStr + (e.staffName ? ' · ' + e.staffName : '');
-    card.appendChild(bot);
-
     if (e.dbId) {
-      var actionRow = el('div', {style:'display:flex;gap:6px;margin-top:8px'});
-      var editBtn = el('button', {style:
-        'flex:1;font-size:11px;font-weight:500;padding:7px;border-radius:8px;' +
-        'border:1px solid var(--border);background:#fff;color:var(--dark);cursor:pointer;font-family:inherit;min-height:32px'
-      });
+      var actionRow = el('div', {class:'hist-actions'});
+      var editBtn = el('button', {type:'button', class:'hist-btn'});
       editBtn.textContent = '열어서 수정';
       (function(dbId){
         editBtn.addEventListener('click', function(ev){
@@ -491,10 +459,7 @@ function renderEstimateHistory(container, clientName, clientId) {
           window.location.href = 'dah-estimate.html?loadEstDbId=' + encodeURIComponent(dbId) + '&mode=edit';
         });
       })(e.dbId);
-      var copyBtn = el('button', {style:
-        'flex:1;font-size:11px;font-weight:500;padding:7px;border-radius:8px;' +
-        'border:1px solid var(--border);background:#fff;color:var(--dark);cursor:pointer;font-family:inherit;min-height:32px'
-      });
+      var copyBtn = el('button', {type:'button', class:'hist-btn'});
       copyBtn.textContent = '복사해서 새로 만들기';
       (function(dbId){
         copyBtn.addEventListener('click', function(ev){
@@ -507,11 +472,8 @@ function renderEstimateHistory(container, clientName, clientId) {
       // 만족스럽니??"로 재검토): "이력"/"삭제"를 자주 안 쓰는 보조 동작으로
       // 보고, 점3개(⋮) 메뉴 하나 뒤로 모아서 자주 쓰는 열기/복사 2개만
       // 눈에 띄게 남김.
-      var moreBtn = el('button', {style:
-        'flex:0 0 36px;font-size:16px;font-weight:500;padding:7px 0;border-radius:8px;' +
-        'border:1px solid var(--border);background:#fff;color:var(--sub);cursor:pointer;font-family:inherit;min-height:32px;position:relative'
-      });
-      moreBtn.className = 'est-card-more-btn';
+      var moreBtn = el('button', {type:'button', class:'hist-btn hist-more'});
+      moreBtn.className += ' est-card-more-btn';
       moreBtn.textContent = '⋮';
       var moreMenu = el('div', {style:
         'display:none;position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--border);' +

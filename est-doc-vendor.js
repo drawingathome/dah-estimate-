@@ -195,7 +195,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
           +'</tr>';
     });
     out += '</tbody></table></div>';
-    out += '<div class="print-hide" style="font-size:11px;color:#B0A99F;margin-top:2px">← 표를 옆으로 밀면 나머지 항목(원단정보)이 보입니다</div>';
+    out += '<div class="print-hide pv-swipe" style="font-size:11px;color:#B0A99F;margin-top:2px">← 표를 옆으로 밀면 나머지 항목(원단정보)이 보입니다</div>';
   } else if (isMaterial) {
     // 2026-09-14(선혜님 지적 - "발주처를 직접 안쓰고 선택하게 해야지"):
     // 원단은 거래처가 매번 다양해서 자유 텍스트로 남겼지만, 레일/자재는
@@ -282,7 +282,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
           +'</tr>';
     });
     out += '</tbody></table></div>';
-    out += '<div class="print-hide" style="font-size:11px;color:#B0A99F;margin-top:2px">← 표를 옆으로 밀면 나머지 항목(손잡이방향/끈길이/하단바/코멘트)이 보입니다</div>';
+    out += '<div class="print-hide pv-swipe" style="font-size:11px;color:#B0A99F;margin-top:2px">← 표를 옆으로 밀면 나머지 항목(손잡이방향/끈길이/하단바/코멘트)이 보입니다</div>';
   } else {
   // 2026-09-12(선혜님 지적 - "원단명 / 몇 마 정도만 나오면 돼, 품명 사이즈
   // 내용 등이 필요한게 아니야 공간도 필요없어"): 원단 발주서는 material

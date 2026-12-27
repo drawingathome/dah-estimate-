@@ -515,11 +515,11 @@ function printForCustomer() {
   var printBtn = document.createElement('button');
   printBtn.textContent = '인쇄 / PDF 저장';
   printBtn.onclick = openPdfModal;
-  printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  printBtn.style.cssText = 'min-height:44px;padding:7px 14px;background:#282828;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   var shareBtn = document.createElement('button');
   shareBtn.textContent = '💬 카톡 공유';
   shareBtn.onclick = shareEstimatePDF;
-  shareBtn.style.cssText = 'padding:7px 18px;background:#C1F525;color:#2E2A26;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  shareBtn.style.cssText = 'min-height:44px;padding:7px 14px;background:#C1F525;color:#2E2A26;border:none;border-radius:8px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   var termsLabel = document.createElement('label');
   termsLabel.style.cssText = 'display:flex;align-items:center;gap:4px;color:#fff;font-size:11px;white-space:nowrap;flex-shrink:0;cursor:pointer;min-height:32px';
   var termsChk = document.createElement('input');

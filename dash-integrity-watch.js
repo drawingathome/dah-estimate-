@@ -47,7 +47,7 @@ function _integrityAutoNote() {
     n.className = 'integrity-auto';
     var at = _integrityCache.autoRun;
     var stale = !at || (Date.now() - new Date(at).getTime() > 36 * 3600 * 1000);
-    n.style.cssText = 'margin-top:4px;font-size:10px;' + (stale ? 'color:#B3261E;font-weight:500' : 'color:#888');
+    n.style.cssText = 'margin-top:4px;font-size:12px;' + (stale ? 'color:#B3261E;font-weight:500' : 'color:#625D57');
     n.textContent = stale
       ? '⚠️ 매일 자동 점검이 멈췄을 수 있어요' + (at ? ' (마지막 ' + (new Date(at).getMonth() + 1) + '/' + new Date(at).getDate() + ' ' + _integrityTime(new Date(at).getTime()) + ')' : ' (기록 없음)')
       : '🕖 자동 점검 ' + _integrityTime(new Date(at).getTime()) + ' · ' + _integrityCache.autoTotal + '건';
@@ -74,7 +74,7 @@ function renderIntegrityBanner(forceFetch) {
     box.id = 'integrity-banner';
     if (failed) {
       // 점검 실패를 숨기면 "이상 없음"으로 오해하므로 눈에 띄게 알림(이전 결과가 있으면 그 시각도 함께)
-      box.style.cssText = 'background:#fff;border-radius:12px;margin:10px 12px 0;padding:10px 16px;font-size:12px;color:#625D57;cursor:pointer';
+      box.style.cssText = 'background:#fff;border-radius:16px;margin:0 0 14px;padding:12px 20px;font-size:12px;color:#625D57;cursor:pointer';
       box.textContent = '⚠️ 데이터 점검을 불러오지 못했어요 (이상이 없다는 뜻이 아니에요) — 눌러서 다시 시도' + (_integrityCache.at ? ' · 마지막 성공 ' + _integrityTime(_integrityCache.at) : '');
       box.onclick = function () { renderIntegrityBanner(true); };
       wrap.insertBefore(box, wrap.firstChild);
@@ -83,7 +83,7 @@ function renderIntegrityBanner(forceFetch) {
     var shown = (rows || []).filter(function (r) { return !acks[_integrityKey(r)]; });
     var timeLabel = '마지막 점검 ' + _integrityTime(checkedAt);
     if (!shown.length) {
-      box.style.cssText = 'background:#fff;border-radius:12px;margin:10px 12px 0;padding:10px 16px;font-size:12px;color:#625D57';
+      box.style.cssText = 'background:#fff;border-radius:16px;margin:0 0 14px;padding:12px 20px;font-size:12px;color:#625D57';
       box.textContent = '✅ 데이터 점검 정상 · ' + timeLabel;
       wrap.insertBefore(box, wrap.firstChild);
       return;

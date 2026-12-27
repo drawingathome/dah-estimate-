@@ -535,7 +535,7 @@ function renderChart(period) {
       var val = document.createElementNS(svgNS,'text');
       val.setAttribute('x',p.x+6); val.setAttribute('y',Math.max(14,p.y-12));
       val.setAttribute('text-anchor','end'); val.setAttribute('font-size','13');
-      val.setAttribute('font-weight','700'); val.setAttribute('fill','var(--dark)');
+      val.setAttribute('font-weight','600'); val.setAttribute('fill','var(--dark)');
       val.textContent = Math.round(p.rev/10000).toLocaleString()+'만 (진행 중)';
       svg.appendChild(val);
     }

@@ -737,8 +737,8 @@ function _showRequestPreview(kind, label, extraNote) {
     if (saveBtn.disabled) return; saveBtn.disabled = true; saveBtn.textContent = '저장 중…';
     doReqSave(function(ok) { saveBtn.disabled = false; saveBtn.textContent = '저장';
       if (typeof showToast === 'function') showToast(ok ? '✅ 저장됐어요 (' + label + ' 의뢰 완료로 기록)' : '⚠️ 서버에 저장되지 않았어요. 잠시 뒤 다시 눌러 주세요'); });});
-  saveBtn.style.cssText = 'padding:7px 18px;background:#C1F525;color:#2E2A26;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
-  printBtn.style.cssText = 'padding:7px 18px;background:#282828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  saveBtn.style.cssText = 'min-height:44px;padding:7px 14px;background:#C1F525;color:#2E2A26;border:none;border-radius:8px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
+  printBtn.style.cssText = 'min-height:44px;padding:7px 14px;background:#282828;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   navBtns.appendChild(closeBtn);
   // 2026-12-22 N-416(선혜님 '예'): 실측·시공 의뢰서는 인쇄하지 않으므로 '인쇄 / PDF 저장' 단추는 화면에서 숨긴다(코드는 유지 — 되살리려면 display만 지우면 됨)
   printBtn.style.display = 'none';

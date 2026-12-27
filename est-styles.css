@@ -2328,3 +2328,7 @@ button.dp-row { cursor:pointer; }
 /* 2026-12-27(선혜님 승인) 글씨 굵기 3단계: 제목·큰 금액 600, 버튼·작은 표시 500, 그 밖 400 */
 b, strong, th { font-weight:500; }
 h1, h2, h3 { font-weight:600; }
+
+/* 2026-12-28 검수 5번: '표를 옆으로 밀면' 안내는 표가 잘리는 좁은 화면(휴대폰)에서만 */
+.pv-swipe { display:none; }
+@media screen and (max-width:640px) { .pv-swipe { display:block; } }

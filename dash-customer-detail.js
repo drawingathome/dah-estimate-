@@ -751,7 +751,7 @@ function renderDetailStageSection(c, body, isMaster) {
   if (nextStage) {
     stageActionRow.appendChild(btn(
       'flex:1;padding:11px;border:none;background:var(--dark);color:#fff;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border-radius:10px',
-      dtWithRo(getDisplayStageLabel(c, nextStage)) + ' 진행 →', function(){ changeStage(nextStage); }
+      dtWithRo(getDisplayStageLabel(c, nextStage)) + ' 진행\u00a0→', function(){ changeStage(nextStage); }
     ));
   }
   var toggleStageBtn = btn(

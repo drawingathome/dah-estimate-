@@ -1879,7 +1879,7 @@ body { background: #EFEDEA !important; }
 
 #sec-goal { min-width:0; }
 #sec-kpi { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; background:transparent !important; border:0 !important; }
-#sec-kpi > div { background:#F4F3F1 !important; border:1px solid #E3E0DC; border-radius:12px; padding:14px !important; min-width:0; }
+#sec-kpi > div { background:#fff !important; border:0; border-radius:16px; padding:16px !important; min-width:0; }
 @media (min-width:700px) { #sec-kpi { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } }
 @media (min-width:1200px) { #sec-kpi { grid-template-columns:repeat(5,minmax(0,1fr)) !important; } }
 @media (max-width:640px) {
@@ -2551,3 +2551,24 @@ h1, h2, h3 { font-weight:600; }
 #detail-order-body input[type=text], #detail-order-body input[type=date] { height:44px !important; font-size:14px !important; border-color:#CCCAC8 !important; }
 #detail-order-body input[type=checkbox] { width:24px !important; height:24px !important; }
 #cal.wrap { background:#EFEDEA; } /* 2026-12-27 색 통일: 일정 바탕을 다른 화면과 같게 */
+
+/* ── 2026-12-28 검수 1·2·6·8·10번 ── */
+/* 검색칸: 칸 어디를 눌러도 입력 */
+.search-bar-wrap { position:relative; padding:0 !important; min-height:48px; }
+.search-bar-wrap .search-icon { position:absolute; left:14px; pointer-events:none; }
+.search-bar-wrap .search-input-clean { width:100%; align-self:stretch; min-height:46px; padding:0 12px 0 36px !important; }
+/* 정보 탭 견적서: 이력 탭과 같은 모양 */
+.dt-estcard { background:#fff !important; color:#2E2A26; }
+.dt-estcard.is-divided { padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid #E5E3E0 !important; }
+.dt-estcard .hist-more { flex:0 0 44px; position:relative; font-size:16px; }
+/* 버튼 크기 맞추기 */
+#detail-dock .dt-actions > button { flex:1 1 0 !important; min-width:0; min-height:48px; padding:6px 4px !important; white-space:normal !important; word-break:keep-all; }
+#stage-manual-select { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px !important; }
+#search .stage-filter-wrap, #search .sort-wrap { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px !important; max-width:560px; }
+#search .stage-filter-wrap .sort-btn, #search .sort-wrap .sort-btn { width:100%; padding:0 4px; }
+/* 고객목록: 검색칸과 목록 폭 맞추기 */
+#search .search-top { padding-left:0 !important; padding-right:0 !important; }
+/* 작은 글씨 */
+.cal-ev-row .staff-badge { font-size:11px !important; }
+/* 검수 9번: 휴대폰 일정·진행현황 위 빈 공간(윗줄 높이가 두 번 더해짐) */
+@media (max-width:640px) { #cal.wrap, #pipe.wrap, #pipe { padding-top:12px !important; } }
