@@ -52,7 +52,7 @@ const ok = (l, c, d) => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' �
       window._estimateCacheTime = Date.now(); // 방금 목록을 불러온 것처럼(8초 이내 재조회 생략 상황)
       // 이미 입금이 기록돼 있으면 '수정' 버튼을 눌러야 입력칸이 열림
             const eb = Array.from(document.querySelectorAll('button')).filter(b => b.textContent.trim() === '수정');
-      const mine = eb.find(b => b.parentElement && b.parentElement.textContent.indexOf('선금 (계약금)') >= 0) || eb[0];
+      const mine = eb.find(b => b.parentElement && b.parentElement.textContent.indexOf('선금 받음') >= 0) || eb[0];
       if (mine) mine.click();
       const inp = Array.from(document.querySelectorAll('input[placeholder="선금 금액"]')).pop();
       inp.value = '300000';

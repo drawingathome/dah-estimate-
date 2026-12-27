@@ -47,19 +47,20 @@ function renderPaySection(c, payBody, est) {
   // 견적서 자체의 금액(est.price) - 여러 견적서 합계(c.price)가 아님.
   var payBasisPrice = est ? Number(est.price)||0 : Number(c.price)||0;
 
-  var paySec = div('margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)', []);
+  // 2026-12-27(선혜님 승인 '결제 탭 간단 견본'): 선금 한 줄 → 잔금 입력 → 저장만 보이고, 가끔 쓰는 것은 접음. 저장·확인창·환불 규칙은 그대로.
+  var paySec = el('div', {class:'pay-sec'});
+  var multiEst = false;
   if (est && est.id) paySec.setAttribute('data-est-pay-id', est.id); // N-61: 다른 견적서 결제 칸으로 화면 이동할 때 찾는 표시
   if (est && est.estimateLabel) {
     // 2026-10-20(시험카 사례): 견적서가 2개 이상이면 "지금 입력하는 입금이 어느 견적서의 돈인지"를 눈에 띄게 표시(입금은 견적서마다 따로 기록됨)
     var _multiEst = false;
     try { var _all = JSON.parse(localStorage.getItem('dah_saved') || '[]'); _multiEst = _all.filter(function (e) { return (c.id && e.clientId) ? e.clientId === c.id : e.clientName === c.clientName; }).length > 1; } catch (eMulti) {}
-    paySec.appendChild(div(_multiEst ? 'font-size:12px;font-weight:700;color:var(--dark);background:var(--ivory1);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.5' : 'font-size:11px;color:var(--sub);margin-bottom:8px', [
+    multiEst = _multiEst;
+    paySec.appendChild(el('div', {class: _multiEst ? 'pay-which' : 'pay-which is-single'}, [
       el('span', {text: (_multiEst ? '📌 아래 입금은 이 견적서에만 기록돼요 → ' : '') + est.estimateLabel + ' · ' + payBasisPrice.toLocaleString() + '원'})
     ]));
   }
-  var paySecTitleRow = div('display:flex;align-items:center;justify-content:space-between;margin-bottom:10px', [
-    el('div', {style:'font-size:11px;font-weight:700;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase', text:'결제 관리'})
-  ]);
+  var paySecTitleRow = el('div', {class:'pay-head'}, [el('div', {class:'pay-title', text:'결제 관리'})]);
   // 2026-09-19(선혜님 - "결제를 선금 잔금을 해서 넣어서 토탈 금액이
   // 일치한지 그리고 일치하면 완납 표시가 제대로 표시 되야 하는데 그런게
   // 없네"): 선금+잔금 합계가 총액(payBasisPrice)과 정확히 일치하면
@@ -84,6 +85,8 @@ function renderPaySection(c, payBody, est) {
       text: payDiff > 0 ? ('잔금 ' + payDiff.toLocaleString() + '원 남음') : ('⚠ ' + Math.abs(payDiff).toLocaleString() + '원 초과 입금')
     }));
   }
+  // 견적서가 하나뿐이면 '남음'은 위쪽 결제 상자와 겹쳐서 숨김. 완납·초과 입금은 항상 보여줌
+  if (!multiEst && !(payBasisPrice > 0 && payTotalForBadge > 0 && payTotalForBadge >= payBasisPrice)) paySecTitleRow.classList.add('is-quiet');
   paySec.appendChild(paySecTitleRow);
 
   function savePayData(pd, callback) {
@@ -360,18 +363,19 @@ function renderPaySection(c, payBody, est) {
   }
 
   var depositDone = payData.depositAmount && payData.depositDate;
-  var depSec = div('margin-bottom:var(--sp-2);padding:var(--sp-3);background:'+(depositDone?'#F5FAF5':'var(--ivory1)')+';border-radius:12px;border:1px solid '+(depositDone?'#B0D4B0':'var(--border)'), []);
-  var depTitle = div('display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)', [
-    el('div', {style:'font-size:12px;font-weight:700;color:var(--dark)', text:(depositDone?'✔ ':'')+'선금 (계약금)'}),
+  var depSec = el('div', {class: 'pay-block' + (depositDone ? ' is-done' : '')});
+  var depTitle = el('div', {class:'pay-block-head'}, [
+    el('div', {class:'pay-block-title', text: depositDone ? '선금 받음' : '선금 (계약금) 받기'})
   ]);
   if (depositDone) {
-    var depEditBtn = btn('font-size:11px;color:#6B6B6B;background:none;border:1px solid var(--border);border-radius:10px;padding:2px 8px;cursor:pointer;font-family:inherit', '수정', function(){
-      depSec.innerHTML = ''; buildDepForm();
+    var depEditBtn = btn('', '수정', function(){
+      depSec.classList.remove('is-done'); depSec.innerHTML = ''; buildDepForm();
     });
+    depEditBtn.className = 'pay-edit';
     depTitle.appendChild(depEditBtn);
     depSec.appendChild(depTitle);
-    depSec.appendChild(el('div', {style:'font-size:11px;font-weight:800;color:var(--dark);letter-spacing:-0.5px;margin-bottom:2px', text: Number(payData.depositAmount).toLocaleString()+'원'}));
-    depSec.appendChild(el('div', {style:'font-size:11px;color:#6B6B6B', text: (payData.depositMethod||'') + ' · ' + (payData.depositDate||'') + (payData.depositReceipt?' · 현금영수증 ✔':'')}));
+    depSec.appendChild(el('div', {class:'pay-amount', text: Number(payData.depositAmount).toLocaleString()+'원'}));
+    depSec.appendChild(el('div', {class:'pay-meta', text: (payData.depositMethod||'') + ' · ' + (payData.depositDate||'') + (payData.depositReceipt?' · 현금영수증 ✔':'')}));
   } else {
     depSec.appendChild(depTitle);
     buildDepForm();
@@ -379,19 +383,19 @@ function renderPaySection(c, payBody, est) {
 
   function buildDepForm() {
     var depDraft = (!payData.depositAmount) ? (getPayDraft().dep || {}) : {};
-    var depForm = div('display:flex;flex-wrap:wrap;gap:6px', []);
+    var depForm = el('div', {class:'pay-form'});
     var depMethod = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit;background:#fff'});
     ['카드','현금'].forEach(function(m){ var o=el('option',{}); o.value=m; o.textContent=m; depMethod.appendChild(o); });
     if (payData.depositMethod) depMethod.value = payData.depositMethod;
     else if (depDraft.method) depMethod.value = depDraft.method;
-    var depAmt = el('input', {type:'text', placeholder:'선금 금액', style:'flex:2;min-width:90px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit'});
+    var depAmt = el('input', {type:'text', placeholder:'선금 금액', class:'pay-amt-input'});
     if (payData.depositAmount) depAmt.value = Number(payData.depositAmount).toLocaleString();
     else if (depDraft.amount) depAmt.value = depDraft.amount;
     var depDate = el('input', {type:'date', style:'flex:2;min-width:110px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit'});
     if (payData.depositDate) depDate.value = payData.depositDate;
     else if (depDraft.date) depDate.value = depDraft.date;
     else depDate.value = todayStr();
-    var depReceipt = el('label', {style:'display:flex;align-items:center;gap:var(--sp-1);font-size:11px;color:#6B6B6B;cursor:pointer;width:100%'});
+    var depReceipt = el('label', {class:'pay-cash'});
     var depReceiptChk = el('input', {type:'checkbox'}); depReceiptChk.checked = payData.depositReceipt || depDraft.receipt || false;
     depReceipt.appendChild(depReceiptChk); depReceipt.appendChild(document.createTextNode('현금영수증'));
     function saveDepDraft() {
@@ -425,8 +429,8 @@ function renderPaySection(c, payBody, est) {
       var rowObj = { method: m, amount: a };
       depExtraRows.push(rowObj);
     }
-    var depAddBtn = btn('padding:6px 10px;background:transparent;color:var(--terra);border:1px dashed var(--terra);border-radius:12px;font-size:11px;font-family:inherit;cursor:pointer;width:100%', '+ 결제수단 추가(나눠 받은 경우)', addDepExtraRow);
-    var depSave = btn('width:100%;padding:9px;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:var(--sp-1)', '선금 저장', function(){
+    var depAddBtn = btn('', '+ 나눠 받기', addDepExtraRow);
+    var depSave = btn('', '선금 저장', function(){
       var inputAmt = Number(depAmt.value.replace(/[^0-9]/g,'')) || 0;
       // 추가된 줄들의 금액을 합산 및 방법 조합
       var methodParts = [];
@@ -477,8 +481,10 @@ function renderPaySection(c, payBody, est) {
         closeDetail(); openDetail(c.clientName, c.id);
       });
     });
-    depForm.appendChild(depMethod); depForm.appendChild(depAmt); depForm.appendChild(depDate); depForm.appendChild(depReceipt);
-    depSec.appendChild(depForm); depSec.appendChild(depExtraWrap); depSec.appendChild(depAddBtn); depSec.appendChild(depSave);
+    depForm.appendChild(depMethod); depForm.appendChild(depAmt); depForm.appendChild(depDate);
+    depAddBtn.className = 'pay-add'; depSave.className = 'pay-save';
+    depSec.appendChild(depForm); depSec.appendChild(depExtraWrap);
+    depSec.appendChild(el('div', {class:'pay-opt'}, [depReceipt, depAddBtn])); depSec.appendChild(depSave);
   }
   paySec.appendChild(depSec);
 
@@ -495,40 +501,41 @@ function renderPaySection(c, payBody, est) {
   var depositPaidAmount = Number(payData.depositAmount) || 0;
   var noBalanceNeeded = totalPrice > 0 && depositPaidAmount >= totalPrice;
   var balanceDone = payData.balanceAmount && payData.balanceDate;
-  var balSec = div('padding:var(--sp-3);background:'+((balanceDone||noBalanceNeeded)?'#F5FAF5':'var(--ivory1)')+';border-radius:12px;border:1px solid '+((balanceDone||noBalanceNeeded)?'#B0D4B0':'var(--border)'), []);
-  var balTitle = div('display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-2)', [
-    el('div', {style:'font-size:12px;font-weight:700;color:var(--dark)', text:((balanceDone||noBalanceNeeded)?'✔ ':'')+'잔금'})
+  var balSec = el('div', {class: 'pay-block' + ((balanceDone||noBalanceNeeded) ? ' is-done' : '')});
+  var balTitle = el('div', {class:'pay-block-head'}, [
+    el('div', {class:'pay-block-title', text: balanceDone ? '잔금 받음' : (noBalanceNeeded ? '잔금' : '잔금 받기')})
   ]);
   if (noBalanceNeeded && !balanceDone) {
     balSec.appendChild(balTitle);
-    balSec.appendChild(el('div', {style:'font-size:11px;font-weight:800;color:var(--dark);letter-spacing:-0.5px', text:'잔금 없음(계약금으로 완납)'}));
+    balSec.appendChild(el('div', {class:'pay-meta', text:'잔금 없음(계약금으로 완납)'}));
   } else if (balanceDone) {
-    var balEditBtn = btn('font-size:11px;color:#6B6B6B;background:none;border:1px solid var(--border);border-radius:10px;padding:2px 8px;cursor:pointer;font-family:inherit', '수정', function(){
-      balSec.innerHTML = ''; buildBalForm();
+    var balEditBtn = btn('', '수정', function(){
+      balSec.classList.remove('is-done'); balSec.innerHTML = ''; buildBalForm();
     });
+    balEditBtn.className = 'pay-edit';
     balTitle.appendChild(balEditBtn);
     balSec.appendChild(balTitle);
-    balSec.appendChild(el('div', {style:'font-size:11px;font-weight:800;color:var(--dark);letter-spacing:-0.5px;margin-bottom:2px', text: Number(payData.balanceAmount).toLocaleString()+'원'}));
-    balSec.appendChild(el('div', {style:'font-size:11px;color:#6B6B6B', text: (payData.balanceMethod||'') + ' · ' + (payData.balanceDate||'') + (payData.balanceReceipt?' · 현금영수증 ✔':'')}));
+    balSec.appendChild(el('div', {class:'pay-amount', text: Number(payData.balanceAmount).toLocaleString()+'원'}));
+    balSec.appendChild(el('div', {class:'pay-meta', text: (payData.balanceMethod||'') + ' · ' + (payData.balanceDate||'') + (payData.balanceReceipt?' · 현금영수증 ✔':'')}));
   } else {
     balSec.appendChild(balTitle);
     buildBalForm();
   }
   function buildBalForm() {
     var balDraft = (!payData.balanceAmount) ? (getPayDraft().bal || {}) : {};
-    var balForm = div('display:flex;flex-wrap:wrap;gap:6px', []);
+    var balForm = el('div', {class:'pay-form'});
     var balMethod = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit;background:#fff'});
     ['카드','현금'].forEach(function(m){ var o=el('option',{}); o.value=m; o.textContent=m; balMethod.appendChild(o); });
     if (payData.balanceMethod) balMethod.value = payData.balanceMethod;
     else if (balDraft.method) balMethod.value = balDraft.method;
-    var balAmt = el('input', {type:'text', placeholder: (payBasisPrice > 0 && payBasisPrice - (Number(payData.depositAmount)||0) > 0) ? ('잔금 금액 (예상 ' + (payBasisPrice - (Number(payData.depositAmount)||0)).toLocaleString() + '원)') : '잔금 금액', style:'flex:2;min-width:90px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit'});
+    var balAmt = el('input', {type:'text', placeholder: (payBasisPrice > 0 && payBasisPrice - (Number(payData.depositAmount)||0) > 0) ? ('잔금 금액 (남은 ' + (payBasisPrice - (Number(payData.depositAmount)||0)).toLocaleString() + '원)') : '잔금 금액', class:'pay-amt-input'});
     if (payData.balanceAmount) balAmt.value = Number(payData.balanceAmount).toLocaleString();
     else if (balDraft.amount) balAmt.value = balDraft.amount;
     var balDate = el('input', {type:'date', style:'flex:2;min-width:110px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit'});
     if (payData.balanceDate) balDate.value = payData.balanceDate;
     else if (balDraft.date) balDate.value = balDraft.date;
     else balDate.value = todayStr();
-    var balReceipt = el('label', {style:'display:flex;align-items:center;gap:var(--sp-1);font-size:11px;color:#6B6B6B;cursor:pointer;width:100%'});
+    var balReceipt = el('label', {class:'pay-cash'});
     var balReceiptChk = el('input', {type:'checkbox'}); balReceiptChk.checked = payData.balanceReceipt || balDraft.receipt || false;
     balReceipt.appendChild(balReceiptChk); balReceipt.appendChild(document.createTextNode('현금영수증'));
     function saveBalDraft() {
@@ -557,8 +564,8 @@ function renderPaySection(c, payBody, est) {
       var rowObj = { method: m, amount: a };
       balExtraRows.push(rowObj);
     }
-    var balAddBtn = btn('padding:6px 10px;background:transparent;color:var(--terra);border:1px dashed var(--terra);border-radius:12px;font-size:11px;font-family:inherit;cursor:pointer;width:100%', '+ 결제수단 추가(나눠 받은 경우)', addBalExtraRow);
-    var balSave = btn('width:100%;padding:9px;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:var(--sp-1)', '잔금 저장', function(){
+    var balAddBtn = btn('', '+ 나눠 받기', addBalExtraRow);
+    var balSave = btn('', '잔금 저장', function(){
       var inputAmt = Number(balAmt.value.replace(/[^0-9]/g,'')) || 0;
       var methodParts = [];
       if (inputAmt > 0) methodParts.push(balMethod.value + ' ' + inputAmt.toLocaleString() + '원');
@@ -601,16 +608,22 @@ function renderPaySection(c, payBody, est) {
         closeDetail(); openDetail(c.clientName, c.id);
       });
     });
-    balForm.appendChild(balMethod); balForm.appendChild(balAmt); balForm.appendChild(balDate); balForm.appendChild(balReceipt);
-    balSec.appendChild(balForm); balSec.appendChild(balExtraWrap); balSec.appendChild(balAddBtn); balSec.appendChild(balSave);
+    balForm.appendChild(balMethod); balForm.appendChild(balAmt); balForm.appendChild(balDate);
+    balAddBtn.className = 'pay-add'; balSave.className = 'pay-save';
+    balSec.appendChild(balForm); balSec.appendChild(balExtraWrap);
+    balSec.appendChild(el('div', {class:'pay-opt'}, [balReceipt, balAddBtn])); balSec.appendChild(balSave);
   }
   paySec.appendChild(balSec);
+  // 추가 결제·입금 내역·환불은 접어 둠. 이미 추가 결제나 환불 기록이 있으면 돈 기록이 가려지지 않게 펼쳐 둠
+  var more = el('details', {class:'pay-more'}, [el('summary', {text:'추가 결제 · 입금 내역 · 환불'})]);
+  if (est && (getEstExtraRows(est).length > 0 || (est.refundRows || []).length > 0)) more.open = true;
   // 2026-10-19: 추가 결제(완납 뒤 증액 등) - dash-extra-pay.js
-  if (est && typeof appendExtraPaySection === 'function') appendExtraPaySection(paySec, est, c);
+  if (est && typeof appendExtraPaySection === 'function') appendExtraPaySection(more, est, c);
   // 2026-10-11: 견적서별 "입금 내역 보기"(읽기 전용, 이력에서 읽음) - dash-pay-history.js
-  if (est && typeof appendPayHistory === 'function') appendPayHistory(paySec, est);
+  if (est && typeof appendPayHistory === 'function') appendPayHistory(more, est);
   // 2026-10-14: 환불 영역(마스터 환불 등록·취소, 실장은 읽기 전용) - dash-refund.js
-  if (est && typeof appendRefundSection === 'function') appendRefundSection(paySec, est, c);
+  if (est && typeof appendRefundSection === 'function') appendRefundSection(more, est, c);
+  if (more.children.length > 1) paySec.appendChild(more);
   if (payBody) payBody.appendChild(paySec);
 }
 
