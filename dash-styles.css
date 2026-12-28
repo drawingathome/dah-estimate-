@@ -2643,8 +2643,8 @@ input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #
 .asd-paper.is-shot { width:720px; max-width:720px; margin:0; padding:32px 28px; }
 .asd-paper.is-shot .asd-ed:empty { min-height:44px; }
 .asd-paper .asd-head { display:flex; justify-content:space-between; align-items:flex-end; gap:8px; border-bottom:3px solid #2E2A26; padding-bottom:10px; }
-.asd-paper .asd-head img { height:26px; max-width:45%; object-fit:contain; }
-.asd-paper .asd-head div { font-size:22px; font-weight:600; letter-spacing:2px; white-space:nowrap; }
+.asd-paper .asd-head img { height:28px; max-width:45%; object-fit:contain; }
+.asd-paper .asd-head div { font-size:24px; font-weight:600; letter-spacing:4px; white-space:nowrap; }
 .asd-paper .asd-info { display:grid; grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr); border-top:1px solid #D9D6D3; border-left:1px solid #D9D6D3; margin-top:14px; }
 .asd-paper .asd-info > div { border-right:1px solid #D9D6D3; border-bottom:1px solid #D9D6D3; padding:8px; min-width:0; word-break:keep-all; overflow-wrap:anywhere; white-space:pre-wrap; }
 .asd-paper .asd-info > .l { background:#F4F3F1; color:#625D57; }
@@ -2657,9 +2657,24 @@ input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #
 #asd-ov .asd-add { min-height:36px; margin-top:4px; color:#625D57; }
 .asd-paper .asd-box { margin-top:14px; border:1px solid #2E2A26; border-radius:8px; }
 .asd-paper .asd-box .h { padding:8px 12px; border-bottom:1px solid #D9D6D3; font-weight:500; }
-.asd-paper .asd-box .h i { display:inline-block; width:6px; height:13px; background:#C1F525; margin-right:8px; vertical-align:-2px; }
-.asd-paper .asd-box .body { min-height:64px; padding:10px 12px; font-size:14px; color:#C0392B; white-space:pre-wrap; }
+.asd-paper .asd-box .h i { display:inline-block; width:6px; height:14px; background:#C1F525; margin-right:8px; vertical-align:-2px; }
+.asd-paper .asd-box .body { min-height:80px; padding:10px 12px; font-size:14px; color:#C0392B; white-space:pre-wrap; }
 .asd-paper .asd-photos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:14px; align-items:start; }
 .asd-paper .asd-photos figure { margin:0; }
 .asd-paper .asd-photos figcaption { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; color:#625D57; margin-bottom:4px; }
 .asd-paper .asd-photos img { width:100%; display:block; border-radius:8px; }
+/* AS 서류를 발주서·의뢰서 모양에 맞춤 (2026-12-28) */
+.asd-paper .asd-info > [data-f="pickup"], .asd-paper .asd-info > [data-f="deliver"] { font-size:15px; }
+.asd-paper .asd-cust { margin-top:16px; border:2px solid #2E2A26; border-radius:10px; padding:14px 16px; }
+.asd-paper .asd-cust .top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; color:#625D57; }
+.asd-paper .asd-cust .when { display:inline-flex; gap:6px; background:#C1F525; color:#2E2A26; border:2px solid #2E2A26; border-radius:6px; padding:5px 12px; font-size:17px; font-weight:600; white-space:nowrap; }
+.asd-paper .asd-cust .who { display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; margin-top:8px; }
+.asd-paper .asd-cust .name { font-size:24px; font-weight:600; }
+.asd-paper .asd-cust .phone { font-size:18px; font-weight:600; }
+.asd-paper .asd-cust .addr { font-size:17px; font-weight:600; margin-top:4px; line-height:1.5; overflow-wrap:anywhere; }
+.asd-paper .asd-strip { display:flex; flex-wrap:wrap; gap:6px 28px; margin-top:12px; padding:9px 4px; border-top:1px solid #D9D6D3; border-bottom:1px solid #D9D6D3; }
+.asd-paper .asd-strip > div { display:flex; gap:8px; min-width:0; }
+.asd-paper .asd-strip span { color:#625D57; }
+.asd-paper .asd-strip .asd-ed { font-weight:600; min-width:2em; }
+.asd-paper .asd-cust .asd-ed:empty, .asd-paper .asd-strip .asd-ed:empty { min-width:4em; min-height:1.5em; }
+.asd-paper.is-shot .asd-cust .asd-ed:empty, .asd-paper.is-shot .asd-strip .asd-ed:empty { min-height:1.5em; }

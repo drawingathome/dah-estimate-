@@ -39,10 +39,13 @@
         + box('코멘트', '')
         + '<div class="asd-photos"></div>';
     } else {
-      h += '<div class="asd-info">' + pair(kind === 'visit' ? '방문일' : '시공일', kind === 'visit' ? (rec.visit_date || '협의') : '협의', 'key', true)
-        + pair('고객명', c.clientName) + pair('연락처', c.phone) + pair('주소', addr, 'key', true)
-        + pair('설치기사', instText) + pair('담당자', staff) + '</div>'
-        + '<p class="asd-say">*아래와 같이 ' + (kind === 'visit' ? '방문' : '시공') + ' 요청합니다.</p>';
+      // 방문·시공 요청서는 기사님이 보는 서류 — 실측·시공 의뢰서와 같은 '방문 고객' 상자
+      var word = kind === 'visit' ? '방문' : '시공';
+      var when = kind === 'visit' ? (rec.visit_date || '협의') : '협의';
+      h += '<div class="asd-cust"><div class="top"><span>방문 고객</span><div class="when">' + word + '일 ' + ed(when) + '</div></div>'
+        + '<div class="who">' + ed(c.clientName, 'name') + ed(c.phone, 'phone') + '</div>' + ed(addr, 'addr') + '</div>'
+        + '<div class="asd-strip"><div><span>설치기사</span>' + ed(instText) + '</div><div><span>담당자</span>' + ed(staff) + '</div></div>'
+        + '<p class="asd-say">*아래와 같이 ' + word + '요청 합니다.</p>';
       if (kind === 'visit') {
         h += '<div class="asd-info">' + pair('발주 시기', ordered) + pair('비용', fee) + pair('제품', '', '', true) + pair('증상', rec.symptom, '', true) + '</div>' + box('기사님 확인 내용', '');
       } else {
