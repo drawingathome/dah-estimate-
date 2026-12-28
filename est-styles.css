@@ -813,7 +813,9 @@ td.amt{
 .pv-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 /* N-385: 침구(기타) 수량 '폰 전용 한 줄'은 기본 숨김. 폰 화면(아래 max-width:600px 블록)에서만 켜고, 카톡공유 PDF·인쇄는 폭 칸에 '수량 N'이 나오므로 항상 숨김.
    주의: 아래 폰 블록 안에 pdf-capture·print 규칙이 중첩돼 있어서(기존 구조) 이 규칙들은 블록 밖(여기)에 둬야 PC에서도 적용됨 */
-.pv-prod-table .pv-qty-m{display:none}
+.pv-prod-table .pv-qty-m,.pv-prod-table .pv-unit-m{display:none}
+.pv-pdf-capture .pv-unit-m{display:none!important}
+@media print{ .pv-prod-table .pv-unit-m{display:none!important} }
 .pv-pdf-capture .pv-prod-table .pv-qty-m,.pv-pdf-capture .pv-qty-m{display:none!important}
 @media print{ .pv-prod-table .pv-qty-m,.pv-qty-m{display:none!important} }
 @media (max-width:600px){
@@ -822,7 +824,7 @@ td.amt{
   /* 2026-10-29(N-49): 폰에서는 폭·단가 칸을 숨겨 공간·사이즈·제품명·금액이 한 화면에 다 보이게 함(금액이 옆으로 잘리던 문제) */
   .pv-prod-table .pv-hide-m{display:none}
   /* N-385: 폰에서는 폭 칸이 숨겨지므로 침구(기타) 수량을 제품명 아래 한 줄로 */
-  .pv-table-scroll .pv-prod-table .pv-qty-m{display:block}
+  .pv-table-scroll .pv-prod-table .pv-qty-m,.pv-table-scroll .pv-prod-table .pv-unit-m{display:block}
   .pv-prod6 col:nth-child(1){width:13%!important}.pv-prod6 col:nth-child(2){width:23%!important}.pv-prod6 col:nth-child(3){width:42%!important}.pv-prod6 col:nth-child(6){width:22%!important}
   .pv-header{flex-direction:column;align-items:flex-start;gap:10px;padding:18px 20px 14px}
   .pv-header-right{align-items:flex-start}
@@ -2130,6 +2132,7 @@ html.dah-touch #curtain-body input, html.dah-touch #blind-body input, html.dah-t
 }
 /* 블라인드 설명(…· 2.0m² (최소))이 중간에서 끊기지 않게 */
 .pv-wrap.pv-c2 .pv-prod-table .pv-nowrap{white-space:nowrap}
+.pv-wrap.pv-c2 .pv-bank .pv-nowrap{display:inline-block;white-space:nowrap}
 .pv-terms .pv-doc-title{letter-spacing:6px!important;margin-right:-6px!important;padding-right:0}
 .pv-wrap.pv-c2.pv-a4-capture,.pv-terms.pv-a4-capture{min-height:996px}
 .pv-wrap.pv-c2.pv-a4-capture>.pv-tail-group{margin-top:0!important;flex:1 0 auto;display:flex;flex-direction:column}
@@ -2146,18 +2149,18 @@ html.dah-touch #curtain-body input, html.dah-touch #blind-body input, html.dah-t
 
 /* 2026-12-26 고객용 견적서: 진행 순서 5칸(지금 하실 일 강조) */
 .pv-wrap.pv-c2 .pv-process.pv-flow{margin:12px 0!important;color:#2E2A26}
-.pv-flow-head{font-size:17px;font-weight:600;margin-bottom:8px;word-break:keep-all}
-.pv-flow-head span{background:linear-gradient(transparent 58%,#C1F525 58%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pv-flow-head{font-size:14px;font-weight:600;margin-bottom:6px;word-break:keep-all;text-wrap:balance}
+.pv-wrap.pv-c2 .pv-notes-item{word-break:keep-all;text-wrap:balance}
 .pv-flow-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.pv-flow-step{border:2px solid #D9D6D3;border-radius:8px;padding:8px 4px;text-align:center;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pv-flow-step{border:2px solid #D9D6D3;border-radius:8px;padding:5px 4px;text-align:center;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pv-flow-step small,.pv-flow-step em{display:block;font-size:11px;font-style:normal}
 .pv-flow-step small{font-weight:500}
-.pv-flow-step strong{display:block;font-size:12px;font-weight:500;margin:3px 0}
+.pv-flow-step strong{display:block;font-size:12px;font-weight:500;margin:1px 0}
 .pv-flow-step.is-now{background:#C1F525;border-color:#2E2A26}
 .pv-flow-step.is-done{background:#F4F3F1;border-color:#F4F3F1;color:#625D57}
 @media screen and (max-width:640px){
   .pv-wrap.pv-c2:not(.pv-pdf-capture) .pv-flow-steps{grid-template-columns:1fr}
-  .pv-wrap.pv-c2:not(.pv-pdf-capture) .pv-flow-step{display:grid;grid-template-columns:88px 1fr auto;align-items:center;gap:8px;text-align:left;padding:8px 10px}
+  .pv-wrap.pv-c2:not(.pv-pdf-capture) .pv-flow-step{display:grid;grid-template-columns:88px 1fr auto;align-items:center;gap:8px;text-align:left;padding:5px 10px}
   .pv-wrap.pv-c2:not(.pv-pdf-capture) .pv-flow-step strong{margin:0}
 }
 

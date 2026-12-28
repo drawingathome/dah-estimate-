@@ -210,7 +210,8 @@ function buildCustomerHTML() {
         +spaceCell
         +'<td class="name">'+(title?'<span class="pv-nm">'+title+'</span>':'')+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')
         // 2026-12-20(N-385 선혜님 '수량이 없는 견적서는 누락'): 침구 등 기타 품목은 폰에서 숨겨지는 '폭' 칸에 수량이 들어 있어 폰에는 수량이 안 보였음 → 폰 전용 한 줄로 수량 표시(PC·인쇄·PDF는 폭 칸에 '수량 N')
-        +(r.type==='other'?'<div class="pv-cell-sub pv-qty-m">수량 '+escHtml(String(r.pnum||'1'))+'개</div>':'')+'</td>'
+        +(r.type==='other'?'<div class="pv-cell-sub pv-qty-m">수량 '+escHtml(String(r.pnum||'1'))+'개</div>'+(r.price?'<div class="pv-cell-sub pv-unit-m">단가 '+r.price.toLocaleString()+'원</div>':''):
+          (r.pnum||r.price?'<div class="pv-cell-sub pv-qty-m">'+[r.pnum?r.pnum+'폭':'', r.price?'단가 '+r.price.toLocaleString()+'원':''].filter(Boolean).join(' · ')+'</div>':''))+'</td>'
         +'<td class="sz'+(r.type==='other'?' sz-wrap':'')+'">'+(r.mw?r.mw+'×'+r.mh:(r.sizeText||'—'))+'</td>'
         +'<td class="r c pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.pnum?(r.type==='other'?escHtml(String(r.pnum))+'개':r.pnum):'—')+'</td>'
         +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.price?r.price.toLocaleString():'—')+'</td>'
@@ -230,7 +231,7 @@ function buildCustomerHTML() {
       var spaceCell = isFirst ? '<td class="space-cell" rowspan="'+groupSize+'"><span class="space-cell-text">'+(r.space||'')+'</span></td>' : '';
       var html = '<tr'+(isFirst?' class="pv-group-first"':'')+'>'
         +spaceCell
-        +'<td class="name">'+(title?'<span class="pv-nm">'+title+'</span>':'')+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')+'</td>'
+        +'<td class="name">'+(title?'<span class="pv-nm">'+title+'</span>':'')+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')+(r.price?'<div class="pv-cell-sub pv-qty-m">단가 '+r.price.toLocaleString()+'원</div>':'')+'</td>'
         +'<td class="sz">'+(r.bw?r.bw+'×'+r.bh:'—')+'</td>'
         +'<td class="r c pv-hide-m">—</td>'
         +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.price?r.price.toLocaleString():'—')+'</td>'
@@ -320,7 +321,7 @@ function buildCustomerHTML() {
   
   // 2026-12-26(선혜님 "선금 50%·실측 후 잔금이 어필이 안 된다" → 견본 "이대로 적용"): 지금 할 일을 강조한 5칸 안내
   var _nowStep = isFinal ? 2 : 0;
-  var _steps = [['계약금'+_depPctLabel+' 결제', sumDeposit], ['실측 방문', '치수·금액 확정'], ['잔금'+_balPctLabel+' 결제', sumBalance], ['제작·시공 준비', '잔금 확인 후 시작'], ['시공', '약속한 날 설치']];
+  var _steps = [['계약금'+_depPctLabel+' 결제', _nowStep === 0 ? sumDeposit : '계약 시'], ['실측 방문', '치수·금액 확정'], ['잔금'+_balPctLabel+' 결제', _nowStep === 2 ? sumBalance : '실측 후'], ['제작·시공 준비', '잔금 확인 후 시작'], ['시공', '약속한 날 설치']];
   var _headline = isFinal ? ('잔금'+_balPctLabel+(_balPctLabel?'를':'을')+' 결제하셔야 제작·시공 준비가 시작돼요') : ('계약금'+_depPctLabel+(_depPctLabel?'를':'을')+' 결제하시면 실측 일정을 잡아 드려요');
   var processHTML = '<div class="pv-process pv-flow"><div class="pv-flow-head"><span>' + _headline + '</span></div><div class="pv-flow-steps">';
   _steps.forEach(function(s, i){
@@ -399,7 +400,7 @@ function buildCustomerHTML() {
   var _bankName = _acctSettings.bank || '국민은행';
   var _acctNum = _acctSettings.account || '015401-04-258798';
   var _holderName = _acctSettings.holder || '장선혜';
-  out += '<div class="pv-bank"><strong>결제 계좌</strong>&nbsp;&nbsp;' + _bankName + ' ' + _acctNum + '&nbsp;&nbsp;예금주: ' + _holderName + '(드로잉엣홈)</div>';
+  out += '<div class="pv-bank"><strong>결제 계좌</strong>&nbsp;&nbsp;' + _bankName + ' ' + _acctNum + '&nbsp; <span class="pv-nowrap">예금주: ' + _holderName + '(드로잉엣홈)</span></div>';
 
   if(prodHTML){
     // 2026-09-15(기타 품목 신설): 침구/러그만 있는 견적인데 헤더가 "커튼 ·
