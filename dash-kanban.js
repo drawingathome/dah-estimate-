@@ -180,7 +180,7 @@ function renderPipeKanban(customers) {
 
   // 검색바
   var searchWrap = document.createElement('div');
-  _kanbanBeforeSearch = null;
+  renderKanbanCols.beforeSearch = null;
   searchWrap.className = 'search-top';
   searchWrap.style.cssText = 'padding:10px 16px 8px;position:sticky;top:52px;z-index:90;background:var(--ivory2)';
   searchWrap.innerHTML = '<div class="search-bar-wrap"><svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--light)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" id="pipe-search" class="search-input-clean" placeholder="고객명 검색" oninput="filterPipe(this.value)"></div>';
@@ -371,6 +371,7 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
 renderKanbanCols.scrollLeft = 0; // 보던 가로 위치
 renderKanbanCols.picked = '';    // 탭으로 고른 단계
 renderKanbanCols.autoPicked = false;
+renderKanbanCols.beforeSearch = null;  // 검색 전 위치
 // 그 칸이 보이도록 옆으로 이동(PC·아이패드는 왼쪽, 휴대폰은 가운데 맞춤 — 휴대폰은 스냅이 가운데라 왼쪽에 맞추면 좁은 칸을 지나침)
 renderKanbanCols.scrollToStage = function(wrap, key) {
   var col = wrap.querySelector('.kanban-col[data-stage="' + key + '"]');
@@ -536,7 +537,6 @@ renderKanbanCols.touchDrag = function(item, info) {
   item.addEventListener('click', function(e) { if (Date.now() - endedDrag < 500) e.stopImmediatePropagation(); }, true);
 };
 
-var _kanbanBeforeSearch = null;
 function filterPipe(q) {
   loadCustomersAsync(function(all) {
     // 2026-12-10 N-292: 보관(삭제 처리) 고객은 검색에도 나오지 않게 뺌. loadCustomersAsync는 보관 포함 전체를 주고,
@@ -549,7 +549,7 @@ function filterPipe(q) {
     if (!kw) return;
     // 2026-12-28(선혜님 - "검색하면 이렇게 떠" → 자동 이동 승인): 찾은 고객 칸이 화면 밖이면 없는 것처럼 보였음.
     // 검색하면 고객이 있는 첫 칸으로 이동·탭 선택, 검색어를 지우면 검색 전 위치로 돌아감.
-    if (q && !_kanbanBeforeSearch) _kanbanBeforeSearch = { left: kw.scrollLeft, picked: renderKanbanCols.picked };
+    if (q && !renderKanbanCols.beforeSearch) renderKanbanCols.beforeSearch = { left: kw.scrollLeft, picked: renderKanbanCols.picked };
     renderKanbanCols(filtered, kw, { noLimit: !!q });
     if (q) {
       var hit = [].slice.call(kw.querySelectorAll('.kanban-col')).filter(function(c) { return Number(c.getAttribute('data-total')) > 0; })[0];
@@ -558,10 +558,10 @@ function filterPipe(q) {
         renderKanbanCols.scrollToStage(kw, renderKanbanCols.picked);
         renderKanbanCols.markTab(kw);
       }
-    } else if (_kanbanBeforeSearch) {
-      renderKanbanCols.picked = _kanbanBeforeSearch.picked;
-      kw.scrollLeft = renderKanbanCols.scrollLeft = _kanbanBeforeSearch.left;
-      _kanbanBeforeSearch = null;
+    } else if (renderKanbanCols.beforeSearch) {
+      renderKanbanCols.picked = renderKanbanCols.beforeSearch.picked;
+      kw.scrollLeft = renderKanbanCols.scrollLeft = renderKanbanCols.beforeSearch.left;
+      renderKanbanCols.beforeSearch = null;
       renderKanbanCols.markTab(kw);
     }
   });
