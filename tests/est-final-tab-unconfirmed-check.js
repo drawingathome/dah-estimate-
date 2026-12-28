@@ -46,7 +46,7 @@ async function run() {
     out.gaPrint = { asked, proceeded };
     return out;
   });
-  check('가견적 탭에서는 평소 "✓ 확정" 표시', r.gaBadge === '✓ 확정', r.gaBadge);
+  check('가견적 탭에서는 평소 "✓ 확정" 표시', r.gaBadge === '✓ 확정하기', r.gaBadge);
   check('최종견적서 탭 + 미확정이면 빨간색 "확정 안 됨" 경고 표시', /확정 안 됨/.test(r.finalBadge) && r.finalBg === 'rgb(192, 57, 43)', [r.finalBadge, r.finalBg]);
   check('최종견적서 탭 + 미확정으로 인쇄하면 확인창이 뜨고, 취소하면 진행 안 함', r.cancel.asked === 1 && r.cancel.proceeded === 0, r.cancel);
   check('확정되면 "확정됨" 표시 + 확인창 없이 진행', /확정됨/.test(r.confBadge) && r.confirmed.asked === 0 && r.confirmed.proceeded === 1, [r.confBadge, r.confirmed]);

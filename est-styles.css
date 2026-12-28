@@ -2336,3 +2336,6 @@ h1, h2, h3 { font-weight:600; }
 /* 2026-12-28 검수 5번: '표를 옆으로 밀면' 안내는 표가 잘리는 좁은 화면(휴대폰)에서만 */
 .pv-swipe { display:none; }
 @media screen and (max-width:640px) { .pv-swipe { display:block; } }
+
+/* 2026-12-29: 고객용 견적서 제목을 발주서처럼 크고 굵게(약관 쪽은 그대로) */
+.pv-wrap.pv-c2:not(.pv-terms) .pv-header-right .pv-doc-title{font-size:26px!important;font-weight:600!important}

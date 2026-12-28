@@ -34,6 +34,7 @@ function renderDetailTodoSection(c, body) {
     var firstKey = manualKeys[0];
     var firstMeta = ALIM_META[firstKey];
     var primaryBtn = btn('width:100%;min-height:52px;padding:11px;background:#C1F525;color:#2E2A26;border:none;border-radius:8px;font-size:17px;font-weight:600;font-family:inherit;cursor:pointer;margin-bottom:6px', String(firstMeta.label).replace(/\s*발송$/, '') + ' 발송하기', function(){ sendAlimtalk(firstKey); });
+    primaryBtn.className = 'dt-primary'; // 2026-12-29: 소통·발주·AS 탭에서는 숨김(겹침)
     todoSec.appendChild(primaryBtn);
     if (manualKeys.length > 1) {
       var moreBtn = btn('', '전체 보기 · ' + (manualKeys.length-1) + '건 더', function(){

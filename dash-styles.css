@@ -2689,3 +2689,17 @@ input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #
   .kanban-tabs .kanban-tab{border-radius:8px;width:100%}
 }
 .home-sched-text, #search .cust-item .ci-addr{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere}
+
+/* 2026-12-29 고객창 새안: 겹치는 발송 버튼 숨김 + 휴대폰 금액 한 줄 */
+#detail-overlay[data-tab="alim"] .dt-primary, #detail-overlay[data-tab="order"] .dt-primary, #detail-overlay[data-tab="as"] .dt-primary{display:none !important}
+.dt-money-line{display:none}
+@media (max-width:767px){
+  .dt-money-line{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:8px;background:none;border:0;padding:0;font-family:inherit;color:#2E2A26;font-size:14px;cursor:pointer;text-align:left}
+  .dt-money-line b{font-size:17px;font-weight:600}
+  .dt-money-line em{font-style:normal;font-size:12px;color:#625D57;white-space:nowrap}
+  #detail-overlay .dt-money{padding:2px 14px !important}
+  #detail-overlay .dt-money.is-open{padding-bottom:10px !important}
+  #detail-overlay .dt-money:not(.is-open) > :not(#detail-money), #detail-overlay .dt-money:not(.is-open) #detail-money > :not(.dt-money-line){display:none !important}
+  #detail-overlay .dt-head{padding:8px 14px !important}
+  #detail-overlay #detail-info-bar .dt-claim-master{display:none !important}
+}

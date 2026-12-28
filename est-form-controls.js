@@ -466,10 +466,10 @@ function renderConfirmBadge() {
     badge.style.borderColor = '#C0392B';
     badge.style.color = '#fff';
   } else {
-    badge.textContent = '✓ 확정';
-    badge.style.background = 'transparent';
-    badge.style.borderColor = '#CCCAC8';
-    badge.style.color = '#625D57';
+    badge.textContent = '✓ 확정하기';
+    badge.style.background = '#fff';
+    badge.style.borderColor = '#2E2A26';
+    badge.style.color = '#2E2A26';
   }
 }
 

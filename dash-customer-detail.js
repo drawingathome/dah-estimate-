@@ -162,6 +162,7 @@ function switchDetailTab(tab) {
   var tabBtns = { info:'dtab-info', pay:'dtab-pay', alim:'dtab-alim', order:'dtab-order', est:'dtab-est', as:'dtab-as' };
   var anyMissing = DETAIL_TABS.some(function(t){ return !document.getElementById(panels[t]); });
   if (anyMissing) return;
+  var ov = document.getElementById('detail-overlay'); if (ov) ov.setAttribute('data-tab', tab);
   DETAIL_TABS.forEach(function(t) {
     var panel = document.getElementById(panels[t]);
     var btn = document.getElementById(tabBtns[t]);
@@ -591,6 +592,7 @@ function renderDetailHeader(c) {
   // "내가 담당할게요" 버튼을 바로 옆에 띄워서 원클릭으로 가능하게 함.
   if (typeof currentUser !== 'undefined' && currentUser && (c.staffName || '마스터') !== currentUser.name) {
     var claimBtn = document.createElement('button');
+    if (currentUser.role === 'master') claimBtn.className = 'dt-claim-master'; // 휴대폰에서 마스터는 '수정'에서 담당자를 바꿀 수 있어 숨김(실장은 이 버튼이 유일한 방법이라 유지)
     claimBtn.textContent = '내가 담당할게요';
     claimBtn.style.cssText = 'font-size:12px;font-weight:500;color:var(--terra);background:none;border:1px solid var(--terra);border-radius:8px;padding:3px 10px;cursor:pointer;font-family:inherit;margin-left:6px';
     claimBtn.onclick = function () {
@@ -638,6 +640,21 @@ function renderDetailMoney(c) {
   box.innerHTML = '<div class="dt-money-label">' + label + '</div><div class="dt-money-big' + (got > 0 ? '' : ' is-none') + '">' + big + '</div>' +
     (total > 0 && got > 0 ? '<div class="dt-gauge"><i style="width:' + pct + '%"></i></div>' : '') +
     (sub ? '<div class="dt-money-label">' + sub + '</div>' : '');
+  // 2026-12-29: 휴대폰에서는 한 줄만 보이고 '자세히'를 누르면 펼침(가운데 내용 자리 확보)
+  var wrap = box.parentElement;
+  if (wrap && wrap.classList.contains('dt-money')) {
+    if (wrap.getAttribute('data-cust') !== String(c.id)) { wrap.classList.remove('is-open'); wrap.setAttribute('data-cust', String(c.id)); }
+    var line = document.createElement('button');
+    line.type = 'button'; line.className = 'dt-money-line';
+    var paint = function () {
+      var open = wrap.classList.contains('is-open');
+      line.innerHTML = '<span>' + (open ? '' : (got > 0 ? label + ' <b>' + big + '</b>' : big)) + '</span><em>' + (open ? '접기 ▴' : '자세히 ▾') + '</em>';
+      line.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    line.addEventListener('click', function () { wrap.classList.toggle('is-open'); paint(); });
+    paint();
+    box.insertBefore(line, box.firstChild);
+  }
 }
 
 // '잔금결제로' / '상담으로' — 받침에 맞는 조사
