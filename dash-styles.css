@@ -2601,3 +2601,9 @@ button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) {
 #detail-overlay .detail-body > button { min-height:44px !important; height:44px !important; }
 /* 밑줄 탭은 모서리를 두지 않음(위 공통 둥근 모서리가 밑줄을 휘게 함) */
 [id^="dtab-"], .tab { border-radius:0 !important; }
+/* 통일 규칙: 팝업·아이패드·PC에서 남은 곳 */
+.hd-btn, #set-master-email, .ca-btn-dark, textarea { border-radius:8px !important; }
+.as-form .pay-save { height:44px !important; min-height:44px !important; }
+#detail-dock.dt-dock { border-radius:16px; }
+@media(min-width:768px){ #detail-dock.dt-dock { border-radius:16px !important; } }
+.cal-chip.m { box-sizing:border-box; height:23px; padding-top:0 !important; padding-bottom:0 !important; line-height:23px; }

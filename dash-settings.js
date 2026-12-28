@@ -206,7 +206,7 @@ function renderSettings() {
       '<div style="flex:1"><div style="font-size:12px;font-weight:500;color:var(--dark)">월 목표 매출</div>' +
       '<div style="font-size:11px;color:var(--sub);margin-top:2px">홈 화면 목표 달성률 기준</div></div>' +
       '<input id="set-monthly-goal" type="text" value="' + escHtml(String(s.monthlyGoal || '5000')) + '" placeholder="5000" onchange="saveSettings()" style="text-align:right;border:none;outline:none;font-size:11px;color:var(--dark);background:transparent;font-family:inherit;width:70px">' +
-      '<span style="font-size:11px;color:#8E8078;margin-left:4px">만원</span>' +
+      '<span style="font-size:11px;color:#625D57;margin-left:4px">만원</span>' +
     '</div>';
 
   // ── 담당자별 월 목표 (2026-11-15 N-169: 달마다 바뀌므로 '달 선택 + 담당자별 입력'으로 교체) ──
