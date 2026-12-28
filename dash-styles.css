@@ -2599,3 +2599,5 @@ button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) {
 #settings h1, #cal-list-label { color:#2E2A26 !important; }
 #search .sort-btn, #search button, #settings button, #home select, #home button, #detail-overlay .detail-body > button { border-radius:8px !important; }
 #detail-overlay .detail-body > button { min-height:44px !important; height:44px !important; }
+/* 밑줄 탭은 모서리를 두지 않음(위 공통 둥근 모서리가 밑줄을 휘게 함) */
+[id^="dtab-"], .tab { border-radius:0 !important; }
