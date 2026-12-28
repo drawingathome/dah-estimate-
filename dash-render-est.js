@@ -79,7 +79,7 @@ function renderEstList() {
   // 2026-12-26 승인 견본: PC는 한 줄 표, 아이패드는 2칸, 휴대폰은 카드. 한 가지 DOM을 CSS(dash-styles .er-*)로 배치
   var card = el('div', {class:'card er-card'});
   var th = el('div', {class:'er-th'});
-  ['고객 · 견적번호','구분 · 단계','메모 · 대기 사유','금액','품목 · 저장일','서류',''].forEach(function(t){ var c = el('span'); c.textContent = t; th.appendChild(c); });
+  ['고객 · 저장일','구분 · 단계','메모 · 대기 사유','금액','품목','서류',''].forEach(function(t){ var c = el('span'); c.textContent = t; th.appendChild(c); });
   card.appendChild(th);
 
   list.forEach(function(e) {
@@ -93,7 +93,7 @@ function renderEstList() {
     nameEl.innerHTML = (typeof renderStaffBadge === 'function' ? renderStaffBadge(e.staffName, 22) : '') +
       '<span>' + escHtml(e.clientName || '—') + '</span>' +
       (typeof renderOrigStaffTag === 'function' ? renderOrigStaffTag({ id: e.clientId || ((linkedCustomer(e) || {}).id), staffName: e.staffName }) : '');
-    var noEl = el('div', {class:'er-no'}); noEl.textContent = e.no || '—';
+    var noEl = el('div', {class:'er-no'}); noEl.textContent = (e.savedAt ? e.savedAt.slice(0,10) : (e.date||'')) || '—';
     who.appendChild(nameEl); who.appendChild(noEl);
 
     var tags = el('div', {class:'er-tags'});
@@ -110,9 +110,7 @@ function renderEstList() {
 
     var meta = el('div', {class:'er-meta'});
     var itemCount = Number(e.itemCount) || 0;
-    var dateStr = e.savedAt ? e.savedAt.slice(0,10) : (e.date||'');
     if (itemCount > 0) { var s1 = el('span'); s1.textContent = itemCount + '개 품목'; meta.appendChild(s1); }
-    if (dateStr) { var s3 = el('span'); s3.textContent = dateStr; meta.appendChild(s3); }
 
     // 2026-11-12(N-162): 입금은 끝났는데 '잔금결제'에 머무는 이유(안 끝난 발주)를 한 줄로 보여 준다
     var note = el('div', {class:'er-note'});

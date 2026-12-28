@@ -29,7 +29,7 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/dash-styles.css?v=1a0d83f18216">
+<link rel="stylesheet" href="/dash-styles.css?v=126e52a48538">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
 <script src="/dash-utils.js?v=d2a86ae75702"></script>
@@ -48,12 +48,12 @@
 <script src="/dash-render.js?v=0dda72766976"></script>
 <script src="/dash-failed-saves.js?v=ffd27b5c1a4d"></script>
 <script src="/dash-integrity-watch.js?v=a4d589b5df29"></script>
-<script src="/dash-render-est.js?v=e4ea72427dc7"></script>
+<script src="/dash-render-est.js?v=43b468f8d6fb"></script>
 <script src="/dash-render-search.js?v=d1fcff18b74d"></script>
 <script src="/dash-memo.js?v=6accd7e61057"></script>
 <script src="/dash-chart.js?v=8037da2f4342"></script>
 <script src="/dash-calendar.js?v=56c77df34026"></script>
-<script src="/dash-kanban.js?v=77cbba69d64e"></script>
+<script src="/dash-kanban.js?v=d7fecbdd6221"></script>
 <script src="/dash-pay-history.js?v=eee34917278d"></script>
 <script src="/dash-refund.js?v=2a356fe1acac"></script>
 <script src="/dash-extra-pay.js?v=3ddd633166dc"></script>
@@ -66,7 +66,7 @@
 <script src="/dash-customer-as.js?v=1ca85b3a53a5"></script>
 <script src="/dash-customer-detail.js?v=a873436ff92e"></script>
 <script src="/dash-customer-detail-tabs.js?v=0ae10d3daf72"></script>
-<script src="/dash-customer-estimates.js?v=eea7e5d4ebb9"></script>
+<script src="/dash-customer-estimates.js?v=90c0de1531a4"></script>
 <script src="/dash-customer-add.js?v=f9472301baa4"></script>
 <script src="/dash-auth.js?v=767a051b06c1"></script>
 <script src="/dash-settings.js?v=986b8edf5d81"></script>
@@ -603,7 +603,7 @@ document.addEventListener('DOMContentLoaded', function(){ if (window.innerWidth 
   <div class="search-top" style="padding:10px 12px 8px">
     <div class="search-bar-wrap">
       <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="search" id="est-search" aria-label="견적서 검색" class="search-input-clean" placeholder="고객명 · 견적번호 검색" oninput="renderEstList()">
+      <input type="search" id="est-search" aria-label="견적서 검색" class="search-input-clean" placeholder="고객명 검색" oninput="renderEstList()">
     </div>
     <div class="sort-wrap" style="margin-top:8px">
       <button class="sort-btn est-archive-filter-btn on" data-filter="active" onclick="setEstArchiveFilter('active')">진행중</button>

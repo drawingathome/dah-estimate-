@@ -112,6 +112,8 @@ function showStageMenu(customerName, currentStage, anchorEl, id) {
   });
 
   document.body.appendChild(menu);
+  // 아래쪽 카드에서 열면 메뉴가 화면 밖으로 나가지 않게 위로 올림
+  menu.style.top = Math.max(8, Math.min(rect.bottom + 6, window.innerHeight - menu.offsetHeight - 72)) + 'px';
   setTimeout(function() {
     document.addEventListener('click', function handler(e) {
       if (!menu.contains(e.target)) { menu.remove(); }

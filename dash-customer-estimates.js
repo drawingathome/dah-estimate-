@@ -443,9 +443,7 @@ function renderEstimateHistory(container, clientName, clientId) {
     top.appendChild(el('div', {class:'hist-date', text: estSavedDateKst(e) + (e.staffName ? ' · ' + e.staffName : '')}));
     card.appendChild(top);
 
-    var line = estItemLine(e) || [e.space, e.fabric].filter(Boolean).join(' · ');
     var mid = el('div', {class:'hist-sum'});
-    if (line) mid.appendChild(el('div', {class:'hist-items', text:line}));
     mid.appendChild(el('div', {class:'hist-price', text:(Number(e.price)||0).toLocaleString()+'원'}));
     card.appendChild(mid);
 

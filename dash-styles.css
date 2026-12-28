@@ -2572,3 +2572,10 @@ h1, h2, h3 { font-weight:600; }
 .cal-ev-row .staff-badge { font-size:11px !important; }
 /* 검수 9번: 휴대폰 일정·진행현황 위 빈 공간(윗줄 높이가 두 번 더해짐) */
 @media (max-width:640px) { #cal.wrap, #pipe.wrap, #pipe { padding-top:12px !important; } }
+
+/* ── 2026-12-28 추가 검수 11·13번, 홈 표시칸 ── */
+.kanban-tab, .kanban-item .ksb { min-height:44px !important; }
+#stage-menu { max-height:calc(100vh - 90px); overflow-y:auto !important; }
+#stage-menu button { min-height:44px; }
+@media (min-width:601px) { #est-list .est-archive-filter-btn { flex:0 0 140px; min-height:44px; padding:0 4px; justify-content:center; text-align:center; } }
+#home .dah-tag { box-sizing:border-box; min-width:68px; text-align:center; }
