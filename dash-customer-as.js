@@ -23,7 +23,7 @@
    - 증상 미입력시 등록 막고 토스트, 등록 중 버튼 비활성화+문구 변경, 등록/상태변경 성공시 로그 기록.
    ══════════════════════════════════════════════════ */
 
-var AS_STATUS_STEPS = ['접수', '방문예정', '완료'];
+var AS_STATUS_STEPS = ['접수', '본사 신청', '수거', '수선 중', '방문·시공', '완료']; // 2026-12-28 선혜님 선택 6단계(옛 '방문예정' 기록은 그대로 표시)
 var _asRenderSeq = 0; // 탭을 열 때마다 새 key를 줘서 강제로 새로 마운트(=강제 재조회)되게 함
 
 function renderASSection(c, asBody) {
@@ -119,10 +119,8 @@ function ASSection({ customer }) {
     list = e('div', { className: 'as-note' }, '등록된 AS 이력이 없어요');
   } else {
     list = e('div', {}, records.map(function (rec) {
-      var chipClass = rec.status === '완료' ? 'as-chip-done' : (rec.status === '방문예정' ? 'pay-chip-done' : 'as-chip-new');
+      var chipClass = rec.status === '완료' ? 'as-chip-done' : (rec.status === '접수' ? 'as-chip-new' : 'pay-chip-done');
       var metaLine = (rec.fee_type || '무상') + (rec.fee_type === '유상' ? (' · ' + Number(rec.fee_amount || 0).toLocaleString('ko-KR') + '원') : '') + (rec.visit_date ? (' · 방문예정: ' + rec.visit_date) : '');
-      var nextIdx = AS_STATUS_STEPS.indexOf(rec.status) + 1;
-      var nextStatus = (nextIdx > 0 && nextIdx < AS_STATUS_STEPS.length) ? AS_STATUS_STEPS[nextIdx] : null;
       return e('div', { key: rec.id, className: 'money-card' },
         e('div', { className: 'money-head' },
           e('span', { className: 'pay-chip ' + chipClass }, rec.status),
@@ -130,8 +128,13 @@ function ASSection({ customer }) {
         ),
         e('div', { className: 'as-symptom' }, rec.symptom || ''),
         e('div', { className: 'as-meta' }, metaLine),
-        nextStatus ? e('button', { type: 'button', className: 'as-open', onClick: function () { handleAdvance(rec, nextStatus); } },
-          nextStatus + (nextStatus === '완료' ? '로' : '으로') + ' 변경') : null
+        e('div', { className: 'as-steps' }, AS_STATUS_STEPS.map(function (step) {
+          return e('button', { type: 'button', key: step, className: rec.status === step ? 'on' : '', 'aria-pressed': rec.status === step,
+            onClick: function () { if (rec.status !== step) handleAdvance(rec, step); } }, step);
+        })),
+        e('div', { className: 'as-docs' }, [['hq', '본사 신청서'], ['visit', '방문 요청서'], ['install', '시공 요청서']].map(function (d) {
+          return e('button', { type: 'button', key: d[0], onClick: function () { window['openAsDoc'](d[0], c, rec); } }, d[1]);
+        }))
       );
     }));
   }

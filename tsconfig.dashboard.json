@@ -26,6 +26,7 @@
     "dash-core.js",
     "dash-customer-add.js",
     "dash-customer-alim.js",
+    "dash-as-doc.js",
     "dash-customer-as.js",
     "dash-customer-detail.js",
     "dash-customer-detail-tabs.js",

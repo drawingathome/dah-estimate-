@@ -49,7 +49,21 @@ function renderEstList() {
     // 값을 명시적으로 구분해서 쓰고 있으므로(dash-customer-detail.js에서도
     // 동일하게 3분류 사용), '미계약'이라고 명시적으로 표시된 것만 걸러야 함.
     var cs = e.contractStatus || (e.status === 'final' ? 'contracted' : 'pending');
-    return cs === 'rejected' && !isInstallDone(e);
+    if (isInstallDone(e)) return false;
+    return cs === 'rejected' || isUnpaidExpired(e, cs);
+  }
+  // 2026-12-28(선혜님 선택 '14일 지남 + 보류'): 결제 안 한 계약 전 견적은, 저장한 지 14일이 지났거나
+  // 고객이 '보류'면 계약 안한 보관함에 보임. 저장값은 바꾸지 않고 화면에서만 나눔 → 결제하면 바로 진행중으로 돌아옴.
+  function isUnpaidExpired(e, cs) {
+    if (cs === 'contracted' || e.status === 'final' || e.confirmedAt) return false;
+    var c = linkedCustomer(e);
+    if (c) {
+      if (DAH_PRE_CONTRACT_STAGES.indexOf(c.stage) < 0) return false;
+      if (Number(c.depositAmount) > 0 || Number(c.balanceAmount) > 0) return false;
+      if (c.leadParked) return true;
+    }
+    var saved = Date.parse(e.savedAt || '');
+    return !isNaN(saved) && Date.now() - saved >= 14 * 86400000;
   }
 
   if (_estArchiveFilter === 'completed_archive') all = all.filter(isInstallDone);

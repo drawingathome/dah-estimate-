@@ -39,19 +39,20 @@
 | 28 | `dash-customer-pay.js` | 고객상세 - 결제(선금/잔금) 탭 렌더링 | 2 |
 | 29 | `dash-customer-alim.js` | 고객상세 - 소통(알림톡) 탭 렌더링 | 11 |
 | 30 | `dash-customer-order.js` | 고객상세 - 발주 탭 렌더링 | 15 |
-| 31 | `dash-customer-as.js` | 고객상세 - AS 탭 렌더링 (React 전환 1호) | 2 |
-| 32 | `dash-customer-detail.js` | DAH 대시보드 — 고객상세 모달 기능 | 10 |
-| 33 | `dash-customer-detail-tabs.js` | DAH 대시보드 — 고객상세 모달: 정보탭/할일 + 하단 버튼·단계변경·삭제·복구 | 8 |
-| 34 | `dash-customer-estimates.js` | DAH 대시보드 — 고객상세: 견적서 탭 · 견적서 이력/열기/불러오기 | 12 |
-| 35 | `dash-customer-add.js` | 고객 추가/수정 모달 (React 전환 2호) | 3 |
-| 36 | `dash-auth.js` | DAH 대시보드 — 로그인/세션/권한 기능 | 5 |
-| 37 | `dash-settings.js` | DAH 대시보드 — 설정 화면 기능 | 9 |
-| 38 | `dash-settings-sections.js` | DAH 대시보드 — 설정 화면 구역별 렌더링 (거래처/메모/지역비/쿠폰/연동/데이터) | 6 |
-| 39 | `dash-reconcile.js` | dash-reconcile.js | 11 |
-| 40 | `dash-tax-export.js` | dash-tax-export.js | 3 |
-| 41 | `dash-export.js` | DAH 대시보드 — 백업 / 엑셀 내보내기 기능 | 6 |
-| 42 | `dash-search.js` | DAH 대시보드 — 검색 / 날짜필터 기능 | 4 |
-| 43 | `dash-stale-code.js` | dash-stale-code.js — 대시보드: "열어 둔 화면의 프로그램(코드)이 옛 버전인지" 알려줌 (2026-10-18 신규) | 5 |
+| 31 | `dash-as-doc.js` | AS 서류 3장(본사 AS 신청서 · AS 방문 요청서 · AS 시공 요청서) — 2026-12-28 선혜님 승인 견본. | 0 |
+| 32 | `dash-customer-as.js` | 고객상세 - AS 탭 렌더링 (React 전환 1호) | 2 |
+| 33 | `dash-customer-detail.js` | DAH 대시보드 — 고객상세 모달 기능 | 10 |
+| 34 | `dash-customer-detail-tabs.js` | DAH 대시보드 — 고객상세 모달: 정보탭/할일 + 하단 버튼·단계변경·삭제·복구 | 8 |
+| 35 | `dash-customer-estimates.js` | DAH 대시보드 — 고객상세: 견적서 탭 · 견적서 이력/열기/불러오기 | 12 |
+| 36 | `dash-customer-add.js` | 고객 추가/수정 모달 (React 전환 2호) | 3 |
+| 37 | `dash-auth.js` | DAH 대시보드 — 로그인/세션/권한 기능 | 5 |
+| 38 | `dash-settings.js` | DAH 대시보드 — 설정 화면 기능 | 9 |
+| 39 | `dash-settings-sections.js` | DAH 대시보드 — 설정 화면 구역별 렌더링 (거래처/메모/지역비/쿠폰/연동/데이터) | 6 |
+| 40 | `dash-reconcile.js` | dash-reconcile.js | 11 |
+| 41 | `dash-tax-export.js` | dash-tax-export.js | 3 |
+| 42 | `dash-export.js` | DAH 대시보드 — 백업 / 엑셀 내보내기 기능 | 6 |
+| 43 | `dash-search.js` | DAH 대시보드 — 검색 / 날짜필터 기능 | 4 |
+| 44 | `dash-stale-code.js` | dash-stale-code.js — 대시보드: "열어 둔 화면의 프로그램(코드)이 옛 버전인지" 알려줌 (2026-10-18 신규) | 5 |
 
 ## 견적서 앱 (dah-estimate.html) — 브라우저가 불러오는 순서대로
 

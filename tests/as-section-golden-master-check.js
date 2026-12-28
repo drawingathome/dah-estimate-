@@ -144,11 +144,11 @@ async function runScenario(dir, sc, idx) {
       await new Promise(r => setTimeout(r, 700));
       snap2 = await page.evaluate(EXTRACT);
     }
-    // 다음 단계 버튼 클릭(있으면): 접수→방문예정, 방문예정→완료
+    // 다음 단계 버튼 클릭(있으면): 2026-12-28 6단계: 접수→본사 신청, 옛 방문예정→완료
     if (sc.records && sc.records.length && ['S2_접수_한건', 'S3_방문예정_유상'].includes(sc.name)) {
-      const has = await page.evaluate(() => !!Array.from(document.querySelectorAll('#detail-as-body button')).find(b => b.textContent.includes(' 변경')));
+      const has = await page.evaluate(() => !!document.querySelector('#detail-as-body .as-steps button'));
       if (has) {
-        await page.evaluate(() => Array.from(document.querySelectorAll('#detail-as-body button')).find(b => b.textContent.includes(' 변경')).click());
+        await page.evaluate(() => Array.from(document.querySelectorAll('#detail-as-body .as-steps button')).find(b => b.textContent === (document.querySelector('#detail-as-body .pay-chip').textContent === '접수' ? '본사 신청' : '완료')).click());
         await new Promise(r => setTimeout(r, 700));
         snap2 = await page.evaluate(EXTRACT);
       }
