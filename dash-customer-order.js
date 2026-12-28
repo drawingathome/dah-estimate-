@@ -230,9 +230,9 @@ function renderOrderSection(c, orderBody) {
       // (실측 관련 발주 항목이 생기면 c.measureDate로 매핑 추가 가능하도록 확장해둠)
       var defaultDueDate = c.installDate || '';
 
-      var rowWrap = div('padding:7px 0;border-bottom:1px solid var(--border)', []);
+      var rowWrap = div('padding:7px 0;border-bottom:1px solid #D9D6D3', []);
       var row = div('display:flex;align-items:center;justify-content:space-between', []);
-      var label = span('font-size:12px;color:var(--dark)', item.label);
+      var label = span('font-size:14px;color:var(--dark)', item.label);
       var checkbox = el('input', { type: 'checkbox' });
       checkbox.checked = isDone;
       checkbox.style.cssText = 'width:20px;height:20px;cursor:pointer';

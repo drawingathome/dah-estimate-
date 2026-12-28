@@ -24,8 +24,8 @@ function showWhatsNew() {
   var box = document.createElement('div');
   box.id = 'whats-new';
   box.setAttribute('role', 'status');
-  box.style.cssText = 'position:fixed;pointer-events:none;left:50%;transform:translateX(-50%);bottom:84px;z-index:900;width:min(92vw,520px);box-sizing:border-box;' +
-    'background:var(--dark,#3a332c);color:#fff;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.25);display:flex;gap:10px;align-items:flex-start';
+  box.style.cssText = 'position:static;margin:8px auto;width:calc(100% - 24px);max-width:520px;box-sizing:border-box;' +
+    'background:var(--dark,#3a332c);color:#fff;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.5;display:flex;gap:10px;align-items:flex-start';
   var text = document.createElement('div');
   text.style.cssText = 'flex:1;min-width:0';
   var title = document.createElement('div');
@@ -41,11 +41,14 @@ function showWhatsNew() {
   btn.type = 'button';
   btn.id = 'whats-new-ok';
   btn.textContent = '확인';
-  btn.style.cssText = 'flex:none;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;pointer-events:auto;min-height:44px;min-width:72px;align-self:center';
+  btn.style.cssText = 'flex:none;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;min-height:44px;min-width:72px;align-self:center';
   btn.onclick = function () { _whatsNewMarkSeen(); if (box.parentNode) box.parentNode.removeChild(box); };
   box.appendChild(text);
   box.appendChild(btn);
-  document.body.appendChild(box);
+  // 2026-12-28: 화면 위에 띄우지 않고 탭 내용 바로 앞(흐름 안)에 끼워 넣어 내용·단추를 가리지 않게 함. 탭을 다시 그려도 지워지지 않는 자리.
+  var first = document.getElementById('home');
+  if (!first || !first.parentNode) return false;
+  first.parentNode.insertBefore(box, first);
   return true;
 }
 // 로그인이 끝나는 시점을 모르므로 1초마다 확인(최대 2분). 보이거나 이미 확인했으면 멈춤.

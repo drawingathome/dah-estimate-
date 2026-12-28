@@ -128,13 +128,13 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
       + '</tr></table>';
   }
 
-  out += '<div style="margin-top:10px;font-size:11px;color:#B0A99F">*아래와 같이 발주 합니다.</div>';
+  out += '<div style="margin-top:10px;font-size:11px;color:#625D57">*아래와 같이 발주 합니다.</div>';
   // 2026-09-14(선혜님 - "아래 항목의 거래처를 정해달라는데 어떻게
   // 정하는데??"로 발견): 이 문서(발주서) 전체에 "클릭하면 고칠 수
   // 있어요" 안내가 아예 없었음 - 실측/시공 의뢰서엔 있던 게 여기만
   // 빠져있었음. 위쪽(요청일/발주처 등)과 아래쪽(품목표) 전부 눌러서
   // 고칠 수 있다는 걸 문서 전체 기준으로 한 번 안내.
-  out += '<div class="print-hide" style="text-align:center;font-size:11px;color:#B0A99F;margin-top:4px">✏️ 위·아래 내용 전부 클릭하면 직접 고칠 수 있어요</div>';
+  out += '<div class="print-hide" style="text-align:center;font-size:11px;color:#625D57;margin-top:4px">✏️ 위·아래 내용 전부 클릭하면 직접 고칠 수 있어요</div>';
 
   // 2026-09-11(선혜님 지시 - "화면 자체를 없애고 최종 발주서에서 바로
   // 수정"): 거래처를 아직 안 정한 항목("미지정")을 화면 전환 없이도
@@ -195,7 +195,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
           +'</tr>';
     });
     out += '</tbody></table></div>';
-    out += '<div class="print-hide pv-swipe" style="font-size:11px;color:#B0A99F;margin-top:2px">← 표를 옆으로 밀면 나머지 항목(원단정보)이 보입니다</div>';
+    out += '<div class="print-hide pv-swipe" style="font-size:11px;color:#625D57;margin-top:2px">← 표를 옆으로 밀면 나머지 항목(원단정보)이 보입니다</div>';
   } else if (isMaterial) {
     // 2026-09-14(선혜님 지적 - "발주처를 직접 안쓰고 선택하게 해야지"):
     // 원단은 거래처가 매번 다양해서 자유 텍스트로 남겼지만, 레일/자재는
@@ -282,7 +282,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
           +'</tr>';
     });
     out += '</tbody></table></div>';
-    out += '<div class="print-hide pv-swipe" style="font-size:11px;color:#B0A99F;margin-top:2px">← 표를 옆으로 밀면 나머지 항목(손잡이방향/끈길이/하단바/코멘트)이 보입니다</div>';
+    out += '<div class="print-hide pv-swipe" style="font-size:11px;color:#625D57;margin-top:2px">← 표를 옆으로 밀면 나머지 항목(손잡이방향/끈길이/하단바/코멘트)이 보입니다</div>';
   } else {
   // 2026-09-12(선혜님 지적 - "원단명 / 몇 마 정도만 나오면 돼, 품명 사이즈
   // 내용 등이 필요한게 아니야 공간도 필요없어"): 원단 발주서는 material
