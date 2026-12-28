@@ -445,6 +445,13 @@ function renderConfirmBadge() {
   if (typeof lockEstimateForm === 'function') lockEstimateForm(!!window._estEditState.estimateConfirmedAt);
   var badge = document.getElementById('hd-confirm-badge');
   if (!badge) return;
+  var note = document.getElementById('est-lock-note'), cust = document.getElementById('lockable-customer-info');
+  if (!note && cust && cust.parentNode) {
+    note = document.createElement('div'); note.id = 'est-lock-note'; note.className = 'print-hide';
+    note.textContent = '확정된 견적서라 내용이 잠겨 있어요. 고치려면 위의 ‘✓\u00a0확정됨’을 눌러 확정을 취소하세요. (실측·시공 날짜와 발주 정보는 고칠 수 있어요)';
+    cust.parentNode.insertBefore(note, cust);
+  }
+  if (note) note.style.display = window._estEditState.estimateConfirmedAt ? 'block' : 'none';
   if (window._estEditState.estimateConfirmedAt) {
     var d = new Date(window._estEditState.estimateConfirmedAt);
     var dateStr = d.getFullYear() + '.' + (d.getMonth()+1) + '.' + d.getDate();
@@ -461,8 +468,8 @@ function renderConfirmBadge() {
   } else {
     badge.textContent = '✓ 확정';
     badge.style.background = 'transparent';
-    badge.style.borderColor = 'rgba(255,255,255,0.25)';
-    badge.style.color = 'rgba(255,255,255,0.5)';
+    badge.style.borderColor = '#CCCAC8';
+    badge.style.color = '#625D57';
   }
 }
 

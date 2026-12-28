@@ -30,7 +30,7 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
 <link rel="stylesheet" href="/est-styles.css?v=d41892131734">
-<link rel="stylesheet" href="/est-app-theme.css?v=188f96f1a431">
+<link rel="stylesheet" href="/est-app-theme.css?v=947cb664bd64">
 </style>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -984,7 +984,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/shared-optimistic-lock.js?v=6937130d3492"></script>
 <script src="/est-sync-queue.js?v=7e235459833c"></script>
 <script src="/dash-supabase-auth.js?v=70d0fe31c31d"></script>
-<script src="/est-form-controls.js?v=bdf25cd11ed2"></script>
+<script src="/est-form-controls.js?v=b0531a252406"></script>
 <script src="/est-calc-rules.js?v=feb384a5c006"></script>
 <script src="/est-product-calc.js?v=3c38e037d9e2"></script>
 <script src="/est-app-ui.js?v=48a600040d49"></script>
@@ -998,7 +998,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/est-save-stages.js?v=1dac95ae4c3b"></script>
 <script src="/est-stale-watch.js?v=bb94a480a6a1"></script>
 <script src="/est-space-order.js?v=20180ff6de71"></script>
-<script src="/est-doc-customer.js?v=d667f745807a"></script>
+<script src="/est-doc-customer.js?v=bcb14d46082f"></script>
 <script src="/est-doc-vendor.js?v=3bdf5a5ae6ed"></script>
 <script src="/est-doc-vendor-ui.js?v=6772446fd718"></script>
 <script src="/est-doc-request.js?v=b1ddc38583c9"></script>
@@ -1668,10 +1668,12 @@ document.addEventListener('DOMContentLoaded', function() {
       'z-index:500;transform:translateY(100%);transition:transform 0.2s ease;'+
       'box-shadow:0 -2px 12px rgba(0,0,0,0.15);font-family:inherit';
     bar.innerHTML =
-      '<span style="display:flex;align-items:baseline;gap:10px"><span style="font-size:12px;color:#CFC9C1">총 견적 금액</span>'+
+      '<span style="display:flex;align-items:baseline;gap:10px;min-width:0"><span class="stb-label" style="font-size:12px;color:#CFC9C1">총 견적 금액</span>'+
       '<span id="sticky-total-amount" style="font-size:22px;font-weight:600;color:#C1F525">0원</span></span>'+
-      '<button type="button" id="sticky-save-btn" style="min-height:44px;min-width:120px;border:0;border-radius:8px;background:#C1F525;color:#2E2A26;font:600 15px inherit;font-family:inherit;cursor:pointer">저장</button>';
+      '<span style="display:flex;gap:8px;flex-shrink:0"><button type="button" id="sticky-print-btn" style="min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#2E2A26;font:500 15px inherit;font-family:inherit;cursor:pointer">고객용 출력</button>'+
+      '<button type="button" id="sticky-save-btn" style="min-height:44px;min-width:88px;border:0;border-radius:8px;background:#C1F525;color:#2E2A26;font:600 15px inherit;font-family:inherit;cursor:pointer">저장</button></span>';
     document.body.appendChild(bar);
+    bar.querySelector('#sticky-print-btn').addEventListener('click', function () { printForCustomer(); });
     bar.querySelector('#sticky-save-btn').addEventListener('click', function () { document.getElementById('btn-save-estimate').click(); });
 
     var totalEl = document.getElementById('sum-total');
@@ -1747,6 +1749,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // is-empty 클래스를 토글해서 색/굵기를 통일함
     function syncEmptyState() { dateInput.classList.toggle('is-empty', !dateInput.value); }
     syncEmptyState();
+    var proto = /** @type {PropertyDescriptor} */ (Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'));
+    Object.defineProperty(dateInput, 'value', { configurable: true, get: function () { return proto.get.call(dateInput); }, set: function (v) { proto.set.call(dateInput, v); syncEmptyState(); } });
     dateInput.addEventListener('input', syncEmptyState);
     dateInput.addEventListener('change', syncEmptyState);
   });
