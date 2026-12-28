@@ -215,7 +215,7 @@ function renderSettings() {
   var _nowD = new Date();
   var _defMonth = _nowD.getFullYear() + '-' + String(_nowD.getMonth() + 1).padStart(2, '0');
   var monthRow = div('margin-bottom:10px', [span('font-size:12px;font-weight:500;display:block;margin-bottom:var(--sp-1)', '목표 달 선택')]);
-  var monthInput = el('input', {type:'month', id:'set-staff-goal-month', value:_defMonth, style:'width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;font-size:11px;font-family:inherit;outline:none;box-sizing:border-box'});
+  var monthInput = el('input', {type:'month', id:'set-staff-goal-month', value:_defMonth, style:'width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:11px;font-family:inherit;outline:none;box-sizing:border-box'});
   monthRow.appendChild(monthInput);
   staffGoalCard.appendChild(monthRow);
   var staffInputsBox = div('', []);
