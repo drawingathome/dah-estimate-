@@ -151,23 +151,30 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 </style>
 <script src="/est-public-view.js?v=115372c406e6"></script>
 <div id="public-view-container"></div>
+<style>
+@media(min-width:768px){#est-auth-gate{flex-direction:row !important;overflow:hidden !important}#est-auth-gate .ea-brand{flex:0 0 40%;display:flex;flex-direction:column;justify-content:center;align-items:center}#est-auth-gate .ea-word{font-size:36px !important;max-width:5.2em}#est-auth-gate .ea-side{flex:1 1 0 !important;justify-content:safe center !important;overflow-y:auto;padding:32px 24px !important}}
+#est-auth-gate #est-auth-btn{border-radius:8px !important;font-size:15px !important}
+</style>
 <div id="est-auth-gate" style="display:none;position:fixed;inset:0;z-index:999999;background:#EFEDEA;align-items:stretch;justify-content:flex-start;flex-direction:column;overflow-y:auto;padding:0;box-sizing:border-box;font-family:'Pretendard Variable',-apple-system,sans-serif;">
-  <div style="background:#2E2A26;color:#fff;text-align:center;padding:40px 24px 32px;">
+  <div class="ea-brand" style="background:#2E2A26;color:#fff;text-align:center;padding:40px 24px 32px;">
     <div style="width:48px;height:6px;background:#C1F525;margin:0 auto 18px;"></div>
-    <div role="img" aria-label="드로잉엣홈" style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.15;">DRAWING <span style="color:#C1F525;">at</span> HOME</div>
+    <div class="ea-word" role="img" aria-label="드로잉엣홈" style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:1.15;">DRAWING <span style="color:#C1F525;">at</span> HOME</div>
     <div style="font-size:13px;color:#D9D6D3;margin-top:12px;">커튼 · 블라인드 업무 시스템</div>
     <div style="font-size:12px;color:#D9D6D3;margin-top:4px;">since 2012</div>
   </div>
-  <div style="width:calc(100% - 32px);max-width:380px;margin:16px auto 32px;box-sizing:border-box;background:#fff;border-radius:16px;padding:28px 24px;text-align:center;">
+  <div class="ea-side" style="flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px 16px 32px;box-sizing:border-box;">
+  <div style="width:100%;max-width:380px;box-sizing:border-box;background:#fff;border-radius:16px;padding:28px 24px;text-align:left;">
     <div style="font-size:26px;font-weight:600;color:#2E2A26;margin-bottom:6px;">견적서 로그인</div>
-    <div style="font-size:12px;color:#625D57;margin-bottom:20px;">이메일과 비밀번호를 입력해주세요</div>
+    <div style="font-size:13px;color:#625D57;margin-bottom:20px;">이메일과 비밀번호를 입력해주세요</div>
     <input type="email" id="est-auth-email" placeholder="이메일" autocomplete="username"
       style="width:100%;height:48px;border:1px solid #CCCAC8;border-radius:8px;padding:0 14px;font-size:13px;box-sizing:border-box;margin-bottom:10px;font-family:inherit;">
     <input type="password" id="est-auth-pw" placeholder="비밀번호" maxlength="20" autocomplete="current-password"
       style="width:100%;height:48px;border:1px solid #CCCAC8;border-radius:8px;padding:0 14px;font-size:13px;box-sizing:border-box;margin-bottom:10px;font-family:inherit;">
     <button id="est-auth-btn" type="button"
-      style="width:100%;height:48px;border:none;border-radius:8px;background:#C1F525;color:#2E2A26;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;">확인</button>
+      style="width:100%;height:60px;border:none;border-radius:8px;background:#C1F525;color:#2E2A26;font-size:15px;font-weight:500;cursor:pointer;font-family:inherit;">확인</button>
     <div id="est-auth-error" style="display:none;color:#C0392B;font-size:12px;margin-top:10px;">비밀번호가 올바르지 않습니다</div>
+  </div>
+  <div style="font-size:11px;color:#625D57;text-align:center;margin-top:16px;">ⓒ 2026 Drawing at Home. All rights reserved.</div>
   </div>
 </div>
 <script>
