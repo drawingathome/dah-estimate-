@@ -29,8 +29,8 @@
 </script>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
-<link rel="stylesheet" href="/est-styles.css?v=d41892131734">
-<link rel="stylesheet" href="/est-app-theme.css?v=947cb664bd64">
+<link rel="stylesheet" href="/est-styles.css?v=83eba7c070a7">
+<link rel="stylesheet" href="/est-app-theme.css?v=04256770623c">
 </style>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -1753,6 +1753,27 @@ document.addEventListener('DOMContentLoaded', function() {
     Object.defineProperty(dateInput, 'value', { configurable: true, get: function () { return proto.get.call(dateInput); }, set: function (v) { proto.set.call(dateInput, v); syncEmptyState(); } });
     dateInput.addEventListener('input', syncEmptyState);
     dateInput.addEventListener('change', syncEmptyState);
+  });
+
+  // 2026-12-28 선혜님: 긴 주소가 칸에서 잘리면 바로 아래에 전체 주소를 줄바꿈해 보여줌
+  ['c-addr', 'c-addr2'].forEach(function(id) {
+    var el = /** @type {HTMLInputElement|null} */ (document.getElementById(id));
+    if (!el) return;
+    var full = document.createElement('div');
+    full.id = id + '-full'; full.className = 'addr-full print-hide';
+    var row = id === 'c-addr' ? /** @type {HTMLElement} */ (el.parentElement) : el;
+    row.insertAdjacentElement('afterend', full);
+    function sync() {
+      var cut = !!el.value && el.scrollWidth > el.clientWidth + 1;
+      full.textContent = cut ? el.value : '';
+      full.style.display = cut ? 'block' : 'none';
+    }
+    var proto = /** @type {PropertyDescriptor} */ (Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'));
+    Object.defineProperty(el, 'value', { configurable: true, get: function () { return proto.get.call(el); }, set: function (v) { proto.set.call(el, v); sync(); } });
+    el.addEventListener('input', sync);
+    el.addEventListener('change', sync);
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(el);
+    sync();
   });
 });
 </script>

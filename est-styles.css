@@ -1904,10 +1904,11 @@ button[onclick*="search"][onclick*="addr"]:hover {
 .estimate-locked input:disabled,
 .estimate-locked select:disabled,
 .estimate-locked textarea:disabled {
-  background: #F5F2EE !important;
-  color: #999 !important;
+  background: #F4F3F2 !important;
+  color: #5A554F !important;
+  -webkit-text-fill-color: #5A554F !important;
   cursor: not-allowed !important;
-  opacity: 0.75;
+  opacity: 1 !important;
 }
 .estimate-locked button:disabled {
   opacity: 0.4 !important;
