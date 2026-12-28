@@ -2609,3 +2609,4 @@ button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) {
 .cal-chip.m { box-sizing:border-box; height:23px; padding-top:0 !important; padding-bottom:0 !important; line-height:23px; }
 input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #add-overlay select.form-input { border-radius:8px !important; }
 #settings #set-monthly-goal, #settings #set-master-email, #settings input { border-radius:8px !important; }
+#settings :is(button,input,select,textarea):not([type=checkbox]):not([type=radio]), #add-overlay :is(button,input,select,textarea):not([type=checkbox]):not([type=radio]), body [id*="pw"] :is(button,input):not([type=checkbox]) { border-radius:8px !important; }
