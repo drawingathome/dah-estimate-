@@ -2607,3 +2607,4 @@ button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) {
 #detail-dock.dt-dock { border-radius:16px; }
 @media(min-width:768px){ #detail-dock.dt-dock { border-radius:16px !important; } }
 .cal-chip.m { box-sizing:border-box; height:23px; padding-top:0 !important; padding-bottom:0 !important; line-height:23px; }
+input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #add-overlay select.form-input { border-radius:8px !important; }
