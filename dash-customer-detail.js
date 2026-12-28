@@ -191,6 +191,16 @@ function openDetail(name, id, forceTab) {
 }
 
 function openDetailInner(name, id, forceTab) {
+  // 2026-12-28: 휴대폰 고객창은 통째로 스크롤 — 새로 열면 맨 위부터, 탭은 머리글 높이 아래에 붙임
+  var dtBox = /** @type {HTMLElement|null} */ (document.querySelector('#detail-overlay .modal-box')), dtOv = document.getElementById('detail-overlay');
+  var dtWasClosed = !dtOv || !dtOv.classList.contains('open');
+  if (dtBox && window.ResizeObserver && !/** @type {any} */ (dtBox)._headWatch) {
+    var dtHead = /** @type {HTMLElement|null} */ (dtBox.querySelector('.dt-head'));
+    if (dtHead) {
+      var watch = new ResizeObserver(function () { dtBox.style.setProperty('--dt-head-h', dtHead.offsetHeight + 'px'); });
+      watch.observe(dtHead); /** @type {any} */ (dtBox)._headWatch = watch;
+    }
+  }
   var customers = loadCustomers();
   // 2026-08-05: HTML data-cid 속성에서 넘어오는 id는 항상 문자열인데, customer.id는
   // 숫자라서 엄격비교(===)가 항상 실패해 "고객을 찾을 수 없습니다" 오류가 나던 버그.
@@ -398,6 +408,8 @@ function openDetailInner(name, id, forceTab) {
   renderDetailBottomButtons(c, isMaster, body);
 
   document.getElementById('detail-overlay').className = 'overlay open';
+  // 닫힌 창(display:none)에는 scrollTop 이 안 먹어, 연 다음에 맨 위로
+  if (dtWasClosed && dtBox) dtBox.scrollTop = 0;
   renderKakaoLog();
 }
 

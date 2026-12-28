@@ -2054,7 +2054,6 @@ body { background: #EFEDEA !important; }
 .dt-flow b{display:block;font-size:13px;font-weight:500;word-break:keep-all}
 .dt-flow-prev{background:#F4F3F1}
 .dt-flow-now{background:#C1F525}
-.dt-flow .dt-flow-now b{font-size:17px;font-weight:600}
 .dt-flow-next{border:1px solid #D9D6D3}
 .dt-todo > div:first-child{display:none}
 .dt-todo button{min-height:44px}
@@ -2612,3 +2611,18 @@ input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #
 #settings :is(button,input,select,textarea):not([type=checkbox]):not([type=radio]), #add-overlay :is(button,input,select,textarea):not([type=checkbox]):not([type=radio]), body [id*="pw"] :is(button,input):not([type=checkbox]) { border-radius:8px !important; }
 /* 2026-12-28 선혜님 승인: 결제 탭 '선금·잔금' 제목 14 */
 .pay-block .pay-block-title, .pay-block-title { font-size:14px; }
+
+/* 2026-12-28 선혜님 승인(점검 견본 1·2): 휴대폰 고객창은 통째로 내려 읽고 머리글·탭·아래 버튼은 남김 / 고객목록 정렬 버튼 두 줄 */
+@media (max-width:640px) and (min-height:641px){
+  #detail-overlay .modal-box.dt-box{overflow-y:auto}
+  #detail-overlay .dt-side{display:contents}
+  #detail-overlay .dt-box > *, #detail-overlay .dt-side > *{flex-shrink:0}
+  #detail-overlay .dt-head{order:1;position:sticky;top:0;z-index:6;background:#2E2A26}
+  #detail-overlay .dt-money{order:1}
+  #detail-overlay .dt-main{display:block;flex:1 0 auto;min-height:auto}
+  #detail-overlay .dt-scroll{overflow:visible}
+  #detail-overlay .dt-tabs{position:sticky;top:var(--dt-head-h,124px);z-index:5;background:#EFEDEA}
+  #detail-overlay #detail-dock{position:sticky;bottom:0;z-index:7;margin-top:auto}
+}
+#search .sort-wrap:has([data-sort]){grid-template-columns:repeat(5,minmax(0,1fr)) !important;max-width:none}
+#search .sort-wrap:has([data-sort]) .sort-btn{min-width:0;padding:0 2px;white-space:nowrap}

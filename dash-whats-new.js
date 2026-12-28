@@ -41,7 +41,7 @@ function showWhatsNew() {
   btn.type = 'button';
   btn.id = 'whats-new-ok';
   btn.textContent = '확인';
-  btn.style.cssText = 'flex:none;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;pointer-events:auto;min-height:32px';
+  btn.style.cssText = 'flex:none;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;pointer-events:auto;min-height:44px;min-width:72px;align-self:center';
   btn.onclick = function () { _whatsNewMarkSeen(); if (box.parentNode) box.parentNode.removeChild(box); };
   box.appendChild(text);
   box.appendChild(btn);
