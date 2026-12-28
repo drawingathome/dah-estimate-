@@ -592,7 +592,7 @@ function renderDetailHeader(c) {
   // "내가 담당할게요" 버튼을 바로 옆에 띄워서 원클릭으로 가능하게 함.
   if (typeof currentUser !== 'undefined' && currentUser && (c.staffName || '마스터') !== currentUser.name) {
     var claimBtn = document.createElement('button');
-    if (currentUser.role === 'master') claimBtn.className = 'dt-claim-master'; // 휴대폰에서 마스터는 '수정'에서 담당자를 바꿀 수 있어 숨김(실장은 이 버튼이 유일한 방법이라 유지)
+    if (isMasterUser()) claimBtn.className = 'dt-claim-master'; // 휴대폰에서 마스터는 '수정'에서 담당자를 바꿀 수 있어 숨김(실장은 이 버튼이 유일한 방법이라 유지)
     claimBtn.textContent = '내가 담당할게요';
     claimBtn.style.cssText = 'font-size:12px;font-weight:500;color:var(--terra);background:none;border:1px solid var(--terra);border-radius:8px;padding:3px 10px;cursor:pointer;font-family:inherit;margin-left:6px';
     claimBtn.onclick = function () {
