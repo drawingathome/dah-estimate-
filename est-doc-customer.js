@@ -47,7 +47,7 @@ function buildCustomerHTML() {
   var measureDate = _hasInstall ? (/** @type {HTMLInputElement|null} */ (document.getElementById('c-measure'))?.value||'') : '';
   var installDate = _hasInstall ? (/** @type {HTMLInputElement|null} */ (document.getElementById('c-install'))?.value||'') : '';
   var cNo         = document.getElementById('c-no')?.value||'';
-  var cStaff      = escHtml(document.getElementById('c-staff')?.value||'장선혜');
+  var cStaff      = escHtml((document.getElementById('c-staff')?.value||'').replace(/^마스터$/,'') || '장선혜');  // 2026-12-28: 고객 문서에 계정 이름 '마스터'는 보이지 않게
   var sumCurtain  = document.getElementById('sum-curtain')?.textContent||'0원';
   var sumSvc      = document.getElementById('sum-svc')?.textContent||'0원';
   var _grandEl = document.getElementById('sum-total');
@@ -321,7 +321,7 @@ function buildCustomerHTML() {
   // 2026-12-26(선혜님 "선금 50%·실측 후 잔금이 어필이 안 된다" → 견본 "이대로 적용"): 지금 할 일을 강조한 5칸 안내
   var _nowStep = isFinal ? 2 : 0;
   var _steps = [['계약금'+_depPctLabel+' 결제', sumDeposit], ['실측 방문', '치수·금액 확정'], ['잔금'+_balPctLabel+' 결제', sumBalance], ['제작·시공 준비', '잔금 확인 후 시작'], ['시공', '약속한 날 설치']];
-  var _headline = isFinal ? ('잔금'+_balPctLabel+'를 결제하셔야 제작·시공 준비가 시작돼요') : ('계약금'+_depPctLabel+'를 결제하시면 실측 일정을 잡아 드려요');
+  var _headline = isFinal ? ('잔금'+_balPctLabel+(_balPctLabel?'를':'을')+' 결제하셔야 제작·시공 준비가 시작돼요') : ('계약금'+_depPctLabel+(_depPctLabel?'를':'을')+' 결제하시면 실측 일정을 잡아 드려요');
   var processHTML = '<div class="pv-process pv-flow"><div class="pv-flow-head"><span>' + _headline + '</span></div><div class="pv-flow-steps">';
   _steps.forEach(function(s, i){
     var cls = i === _nowStep ? ' is-now' : (i < _nowStep ? ' is-done' : '');
@@ -400,7 +400,6 @@ function buildCustomerHTML() {
   var _acctNum = _acctSettings.account || '015401-04-258798';
   var _holderName = _acctSettings.holder || '장선혜';
   out += '<div class="pv-bank"><strong>결제 계좌</strong>&nbsp;&nbsp;' + _bankName + ' ' + _acctNum + '&nbsp;&nbsp;예금주: ' + _holderName + '(드로잉엣홈)</div>';
-  out += processHTML;
 
   if(prodHTML){
     // 2026-09-15(기타 품목 신설): 침구/러그만 있는 견적인데 헤더가 "커튼 ·
@@ -437,6 +436,7 @@ function buildCustomerHTML() {
   // 떨어지는 대신, 참고사항부터 결제계좌까지 다음 페이지에 다 같이 나옴.
   out += '<div class="pv-tail-group">';
 
+  out += processHTML;  // 2026-12-28 선혜님: 품목 아래에 진행 안내, 그 아래에 취소 규정
   out += notesHTML;
 
   // 계좌정보는 설정탭에 저장된 값을 사용 — 예전엔 여기 문구가 코드에 고정되어 있어서
