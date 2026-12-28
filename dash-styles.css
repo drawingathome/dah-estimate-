@@ -2118,7 +2118,7 @@ body:has(#detail-overlay.open) #sync-pending-banner{top:6px !important;bottom:au
 #add-overlay #add-modal-box input.form-input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;height:44px;border:1px solid #CCCAC8;border-radius:10px;padding:0 12px;font-size:15px;background:#fff;margin:0}
 #add-modal-box .ca-err{font-size:11px;color:var(--danger);font-weight:500;margin-top:4px}
 #add-modal-box #staff-btn-wrap{display:flex;flex-wrap:wrap;gap:8px}
-#add-modal-box .staff-btn{min-height:44px;min-width:76px;padding:0 12px;border-radius:10px;border:1px solid #CCCAC8;background:#fff;color:#2E2A26;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer}
+#add-modal-box .staff-btn{min-height:44px;min-width:76px;padding:0 12px;border-radius:8px;border:1px solid #CCCAC8;background:#fff;color:#2E2A26;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer}
 #add-modal-box .staff-btn.active{background:#2E2A26;border-color:#2E2A26;color:#fff}
 #add-modal-box .ca-addr{display:flex;gap:8px}
 #add-modal-box .ca-manual{text-align:right}
@@ -2608,3 +2608,4 @@ button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) {
 @media(min-width:768px){ #detail-dock.dt-dock { border-radius:16px !important; } }
 .cal-chip.m { box-sizing:border-box; height:23px; padding-top:0 !important; padding-bottom:0 !important; line-height:23px; }
 input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #add-overlay select.form-input { border-radius:8px !important; }
+#settings #set-monthly-goal, #settings #set-master-email, #settings input { border-radius:8px !important; }
