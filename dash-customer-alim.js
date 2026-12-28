@@ -182,7 +182,7 @@ function renderAlimSection(c, alimBody) {
   var stageNow = el('span');
   var stageHead = div('', [stageTitle, stageNow]);
   stageHead.className = 'money-head';
-  var pickOpen = el('button', {type:'button', class:'alim-btn', text:'다른 단계 보기'});
+  var pickOpen = el('button', {type:'button', class:'alim-btn alim-pickopen', text:'다른 단계 보기'});
   var pick = div('display:none', []);
   pick.className = 'alim-pick';
   var cards = div('', []);

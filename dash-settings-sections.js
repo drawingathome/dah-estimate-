@@ -298,7 +298,7 @@ function renderSettingsCouponGroup(wrap, makeGroup) {
       if (c.type === t) opt.selected = true;
       typeSelect.appendChild(opt);
     });
-    var delBtn = btn('padding:7px 10px;background:#fff;color:#C0392B;border:1px solid #F5D6D0;border-radius:8px;font-size:11px;font-family:inherit;cursor:pointer;min-height:32px', '삭제', function(){
+    var delBtn = btn('padding:7px 10px;background:#fff;color:#625D57;border:1px solid #CCCAC8;border-radius:8px;font-size:11px;font-family:inherit;cursor:pointer;min-height:32px', '삭제', function(){
       var arr = getDiscountCoupons();
       arr.splice(idx, 1);
       setDiscountCoupons(arr);

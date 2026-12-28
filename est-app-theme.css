@@ -351,3 +351,14 @@ body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!import
 }
 /* 2026-12-26 쿠폰 칸은 흰 바탕이라 글씨를 진하게 (먹색 금액 칸의 흰 글씨 규칙에 묻혀 안 보였음) */
 @media screen{ #est-side #coupon-list label,#est-side #coupon-list label span{color:#2E2A26!important} #est-side #coupon-list input[type=checkbox]{accent-color:#2E2A26!important} }
+/* 통일 규칙(2026-12-28): 대시보드와 같은 값. 작성 화면에만 적용(고객용 견적서·발주서·의뢰서는 그대로) */
+@media screen{
+:is(.container,#lockable-rail-svc,#est-side,.est-topnav,#cust-load-box) :is(button,select,input:not([type=checkbox]):not([type=radio])){border-radius:8px !important}
+:is(.container,#est-side) .section,#lockable-rail-svc{border-radius:16px !important}
+:is(.container,#lockable-rail-svc,#est-side) :is(#btn-target-total,.discount-wrap select,.discount-wrap input){min-height:44px !important}
+:is(.container,#lockable-rail-svc,#est-side) .sec-title,#cust-load-box .cust-load-hd span{font-weight:600 !important;color:#2E2A26 !important}
+:is(.container,#lockable-rail-svc,#est-side) :is(#c-addr-manual-btn,select.pleat-type,select.open-type,select.hem-type,#svc-detail-toggle,#c-addr,.toggle-label,.toggle-arrow){color:#625D57 !important}
+#svc-detail-toggle{border-color:#CCCAC8 !important}
+#sticky-save-btn{border-radius:8px !important}
+#cust-load-box #cust-load-query{height:44px !important;min-height:44px !important}
+}

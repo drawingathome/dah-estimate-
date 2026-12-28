@@ -392,7 +392,7 @@ function openDetailInner(name, id, forceTab) {
   renderEstimateHistory(body, c.clientName, c.id);
 
 
-  body.appendChild(btn('width:100%;padding:var(--sp-3);background:var(--ivory1);color:var(--dark);border:1px solid var(--border);font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border-radius:10px;margin-bottom:6px', '견적서 앱에서 열기', function(){ openEstimate(currentDetailName); }));
+  body.appendChild(btn('width:100%;padding:var(--sp-3);background:var(--ivory1);color:var(--dark);border:1px solid var(--border);font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border-radius:8px;min-height:44px;height:44px;margin-bottom:6px', '견적서 앱에서 열기', function(){ openEstimate(currentDetailName); }));
   renderOrderSection(c, orderBody);
 
   renderDetailBottomButtons(c, isMaster, body);
@@ -580,7 +580,7 @@ function renderDetailHeader(c) {
   if (typeof currentUser !== 'undefined' && currentUser && (c.staffName || '마스터') !== currentUser.name) {
     var claimBtn = document.createElement('button');
     claimBtn.textContent = '내가 담당할게요';
-    claimBtn.style.cssText = 'font-size:11px;font-weight:500;color:var(--terra);background:none;border:1px solid var(--terra);border-radius:20px;padding:3px 10px;cursor:pointer;font-family:inherit;margin-left:6px';
+    claimBtn.style.cssText = 'font-size:11px;font-weight:500;color:var(--terra);background:none;border:1px solid var(--terra);border-radius:8px;padding:3px 10px;cursor:pointer;font-family:inherit;margin-left:6px';
     claimBtn.onclick = function () {
       if (!confirm('"' + (c.clientName || '') + '" 고객을 본인 담당으로 지정할까요?')) return;
       // 2026-09-15(선혜님 - "전문업체면 어떻게 하는게 나을까"로 결정):

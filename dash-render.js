@@ -408,7 +408,7 @@ function renderHome(skipServerFetch) {
         return '<div id="sec-unassigned" style="background:#fff;border-bottom:1px solid var(--border)">' +
           '<div style="padding:14px 20px 10px;display:flex;align-items:center;justify-content:space-between">' +
             '<span style="font-size:11px;font-weight:500;color:var(--sub);letter-spacing:0.08em;text-transform:uppercase">미배정 고객</span>' +
-            '<span style="font-size:12px;font-weight:500;color:#2E2A26;background:#C1F525;padding:2px 8px;border-radius:10px">' + unassigned.length + '명</span>' +
+            '<span style="font-size:12px;font-weight:500;color:#2E2A26;background:#C1F525;box-sizing:border-box;height:23px;line-height:23px;padding:0 8px;border-radius:6px">' + unassigned.length + '명</span>' +
           '</div>' + rows +
         '</div>';
       })(),
@@ -418,7 +418,7 @@ function renderHome(skipServerFetch) {
       '<div id="sec-todo" style="background:#fff;border-bottom:1px solid var(--border)">',
         '<div style="padding:14px 20px 10px;display:flex;align-items:center;justify-content:space-between">',
           '<span style="font-size:17px;font-weight:600;color:var(--dark)">처리 필요</span>',
-          needAction.length > 0 ? '<span style="font-size:12px;font-weight:500;color:#fff;background:#2E2A26;padding:3px 9px;border-radius:8px">' + needAction.length + '명</span>' : '',
+          needAction.length > 0 ? '<span style="font-size:12px;font-weight:500;color:#fff;background:#2E2A26;box-sizing:border-box;height:23px;line-height:23px;padding:0 9px;border-radius:6px">' + needAction.length + '명</span>' : '',
         '</div>',
         needAction.length === 0
           ? '<div class="empty-inline">처리 필요한 항목이 없습니다 <svg width="13" height="13" viewBox="0 0 20 20" style="vertical-align:-2px"><circle cx="10" cy="10" r="10" fill="#2F6690"/><path d="M6 10l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'

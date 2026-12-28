@@ -38,7 +38,7 @@ const ROOT = path.resolve(__dirname, '..');
     ok(w + 'px — 커튼 줄 버튼(복사·삭제)이 줄·화면 안에 있음', m.cBtnOut <= 1, '밖으로 ' + m.cBtnOut + 'px');
     ok(w + 'px — 블라인드 줄 폭이 커튼 줄 폭과 같음(쪼그라들지 않음)', Math.abs(m.blindW - m.cardW) <= 2, '블라인드 ' + m.blindW + ' / 커튼 ' + m.cardW);
     ok(w + 'px — 블라인드 줄 버튼이 줄 안에 있음', m.bBtnOut <= 1, '밖으로 ' + m.bBtnOut + 'px');
-    ok(w + 'px — "맞추기" 버튼 글자가 한 줄(높이 40px 이하)', m.fitH <= 40, '높이 ' + m.fitH + 'px');
+    ok(w + 'px — "맞추기" 버튼 글자가 한 줄(높이 44px 이하)', m.fitH <= 44, '높이 ' + m.fitH + 'px');
     await page.close();
   }
   await browser.close(); server.close();

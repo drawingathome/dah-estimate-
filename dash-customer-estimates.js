@@ -478,7 +478,7 @@ function renderEstimateHistory(container, clientName, clientId) {
         'border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.12);z-index:50;overflow:hidden;min-width:100px'
       });
       var histItem = el('div', {style:'padding:10px 14px;font-size:12px;color:var(--dark);cursor:pointer;white-space:nowrap', text:'📜 이력 보기'});
-      var delItem = el('div', {style:'padding:10px 14px;font-size:12px;color:#C0392B;cursor:pointer;white-space:nowrap;border-top:1px solid var(--ivory1)', text:'🗑 삭제'});
+      var delItem = el('div', {style:'padding:10px 14px;font-size:12px;color:#625D57;cursor:pointer;white-space:nowrap;border-top:1px solid var(--ivory1)', text:'🗑 삭제'});
       moreMenu.appendChild(histItem); moreMenu.appendChild(delItem);
       moreBtn.appendChild(moreMenu);
       moreBtn.addEventListener('click', function(ev){

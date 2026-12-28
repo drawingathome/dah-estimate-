@@ -343,7 +343,7 @@ function renderDetailBottomButtons(c, isMaster, body) {
   if (isSoftDeleted(c)) {
     if (canActOnThis) {
       bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--dark);font-size:11px;font-family:inherit;cursor:pointer;color:var(--dark);font-weight:500;border-radius:12px', '↩ 복구', function(){ restoreCustomer(c.clientName, c.id); }));
-      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid #C0392B;font-size:11px;font-family:inherit;cursor:pointer;color:#C0392B;font-weight:500;border-radius:12px', '완전 삭제', function(){ permanentlyDeleteCustomer(c); }));
+      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid #CCCAC8;font-size:11px;font-family:inherit;cursor:pointer;color:#625D57;font-weight:500;border-radius:8px', '완전 삭제', function(){ permanentlyDeleteCustomer(c); }));
     }
   } else {
     bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--border);font-size:11px;font-family:inherit;cursor:pointer;color:var(--dark);border-radius:12px', '삭제', deleteCustomer));

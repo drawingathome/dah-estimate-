@@ -58,7 +58,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .quick-nav a {
   font-size: 11px;
   font-weight: 500;
-  color: #756E62;
+  color: #625D57;
   text-decoration: none;
   padding: 7px 12px;
   border-radius: 8px;
@@ -132,7 +132,7 @@ html, body, input, button, select, textarea {
 .tab, .tab-item, .tabs button {
   font-size: 12px !important;
   font-weight: 500 !important;
-  color: #756E62 !important;
+  color: #625D57 !important;
 }
 .tab.on, .tab-item.on, .tabs button.on, .tabs button.active {
   font-size: 12px !important;
@@ -144,7 +144,7 @@ html, body, input, button, select, textarea {
 .date-label, .home-date, #home .date {
   font-size: 11px !important;
   font-weight: 400 !important;
-  color: #756E62 !important;
+  color: #625D57 !important;
 }
 
 /* ⑪ 버튼 통일 */
@@ -187,15 +187,15 @@ input, select, textarea {
 
    페이지 타이틀    22px / 700 / #282828
    KPI 숫자        36px / 700 / #282828
-   KPI 단위        13px / 400 / #756E62
-   KPI 라벨        11px / 700 / #756E62
-   섹션 타이틀      12px / 700 / #756E62 (대문자)
+   KPI 단위        13px / 400 / #625D57
+   KPI 라벨        11px / 700 / #625D57
+   섹션 타이틀      12px / 700 / #625D57 (대문자)
    본문 텍스트      15px / 400 / #282828
-   서브 텍스트      12px / 400 / #756E62
+   서브 텍스트      12px / 400 / #625D57
    버튼 텍스트      13px / 700
    탭 라벨          12px / 500(off) 700(on)
    칸반 스테이지    12px / 700
-   날짜/보조        11px / 400 / #756E62
+   날짜/보조        11px / 400 / #625D57
    ════════════════════════════════════════════════ */
 
 /* ① 페이지 타이틀 — 위쪽 첫 번째 정의와 완전히 동일하여 중복 제거함 */
@@ -206,14 +206,14 @@ input, select, textarea {
    ════════════════════════════════════════════════════════
    페이지 타이틀  22px / 700 / #282828
    KPI 숫자      36px / 700 / #282828
-   KPI 단위      13px / 400 / #756E62
-   KPI 라벨      11px / 700 / #756E62 (uppercase)
-   섹션 타이틀   12px / 700 / #756E62 (uppercase)
+   KPI 단위      13px / 400 / #625D57
+   KPI 라벨      11px / 700 / #625D57 (uppercase)
+   섹션 타이틀   12px / 700 / #625D57 (uppercase)
    본문          15px / 400 / #282828
-   서브텍스트    12px / 400 / #756E62
+   서브텍스트    12px / 400 / #625D57
    버튼          13px / 700
    탭 라벨       12px / 500(off) 700(on)
-   날짜/보조     11px / 400 / #756E62
+   날짜/보조     11px / 400 / #625D57
    ════════════════════════════════════════════════════════ */
 
 /* ── 전역 기본 ── */
@@ -295,7 +295,7 @@ input::placeholder, textarea::placeholder {
 #chart [class*=period] button,
 #chart [class*=tab] button {
   height: 30px; padding: 0 12px; border-radius: 4px;
-  font-size: 12px; font-weight: 500; color: #756E62;
+  font-size: 12px; font-weight: 500; color: #625D57;
   background: transparent; border: none; cursor: pointer;
   font-family: inherit; transition: all 0.12s;
 }
@@ -316,7 +316,7 @@ input::placeholder, textarea::placeholder {
   border-radius: 4px;
   font-size: 12px;
   font-weight: 500;
-  color: #756E62;
+  color: #625D57;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -336,7 +336,7 @@ input::placeholder, textarea::placeholder {
   padding: 0 14px;
   font-size: 12px;
   font-weight: 500;
-  color: #756E62;
+  color: #625D57;
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
@@ -477,7 +477,7 @@ button[onclick="exportExcel()"] {
 @keyframes spin { to { transform: rotate(360deg); } }
 .loading-text {
   font-size: 13px;
-  color: #756E62;
+  color: #625D57;
   font-weight: 500;
 }
 
@@ -505,7 +505,7 @@ button[onclick="exportExcel()"] {
   border-radius: 4px !important;
   border: 1px solid #EEE6DC;
   background: #FAF7F5 !important;
-  color: #756E62 !important;
+  color: #625D57 !important;
   cursor: pointer !important;
   font-family: inherit !important;
   transition: all 0.15s;
@@ -613,7 +613,7 @@ button[onclick="exportExcel()"] {
   gap: 10px;
   margin: 20px 0 14px;
   font-size: 12px;
-  color: #756E62;
+  color: #625D57;
 }
 .login-divider::before,
 .login-divider::after {
@@ -790,7 +790,7 @@ button[onclick="exportExcel()"] {
 .date-filter-wrap { display: flex; gap: 6px; margin-bottom: 10px; }
 .field-err { font-size: 11px; color: var(--danger, #E4483A); margin-top: 4px; }
 .form-row { margin-bottom: 12px; }
-.login-footer { font-size: 11px; color: #756E62; text-align: center; margin-top: 16px; }
+.login-footer { font-size: 11px; color: #625D57; text-align: center; margin-top: 16px; }
 .memo-quick-btn {
   font-size: 11px;
   padding: 5px 10px;
@@ -802,7 +802,7 @@ button[onclick="exportExcel()"] {
   font-family: inherit;
 }
 .modal-top-bar { width: 36px; height: 4px; background: #EEE6DC; border-radius: 2px; margin: 8px auto 4px; }
-.archived-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #756E62; cursor: pointer; }
+.archived-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #625D57; cursor: pointer; }
 .empty-state-emoji { font-size: 28px; display: block; margin-bottom: 8px; }
 
 
@@ -820,7 +820,7 @@ button[onclick="exportExcel()"] {
 }
 .login-card-sub {
   font-size: 13px !important;
-  color: #756E62 !important;
+  color: #625D57 !important;
   line-height: 1.6 !important;
   margin-bottom: 4px !important;
 }
@@ -840,7 +840,7 @@ button[onclick="exportExcel()"] {
   --ivory1:   #FAF7F5;
   --ivory2:   #F5F2EE;
   --border:   #EEE6DC;
-  --sub:      #756E62;   /* 서브텍스트 (2026-07-19: 대비 2.33->5.04로 개선, WCAG AA 충족) */
+  --sub:      #625D57;   /* 서브텍스트 (2026-07-19: 대비 2.33->5.04로 개선, WCAG AA 충족) */
   --danger:   #C0392B;
   --bg-org:   #F4F3F1;   /* 오렌지 강조배경 */
   --bg-red:   #FDECEA;   /* 빨강 강조배경 */
@@ -848,14 +848,14 @@ button[onclick="exportExcel()"] {
   --stage-hot: #2E2A26;  /* 계약금·실측 */
   --stage-dark:#282828;  /* 잔금·시공 */
   /* ── Border Radius ── */
-  --r-btn:    10px;  /* 버튼·뱃지·태그 */
+  --r-btn:    8px;  /* 버튼·뱃지·태그 */
   --r-input:  10px;  /* 입력창·검색바 */
-  --r-card:   12px;  /* 카드·테이블 */
+  --r-card:   16px;  /* 카드·테이블 */
   --r-icon:   14px;  /* 빠른액션 아이콘 */
   /* ── 하위호환 alias ── */
   --terra:    #2E2A26;
-  --mid:      #756E62;
-  --light:    #756E62;
+  --mid:      #625D57;
+  --light:    #625D57;
   --green:    #2E2A26;
   --blue:     #282828;
   --terra-dark:#17140F;
@@ -1137,7 +1137,7 @@ input,button,select,textarea { font-family:inherit; }
 }
 .staff-btn {
   background: #fff !important;
-  color: #756E62 !important;
+  color: #625D57 !important;
   border: 1px solid #EEE6DC;
   border-radius: 4px;
   padding: 6px 14px;
@@ -1618,7 +1618,7 @@ button[onclick*="exportExcel"] {
 /* (견적서에서 처리) */
 
 /* ━━ 수정 3: 모달 입력창 플레이스홀더 색 ━━ */
-/* 2026-08-08: #756E62는 앱 전체 플레이스홀더(#C8C2BA)와 다른 진하기라
+/* 2026-08-08: #625D57는 앱 전체 플레이스홀더(#C8C2BA)와 다른 진하기라
    모달만 유독 진해 보이던 불일치였음 - 통일함 */
 #add-overlay input::placeholder,
 #add-overlay textarea::placeholder {
@@ -1930,7 +1930,7 @@ body { background: #EFEDEA !important; }
 #search .sort-btn.on, #search .sort-btn.active { background:#2E2A26 !important; color:#fff !important; border-color:#2E2A26 !important; }
 #search .archived-check { display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 16px; background:#fff; border:1px solid #D9D6D3; border-radius:10px; font-size:13px; font-weight:500; color:#2E2A26; cursor:pointer; }
 #search .archived-check input { width:18px; height:18px; accent-color:#2E2A26; }
-#search .search-top .master-only-btn { margin-left:auto; min-height:44px; padding:0 16px !important; background:#fff !important; border-color:#D9D6D3 !important; border-radius:10px !important; font-size:13px !important; }
+#search .search-top .master-only-btn { margin-left:auto; min-height:44px; padding:0 16px !important; background:#fff !important; border-color:#D9D6D3 !important; border-radius:8px !important; font-size:13px !important; }
 #search > .card { border:0; border-radius:14px; background:#fff; }
 #search #search-list { display:block; padding:0 8px 8px; }
 #search #search-list .cust-item { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.2fr) 92px; grid-template-areas:'name addr stage money days'; align-items:center; column-gap:10px; min-height:64px; padding:10px 12px; border:0; border-top:1px solid #E3E0DC; border-radius:0; }
@@ -2438,7 +2438,7 @@ button.dp-row { cursor:pointer; }
 .hist-new { width:100%; }
 .hist-foot { display:flex; justify-content:space-between; align-items:center; margin-top:14px; border-top:1px solid #E5E3E0; }
 .hist-link { min-height:44px; min-width:44px; border:0; background:none; color:#2E2A26; font-size:13px; font-weight:500; font-family:inherit; cursor:pointer; padding:0; }
-.hist-link.is-del { color:#C0392B; }
+.hist-link.is-del { color:#625D57; }
 
 /* 고객 상세 결제 탭 (2026-12-27) */
 .pay-sec { color:#2E2A26; background:#EFEDEA; border-radius:12px; padding:10px; }
@@ -2484,7 +2484,7 @@ button.dp-row { cursor:pointer; }
 .as-sec { color:#2E2A26; background:#EFEDEA; border-radius:12px; padding:10px; }
 .as-open { display:block; width:100%; min-height:48px; border:1px solid #CCCAC8; border-radius:8px; background:#fff; color:#2E2A26; font-family:inherit; font-size:13px; font-weight:500; cursor:pointer; }
 .as-sec > .as-open { margin-bottom:10px; }
-.as-form textarea, .as-form input, .as-form select { display:block; box-sizing:border-box; width:100%; min-height:48px; margin-bottom:8px; border:1px solid #CCCAC8; border-radius:8px; background:#fff; color:#2E2A26; font-family:inherit; font-size:14px; padding:0 10px; }
+.as-form textarea, .as-form input, .as-form select { display:block; box-sizing:border-box; width:100%; min-height:44px; margin-bottom:8px; border:1px solid #CCCAC8; border-radius:8px; background:#fff; color:#2E2A26; font-family:inherit; font-size:14px; padding:0 10px; }
 .as-form textarea { min-height:88px; padding:12px 10px; resize:vertical; }
 .as-label { font-size:12px; color:#625D57; margin-bottom:4px; }
 .as-date { margin-left:auto; font-size:13px; font-weight:500; color:#625D57; }
@@ -2522,8 +2522,8 @@ h1, h2, h3 { font-weight:600; }
 #detail-body > .dt-sec .dt-row { border-bottom:0 !important; border-top:1px solid #E5E3E0; }
 .dt-estcard { border:0 !important; background:#F4F3F1 !important; }
 .dt-estcard button { min-height:44px !important; border-color:#CCCAC8 !important; }
-#detail-body > button { border:0 !important; background:#fff !important; min-height:48px; font-size:14px !important; }
-#detail-body > .dt-foot > button { min-height:48px; border-radius:8px !important; font-size:14px !important; }
+#detail-body > button { border:0 !important; background:#fff !important; min-height:44px; font-size:14px !important; }
+#detail-body > .dt-foot > button { min-height:44px; border-radius:8px !important; font-size:14px !important; }
 .dt-dates { display:block !important; }
 .dt-date { display:flex !important; align-items:center; gap:10px; text-align:left !important; min-height:52px !important; padding:4px 0 !important; border-top:1px solid #E5E3E0; }
 .dt-date > div:first-child { flex:none; width:72px; height:24px; border-radius:7px; background:#F4F3F1; display:flex; align-items:center; justify-content:center; font-size:12px !important; letter-spacing:0 !important; margin:0 !important; }
@@ -2579,3 +2579,23 @@ h1, h2, h3 { font-weight:600; }
 #stage-menu button { min-height:44px; }
 @media (min-width:601px) { #est-list .est-archive-filter-btn { flex:0 0 140px; min-height:44px; padding:0 4px; justify-content:center; text-align:center; } }
 #home .dah-tag { box-sizing:border-box; min-width:68px; text-align:center; }
+
+/* 통일 규칙(2026-12-28 선혜님 '표대로 모두 맞춰'): 카드 16·테두리 없음 / 버튼 44·주 버튼 52·모서리 8 / 작은 표시 23·6·12 / 카드 제목 17·600 / 색 형광그린·검정·회색 */
+.card, .dt-money, .dt-sec, .dt-stage, .money-card, .pay-block, .hist-card, .kanban-item,
+#home #sec-todo, #home #sec-sched, #home #sec-stage, #search .card, #cal .cal-grid-card, #cal .cal-list-card { border-radius:16px !important; }
+#cal .cal-grid-card, #cal .cal-list-card { border:0 !important; }
+button, select, input:not([type=checkbox]):not([type=radio]):not([type=range]) { border-radius:8px; }
+.sort-btn, .master-only-btn, .month-close-btn, .chart-tab, .date-filter-btn, .alim-btn, .hist-btn, .dt-more, .money-open, .pay-save,
+#cal-prev, #cal-next, #detail-dock button, .dt-actions > button, .as-open, .hist-new { border-radius:8px !important; }
+.alim-btn { height:44px; }
+#detail-dock .dt-actions > button, .dt-actions > button { min-height:44px !important; }
+.as-sec > .as-open, .alim-sec > .alim-btn, .hist-new { border-radius:8px !important; }
+.alim-btn.alim-pickopen { justify-content:space-between; border:0; padding:0 4px; }
+.alim-btn.alim-pickopen::after { content:'›'; font-size:18px; color:#625D57; }
+.pay-chip, .hist-badge, .cal-ev-badge, .ci-stage.stage-pill, #search .cust-item .ci-stage, .dah-tag, .dt-date > div:first-child {
+  box-sizing:border-box; display:inline-flex !important; align-items:center; justify-content:center; height:23px !important; min-height:0 !important; padding-top:0 !important; padding-bottom:0 !important; line-height:1; border-radius:6px !important; font-size:12px !important; }
+.dt-date > div:first-child { display:flex !important; }
+.alim-title { font-size:17px; font-weight:600; }
+#settings h1, #cal-list-label { color:#2E2A26 !important; }
+#search .sort-btn, #search button, #settings button, #home select, #home button, #detail-overlay .detail-body > button { border-radius:8px !important; }
+#detail-overlay .detail-body > button { min-height:44px !important; height:44px !important; }
