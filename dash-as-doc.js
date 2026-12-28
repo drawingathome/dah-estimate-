@@ -8,6 +8,27 @@
     var list = typeof getVendorList === 'function' ? getVendorList() : [];
     return list.filter(function (v) { return v && Array.isArray(v.categories) && v.categories.indexOf(cat) >= 0 && v.name; });
   }
+  // 발주처 = 이 고객에게 실제로 쓴 블라인드 업체(발주 기록 먼저, 없으면 최신 견적서). 한 곳일 때만 채우고, 여럿이거나 모르면 비움(잘못 보내기 방지)
+  function customerBlindVendor(c) {
+    var o = (c.orderStatus || {}).blind || {};
+    var names = o.vendors && o.vendors.length ? o.vendors : String(o.vendor || '').split(',');
+    names = names.map(function (n) { return String(n).trim(); }).filter(Boolean);
+    if (!names.length) {
+      var saved = [];
+      try { saved = JSON.parse(localStorage.getItem('dah_saved') || '[]'); } catch (e) {}
+      var mine = saved.filter(function (e) { return (c.id && e.clientId) ? e.clientId === c.id : e.clientName === c.clientName; });
+      mine.sort(function (a, b) { return (b.savedAt || b.date || '') > (a.savedAt || a.date || '') ? 1 : -1; });
+      names = (mine[0] && mine[0].blindVendors) || [];
+    }
+    var uniq = names.filter(function (n, i) { return n.indexOf('미지정') !== 0 && names.indexOf(n) === i; });
+    return uniq.length === 1 ? uniq[0] : '';
+  }
+  // 발주 시기 = 실제 발주일(블라인드 먼저, 없으면 커튼 제작). 기록이 없으면 빈칸
+  function orderedDate(c) {
+    var os = c.orderStatus || {};
+    var v = (os.blind && os.blind.orderDate) || (os.production && os.production.orderDate) || '';
+    return String(v).slice(0, 10);
+  }
   function esc(s) { return escHtml(String(s == null ? '' : s)); }
   function ed(v, cls) { return '<div class="asd-ed' + (cls ? ' ' + cls : '') + '" contenteditable="true">' + esc(v) + '</div>'; }
   // 라벨·값 한 쌍. wide 는 한 줄 전체.
@@ -25,13 +46,12 @@
     var addr = [c.addr, c.addrDetail].filter(Boolean).join(' ');
     var installer = vendors('install').length === 1 ? vendors('install')[0] : null;
     var instText = installer ? [installer.name, installer.phone].filter(Boolean).join(' · ') : '';
-    var ordered = c.installDate ? String(c.installDate).slice(0, 7) : '';
+    var ordered = orderedDate(c);
     var staff = rec.staff_name && rec.staff_name !== '마스터' ? rec.staff_name : '장선혜';
     var fee = (rec.fee_type || '무상') + (rec.fee_type === '유상' ? ' · ' + Number(rec.fee_amount || 0).toLocaleString('ko-KR') + '원' : '');
     var h = '<div class="asd-head"><img src="/logo.png" alt="드로잉엣홈"><div>' + TITLES[kind] + '</div></div>';
     if (kind === 'hq') {
-      var blind = vendors('blind')[0];
-      h += '<div class="asd-info">' + pair('접수일', rec.receipt_date || todayStr()) + pair('발주처', blind ? blind.name : '', '', false, 'vendor')
+      h += '<div class="asd-info">' + pair('접수일', rec.receipt_date || todayStr()) + pair('발주처', customerBlindVendor(c), '', false, 'vendor')
         + pair('업체명', '드로잉엣홈') + pair('고객명', c.clientName) + pair('발주 시기', ordered) + pair('담당자', staff)
         + pair('수거 장소', PLACE_DEFAULT, 'key', true, 'pickup') + pair('납품 장소', PLACE_DEFAULT, 'key', true, 'deliver') + '</div>'
         + '<p class="asd-say">*아래와 같이 AS 신청합니다.</p>'

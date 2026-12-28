@@ -28,7 +28,7 @@ const { launchBrowser, startServer, loginAs, blockRealNetwork } = require('./_he
     });
     for (const kind of ['hq', 'visit', 'install']) {
       const r = await page.evaluate(k => {
-        openAsDoc(k, { id: 1, clientName: '홍길동', phone: '010-0000-0000', addr: '서울 서초구 시험로 1', addrDetail: '101호', installDate: '2026-09-29' },
+        openAsDoc(k, { id: 1, clientName: '홍길동', phone: '010-0000-0000', addr: '서울 서초구 시험로 1', addrDetail: '101호', installDate: '2026-09-29', orderStatus: { blind: { done: true, vendor: '윈텍', vendors: ['윈텍'], orderDate: '2026-09-10' } } },
           { receipt_date: '2026-12-28', visit_date: '2026-12-30', symptom: '끈 고장', fee_type: '무상' });
         const p = document.querySelector('#asd-ov .asd-paper');
         const f = n => { const el = p.querySelector('[data-f="' + n + '"]'); return el && el.textContent; };
@@ -39,7 +39,14 @@ const { launchBrowser, startServer, loginAs, blockRealNetwork } = require('./_he
       ok(kind + ': 휴대폰 너비에서 넘치지 않음', r.overflow <= 1, r.overflow);
       if (kind === 'hq') {
         ok('본사: 수거·납품 장소 기본값 캔가공소', r.pickup === '캔가공소' && r.deliver === '캔가공소', r);
-        ok('본사: 블라인드 업체가 발주처', r.vendor === '윈텍', r.vendor);
+        ok('본사: 이 고객에게 발주한 업체가 발주처', r.vendor === '윈텍', r.vendor);
+        ok('본사: 발주 시기는 실제 발주일', r.text.includes('2026-09-10') && !r.text.includes('2026-09-29'), r.text);
+        const none = await page.evaluate(() => { const read = c => { openAsDoc('hq', c, {}); const p = document.querySelector('#asd-ov .asd-paper'); return [p.querySelector('[data-f="vendor"]').textContent, p.textContent]; };
+          const two = read({ id: 2, clientName: '둘', installDate: '2026-09-29', orderStatus: { blind: { vendors: ['윈텍', '덱스터'] } } });
+          const no = read({ id: 3, clientName: '없음', installDate: '2026-09-29' });
+          read({ id: 1, clientName: '홍길동', orderStatus: { blind: { vendors: ['윈텍'] } } });
+          return { two: two[0], no: no[0], date: no[1].includes('2026-09') }; });
+        ok('본사: 업체가 둘이거나 기록이 없으면 비움, 시공일은 발주 시기에 안 씀', none.two === '' && none.no === '' && !none.date, none);
         ok('본사: 고객 연락처·주소는 넣지 않음', !r.text.includes('010-0000-0000') && !r.text.includes('시험로'), r.text);
         const v = await page.evaluate(() => { document.querySelector('#asd-ov [data-vendor="덱스터"]').click(); return document.querySelector('#asd-ov [data-f="vendor"]').textContent; });
         ok('본사: 업체 버튼으로 바꿈', v === '덱스터', v);
@@ -50,6 +57,9 @@ const { launchBrowser, startServer, loginAs, blockRealNetwork } = require('./_he
       } else {
         ok(kind + ': 고객·주소·기사 자동 입력', r.text.includes('010-0000-0000') && r.text.includes('101호') && r.text.includes('다단다'), r.text);
       }
+      await page.setViewport({ width: 360, height: 900 });
+      const t = await page.evaluate(() => { const h = document.querySelector('#asd-ov .asd-head'); return h.querySelector('div').getBoundingClientRect().right - h.getBoundingClientRect().right; });
+      ok(kind + ': 좁은 휴대폰(360)에서 제목이 선 안', t <= 0.5, t);
       if (shots) await page.screenshot({ path: path.join(shots, 'as-' + kind + '.png') });
       const made = await page.evaluate(() => new Promise(res => {
         navigator.canShare = () => true;

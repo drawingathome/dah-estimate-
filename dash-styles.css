@@ -2678,3 +2678,5 @@ input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #
 .asd-paper .asd-strip .asd-ed { font-weight:600; min-width:2em; }
 .asd-paper .asd-cust .asd-ed:empty, .asd-paper .asd-strip .asd-ed:empty { min-width:4em; min-height:1.5em; }
 .asd-paper.is-shot .asd-cust .asd-ed:empty, .asd-paper.is-shot .asd-strip .asd-ed:empty { min-height:1.5em; }
+/* 좁은 휴대폰: AS 서류 제목이 선 밖으로 나가지 않게 (2026-12-28) */
+@media (max-width:420px){ .asd-paper:not(.is-shot) .asd-head div { font-size:20px; letter-spacing:2px; } .asd-paper:not(.is-shot) .asd-head img { height:24px; } }
