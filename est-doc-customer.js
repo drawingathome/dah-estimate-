@@ -322,11 +322,15 @@ function buildCustomerHTML() {
   // 2026-12-26(선혜님 "선금 50%·실측 후 잔금이 어필이 안 된다" → 견본 "이대로 적용"): 지금 할 일을 강조한 5칸 안내
   // 2026-12-28 선혜님: 단계는 이 견적서의 입금 기록(금액+날짜)을 따름. 기록을 못 읽은 경우(저장 전·링크 보기)에는 '완료'라고 쓰지 않음
   var _last = /** @type {any} */ (estLoadPay).last, _pay = _last && _last.id === window._estEditState.editingEstDbId ? _last : null;
-  var _depPaid = !!(_pay && Number(_pay.deposit_amount) > 0 && _pay.deposit_date);
-  var _balPaid = _depPaid && ((Number(_pay.balance_amount) > 0 && !!_pay.balance_date) || (_grandNum > 0 && Number(_pay.deposit_amount) >= _grandNum));
+  // 받은 돈(선금+잔금+추가 결제)이 있으면 계약금 완료, 총액 이상이면 완납. 옛 이관 견적은 잔금 칸·날짜 없이 적힌 경우가 있음
+  var _got = _pay ? _pay.got : 0;
+  var _depPaid = _got > 0;
+  var _balPaid = _depPaid && (_pay.full === null ? (_grandNum > 0 && _got >= _grandNum) : _pay.full);
+  var _rest = _pay && _pay.full === null && _depPaid && !_balPaid ? _grandNum - _got : 0;
+  if (_rest > 0 && _rest.toLocaleString() + '원' !== sumBalance) { sumBalance = _rest.toLocaleString() + '원'; _balPctLabel = ''; }
   var _nowStep = !_pay ? (isFinal ? 2 : 0) : (!_depPaid ? 0 : (_balPaid ? 3 : (isFinal ? 2 : 1)));
   var _md = function(d){ var p = String(d || '').slice(0, 10).split('-'); return p.length === 3 ? Number(p[1]) + '/' + Number(p[2]) + ' 결제' : '결제 완료'; };
-  var _steps = [['계약금'+_depPctLabel+' 결제', _depPaid ? _md(_pay.deposit_date) : (_nowStep === 0 ? sumDeposit : '계약 시')], ['실측 방문', '치수·금액 확정'], ['잔금'+_balPctLabel+' 결제', _balPaid ? _md(_pay.balance_date) : (_nowStep === 2 ? sumBalance : '실측 후')], ['제작·시공 준비', _balPaid ? (_md(installDate) !== '결제 완료' ? installDate.slice(0,10).split('-').slice(1).map(Number).join('월 ')+'일 시공' : '시공일 확정 후 안내') : '잔금 확인 후 시작'], ['시공', '약속한 날 설치']];
+  var _steps = [['계약금'+_depPctLabel+' 결제', _depPaid ? _md(_pay.paidDate) : (_nowStep === 0 ? sumDeposit : '계약 시')], ['실측 방문', '치수·금액 확정'], ['잔금'+_balPctLabel+' 결제', _balPaid ? _md(_pay.fullDate) : (_nowStep === 2 ? sumBalance : '실측 후')], ['제작·시공 준비', _balPaid ? (_md(installDate) !== '결제 완료' ? installDate.slice(0,10).split('-').slice(1).map(Number).join('월 ')+'일 시공' : '시공일 확정 후 안내') : '잔금 확인 후 시작'], ['시공', '약속한 날 설치']];
   var _isDone = function(i){ return i === 0 ? _depPaid : (i === 1 ? (isFinal || _balPaid) : (i === 2 ? _balPaid : false)); };
   var _headline = _balPaid ? '결제가 모두 확인됐어요. 제작·시공을 준비하고 있어요'
     : _nowStep === 1 ? '계약금이 확인됐어요. 실측 일정에 맞춰 방문드려요'
@@ -460,18 +464,34 @@ function buildCustomerHTML() {
   out += '</div>';
   return out;
 }
-// 이 견적서의 입금 기록을 서버에서 읽어 둠(5칸 안내용). 못 읽으면 null = '모름'
+// 이 견적서의 입금 기록을 서버에서 읽어 둠(5칸 안내용). 하나라도 못 읽으면 null = '모름'
 function estLoadPay(id, done) {
-  var x = new XMLHttpRequest(), fin = function (row) { /** @type {any} */ (estLoadPay).last = row ? Object.assign({ id: id }, row) : null; done(); };
-  try {
-    x.open('GET', SUPABASE_URL + '/rest/v1/estimates?id=eq.' + encodeURIComponent(id) + '&select=deposit_amount,deposit_date,balance_amount,balance_date', true);
-    x.setRequestHeader('apikey', SUPABASE_KEY);
-    x.setRequestHeader('Authorization', 'Bearer ' + (typeof getAuthToken === 'function' ? getAuthToken() : SUPABASE_KEY));
-    x.timeout = 4000;
-    x.onload = function () { var r = null; try { var rows = JSON.parse(x.responseText); r = x.status === 200 && rows && rows[0] ? rows[0] : null; } catch (e) {} fin(r); };
-    x.onerror = x.ontimeout = function () { fin(null); };
-    x.send();
-  } catch (e) { fin(null); }
+  var get = function (path, cb) {
+    var x = new XMLHttpRequest(), fin = function (rows) { cb(rows); };
+    try {
+      x.open('GET', SUPABASE_URL + '/rest/v1/' + path, true);
+      x.setRequestHeader('apikey', SUPABASE_KEY);
+      x.setRequestHeader('Authorization', 'Bearer ' + (typeof getAuthToken === 'function' ? getAuthToken() : SUPABASE_KEY));
+      x.timeout = 4000;
+      x.onload = function () { var rows = null; try { rows = JSON.parse(x.responseText); } catch (e) {} fin(x.status === 200 && Array.isArray(rows) ? rows : null); };
+      x.onerror = x.ontimeout = function () { fin(null); };
+      x.send();
+    } catch (e) { fin(null); }
+  };
+  var fin = function (pay) { /** @type {any} */ (estLoadPay).last = pay; done(); };
+  var key = encodeURIComponent(id);
+  get('estimates?id=eq.' + key + '&select=deposit_amount,deposit_date,balance_amount,balance_date', function (rows) {
+    var row = rows && rows[0];
+    if (!row) return fin(null);
+    get('estimate_extra_payments?estimate_id=eq.' + key + '&select=amount,paid_date', function (extra) {
+      if (!extra) return fin(null);
+      var got = (Number(row.deposit_amount) || 0) + (Number(row.balance_amount) || 0);
+      var dates = [row.deposit_date, row.balance_date];
+      extra.forEach(function (e) { got += Number(e.amount) || 0; dates.push(e.paid_date); });
+      var list = dates.filter(Boolean).sort();
+      fin({ id: id, got: got, full: null, paidDate: row.deposit_date || list[0] || '', fullDate: list[list.length - 1] || '' });
+    });
+  });
 }
 // 미리보기는 바로 열고, 입금 기록을 읽어 오면 5칸 안내만 새로 그림
 function estRefreshPayFlow() {
