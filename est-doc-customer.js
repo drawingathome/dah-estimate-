@@ -233,7 +233,7 @@ function buildCustomerHTML() {
         +spaceCell
         +'<td class="name">'+(title?'<span class="pv-nm">'+title+'</span>':'')+(subSpec?'<div class="pv-cell-sub">'+subSpec+'</div>':'')+(r.price?'<div class="pv-cell-sub pv-qty-m">단가 '+r.price.toLocaleString()+'원</div>':'')+'</td>'
         +'<td class="sz">'+(r.bw?r.bw+'×'+r.bh:'—')+'</td>'
-        +'<td class="r c pv-hide-m">—</td>'
+        +'<td class="r c pv-hide-m"></td>'
         +'<td class="r pv-hide-m" style="color:#B0A99F;font-size:10.5px">'+(r.price?r.price.toLocaleString():'—')+'</td>'
         +'<td class="amt">'+r.amt+'</td>'
         +'</tr>';
@@ -321,12 +321,12 @@ function buildCustomerHTML() {
   
   // 2026-12-26(선혜님 "선금 50%·실측 후 잔금이 어필이 안 된다" → 견본 "이대로 적용"): 지금 할 일을 강조한 5칸 안내
   var _nowStep = isFinal ? 2 : 0;
-  var _steps = [['계약금'+_depPctLabel+' 결제', _nowStep === 0 ? sumDeposit : '계약 시'], ['실측 방문', '치수·금액 확정'], ['잔금'+_balPctLabel+' 결제', _nowStep === 2 ? sumBalance : '실측 후'], ['제작·시공 준비', '잔금 확인 후 시작'], ['시공', '약속한 날 설치']];
+  var _steps = [['계약금'+_depPctLabel+' 결제', _nowStep === 0 ? sumDeposit : (_nowStep > 0 ? '결제 완료' : '계약 시')], ['실측 방문', '치수·금액 확정'], ['잔금'+_balPctLabel+' 결제', _nowStep === 2 ? sumBalance : '실측 후'], ['제작·시공 준비', '잔금 확인 후 시작'], ['시공', '약속한 날 설치']];
   var _headline = isFinal ? ('잔금'+_balPctLabel+(_balPctLabel?'를':'을')+' 결제하셔야 제작·시공 준비가 시작돼요') : ('계약금'+_depPctLabel+(_depPctLabel?'를':'을')+' 결제하시면 실측 일정을 잡아 드려요');
   var processHTML = '<div class="pv-process pv-flow"><div class="pv-flow-head"><span>' + _headline + '</span></div><div class="pv-flow-steps">';
   _steps.forEach(function(s, i){
     var cls = i === _nowStep ? ' is-now' : (i < _nowStep ? ' is-done' : '');
-    var cap = i === _nowStep ? '▶ 지금 하실 일' : (i < _nowStep ? '✓ 완료' : 'STEP ' + (i+1));
+    var cap = i === _nowStep ? '▶ 지금 하실 일' : (i < _nowStep ? '✓ 완료' : (i+1) + '단계');
     processHTML += '<div class="pv-flow-step' + cls + '"><small>' + cap + '</small><strong>' + s[0] + '</strong><em>' + s[1] + '</em></div>';
   });
   processHTML += '</div></div>';
