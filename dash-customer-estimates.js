@@ -95,7 +95,7 @@ function renderDetailEstTabInner(estEl) {
   var repeatVisitCount = Object.keys(distinctDays).length;
   if (repeatVisitCount > 1) {
     var rebuyBanner = div('background:#F4F3F1;border:1px solid var(--terra);border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-3);display:flex;align-items:center;gap:var(--sp-2)', [
-      el('span', {style:'font-size:11px', text:'🔄'}),
+      el('span', {style:'font-size:12px', text:'🔄'}),
       el('span', {style:'font-size:12px;font-weight:500;color:var(--terra)', text:'재구매 고객 — '+repeatVisitCount+'회 방문'})
     ]);
     estEl.appendChild(rebuyBanner);
@@ -406,7 +406,7 @@ var STATUS_LABELS = {ga:'가견적서', final:'최종견적서'};
 function renderEstimateHistory(container, clientName, clientId) {
   var estSec = el('div', {style:'margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)', class:'dt-sec'});
   var hd = el('div', {style:'display:flex;align-items:center;justify-content:space-between;margin-bottom:10px'});
-  var lbl = el('div', {style:'font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1px;text-transform:uppercase', class:'dt-sec-title', text:'견적서'});
+  var lbl = el('div', {style:'font-size:12px;font-weight:500;color:var(--sub);letter-spacing:1px;text-transform:uppercase', class:'dt-sec-title', text:'견적서'});
   hd.appendChild(lbl);
   estSec.appendChild(hd);
 
@@ -422,7 +422,7 @@ function renderEstimateHistory(container, clientName, clientId) {
   } catch(ex) {}
 
   if (estimates.length === 0) {
-    var emptyEl = el('div', {style:'font-size:11px;color:var(--sub);padding:10px 0;text-align:center', text:'저장된 견적서 없음'});
+    var emptyEl = el('div', {style:'font-size:12px;color:var(--sub);padding:10px 0;text-align:center', text:'저장된 견적서 없음'});
     estSec.appendChild(emptyEl);
     container.appendChild(estSec);
     return;
@@ -513,7 +513,7 @@ function renderEstimateHistory(container, clientName, clientId) {
     } else {
       // 2026-08-12 이전에 저장된 견적서는 서버 레코드 id(dbId)가 없어서
       // 정확히 다시 열 방법이 없음 - 소급 적용 안 됨(confirmDate/custType과 동일한 한계)
-      var noteEl = el('div', {style:'font-size:10px;color:var(--sub);margin-top:6px', text:'이전 저장 견적 — 열기/복사 불가 (새로 작성한 견적부터 가능)'});
+      var noteEl = el('div', {style:'font-size:12px;color:var(--sub);margin-top:6px', text:'이전 저장 견적 — 열기/복사 불가 (새로 작성한 견적부터 가능)'});
       card.appendChild(noteEl);
     }
 

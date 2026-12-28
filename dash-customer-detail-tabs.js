@@ -50,7 +50,7 @@ function renderDetailTodoSection(c, body) {
         var row = div('display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#fff;border:1px solid var(--border);border-radius:10px;margin-bottom:5px', [
           div('', [
             el('span', {style:'font-size:12px;font-weight:500;color:var(--dark);display:block', text:meta.label}),
-            el('span', {style:'font-size:11px;color:var(--sub)', text:meta.desc})
+            el('span', {style:'font-size:12px;color:var(--sub)', text:meta.desc})
           ]),
           el('span', {style:'font-size:12px;font-weight:500;color:var(--dark);background:#fff;border:1px solid var(--dark);padding:5px 12px;border-radius:12px;flex-shrink:0', text:'발송'})
         ]);
@@ -68,7 +68,7 @@ function renderDetailTodoSection(c, body) {
 function renderDetailInfoSection(c, body) {
   var infoSec = div('margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)', []);
   infoSec.className = 'dt-sec';
-  infoSec.appendChild(el('div', {style:'font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px', class:'dt-sec-title', text:'고객 정보'}));
+  infoSec.appendChild(el('div', {style:'font-size:12px;font-weight:500;color:var(--sub);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px', class:'dt-sec-title', text:'고객 정보'}));
 
   // 연락처/주소는 헤더에 항상 고정 표시되므로 여기선 생략 (중복 방지).
   // 단, 전화 클릭 기능은 정보바의 연락처 칸에서 그대로 사용 가능.
@@ -77,8 +77,8 @@ function renderDetailInfoSection(c, body) {
   // 예전엔 메모를 실제로 입력/수정할 방법이 앱 어디에도 없었음 — 표시만 되고 편집 UI가 없었음)
   function renderMemoDisplay(memoBlock, val) {
     memoBlock.innerHTML = '';
-    memoBlock.appendChild(el('div', {style:'font-size:11px;color:var(--terra);letter-spacing:0.8px;margin-bottom:3px', text:'메모 (탭해서 편집)'}));
-    memoBlock.appendChild(el('div', {style:'font-size:11px;color:'+(val?'var(--dark)':'var(--light)')+';line-height:1.6', text: val || '메모를 추가하려면 눌러주세요'}));
+    memoBlock.appendChild(el('div', {style:'font-size:12px;color:var(--terra);letter-spacing:0.8px;margin-bottom:3px', text:'메모 (탭해서 편집)'}));
+    memoBlock.appendChild(el('div', {style:'font-size:12px;color:'+(val?'var(--dark)':'var(--light)')+';line-height:1.6', text: val || '메모를 추가하려면 눌러주세요'}));
   }
   // 2026-08-10: 메모도 blur(포커스 아웃) 전에 새로고침 등으로 중단되면
   // 타이핑 내용이 날아가던 문제 - 고객ID별 임시저장 키로 해결.
@@ -101,7 +101,7 @@ function renderDetailInfoSection(c, body) {
   memoBlock.addEventListener('click', function() {
     if (memoBlock.querySelector('textarea')) return; // 이미 편집중이면 무시
     memoBlock.innerHTML = '';
-    memoBlock.appendChild(el('div', {style:'font-size:11px;color:var(--terra);letter-spacing:0.8px;margin-bottom:4px', text:'메모'}));
+    memoBlock.appendChild(el('div', {style:'font-size:12px;color:var(--terra);letter-spacing:0.8px;margin-bottom:4px', text:'메모'}));
     var textarea = document.createElement('textarea');
     var draftVal = getMemoDraft();
     textarea.value = draftVal || c.memo || '';
@@ -110,7 +110,7 @@ function renderDetailInfoSection(c, body) {
     memoBlock.appendChild(textarea);
     var quickWrap = div('display:flex;flex-wrap:wrap;gap:4px;margin-top:6px', []);
     (typeof getMempoPhrases === 'function' ? getMempoPhrases() : []).slice(0, 9).forEach(function(p) {
-      var qbtn = el('button', {type: 'button', style: 'font-size:11px;padding:6px 10px;min-height:32px;background:var(--ivory1);border:1px solid var(--border);border-radius:20px;cursor:pointer;font-family:inherit'});
+      var qbtn = el('button', {type: 'button', style: 'font-size:12px;padding:6px 10px;min-height:32px;background:var(--ivory1);border:1px solid var(--border);border-radius:20px;cursor:pointer;font-family:inherit'});
       qbtn.textContent = p;
       qbtn.addEventListener('click', function(e) {
         e.stopPropagation();
@@ -149,8 +149,8 @@ function renderDetailInfoSection(c, body) {
   // 카드결제 안내 알림톡 발송 때마다 다시 입력할 필요 없이 자동으로 채워짐.
   function renderPaymentLinkDisplay(block, val) {
     block.innerHTML = '';
-    block.appendChild(el('div', {style:'font-size:11px;color:var(--terra);letter-spacing:0.8px;margin-bottom:3px', text:'결제 링크 (탭해서 편집 · #{결제링크} 변수로 사용)'}));
-    block.appendChild(el('div', {style:'font-size:11px;color:'+(val?'var(--dark)':'var(--light)')+';line-height:1.6;word-break:break-all', text: val || '결제 링크를 추가하려면 눌러주세요'}));
+    block.appendChild(el('div', {style:'font-size:12px;color:var(--terra);letter-spacing:0.8px;margin-bottom:3px', text:'결제 링크 (탭해서 편집 · #{결제링크} 변수로 사용)'}));
+    block.appendChild(el('div', {style:'font-size:12px;color:'+(val?'var(--dark)':'var(--light)')+';line-height:1.6;word-break:break-all', text: val || '결제 링크를 추가하려면 눌러주세요'}));
   }
   var paymentLinkBlock = div('border-bottom:1px solid #E3E0DC;padding:10px 24px 10px 0;margin-bottom:8px;cursor:pointer', []);
   paymentLinkBlock.className = 'dt-row';
@@ -158,7 +158,7 @@ function renderDetailInfoSection(c, body) {
   paymentLinkBlock.addEventListener('click', function() {
     if (paymentLinkBlock.querySelector('input')) return;
     paymentLinkBlock.innerHTML = '';
-    paymentLinkBlock.appendChild(el('div', {style:'font-size:11px;color:var(--terra);letter-spacing:0.8px;margin-bottom:4px', text:'결제 링크'}));
+    paymentLinkBlock.appendChild(el('div', {style:'font-size:12px;color:var(--terra);letter-spacing:0.8px;margin-bottom:4px', text:'결제 링크'}));
     var input = document.createElement('input');
     input.type = 'text';
     input.value = c.paymentLink || '';
@@ -198,7 +198,7 @@ function renderDetailInfoSection(c, body) {
   dateGrid.className = 'dt-dates';
   dateFields.forEach(function(item){
     var box = div('padding:8px 4px;min-height:44px;text-align:center;position:relative'+(item.key?';cursor:pointer':''),[
-      el('div',{style:'font-size:11px;color:var(--sub);letter-spacing:0.8px;margin-bottom:var(--sp-1)',text:item.label}),
+      el('div',{style:'font-size:12px;color:var(--sub);letter-spacing:0.8px;margin-bottom:var(--sp-1)',text:item.label}),
       el('div',{style:'font-size:12px;font-weight:500;color:'+(item.value==='—'?'var(--light)':'var(--dark)'),text:item.value})
     ]);
     if (item.key === 'measureDate' || item.key === 'installDate') { try { dahAppendFieldDoneUI(box, c, item.key === 'installDate' ? 'install' : 'measure'); } catch (eFd) {} } // 2026-12-23 N-426
@@ -342,11 +342,11 @@ function renderDetailBottomButtons(c, isMaster, body) {
   var canActOnThis = isMaster || (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'staff' && (c.staffName||'마스터') === currentUser.name);
   if (isSoftDeleted(c)) {
     if (canActOnThis) {
-      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--dark);font-size:11px;font-family:inherit;cursor:pointer;color:var(--dark);font-weight:500;border-radius:12px', '↩ 복구', function(){ restoreCustomer(c.clientName, c.id); }));
-      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid #CCCAC8;font-size:11px;font-family:inherit;cursor:pointer;color:#625D57;font-weight:500;border-radius:8px', '완전 삭제', function(){ permanentlyDeleteCustomer(c); }));
+      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--dark);font-size:12px;font-family:inherit;cursor:pointer;color:var(--dark);font-weight:500;border-radius:12px', '↩ 복구', function(){ restoreCustomer(c.clientName, c.id); }));
+      bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid #CCCAC8;font-size:12px;font-family:inherit;cursor:pointer;color:#625D57;font-weight:500;border-radius:8px', '완전 삭제', function(){ permanentlyDeleteCustomer(c); }));
     }
   } else {
-    bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--border);font-size:11px;font-family:inherit;cursor:pointer;color:var(--dark);border-radius:12px', '삭제', deleteCustomer));
+    bottomBtns.unshift(btn('flex:1;padding:11px;background:#fff;border:1px solid var(--border);font-size:12px;font-family:inherit;cursor:pointer;color:var(--dark);border-radius:12px', '삭제', deleteCustomer));
   }
   var foot = div('display:flex;gap:var(--sp-2)', bottomBtns);
   foot.className = 'dt-foot';

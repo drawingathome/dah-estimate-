@@ -216,7 +216,7 @@ function renderOrderSection(c, orderBody) {
     }
 
     var orderCard = div('background:#fff;margin-bottom:10px;padding:var(--sp-4);border-radius:16px', [
-      span('font-size:11px;font-weight:500;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:10px', '발주 현황')
+      span('font-size:12px;font-weight:500;color:var(--sub);letter-spacing:1.2px;display:block;margin-bottom:10px', '발주 현황')
     ]);
     // 2026-12-08(N-261 3단계): 발주서에서 손으로 고친 칸이 있으면 발주 기록에서도 보이게(견적서와 다르게 나간 발주를 나중에 찾을 수 있게)
     var docEditNote = dahOrderDocEditNote(orderStatus);
@@ -249,10 +249,10 @@ function renderOrderSection(c, orderBody) {
         vendorDatalist.appendChild(opt);
       });
       var dateRow = div('display:flex;gap:6px', []);
-      var orderDateWrap = div('flex:1', [ el('div', {style:'font-size:11px;color:var(--sub);margin-bottom:2px', text:'발주일'}) ]);
+      var orderDateWrap = div('flex:1', [ el('div', {style:'font-size:12px;color:var(--sub);margin-bottom:2px', text:'발주일'}) ]);
       var orderDateInput = el('input', { type: 'date' });
       orderDateInput.style.cssText = 'width:100%;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:inherit;box-sizing:border-box';
-      var dueDateWrap = div('flex:1', [ el('div', {style:'font-size:11px;color:var(--sub);margin-bottom:2px', text:'도착예정일'}) ]);
+      var dueDateWrap = div('flex:1', [ el('div', {style:'font-size:12px;color:var(--sub);margin-bottom:2px', text:'도착예정일'}) ]);
       var dueDateInput = el('input', { type: 'date' });
       dueDateInput.style.cssText = 'width:100%;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-family:inherit;box-sizing:border-box';
       if (vendorInfo) {
@@ -345,7 +345,7 @@ function renderOrderSection(c, orderBody) {
         var detailBtn = document.createElement('button');
         detailBtn.type = 'button';
         detailBtn.textContent = '상세보기 →';
-        detailBtn.style.cssText = 'font-size:11px;color:var(--sub);background:none;border:none;padding:4px 8px;cursor:pointer;font-family:inherit;flex-shrink:0';
+        detailBtn.style.cssText = 'font-size:12px;color:var(--sub);background:none;border:none;padding:4px 8px;cursor:pointer;font-family:inherit;flex-shrink:0';
         detailBtn.onclick = function(){
           if (item.key === 'install') {
             if (typeof showRequestFromEstimate === 'function') showRequestFromEstimate('install', latestEst3);
@@ -447,7 +447,7 @@ function dahAppendFieldDoneUI(box, c, kind) {
   var b = document.createElement('button'); b.type = 'button';
   b.setAttribute('data-fd-act', rec ? 'undo' : 'do'); b.setAttribute('data-fd-kind', kind); b.setAttribute('data-fd-id', String(c.id));
   b.textContent = rec ? ('✅ 완료 ' + String(rec.at).slice(5)) : '✓ 완료';
-  b.style.cssText = 'margin-top:6px;padding:4px 10px;min-height:26px;border-radius:8px;font-size:10px;font-weight:500;font-family:inherit;cursor:pointer;border:1px solid ' + (rec ? '#2E2A26;background:#F4F3F1;color:#2E2A26' : 'var(--terra);background:#fff;color:var(--terra)');
+  b.style.cssText = 'margin-top:6px;padding:4px 10px;min-height:26px;border-radius:8px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border:1px solid ' + (rec ? '#2E2A26;background:#F4F3F1;color:#2E2A26' : 'var(--terra);background:#fff;color:var(--terra)');
   box.appendChild(b);
 }
 if (typeof document !== 'undefined') document.addEventListener('click', function(e) {

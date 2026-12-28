@@ -80,7 +80,7 @@ function renderPaySection(c, payBody, est) {
     var payDiff = payBasisPrice - payTotalForBadge;
     paySecTitleRow.appendChild(el('span', {
       'class': 'pay-remain-chip',
-      style: 'font-size:11px;font-weight:500;padding:3px 10px;border-radius:10px;' + (payDiff > 0 ? 'color:#2E2A26;background:#fff;border:1px solid #CCCAC8' : 'color:#B3261E;background:#FDE7E5'),
+      style: 'font-size:12px;font-weight:500;padding:3px 10px;border-radius:10px;' + (payDiff > 0 ? 'color:#2E2A26;background:#fff;border:1px solid #CCCAC8' : 'color:#B3261E;background:#FDE7E5'),
       text: payDiff > 0 ? ('잔금 ' + payDiff.toLocaleString() + '원 남음') : ('⚠ ' + Math.abs(payDiff).toLocaleString() + '원 초과 입금')
     }));
   }
@@ -385,14 +385,14 @@ function renderPaySection(c, payBody, est) {
   function buildDepForm() {
     var depDraft = (!payData.depositAmount) ? (getPayDraft().dep || {}) : {};
     var depForm = el('div', {class:'pay-form'});
-    var depMethod = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit;background:#fff'});
+    var depMethod = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:12px;font-family:inherit;background:#fff'});
     ['카드','현금'].forEach(function(m){ var o=el('option',{}); o.value=m; o.textContent=m; depMethod.appendChild(o); });
     if (payData.depositMethod) depMethod.value = payData.depositMethod;
     else if (depDraft.method) depMethod.value = depDraft.method;
     var depAmt = el('input', {type:'text', placeholder:'선금 금액', class:'pay-amt-input'});
     if (payData.depositAmount) depAmt.value = Number(payData.depositAmount).toLocaleString();
     else if (depDraft.amount) depAmt.value = depDraft.amount;
-    var depDate = el('input', {type:'date', style:'flex:2;min-width:110px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit'});
+    var depDate = el('input', {type:'date', style:'flex:2;min-width:110px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:12px;font-family:inherit'});
     if (payData.depositDate) depDate.value = payData.depositDate;
     else if (depDraft.date) depDate.value = depDraft.date;
     else depDate.value = todayStr();
@@ -418,10 +418,10 @@ function renderPaySection(c, payBody, est) {
     var depExtraRows = [];
     function addDepExtraRow() {
       var row = div('display:flex;flex-wrap:wrap;gap:6px;width:100%', []);
-      var m = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit;background:#fff'});
+      var m = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:12px;font-family:inherit;background:#fff'});
       ['카드','현금'].forEach(function(mm){ var o=el('option',{}); o.value=mm; o.textContent=mm; m.appendChild(o); });
-      var a = el('input', {type:'text', placeholder:'추가 금액', style:'flex:2;min-width:90px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit'});
-      var rm = btn('padding:6px 10px;background:var(--ivory1);color:#6B6B6B;border:none;border-radius:12px;font-size:11px;font-family:inherit;cursor:pointer', '×', function(){
+      var a = el('input', {type:'text', placeholder:'추가 금액', style:'flex:2;min-width:90px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:12px;font-family:inherit'});
+      var rm = btn('padding:6px 10px;background:var(--ivory1);color:#6B6B6B;border:none;border-radius:12px;font-size:12px;font-family:inherit;cursor:pointer', '×', function(){
         depExtraWrap.removeChild(row);
         depExtraRows = depExtraRows.filter(function(r){ return r !== rowObj; });
       });
@@ -527,14 +527,14 @@ function renderPaySection(c, payBody, est) {
   function buildBalForm() {
     var balDraft = (!payData.balanceAmount) ? (getPayDraft().bal || {}) : {};
     var balForm = el('div', {class:'pay-form'});
-    var balMethod = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit;background:#fff'});
+    var balMethod = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:12px;font-family:inherit;background:#fff'});
     ['카드','현금'].forEach(function(m){ var o=el('option',{}); o.value=m; o.textContent=m; balMethod.appendChild(o); });
     if (payData.balanceMethod) balMethod.value = payData.balanceMethod;
     else if (balDraft.method) balMethod.value = balDraft.method;
     var balAmt = el('input', {type:'text', placeholder: (payBasisPrice > 0 && payBasisPrice - (Number(payData.depositAmount)||0) > 0) ? ('잔금 금액 (남은 ' + (payBasisPrice - (Number(payData.depositAmount)||0)).toLocaleString() + '원)') : '잔금 금액', class:'pay-amt-input'});
     if (payData.balanceAmount) balAmt.value = Number(payData.balanceAmount).toLocaleString();
     else if (balDraft.amount) balAmt.value = balDraft.amount;
-    var balDate = el('input', {type:'date', style:'flex:2;min-width:110px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit'});
+    var balDate = el('input', {type:'date', style:'flex:2;min-width:110px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:12px;font-family:inherit'});
     if (payData.balanceDate) balDate.value = payData.balanceDate;
     else if (balDraft.date) balDate.value = balDraft.date;
     else balDate.value = todayStr();
@@ -555,10 +555,10 @@ function renderPaySection(c, payBody, est) {
     var balExtraRows = [];
     function addBalExtraRow() {
       var row = div('display:flex;flex-wrap:wrap;gap:6px;width:100%', []);
-      var m = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit;background:#fff'});
+      var m = el('select', {style:'flex:1;min-width:80px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:12px;font-family:inherit;background:#fff'});
       ['카드','현금'].forEach(function(mm){ var o=el('option',{}); o.value=mm; o.textContent=mm; m.appendChild(o); });
-      var a = el('input', {type:'text', placeholder:'추가 금액', style:'flex:2;min-width:90px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:11px;font-family:inherit'});
-      var rm = btn('padding:6px 10px;background:var(--ivory1);color:#6B6B6B;border:none;border-radius:12px;font-size:11px;font-family:inherit;cursor:pointer', '×', function(){
+      var a = el('input', {type:'text', placeholder:'추가 금액', style:'flex:2;min-width:90px;padding:6px;border:1px solid var(--border);border-radius:12px;font-size:12px;font-family:inherit'});
+      var rm = btn('padding:6px 10px;background:var(--ivory1);color:#6B6B6B;border:none;border-radius:12px;font-size:12px;font-family:inherit;cursor:pointer', '×', function(){
         balExtraWrap.removeChild(row);
         balExtraRows = balExtraRows.filter(function(r){ return r !== rowObj; });
       });

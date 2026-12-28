@@ -440,7 +440,7 @@ function renderDetailHeader(c) {
   if (c.visitCount > 1) {
     var reBadge = document.createElement('span');
     reBadge.textContent = '재구매 '+c.visitCount+'회';
-    reBadge.style.cssText = 'font-size:11px;font-weight:500;color:var(--terra)';
+    reBadge.style.cssText = 'font-size:12px;font-weight:500;color:var(--terra)';
     summaryRow.appendChild(reBadge);
   }
   // 2026-11-28 N-230 ③: 재구매를 새 고객 줄로 나눈 뒤(11-19 규칙 ②)에도 같은 이름+연락처의 다른 구매를 이어서 알려 줌(새 줄이 '0회 방문'처럼만 보이지 않게)
@@ -455,7 +455,7 @@ function renderDetailHeader(c) {
     var obBadge = document.createElement('span');
     obBadge.textContent = '같은 연락처 다른 구매 ' + _otherBuys + '건';
     obBadge.title = '같은 이름·연락처의 다른 고객 줄(이전/이후 구매)이 있어요. 재구매는 새 줄로 나뉘어 관리돼요.';
-    obBadge.style.cssText = 'font-size:11px;font-weight:500;color:var(--terra)';
+    obBadge.style.cssText = 'font-size:12px;font-weight:500;color:var(--terra)';
     summaryRow.appendChild(obBadge);
     var obDot = document.createElement('span'); obDot.textContent = '·'; obDot.style.color = 'var(--border)'; summaryRow.appendChild(obDot);
   }
@@ -503,7 +503,7 @@ function renderDetailHeader(c) {
       curEstBox.innerHTML =
         '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
           '<span style="width:6px;height:6px;border-radius:50%;background:var(--terra);display:inline-block"></span>' +
-          '<span style="font-size:11px;font-weight:500;color:#2E2A26;letter-spacing:0.3px">진행중인 견적' + (itemLabel ? ' · '+itemLabel : '') + countLabel + '</span>' +
+          '<span style="font-size:12px;font-weight:500;color:#2E2A26;letter-spacing:0.3px">진행중인 견적' + (itemLabel ? ' · '+itemLabel : '') + countLabel + '</span>' +
         '</div>' +
         '<div style="font-size:22px;font-weight:600;color:var(--dark);letter-spacing:-0.5px">' + amt + '</div>';
       curEstBox.style.display = 'block';
@@ -534,17 +534,17 @@ function renderDetailHeader(c) {
       priceEditRow.style.display = 'flex';
       if (pricesMatch) {
         // 값이 같을 땐 숫자를 또 안 보여주고, 수정 링크만 작게 남겨둠(편집 기능은 유지)
-        priceEditRow.innerHTML = '<span style="font-size:11px;color:var(--sub)">매출 반영 금액 = 위 견적 금액과 동일 · <span id="price-edit-trigger" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;color:var(--dark);font-weight:500">직접 수정</span></span>';
+        priceEditRow.innerHTML = '<span style="font-size:12px;color:var(--sub)">매출 반영 금액 = 위 견적 금액과 동일 · <span id="price-edit-trigger" style="cursor:pointer;text-decoration:underline;text-decoration-style:dotted;color:var(--dark);font-weight:500">직접 수정</span></span>';
       } else {
         priceEditRow.innerHTML =
-          '<span style="font-size:11px;color:var(--sub)">매출 계산 기준금액' + (latestEst ? ' (견적과 다름)' : '') + '</span>' +
+          '<span style="font-size:12px;color:var(--sub)">매출 계산 기준금액' + (latestEst ? ' (견적과 다름)' : '') + '</span>' +
           '<span style="font-size:12px;font-weight:500;color:var(--dark);cursor:pointer;text-decoration:underline;text-decoration-style:dotted" id="price-edit-trigger">' + (Number(c.price)||0).toLocaleString() + '원 (수정)</span>';
       }
       document.getElementById('price-edit-trigger').onclick = function() {
         var input = document.createElement('input');
         input.type = 'number'; input.value = c.price || 0;
         input.style.cssText = 'width:120px;padding:4px 8px;border:1px solid var(--terra);border-radius:6px;font-size:12px;text-align:right';
-        priceEditRow.innerHTML = '<span style="font-size:11px;color:var(--sub)">매출 계산 기준금액</span>';
+        priceEditRow.innerHTML = '<span style="font-size:12px;color:var(--sub)">매출 계산 기준금액</span>';
         priceEditRow.appendChild(input);
         input.focus(); input.select();
         function commit() {
@@ -592,7 +592,7 @@ function renderDetailHeader(c) {
   if (typeof currentUser !== 'undefined' && currentUser && (c.staffName || '마스터') !== currentUser.name) {
     var claimBtn = document.createElement('button');
     claimBtn.textContent = '내가 담당할게요';
-    claimBtn.style.cssText = 'font-size:11px;font-weight:500;color:var(--terra);background:none;border:1px solid var(--terra);border-radius:8px;padding:3px 10px;cursor:pointer;font-family:inherit;margin-left:6px';
+    claimBtn.style.cssText = 'font-size:12px;font-weight:500;color:var(--terra);background:none;border:1px solid var(--terra);border-radius:8px;padding:3px 10px;cursor:pointer;font-family:inherit;margin-left:6px';
     claimBtn.onclick = function () {
       if (!confirm('"' + (c.clientName || '') + '" 고객을 본인 담당으로 지정할까요?')) return;
       // 2026-09-15(선혜님 - "전문업체면 어떻게 하는게 나을까"로 결정):
@@ -696,7 +696,7 @@ function renderDetailStageSection(c, body, isMaster) {
   var inFlow = STAGES.indexOf(c.stage) >= 0;
   var stageTop = div('display:flex;justify-content:space-between;align-items:center;margin-bottom:8px', [
     div('display:flex;align-items:baseline;gap:6px', [
-      el('span', {style:'font-size:15px;font-weight:500;color:var(--dark)', text:'진행 단계'}),
+      el('span', {style:'font-size:17px;font-weight:600;color:var(--dark)', text:'진행 단계'}),
       el('span', {style:'font-size:12px;font-weight:500;color:var(--sub)', text: inFlow ? (stageNum + ' / ' + STAGES.length) : ''})
     ]),
     kebabWrap
@@ -712,7 +712,7 @@ function renderDetailStageSection(c, body, isMaster) {
   //  ① '[기록전용]' 행 = 규칙을 시험 가동만 한 기록(실제로 이동하지 않음) → 보여주면 거짓 안내가 됨
   //  ② 기록의 도착 단계가 지금 단계와 다름 = 그 뒤에 사람이 단계를 바꿈 → 낡은 안내
   // 읽기 실패·권한 없음·기록 없음이면 아무것도 표시하지 않는다(화면을 막거나 오류를 띄우지 않음).
-  var stageAutoNote = div('display:none;margin:-4px 0 10px;font-size:11px;color:var(--text-muted,#8A8378);line-height:1.5', []);
+  var stageAutoNote = div('display:none;margin:-4px 0 10px;font-size:12px;color:var(--text-muted,#8A8378);line-height:1.5', []);
   stageAutoNote.id = 'stage-auto-note';
   stageSec.appendChild(stageAutoNote);
   try {
@@ -791,7 +791,7 @@ function renderDetailStageSection(c, body, isMaster) {
     var pill = btn(
       'padding:5px 11px;border:1px solid '+(on?'var(--dark)':'var(--border)')+';'+
       'background:'+(on?'var(--dark)':'#fff')+';color:'+(on?'#fff':'#6B6B6B')+';'+
-      'font-size:11px;font-weight:'+(on?'700':'400')+';font-family:inherit;cursor:pointer;border-radius:10px',
+      'font-size:12px;font-weight:'+(on?'700':'400')+';font-family:inherit;cursor:pointer;border-radius:10px',
       num+'. '+getDisplayStageLabel(c, s), function(){ changeStage(s); }
     );
     stageBar.appendChild(pill);

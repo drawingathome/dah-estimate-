@@ -432,7 +432,7 @@ function renderKakaoLog() {
     logEl.innerHTML = '';
     logs.slice(0,3).forEach(function(l) {
       var methodBadge = l.method === '알림톡' ? ' [알림톡]' : ' [복사]';
-      logEl.appendChild(div('font-size:11px;color:var(--dark);padding:3px 0;border-bottom:1px solid var(--border)', [span('', l.date + ' ' + l.time + ' — ' + l.type + methodBadge)]));
+      logEl.appendChild(div('font-size:12px;color:var(--dark);padding:3px 0;border-bottom:1px solid var(--border)', [span('', l.date + ' ' + l.time + ' — ' + l.type + methodBadge)]));
     });
   } catch(e) {}
 }

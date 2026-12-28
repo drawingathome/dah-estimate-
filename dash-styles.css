@@ -2626,3 +2626,5 @@ input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #
 }
 #search .sort-wrap:has([data-sort]){grid-template-columns:repeat(5,minmax(0,1fr)) !important;max-width:none}
 #search .sort-wrap:has([data-sort]) .sort-btn{min-width:0;padding:0 2px;white-space:nowrap}
+/* 2026-12-28 고객창 글씨 규칙: 12px 아래 없음, 단계 제목은 다른 카드 제목과 같은 굵기 */
+#detail-overlay .alim-stage-name{font-weight:600 !important}
