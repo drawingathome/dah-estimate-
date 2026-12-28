@@ -50,8 +50,8 @@ if (/dah-dashboard/.test(target)) {
   // 2026-09-15(코드정리 중 발견 - 8/24 이전 기준으로 짜여있던 테스트를
   // 최신 기준(isRejected는 명시적 'rejected'만)에 맞게 고쳐서 재등록)
   scripts.push(['est_archive_filter_check.js', []]);
-  scripts.push(['est-unpaid-archive-check.js', [targetArg || 'dah-dashboard.html']]);
-  scripts.push(['as-doc-check.js', [targetArg || 'dah-dashboard.html']]);
+  scripts.push(['est-unpaid-archive-check.js', [target]]);
+  scripts.push(['as-doc-check.js', [target]]);
   scripts.push(['xhr_timeout_check.js', []]);
   scripts.push(['login-flow-check.js', [target]]);
   scripts.push(['master-login-bypass-check.js', [target]]);

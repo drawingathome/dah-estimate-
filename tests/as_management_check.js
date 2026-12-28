@@ -68,26 +68,26 @@ async function run() {
 
   r = await page.evaluate(() => {
     var body = document.getElementById('detail-as-body');
-    return { hasSymptom: body.textContent.indexOf('리모컨 작동 안 됨') !== -1, hasStatus: body.textContent.indexOf('접수') !== -1, hasNextBtn: Array.from(body.querySelectorAll('button')).some(function(b){ return b.textContent.indexOf('방문예정으로 변경') !== -1; }) };
+    return { hasSymptom: body.textContent.indexOf('리모컨 작동 안 됨') !== -1, hasStatus: body.textContent.indexOf('접수') !== -1, hasNextBtn: body.querySelectorAll('.as-steps button').length === 6 };
   });
   ok('5. 등록 후 목록에 증상 표시됨', r.hasSymptom);
   ok('6. 초기 상태(접수) 배지 표시', r.hasStatus);
-  ok('7. 다음 단계(방문예정) 변경 버튼 노출', r.hasNextBtn);
+  ok('7. 진행 6단계 버튼 노출', r.hasNextBtn);
 
   // 상태 변경 클릭
   r = await page.evaluate(() => {
     var body = document.getElementById('detail-as-body');
-    var nextBtn = Array.from(body.querySelectorAll('button')).find(function(b){ return b.textContent.indexOf('방문예정으로 변경') !== -1; });
+    var nextBtn = Array.from(body.querySelectorAll('button')).find(function(b){ return b.textContent === '본사 신청'; });
     nextBtn.click();
     return { found: !!nextBtn };
   });
   await new Promise(res => setTimeout(res, 400));
   r = await page.evaluate(() => {
     var body = document.getElementById('detail-as-body');
-    return { hasNewStatus: body.textContent.indexOf('방문예정') !== -1, hasFinalBtn: Array.from(body.querySelectorAll('button')).some(function(b){ return b.textContent.indexOf('완료로 변경') !== -1; }) };
+    return { hasNewStatus: (body.querySelector('.pay-chip')||{}).textContent === '본사 신청', hasFinalBtn: ((body.querySelector('.as-steps button.on')||{}).textContent === '본사 신청') };
   });
-  ok('8. 상태가 방문예정으로 바뀜', r.hasNewStatus);
-  ok('9. 완료로 변경 버튼이 다음 단계로 노출', r.hasFinalBtn);
+  ok('8. 상태가 본사 신청으로 바뀜', r.hasNewStatus);
+  ok('9. 지금 단계 버튼이 색칠됨', r.hasFinalBtn);
 
   console.log('JS 에러:', jsErrors.length === 0 ? '✅ 없음' : '❌ ' + jsErrors.join('; '));
   log.forEach(l => console.log(l));
