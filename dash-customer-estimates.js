@@ -64,7 +64,7 @@ function renderDetailEstTabInner(estEl) {
   if (cntEl) cntEl.textContent = ests.length > 0 ? ests.length+'건' : '';
 
   if (ests.length === 0) {
-    estEl.innerHTML = '<div class="empty-state"><span class="empty-state-emoji">📋</span>' +
+    estEl.innerHTML = '<div class="empty-state"><svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>' +
       '<div class="empty-state-title">저장된 견적서가 없습니다</div>' +
       '<div class="empty-state-desc">견적서 앱에서 작성 후 저장하면 여기에 표시됩니다</div>' +
       '<button onclick="openEstimate(\''+currentDetailName+'\')" style="margin-top:14px;padding:10px 20px;background:var(--dark);color:#fff;border:none;border-radius:12px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer">+ 견적서 작성하기</button></div>';

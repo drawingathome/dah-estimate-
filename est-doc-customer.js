@@ -505,6 +505,20 @@ function estRefreshPayFlow() {
     if (next) cur.replaceWith(next);
   });
 }
+// 2026-12-29: 고객명이나 금액이 비어 있으면 '고객용 출력'을 열기 전에 한 번 묻는다(버튼으로 누를 때만).
+document.addEventListener('click', function (e) {
+  var t = /** @type {HTMLElement} */ (e.target);
+  var btn = t && t.closest ? t.closest('.btn-print, #sticky-print-btn') : null;
+  if (!btn) return;
+  var nameEl = document.getElementById('c-name'), totalEl = document.getElementById('sum-total');
+  var missing = [];
+  if (nameEl && !nameEl.value.trim()) missing.push('고객명');
+  if (totalEl && !Number(totalEl.textContent.replace(/[^0-9]/g, ''))) missing.push('금액');
+  if (missing.length && !confirm(missing.join('·') + '이 비어 있어요. 그래도 고객용 견적서를 열까요?')) {
+    e.preventDefault(); e.stopImmediatePropagation();
+  }
+}, true);
+
 function printForCustomer() {
   // 2026-08-24: "저장 당시 금액 고정" 보기 모드일 때는 calcTotal()로 다시
   // 계산하면 그 순간 최신 설정으로 덮어써버려서 얼려둔 의미가 없어짐 —

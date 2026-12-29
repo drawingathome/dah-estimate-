@@ -421,7 +421,7 @@ function renderHome(skipServerFetch) {
           needAction.length > 0 ? '<span style="font-size:12px;font-weight:500;color:#fff;background:#2E2A26;box-sizing:border-box;height:23px;line-height:23px;padding:0 9px;border-radius:6px">' + needAction.length + '명</span>' : '',
         '</div>',
         needAction.length === 0
-          ? '<div class="empty-inline">처리 필요한 항목이 없습니다 <svg width="13" height="13" viewBox="0 0 20 20" style="vertical-align:-2px"><circle cx="10" cy="10" r="10" fill="#2F6690"/><path d="M6 10l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+          ? '<div class="empty-inline">처리 필요한 항목이 없습니다 <svg width="13" height="13" viewBox="0 0 20 20" style="vertical-align:-2px"><circle cx="10" cy="10" r="10" fill="#625D57"/><path d="M6 10l3 3 5-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
           : (function(){
               // 2026-08-06: 사유별로 그룹화(결제처리/발주필요/리드팔로업) — 선혜님 요청.
               // 예전엔 다 섞인 flat 목록이라 "지금 결제처리부터 몰아서 하고 싶다" 같은
@@ -481,11 +481,14 @@ function renderHome(skipServerFetch) {
               function renderMerged(it) {
                 var c = it.customer, top = it.rs[0];
                 var tagTask = dahTopTask(it.rs.map(function(x){ return x.text; }), c);
+                var _doneBtns = '';
                 var lines = it.rs.map(function(x){
                   var _fdBtn = (String(x.text).indexOf('시공일(') >= 0 && String(x.text).indexOf('지남') >= 0 && typeof dahFieldDoneCanAct === 'function' && dahFieldDoneCanAct(c))
-                    ? '<button type="button" data-fd-act="do" data-fd-kind="install" data-fd-home="1" data-fd-id="' + escHtml(c.id || '') + '" style="margin-left:6px;padding:3px 9px;min-height:24px;border-radius:8px;border:1px solid #2E2A26;background:#fff;color:#2E2A26;font-size:10px;font-weight:500;font-family:inherit;cursor:pointer">시공 완료</button>' : '';
-                  return '<div class="todo-line" style="font-size:11px;font-weight:500;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(x.text) + _fdBtn + '</div>';
+                    ? '<button type="button" data-fd-act="do" data-fd-kind="install" data-fd-home="1" data-fd-id="' + escHtml(c.id || '') + '">시공 완료</button>' : '';
+                  _doneBtns += _fdBtn;
+                  return '<div class="todo-line" style="font-size:11px;font-weight:500;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(x.text) + '</div>';
                 }).join('');
+                if (_doneBtns) lines += '<div class="todo-done">' + _doneBtns + '</div>';
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + top.g.tab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
                   'class="todo-row" style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(tagTask.level, tagTask.text) +
                   '<div class="todo-body" style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px">' +
@@ -551,11 +554,11 @@ function renderHome(skipServerFetch) {
             // 애매하게 쓰이고 있었음(왼쪽="9월 현재까지", 오른쪽="8월 최종"인데
             // 둘 다 "이번달"로만 표현됨) - 실제 월 숫자를 라벨에 직접 넣어서
             // 모호함 자체를 없앰.
-            '<div style="font-size:11px;font-weight:500;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + _month + '월 매출(진행중)</div>',
+            '<div style="font-size:11px;font-weight:500;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + _month + '월 성과매출(진행중)</div>',
             '<div style="font-size:26px;font-weight:600;color:var(--dark);line-height:1">' + Math.round(thisMonthRev).toLocaleString() + '<span style="font-size:12px;font-weight:400;color:var(--sub)">원</span></div>',
           '</div>',
           '<div style="background:#fff;padding:14px 20px">',
-            '<div style="font-size:11px;font-weight:500;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + (_prevMonthDate.getMonth()+1) + '월 매출(마감)</div>',
+            '<div style="font-size:11px;font-weight:500;color:var(--sub);letter-spacing:0.08em;margin-bottom:6px;text-transform:uppercase">' + (_prevMonthDate.getMonth()+1) + '월 성과매출(마감)</div>',
             '<div style="font-size:26px;font-weight:600;color:var(--dark);line-height:1">' + Math.round(lastMonthRev).toLocaleString() + '<span style="font-size:12px;font-weight:400;color:var(--sub)">원</span></div>',
           '</div>',
           '<div style="background:#fff;padding:14px 20px">',

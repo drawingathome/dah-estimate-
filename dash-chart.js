@@ -411,7 +411,7 @@ function renderChart(period) {
 
   if (currentChartPeriod === 'daily') {
     
-    periodLabel.textContent = '일별 매출 (최근 7일)';
+    periodLabel.textContent = '일별 입금액 (최근 7일)';
     summaryLabel.textContent = '오늘 요약';
     for (var i = 6; i >= 0; i--) {
       var d = new Date(now); d.setDate(d.getDate() - i);
@@ -421,7 +421,7 @@ function renderChart(period) {
     currentKey = todayStr();
   } else if (currentChartPeriod === 'weekly') {
     
-    periodLabel.textContent = '주별 매출 (최근 6주)';
+    periodLabel.textContent = '주별 입금액 (최근 6주)';
     summaryLabel.textContent = '이번 주 요약';
     for (var i = 5; i >= 0; i--) {
       var d = new Date(now); d.setDate(d.getDate() - (i * 7));
@@ -434,7 +434,7 @@ function renderChart(period) {
     currentKey = thisWeekStart.getFullYear()+'-'+pad2(thisWeekStart.getMonth()+1)+'-'+pad2(thisWeekStart.getDate());
   } else if (currentChartPeriod === 'monthly') {
     
-    periodLabel.textContent = '월별 매출 (최근 6개월)';
+    periodLabel.textContent = '월별 입금액 (최근 6개월)';
     summaryLabel.textContent = '이번 달 요약';
     for (var i = 5; i >= 0; i--) {
       var d = new Date(now.getFullYear(), now.getMonth()-i, 1);
@@ -443,7 +443,7 @@ function renderChart(period) {
     currentKey = thisMonthStr();
   } else if (currentChartPeriod === 'yearly') {
     
-    periodLabel.textContent = '연별 매출 (최근 3년)';
+    periodLabel.textContent = '연별 입금액 (최근 3년)';
     summaryLabel.textContent = '올해 요약';
     for (var i = 2; i >= 0; i--) {
       var y = now.getFullYear() - i;
@@ -533,7 +533,10 @@ function renderChart(period) {
     
     if(p.isCurrent && p.rev>0){
       var val = document.createElementNS(svgNS,'text');
-      val.setAttribute('x',p.x+6); val.setAttribute('y',Math.max(14,p.y-12));
+      // 2026-12-29: 내려가는 달은 점 아래, 올라가는 달은 점 위에 적어 점선과 겹치지 않게
+      var prevPt = pts[pts.indexOf(p)-1];
+      var below = prevPt && prevPt.y < p.y && p.y + 24 < H - 24;
+      val.setAttribute('x',p.x+6); val.setAttribute('y', below ? p.y+24 : Math.max(14,p.y-12));
       val.setAttribute('text-anchor','end'); val.setAttribute('font-size','13');
       val.setAttribute('font-weight','600'); val.setAttribute('fill','var(--dark)');
       val.textContent = Math.round(p.rev/10000).toLocaleString()+'만 (진행 중)';
@@ -614,7 +617,7 @@ function renderChart(period) {
   }
   var conv = curCons > 0 ? Math.round(curCon/curCons*100) : 0;
 
-  [['전체 매출',fmt(curRev)],['성과매출',fmt(Math.round(curPerf))],['상담 건수',curCons+'건'],['계약 건수',curCon+'건'],['전환율',conv+'%']].forEach(function(row, idx) {
+  [['입금액',fmt(curRev)],['성과매출',fmt(Math.round(curPerf))],['상담 건수',curCons+'건'],['계약 건수',curCon+'건'],['전환율',conv+'%']].forEach(function(row, idx) {
     var cell = document.createElement('div'); cell.className = 'ch-kpi' + (idx === 0 ? ' is-total' : '');
     var l = document.createElement('span'); l.textContent = row[0];
     var v = document.createElement('b'); v.textContent = row[1];

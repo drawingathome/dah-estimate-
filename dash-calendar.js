@@ -55,7 +55,7 @@ function renderCal() {
   var sumBar = document.getElementById('cal-summary-bar');
   if (sumBar) {
     sumBar.innerHTML = [
-      {label:'매출', value: Math.round(monRev/10000).toLocaleString()+'만원'},
+      {label:'입금액', value: Math.round(monRev/10000).toLocaleString()+'만원'},
       {label:'실측', value: monMeasure+'건'},
       {label:'시공', value: monInstall+'건'}
     ].map(function(item) {

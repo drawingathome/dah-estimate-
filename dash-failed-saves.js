@@ -340,11 +340,11 @@ function renderFailedSavesBanner() {
   var redCount = entries.filter(function (e) { return failedSaveVerdictOf(e) === 'pending'; }).length;
   var yellowCount = entries.length - redCount;
   if (redCount > 0) {
-    banner.innerHTML = '<span style="font-size:13px;font-weight:500;color:#C0392B">⚠️ 서버에 아직 저장되지 않은 저장 실패가 ' + redCount + '건 있어요' + (yellowCount ? ' <span style="font-weight:400">(서버와 비교하지 못한 ' + yellowCount + '건 별도)</span>' : '') + '</span><span style="font-size:12px;font-weight:500;color:#C0392B">확인하기 →</span>';
+    banner.innerHTML = '<span style="font-size:13px;font-weight:500;color:#C0392B" class="dah-ic dah-ic-warn">서버에 아직 저장되지 않은 저장 실패가 ' + redCount + '건 있어요' + (yellowCount ? ' <span style="font-weight:400">(서버와 비교하지 못한 ' + yellowCount + '건 별도)</span>' : '') + '</span><span style="font-size:12px;font-weight:500;color:#C0392B">확인하기 →</span>';
   } else {
     banner.style.background = '#FFF8E1';
     banner.style.borderBottom = '2px solid #E0B040';
-    banner.innerHTML = '<span style="font-size:13px;font-weight:500;color:#8A6D1D">🟡 서버와 비교하지 못한 저장 실패 기록이 ' + yellowCount + '건 있어요 — 서버에 저장 안 된 내용일 수 있으니 직접 확인해 주세요</span><span style="font-size:12px;font-weight:500;color:#8A6D1D">확인하기 →</span>';
+    banner.innerHTML = '<span style="font-size:13px;font-weight:500;color:#8A6D1D" class="dah-ic dah-ic-warn">서버와 비교하지 못한 저장 실패 기록이 ' + yellowCount + '건 있어요 — 서버에 저장 안 된 내용일 수 있으니 직접 확인해 주세요</span><span style="font-size:12px;font-weight:500;color:#8A6D1D">확인하기 →</span>';
   }
   banner.onclick = openFailedSavesModal;
   wrap.insertBefore(banner, wrap.firstChild);

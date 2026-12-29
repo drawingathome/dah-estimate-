@@ -48,17 +48,18 @@ function _integrityAutoNote() {
     var at = _integrityCache.autoRun;
     var stale = !at || (Date.now() - new Date(at).getTime() > 36 * 3600 * 1000);
     n.style.cssText = 'margin-top:4px;font-size:12px;' + (stale ? 'color:#B3261E;font-weight:500' : 'color:#625D57');
+    n.classList.add('dah-ic', stale ? 'dah-ic-warn' : 'dah-ic-clock');
     n.textContent = stale
-      ? '⚠️ 매일 자동 점검이 멈췄을 수 있어요' + (at ? ' (마지막 ' + (new Date(at).getMonth() + 1) + '/' + new Date(at).getDate() + ' ' + _integrityTime(new Date(at).getTime()) + ')' : ' (기록 없음)')
-      : '🕖 자동 점검 ' + _integrityTime(new Date(at).getTime()) + ' · ' + _integrityCache.autoTotal + '건';
+      ? '매일 자동 점검이 멈췄을 수 있어요' + (at ? ' (마지막 ' + (new Date(at).getMonth() + 1) + '/' + new Date(at).getDate() + ' ' + _integrityTime(new Date(at).getTime()) + ')' : ' (기록 없음)')
+      : '자동 점검 ' + _integrityTime(new Date(at).getTime()) + ' · ' + _integrityCache.autoTotal + '건';
     box.appendChild(n);
     // 2026-10-15: 매일 실행되는 "실장 권한 자동 시험"이 실패했으면 눈에 띄게 경고(실장이 남의 고객을 볼 수 있는 상태일 수 있음)
     var oldSelf = box.querySelector('.integrity-selftest'); if (oldSelf) oldSelf.remove();
     if (_integrityCache.autoSelfFail) {
       var sf = document.createElement('div');
-      sf.className = 'integrity-selftest';
+      sf.className = 'integrity-selftest dah-ic dah-ic-warn';
       sf.style.cssText = 'margin-top:4px;font-size:11px;color:#B3261E;font-weight:500';
-      sf.textContent = '🚨 실장 권한 자동 시험이 실패했어요 — 실장 계정이 남의 고객 정보를 볼 수 있는 상태일 수 있어요. 바로 확인이 필요해요.';
+      sf.textContent = '실장 권한 자동 시험이 실패했어요 — 실장 계정이 남의 고객 정보를 볼 수 있는 상태일 수 있어요. 바로 확인이 필요해요.';
       box.appendChild(sf);
     }
   } catch (e) { /* 표시 실패는 점검 카드 자체에 영향 없게 */ }
@@ -75,7 +76,8 @@ function renderIntegrityBanner(forceFetch) {
     if (failed) {
       // 점검 실패를 숨기면 "이상 없음"으로 오해하므로 눈에 띄게 알림(이전 결과가 있으면 그 시각도 함께)
       box.style.cssText = 'background:#fff;border-radius:16px;margin:0 0 14px;padding:12px 20px;font-size:12px;color:#625D57;cursor:pointer';
-      box.textContent = '⚠️ 데이터 점검을 불러오지 못했어요 (이상이 없다는 뜻이 아니에요) — 눌러서 다시 시도' + (_integrityCache.at ? ' · 마지막 성공 ' + _integrityTime(_integrityCache.at) : '');
+      box.className = 'dah-ic dah-ic-warn';
+      box.textContent = '데이터 점검을 불러오지 못했어요 (이상이 없다는 뜻이 아니에요) — 눌러서 다시 시도' + (_integrityCache.at ? ' · 마지막 성공 ' + _integrityTime(_integrityCache.at) : '');
       box.onclick = function () { renderIntegrityBanner(true); };
       wrap.insertBefore(box, wrap.firstChild);
       return;
@@ -84,14 +86,15 @@ function renderIntegrityBanner(forceFetch) {
     var timeLabel = '마지막 점검 ' + _integrityTime(checkedAt);
     if (!shown.length) {
       box.style.cssText = 'background:#fff;border-radius:16px;margin:0 0 14px;padding:12px 20px;font-size:12px;color:#625D57';
-      box.textContent = '✅ 데이터 점검 정상 · ' + timeLabel;
+      box.className = 'dah-ic dah-ic-ok';
+      box.textContent = '데이터 점검 정상 · ' + timeLabel;
       wrap.insertBefore(box, wrap.firstChild);
       return;
     }
     var warnCount = shown.filter(function (r) { return r.severity === 'warn'; }).length;
     var color = warnCount ? '#C0392B' : '#8A6D1D';
     box.style.cssText = 'background:' + (warnCount ? '#FBEAE7' : '#FBF4DF') + ';border-bottom:2px solid ' + (warnCount ? '#E4483A' : '#D9B44A') + ';padding:12px 20px';
-    var head = '<div id="integrity-head" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px;font-weight:500;color:' + color + '">🔎 데이터 점검: 확인할 항목 ' + shown.length + '건' + (warnCount ? ' (중요 ' + warnCount + ')' : '') + '</span><span style="font-size:12px;font-weight:500;color:' + color + '">펼치기 ▾</span></div>';
+    var head = '<div id="integrity-head" style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"><span style="font-size:13px;font-weight:500;color:' + color + '" class="dah-ic dah-ic-warn">데이터 점검: 확인할 항목 ' + shown.length + '건' + (warnCount ? ' (중요 ' + warnCount + ')' : '') + '</span><span style="font-size:12px;font-weight:500;color:' + color + '">펼치기 ▾</span></div>';
     var list = shown.map(function (r, i) {
       return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid rgba(0,0,0,0.08);font-size:12px;color:#333">' +
         '<span><b>' + _integrityEsc(r.client_name || '(이름 없음)') + '</b> · ' + _integrityEsc(INTEGRITY_LABELS[r.code] || r.code) + ' — ' + _integrityEsc(_integrityDetail(r)) + '</span>' +
