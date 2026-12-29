@@ -78,8 +78,8 @@ function openVendorInfoInputModal() {
     var infoBox = document.createElement('div');
     infoBox.className = 'dp-info dp-auto';
     infoBox.innerHTML =
-      '제작(가공소): ' + (prodName ? '<b>'+escHtml(prodName)+'</b> (자동배정)' : '거래처 관리에 production 카테고리 거래처를 등록해주세요') + '<br>' +
-      '레일·부자재: ' + (materialName ? '<b>'+escHtml(materialName)+'</b> (자동배정)' : '해당 항목이 있으면 거래처 관리에서 material 카테고리로 등록해주세요');
+      '제작(가공소): ' + (prodName ? '<b>'+escHtml(prodName)+'</b> (자동배정)' : '거래처 관리에서 "제작" 거래처를 등록해주세요') + '<br>' +
+      '레일·부자재: ' + (materialName ? '<b>'+escHtml(materialName)+'</b> (자동배정)' : '해당 항목이 있으면 거래처 관리에서 "자재" 거래처로 등록해주세요');
     card.appendChild(infoBox);
   }
 

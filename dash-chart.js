@@ -472,6 +472,7 @@ function renderChart(period) {
   });
 
   var maxRev = Math.max.apply(null, revenues) || 1;
+  var noRevenue = revenues.every(function(v){ return !v; });
   // 2026-08-06: Y축 라벨("100만원" 등)이 SVG 왼쪽 경계에 잘려서 "ㅏ원"처럼
   // 보이던 버그 — text-anchor:end 라벨이 텍스트 폭만큼 왼쪽으로 확장되는데
   // 왼쪽 여백(PAD)이 16px뿐이라 여러 자리 숫자는 항상 잘렸음. 40px로 확대.
@@ -503,8 +504,17 @@ function renderChart(period) {
     lbl.setAttribute('text-anchor','end'); lbl.setAttribute('font-size','11');
     lbl.setAttribute('fill','var(--light)');
     lbl.textContent = Math.round(maxRev*r/10000)+'만원';
-    svg.appendChild(lbl);
+    if (!noRevenue) svg.appendChild(lbl);
   });
+  // 2026-12-29 버그검사 4번: 금액이 모두 0이면 눈금이 '0만원'만 반복돼서 안내 글 하나로 대신
+  if (noRevenue) {
+    var empty = document.createElementNS(svgNS,'text');
+    empty.setAttribute('x',String(W/2)); empty.setAttribute('y',String(TOP_PAD+chartH/2));
+    empty.setAttribute('text-anchor','middle'); empty.setAttribute('font-size','13');
+    empty.setAttribute('fill','var(--light)'); empty.setAttribute('class','chart-empty');
+    empty.textContent = '이 기간에는 들어온 금액이 없어요';
+    svg.appendChild(empty);
+  }
   
   var area = document.createElementNS(svgNS,'path');
   area.setAttribute('d',areaD);

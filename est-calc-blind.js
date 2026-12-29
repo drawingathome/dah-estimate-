@@ -52,6 +52,7 @@ function addBlindRow() {
     '<td data-label="하단바"><input type="text" placeholder="하단바" class="b-bottom-bar" style="'+INP+'"></td>'+
     '<td data-label="옵션"><input type="text" placeholder="옵션" class="blind-opt" onchange="moveNumericOptToExtra(this)" style="'+INP+'"></td>'+
     '<td data-label="단가">'+
+      '<span class="bx-cap">옵션추가금</span>'+
       '<input type="text" inputmode="numeric" placeholder="단가(원/㎡)" class="blind-price" oninput="fmtPrice(this);calcBlindRow(this)" onfocus="fmtPriceFocus(this)" onblur="fmtPriceBlur(this);calcBlindRow(this)" style="'+INP+'">'+
       '<span class="bsqm">—</span>'+
       '<input type="text" inputmode="numeric" placeholder="옵션추가금" class="blind-extra" oninput="fmtPrice(this);calcBlindRow(this)" onfocus="fmtPriceFocus(this)" onblur="fmtPriceBlur(this);calcBlindRow(this)" style="'+INP+';margin-top:3px;font-size:11px">'+

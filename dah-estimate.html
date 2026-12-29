@@ -30,7 +30,7 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
 <link rel="stylesheet" href="/est-styles.css?v=7a4073fddb89">
-<link rel="stylesheet" href="/est-app-theme.css?v=ad0c10ad7c84">
+<link rel="stylesheet" href="/est-app-theme.css?v=b16651859860">
 </style>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -989,7 +989,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/est-product-calc.js?v=3c38e037d9e2"></script>
 <script src="/est-app-ui.js?v=48a600040d49"></script>
 <script src="/est-calc-curtain.js?v=bc06de374796"></script>
-<script src="/est-calc-blind.js?v=bbeaede1acb0"></script>
+<script src="/est-calc-blind.js?v=a8172668b93c"></script>
 <script src="/est-calc-svc.js?v=67fa4c3b0a99"></script>
 <script src="/est-survey.js?v=1fdf079cf6e7"></script>
 <script src="/est-save.js?v=43de36f79978"></script>
@@ -1000,7 +1000,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
 <script src="/est-space-order.js?v=20180ff6de71"></script>
 <script src="/est-doc-customer.js?v=4449e69c6d43"></script>
 <script src="/est-doc-vendor.js?v=53eb19392299"></script>
-<script src="/est-doc-vendor-ui.js?v=6772446fd718"></script>
+<script src="/est-doc-vendor-ui.js?v=3ac243182b20"></script>
 <script src="/est-doc-request.js?v=a3a9f5caf152"></script>
 <script src="/est-customer-load.js?v=f74da336c859"></script>
 <script src="/est-misc.js?v=442abf76d13c"></script>
@@ -1755,23 +1755,39 @@ document.addEventListener('DOMContentLoaded', function() {
     dateInput.addEventListener('change', syncEmptyState);
   });
 
-  // 2026-12-28 선혜님: 긴 주소가 칸에서 잘리면 바로 아래에 전체 주소를 줄바꿈해 보여줌
+  // 2026-12-28 선혜님: 긴 주소가 칸에서 잘리면 전체 주소를 줄바꿈해 보여줌
+  // 2026-12-29 버그검사 2번: 칸 아래에 한 번 더 보여주던 것을 칸 '안'에서 한 번만 보이게 - 칸 높이를 늘리고 그 위에 겹쳐 그림(직접입력 버튼이 밀려나지 않음)
   ['c-addr', 'c-addr2'].forEach(function(id) {
     var el = /** @type {HTMLInputElement|null} */ (document.getElementById(id));
     if (!el) return;
     var full = document.createElement('div');
     full.id = id + '-full'; full.className = 'addr-full print-hide';
-    var row = id === 'c-addr' ? /** @type {HTMLElement} */ (el.parentElement) : el;
-    row.insertAdjacentElement('afterend', full);
+    var host = /** @type {HTMLElement} */ (el.parentElement);
+    host.style.position = 'relative';
+    host.appendChild(full);
     function sync() {
-      var cut = !!el.value && el.scrollWidth > el.clientWidth + 1;
+      el.style.height = '';
+      if (id === 'c-addr') host.classList.remove('addr-long');
+      var editing = document.activeElement === el && !el.readOnly;
+      var cut = !editing && !!el.value && el.scrollWidth > el.clientWidth + 1;
+      // 긴 주소는 칸을 한 줄 전체로 넓혀(직접입력 버튼은 아랫줄) 좁고 긴 칸이 되지 않게
+      if (id === 'c-addr' && !!el.value && el.scrollWidth > el.clientWidth + 1) { host.classList.add('addr-long'); cut = !editing && el.scrollWidth > el.clientWidth + 1; }
       full.textContent = cut ? el.value : '';
       full.style.display = cut ? 'block' : 'none';
+      if (!cut) return;
+      var cs = getComputedStyle(el);
+      full.style.left = el.offsetLeft + 'px'; full.style.top = el.offsetTop + 'px'; full.style.width = el.offsetWidth + 'px';
+      full.style.fontSize = cs.fontSize; full.style.background = cs.backgroundColor; full.style.borderRadius = cs.borderRadius;
+      var h = Math.max(el.offsetHeight, full.scrollHeight);
+      full.style.minHeight = h + 'px'; el.style.height = h + 'px';
+      full.style.top = el.offsetTop + 'px';
     }
     var proto = /** @type {PropertyDescriptor} */ (Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'));
     Object.defineProperty(el, 'value', { configurable: true, get: function () { return proto.get.call(el); }, set: function (v) { proto.set.call(el, v); sync(); } });
     el.addEventListener('input', sync);
     el.addEventListener('change', sync);
+    el.addEventListener('focus', sync);
+    el.addEventListener('blur', function () { setTimeout(sync, 0); });
     if (window.ResizeObserver) new ResizeObserver(sync).observe(el);
     sync();
   });

@@ -366,7 +366,7 @@ body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!import
 /* 2026-12-28: 확정 잠김 안내, 좁은 화면 아래 띠 */
 #est-lock-note{display:none;margin:0 0 10px;padding:10px 14px;border-radius:8px;background:#fff;border:1px solid #CCCAC8;font-size:13px;line-height:1.5;color:#2E2A26;word-break:keep-all}
 @media (max-width:480px){ #sticky-total-bar{padding:10px 12px!important} #sticky-total-bar .stb-label{display:none} }
-.addr-full{display:none;width:100%;flex-basis:100%;margin:0 0 6px;font-size:13px;line-height:1.5;color:#2E2A26;word-break:keep-all;overflow-wrap:anywhere}
+.addr-full{display:none;position:absolute;box-sizing:border-box;margin:0;padding:10px;pointer-events:none;line-height:1.5;color:#2E2A26;word-break:keep-all;overflow-wrap:anywhere}
 
 /* 2026-12-29 점검 3번: 아이패드 세로에서 '단가'가 혼자 다음 줄로 내려가지 않게 */
 @media screen and (min-width:641px) and (max-width:1023px){
@@ -377,3 +377,12 @@ body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!import
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="단가"]{width:auto!important;flex:1 1 84px;min-width:0}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label]{padding-left:3px!important;padding-right:3px!important}
 }
+
+/* 2026-12-29 버그검사 1번: 옵션추가금 칸에 제목이 없어 무슨 칸인지 몰랐음 - '단가' 옆에 제목을 붙임(모든 화면 크기) */
+@media screen{
+.container #blind-body td[data-label="단가"]:before{width:auto;flex:0 0 calc(50% - 3px)}
+.container #blind-body td[data-label="단가"] > .bx-cap{flex:0 0 calc(50% - 3px);width:auto;font-size:12px;font-weight:500;color:#625D57;margin-bottom:3px!important;white-space:nowrap;overflow:hidden}
+.container #blind-body td[data-label="단가"] > input{order:1}
+}
+@media print{ .bx-cap{display:none} }
+.container .info-item:has(#c-addr) > div.addr-long:first-of-type{flex-basis:100%}
