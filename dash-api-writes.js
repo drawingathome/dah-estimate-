@@ -374,7 +374,7 @@ function confirmEstimateDelete(estId, customerId, label, onYes) {
   function ask(note) {
     if (done) return; done = true;
     var head = label ? label + '\n\n' : '';
-    if (confirm(head + '⚠️ 이 견적서를 완전히 삭제할까요? 이 작업은 되돌릴 수 없습니다.' + note)) onYes();
+    if (confirm(head + '이 견적서를 완전히 삭제할까요? 이 작업은 되돌릴 수 없습니다.' + note)) onYes();
   }
   if (!estId || typeof sbXHR !== 'function') { ask(EST_DELETE_CONFIRM_NOTE); return; }
   var timer = setTimeout(function () { ask(EST_DELETE_CONFIRM_NOTE); }, 2500);

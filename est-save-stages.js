@@ -773,7 +773,7 @@ function _saveStage_estimatesActual(ctx) {
         var _cmMsg = (typeof closedMonthRejectMessage === 'function') ? closedMonthRejectMessage(xhr2.status, xhr2.responseText) : '';
         if (_cmMsg) {
           showToast('🔒 ' + _cmMsg);
-          try { alert('🔒 저장되지 않았어요\n\n' + _cmMsg + '\n\n이 견적서의 입금 내용은 서버에 반영되지 않았어요. 마스터에게 요청해 주세요.\n(이 기기 화면의 값은 서버와 다를 수 있으니 새로고침해서 확인해 주세요)'); } catch (eAl) {}
+          try { alert('저장되지 않았어요\n\n' + _cmMsg + '\n\n이 견적서의 입금 내용은 서버에 반영되지 않았어요. 마스터에게 요청해 주세요.\n(이 기기 화면의 값은 서버와 다를 수 있으니 새로고침해서 확인해 주세요)'); } catch (eAl) {}
         } else {
         showToast('⚠️ 서버 저장 실패 — 이 기기에만 임시 저장됐어요, 자동 재시도할게요');
         // 2026-08-05: 실패하면 그걸로 끝이라 나중에 수동으로 다시 저장해야 했음 —

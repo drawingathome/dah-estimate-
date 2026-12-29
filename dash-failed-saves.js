@@ -549,7 +549,7 @@ function dahConfirmLogout() {
   if (!list.length) return confirm(base);
   var cust = list.filter(function (e) { return e.type === 'customer'; }).length;
   var est = list.length - cust;
-  var msg = '⚠️ 서버에 저장됐는지 확인되지 않은 저장 실패 기록이 ' + list.length + '건 있어요.\n';
+  var msg = '서버에 저장됐는지 확인되지 않은 저장 실패 기록이 ' + list.length + '건 있어요.\n';
   if (cust) msg += '· 고객 기록 ' + cust + '건은 로그아웃하면 이 기기에서 지워지고 되돌릴 수 없어요.\n';
   if (est) msg += '· 견적서 기록 ' + est + '건은 이 기기에 남아요(다음에 로그인하는 사람 화면에도 보일 수 있어요).\n';
   msg += '\n먼저 홈 화면의 "저장 실패" 안내에서 확인하려면 [취소]를 누르세요.\n그래도 로그아웃할까요?';

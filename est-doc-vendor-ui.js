@@ -715,7 +715,7 @@ function dahShowVendorSavedToast(msg, noSaveBtn) {
   toast.className = 'print-hide';
   toast.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#282828;color:#fff;padding:10px 16px;border-radius:20px;font-size:12px;z-index:10001;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;box-shadow:0 4px 14px rgba(0,0,0,0.25)';
   var msgSpan = document.createElement('span');
-  msgSpan.textContent = msg;
+  dahSetToastContent(msgSpan, msg);
   var saveBtn = document.createElement('button');
   saveBtn.textContent = '지금 저장';
   saveBtn.style.cssText = 'background:#fff;color:#282828;border:none;border-radius:14px;padding:4px 10px;font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap';

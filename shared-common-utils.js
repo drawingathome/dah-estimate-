@@ -207,9 +207,23 @@ function dahLocalYmd(d) {
   return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
 }
 
+// 2026-12-29(선혜님 "둘 다 바꾸기"): 안내 창 앞의 그림 문자는 앱 선 아이콘(.dah-ic)으로 바꿔 보여줌.
+function dahSetToastContent(el, msg) {
+  var icons = [['⚠️', 'warn'], ['⚠', 'warn'], ['✅', 'ok'], ['🔒', 'lock'], ['📋', 'doc'], ['↩️', 'undo']];
+  var text = String(msg == null ? '' : msg), kind = '';
+  for (var i = 0; i < icons.length; i++) {
+    var mark = icons[i][0];
+    if (text.indexOf(mark) === 0) { kind = icons[i][1]; text = text.slice(mark.length).replace(/^\s+/, ''); break; }
+  }
+  el.textContent = text;
+  if (!el.classList) return;
+  el.classList.remove('dah-ic', 'dah-ic-warn', 'dah-ic-ok', 'dah-ic-lock', 'dah-ic-doc', 'dah-ic-undo');
+  if (kind) el.classList.add('dah-ic', 'dah-ic-' + kind);
+}
+
 function showToast(msg) {
   var t = document.getElementById('toast');
-  t.textContent = msg;
+  dahSetToastContent(t, msg);
   t.style.opacity = '1';
   setTimeout(function() { t.style.opacity = '0'; }, 2500);
 }

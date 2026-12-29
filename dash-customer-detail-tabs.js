@@ -436,7 +436,7 @@ function permanentlyDeleteCustomer(c) {
     return;
   }
   var name = c.clientName || '고객';
-  if (!confirm('⚠️ ' + name + '님 정보를 삭제할까요?\n\n이 작업은 절대 되돌릴 수 없어요. 견적서·결제기록 등 모든 정보가 완전히 사라져요.')) return;
+  if (!confirm(name + '님 정보를 삭제할까요?\n\n이 작업은 절대 되돌릴 수 없어요. 견적서·결제기록 등 모든 정보가 완전히 사라져요.')) return;
   var typed = prompt('정말 삭제하려면 고객명을 정확히 입력해주세요: "' + name + '"');
   if (typed !== name) { showToast('입력한 이름이 정확하지 않아 취소됐어요'); return; }
   permanentlyDeleteCustomerFromDb(c, function(err) {

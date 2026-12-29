@@ -139,17 +139,17 @@ function appendExtraPaySection(paySec, est, c) {
     if (!dateIn.value) { alert('입금 날짜를 입력해 주세요.'); dateIn.focus(); return; }
     var otherEst = findOtherEstimateForAmount(c, est, amount);
     if (otherEst) {
-      if (!confirm('⚠️ 이 금액(' + amount.toLocaleString() + '원)은 같은 고객의 "' + otherEst.label + '" 견적서의 ' + otherEst.kind + ' 금액과 같아요.\n입금은 견적서마다 따로 기록돼요. 그 견적서의 돈이라면 [취소]를 누르면 그 견적서 칸으로 이동해요. 거기 ' + (otherEst.kind.indexOf('선금') === 0 ? '선금' : '잔금') + ' 칸에 입력해 주세요.\n이 견적서(' + (est.estimateLabel || '현재') + ')의 추가 결제가 맞다면 [확인]을 눌러 주세요.')) { scrollToEstimatePaySection(otherEst.id); return; }
+      if (!confirm('이 금액(' + amount.toLocaleString() + '원)은 같은 고객의 "' + otherEst.label + '" 견적서의 ' + otherEst.kind + ' 금액과 같아요.\n입금은 견적서마다 따로 기록돼요. 그 견적서의 돈이라면 [취소]를 누르면 그 견적서 칸으로 이동해요. 거기 ' + (otherEst.kind.indexOf('선금') === 0 ? '선금' : '잔금') + ' 칸에 입력해 주세요.\n이 견적서(' + (est.estimateLabel || '현재') + ')의 추가 결제가 맞다면 [확인]을 눌러 주세요.')) { scrollToEstimatePaySection(otherEst.id); return; }
     }
     if (price > 0) {
       var remain = price - basePaid - extraTotal; // 아직 더 받아야 할 금액(0 이하면 이미 채워진 상태)
       if (remain > 0 && !(Number(est.balanceAmount) > 0)) {
         // 잔금 칸이 비어 있음 = 아직 잔금을 안 받은 상태 → 잔금 칸으로 입력해야 단계 자동 이동·캘린더·알림톡이 따라옴
-        if (!confirm('⚠️ 이 견적서는 아직 잔금을 받은 기록이 없어요(남은 금액 ' + remain.toLocaleString() + '원).\n잔금을 받은 거라면 "추가 결제"가 아니라 위 잔금 칸에 입력해야 해요(단계 자동 이동·캘린더 표시가 잔금 칸을 기준으로 해요).\n그래도 추가 결제로 저장할까요?')) return;
+        if (!confirm('이 견적서는 아직 잔금을 받은 기록이 없어요(남은 금액 ' + remain.toLocaleString() + '원).\n잔금을 받은 거라면 "추가 결제"가 아니라 위 잔금 칸에 입력해야 해요(단계 자동 이동·캘린더 표시가 잔금 칸을 기준으로 해요).\n그래도 추가 결제로 저장할까요?')) return;
       } else if (amount > Math.max(remain, 0)) {
         // 남은 금액보다 많이 입력함(증액이거나 입력 실수)
         var over = amount - Math.max(remain, 0);
-        if (!confirm('⚠️ 추가 결제까지 합치면 받은 돈(' + (basePaid + extraTotal + amount).toLocaleString() + '원)이 견적금액(' + price.toLocaleString() + '원)보다 ' + (basePaid + extraTotal + amount - price).toLocaleString() + '원 많아져요.\n증액했다면 견적서 금액을 먼저 올렸는지 확인해 주세요. 그래도 저장할까요?')) return;
+        if (!confirm('추가 결제까지 합치면 받은 돈(' + (basePaid + extraTotal + amount).toLocaleString() + '원)이 견적금액(' + price.toLocaleString() + '원)보다 ' + (basePaid + extraTotal + amount - price).toLocaleString() + '원 많아져요.\n증액했다면 견적서 금액을 먼저 올렸는지 확인해 주세요. 그래도 저장할까요?')) return;
       }
       // 잔금이 이미 들어와 있고 남은 금액 이하면(나눠 받은 잔금) 확인 없이 저장 - 기존 입금 기록은 바꾸지 않고 한 줄 더 쌓는 처리
     }

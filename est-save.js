@@ -361,7 +361,7 @@ function _saveEstimateInner(_onDone) {
         if (typeof showReloginPrompt === 'function') {
           showReloginPrompt(function() { _saveEstimateInner(_onDone); });
         } else {
-          alert('⚠️ 로그인이 만료됐어요.\n\n이 화면을 벗어나지 마시고, 새 탭에서 다시 로그인한 뒤 이 탭으로 돌아와 저장을 다시 눌러주세요.\n(지금 입력하신 내용은 이 화면에 그대로 남아있어요 — 새로고침하지만 마세요)');
+          alert('로그인이 만료됐어요.\n\n이 화면을 벗어나지 마시고, 새 탭에서 다시 로그인한 뒤 이 탭으로 돌아와 저장을 다시 눌러주세요.\n(지금 입력하신 내용은 이 화면에 그대로 남아있어요 — 새로고침하지만 마세요)');
         }
       }
     });
@@ -622,7 +622,7 @@ function saveEstimate() {
     _saveEstimateInner(reenable);
   } catch (err) {
     console.error('저장 중 예외 발생:', err);
-    alert('⚠️ 저장 중 오류가 발생했어요\n\n' + (err && err.message ? err.message : err) + '\n\n이 화면을 캡처해서 보내주시면 원인을 찾을 수 있어요.');
+    alert('저장 중 오류가 발생했어요\n\n' + (err && err.message ? err.message : err) + '\n\n이 화면을 캡처해서 보내주시면 원인을 찾을 수 있어요.');
     reenable('failed');
   }
 }
@@ -641,7 +641,7 @@ function ensureEstimateSavedThen(proceed) {
   // 2026-10-20(시험가 사례): "최종 견적서" 탭 + 확정 안 됨 상태로 인쇄·PDF하면 종이는 최종견적서처럼 나오지만 서버에는 가견적으로 남음 → 먼저 확인.
   try {
     if (typeof estIsFinalTabUnconfirmed === 'function' && estIsFinalTabUnconfirmed()) {
-      if (!window.confirm('⚠️ 지금 "최종 견적서" 탭인데 아직 [확정]이 안 눌렸어요.\n\n이 상태로 인쇄·PDF를 만들면 종이는 최종견적서처럼 나오지만, 서버와 대시보드에는 "가견적"으로 남아요.\n\n[확인] = 확정 없이 그대로 진행\n[취소] = 돌아가서 위쪽 주황색 [확정] 버튼 먼저 누르기')) {
+      if (!window.confirm('지금 "최종 견적서" 탭인데 아직 [확정]이 안 눌렸어요.\n\n이 상태로 인쇄·PDF를 만들면 종이는 최종견적서처럼 나오지만, 서버와 대시보드에는 "가견적"으로 남아요.\n\n[확인] = 확정 없이 그대로 진행\n[취소] = 돌아가서 위쪽 주황색 [확정] 버튼 먼저 누르기')) {
         estSendReceipt('print', 'final-tab-unconfirmed-cancel', {});
         return;
       }
@@ -653,7 +653,7 @@ function ensureEstimateSavedThen(proceed) {
   window._estAfterSave = function (outcome) {
     if (outcome === 'server') { estSendReceipt('print', 'saved-then-proceed', {}); proceed(); return; }
     if (outcome === 'invalid') { estSendReceipt('print', 'blocked-invalid', {}); return; } // 이미 안내 메시지가 떴음 - 고치고 다시 누르면 됨
-    if (window.confirm('⚠️ 서버에 저장하지 못했어요.\n\n이 견적서는 이 기기에만 있어서 나중에 사라질 수 있어요.\n\n그래도 계속할까요?')) { estSendReceipt('print', 'confirm-yes', {}); proceed(); }
+    if (window.confirm('서버에 저장하지 못했어요.\n\n이 견적서는 이 기기에만 있어서 나중에 사라질 수 있어요.\n\n그래도 계속할까요?')) { estSendReceipt('print', 'confirm-yes', {}); proceed(); }
     else { estSendReceipt('print', 'confirm-no', {}); }
   };
   saveEstimate();

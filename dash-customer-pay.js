@@ -460,7 +460,7 @@ function renderPaySection(c, payBody, est) {
       // 2026-10-15: 입금 합계가 견적금액을 넘으면 저장 전에 분명히 경고(시험라·시험아 사례 - 환불/재결제는 "환불 등록"으로 처리해야 기록이 남음)
       var depTotalAfter = inputAmt + (Number(payData.balanceAmount) || 0) + extraPaidTotal;
       var depOver = payBasisPrice > 0 && depTotalAfter > payBasisPrice;
-      if (depOver && !confirm('⚠️ 입금 합계(' + depTotalAfter.toLocaleString() + '원)가 견적금액(' + payBasisPrice.toLocaleString() + '원)보다 ' + (depTotalAfter - payBasisPrice).toLocaleString() + '원 많아요.\n카드 취소 후 재결제나 환불이 있었다면 입금칸을 고치지 말고 마스터가 "환불 등록"을 먼저 해야 기록이 남아요.\n그래도 이대로 저장할까요?')) return;
+      if (depOver && !confirm('입금 합계(' + depTotalAfter.toLocaleString() + '원)가 견적금액(' + payBasisPrice.toLocaleString() + '원)보다 ' + (depTotalAfter - payBasisPrice).toLocaleString() + '원 많아요.\n카드 취소 후 재결제나 환불이 있었다면 입금칸을 고치지 말고 마스터가 "환불 등록"을 먼저 해야 기록이 남아요.\n그래도 이대로 저장할까요?')) return;
       var expectedHalf = Math.round((payBasisPrice || 0) * 0.5);
       if (depositRatioNeedsConfirm(inputAmt, payBasisPrice, depOver)) {
         var proceed = confirm(
@@ -590,7 +590,7 @@ function renderPaySection(c, payBody, est) {
       if (!est && !window.confirm('이 고객은 아직 저장된 견적서가 없어요.\n\n지금 입력한 ' + inputAmt.toLocaleString() + '원을 "실제로 입금된 돈"으로 기록할까요?\n(견적서를 만든 뒤에도 이 입금은 고객 쪽에 따로 남아요. 확실하지 않으면 [취소]를 눌러 주세요)')) return;
       var balTotalAfter = (Number(payData.depositAmount) || 0) + inputAmt + extraPaidTotal;
       var balOver = payBasisPrice > 0 && balTotalAfter > payBasisPrice;
-      if (balOver && !confirm('⚠️ 입금 합계(' + balTotalAfter.toLocaleString() + '원)가 견적금액(' + payBasisPrice.toLocaleString() + '원)보다 ' + (balTotalAfter - payBasisPrice).toLocaleString() + '원 많아요.\n카드 취소 후 재결제나 환불이 있었다면 입금칸을 고치지 말고 마스터가 "환불 등록"을 먼저 해야 기록이 남아요.\n그래도 이대로 저장할까요?')) return;
+      if (balOver && !confirm('입금 합계(' + balTotalAfter.toLocaleString() + '원)가 견적금액(' + payBasisPrice.toLocaleString() + '원)보다 ' + (balTotalAfter - payBasisPrice).toLocaleString() + '원 많아요.\n카드 취소 후 재결제나 환불이 있었다면 입금칸을 고치지 말고 마스터가 "환불 등록"을 먼저 해야 기록이 남아요.\n그래도 이대로 저장할까요?')) return;
       var expectedBalance = Math.max(0, (payBasisPrice || 0) - (Number(payData.depositAmount) || 0));
       if (!balOver && payBasisPrice > 0 && inputAmt > 0 && inputAmt !== expectedBalance) {
         var proceed = confirm(

@@ -127,7 +127,7 @@ function retryEstPendingSync() {
         if (typeof showReloginPrompt === 'function') {
           showReloginPrompt(function() { window._estRetrySyncInProgress = true; _doRetryEstPendingSync(getEstPendingQueue()); });
         } else {
-          alert('⚠️ 로그인이 만료됐어요.\n\n대기 중인 견적서 ' + q.length + '건이 아직 저장 안 됐어요.\n로그아웃 후 다시 로그인한 뒤, 이 배너를 다시 눌러 재시도해주세요.\n(대기 중인 내용은 사라지지 않아요)');
+          alert('로그인이 만료됐어요.\n\n대기 중인 견적서 ' + q.length + '건이 아직 저장 안 됐어요.\n로그아웃 후 다시 로그인한 뒤, 이 배너를 다시 눌러 재시도해주세요.\n(대기 중인 내용은 사라지지 않아요)');
         }
       }
     });
@@ -208,7 +208,7 @@ function _doRetryEstPendingSync(q) {
           // 팝업 대신 서버가 준 정확한 메시지를 그대로 보여줘서 추측을 멈춤.
           window._reloginRetryCount = (window._reloginRetryCount || 0) + 1;
           if (window._reloginRetryCount > 2) {
-            alert('⚠️ 재로그인해도 계속 저장이 거부돼요.\n\n서버 응답: ' + serverMsg + '\n\n이 화면을 캡처해서 보내주세요 — 이번엔 추측이 아니라 이 메시지로 정확한 원인을 확인할 수 있어요.');
+            alert('재로그인해도 계속 저장이 거부돼요.\n\n서버 응답: ' + serverMsg + '\n\n이 화면을 캡처해서 보내주세요 — 이번엔 추측이 아니라 이 메시지로 정확한 원인을 확인할 수 있어요.');
             return;
           }
           window._reloginPromptShown = true;
@@ -243,11 +243,11 @@ function _doRetryEstPendingSync(q) {
         // 중이므로, 여기서 또 alert까지 뜨면 팝업 두 개가 겹쳐서 혼란스러움.
         // 재로그인 관련 실패가 아닌 다른 이유(400 등)로 남은 게 있을 때만 alert.
         if (closedRejects.length > 0) {
-          try { alert('🔒 대기 중이던 저장 ' + closedRejects.length + '건이 마감된 달이라 거절돼 대기열에서 뺐어요\n\n' + closedRejects[0] + '\n\n마스터에게 요청해 주세요. 화면은 새로고침해서 서버 값을 확인해 주세요.'); } catch (eAl) {}
+          try { alert('대기 중이던 저장 ' + closedRejects.length + '건이 마감된 달이라 거절돼 대기열에서 뺐어요\n\n' + closedRejects[0] + '\n\n마스터에게 요청해 주세요. 화면은 새로고침해서 서버 값을 확인해 주세요.'); } catch (eAl) {}
         }
         var nonAuthFail = failReasons.some(function(r){ return r.indexOf('401') === -1 && r.indexOf('403') === -1; });
         if ((remaining.length > 0 || failReasons.length > 0) && nonAuthFail) {
-          alert('⚠️ 서버 저장 재시도 결과 확인 필요\n\n로그인 세션 있음: ' + hasSession + '\n사유: ' + failReasons.join(', ') + '\n\n이 화면을 캡처해서 보내주세요.');
+          alert('서버 저장 재시도 결과 확인 필요\n\n로그인 세션 있음: ' + hasSession + '\n사유: ' + failReasons.join(', ') + '\n\n이 화면을 캡처해서 보내주세요.');
         }
       }
     };
@@ -259,7 +259,7 @@ function _doRetryEstPendingSync(q) {
         try { localStorage.setItem(EST_PENDING_KEY, JSON.stringify(remaining)); } catch(e) {}
         updateEstSyncBanner();
         window._estRetrySyncInProgress = false;
-        alert('⚠️ 서버 저장 재시도 실패\n\n로그인 세션 있음: ' + hasSession + '\n실패 사유: ' + failReasons.join(', ') + '\n\n이 화면을 캡처해서 보내주세요.');
+        alert('서버 저장 재시도 실패\n\n로그인 세션 있음: ' + hasSession + '\n실패 사유: ' + failReasons.join(', ') + '\n\n이 화면을 캡처해서 보내주세요.');
       }
     };
     var sendBody = item.payload;

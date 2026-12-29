@@ -1,7 +1,7 @@
 {
  "S1_0건반영_가짜성공": {
   "alertCount": 1,
-  "alertFirstLine": "⚠️ 서버 저장 재시도 결과 확인 필요",
+  "alertFirstLine": "서버 저장 재시도 결과 확인 필요",
   "bannerText": null,
   "failedSaveReason": "재시도 큐: 0건 반영(권한문제 또는 동시저장충돌 추정)",
   "failedSavesLen": 1,
@@ -21,7 +21,7 @@
  },
  "S3_진짜HTTP실패_500": {
   "alertCount": 1,
-  "alertFirstLine": "⚠️ 서버 저장 재시도 결과 확인 필요",
+  "alertFirstLine": "서버 저장 재시도 결과 확인 필요",
   "bannerText": "⚠️ 견적서 1건 서버 저장 대기중 — 탭해서 재시도",
   "failedSaveReason": null,
   "failedSavesLen": 0,
@@ -51,7 +51,7 @@
  },
  "S6_응답파싱실패": {
   "alertCount": 1,
-  "alertFirstLine": "⚠️ 서버 저장 재시도 결과 확인 필요",
+  "alertFirstLine": "서버 저장 재시도 결과 확인 필요",
   "bannerText": null,
   "failedSaveReason": "재시도 큐: 0건 반영(권한문제 또는 동시저장충돌 추정)",
   "failedSavesLen": 1,

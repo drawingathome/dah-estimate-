@@ -316,7 +316,7 @@ function AddCustomerModal({ editName, registerApi }) {
     }
     if (samePersonExisting) {
       var myName = (currentUser && currentUser.role === 'staff') ? currentUser.name : '마스터';
-      var otherStaffNote = (samePersonExisting.staffName && samePersonExisting.staffName !== myName) ? ('\n\n⚠️ 현재 담당자: ' + samePersonExisting.staffName) : '';
+      var otherStaffNote = (samePersonExisting.staffName && samePersonExisting.staffName !== myName) ? ('\n\n현재 담당자: ' + samePersonExisting.staffName) : '';
       if (!confirm('"' + nm + '"(' + ph + ') 고객이 이미 있습니다.' + otherStaffNote + '\n재구매 고객으로 업데이트할까요?')) { setSaving(false); return; }
     } else if (sameNameDiffPhone) {
       if (!confirm('"' + nm + '" 이름의 다른 고객이 이미 있습니다(연락처: ' + (sameNameDiffPhone.phone || '미입력') + ').\n동명이인으로 보이는데, 별도의 새 고객으로 등록할까요?')) { setSaving(false); return; }

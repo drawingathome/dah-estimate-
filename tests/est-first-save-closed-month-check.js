@@ -53,7 +53,7 @@ const ok = (l, c, d) => { console.log((c ? '✅ ' : '❌ ') + l + (c ? '' : ' �
   };
   const closed = await attempt({ status: 403, body: JSON.stringify({ code: '42501', message: '마감된 달(2026-09)의 입금 기록은 수정할 수 없습니다. 마스터에게 요청하세요.' }) });
   ok('첫 저장이 실제로 서버(POST)까지 나갔음', posts >= 1, posts);
-  ok('마감월 거절: 🔒 안내 알림이 뜸', dialogs.some(m => m.includes('🔒') && m.includes('마감된 달(2026-09)')), JSON.stringify(dialogs));
+  ok('마감월 거절: 안내 알림이 뜸', dialogs.some(m => m.includes('저장되지 않았어요') && m.includes('마감된 달(2026-09)')), JSON.stringify(dialogs));
   ok('마감월 거절: 재시도 큐에 쌓이지 않음(영원히 재시도하지 않음)', closed.queue === 0, closed.queue);
   ok('마감월 거절: 로그인 세션 문제로 오인해 재로그인 안내를 띄우지 않음', closed.relogin === 0, closed.relogin);
   const perm = await attempt({ status: 403, body: JSON.stringify({ message: 'permission denied for table estimates' }) });
