@@ -131,7 +131,7 @@ function calcBlindRow(el) {
   if(!bwWarnEl) {
     bwWarnEl = document.createElement('div');
     bwWarnEl.className = 'blind-wide-warn print-hide';
-    bwWarnEl.style.cssText = 'display:none;font-size:11px;color:#C0392B;font-weight:500;margin-top:3px;white-space:nowrap';
+    bwWarnEl.style.cssText = 'display:none;font-size:11px;color:#C0392B;font-weight:500;margin-top:3px;white-space:normal;word-break:keep-all;line-height:1.4';
     dahSetToastContent(bwWarnEl, '⚠️ 200cm 초과 — 분할 시공 검토');
     bmwEl?.parentNode?.appendChild(bwWarnEl);
   }
