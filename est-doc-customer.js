@@ -402,7 +402,7 @@ function buildCustomerHTML() {
     out += '</table>';
   }
   out += '<div class="pv-c2-right">'
-      +'<div class="pv-total-block"><span class="pv-total-label">최종 견적</span><span class="pv-total-value">'+sumTotal+'</span></div>'
+      +'<div class="pv-total-block"><span class="pv-total-label">'+(isFinal?'최종 견적':'예상 견적')+'</span><span class="pv-total-value">'+sumTotal+'</span></div>'
       +'<div class="pv-payment-split">'
       +'<div class="pv-payment-item"><div class="pv-payment-label">계약금'+_depPctLabel+' <span class="pv-payment-sub">· 계약 시 납부</span></div><div class="pv-payment-amount">'+sumDeposit+'</div></div>'
       +'<div class="pv-payment-item"><div class="pv-payment-label">잔금'+_balPctLabel+' <span class="pv-payment-sub">· 실측 후 납부</span></div><div class="pv-payment-amount">'+sumBalance+'</div></div>'
