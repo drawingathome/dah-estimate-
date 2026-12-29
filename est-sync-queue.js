@@ -89,7 +89,7 @@ function updateEstSyncBanner() {
     existing.onclick = function(){ retryEstPendingSync(); };
     document.body.appendChild(existing);
   }
-  existing.textContent = '⚠️ 견적서 ' + q.length + '건 서버 저장 대기중 — 탭해서 재시도';
+  dahSetToastContent(existing, '⚠️ 견적서 ' + q.length + '건 서버 저장 대기중 — 탭해서 재시도');
 }
 
 function retryEstPendingSync() {

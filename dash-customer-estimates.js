@@ -95,7 +95,7 @@ function renderDetailEstTabInner(estEl) {
   var repeatVisitCount = Object.keys(distinctDays).length;
   if (repeatVisitCount > 1) {
     var rebuyBanner = div('background:#F4F3F1;border:1px solid var(--terra);border-radius:12px;padding:10px 14px;margin-bottom:var(--sp-3);display:flex;align-items:center;gap:var(--sp-2)', [
-      el('span', {style:'font-size:12px', text:'🔄'}),
+      el('span', {'class':'dah-ic dah-ic-refresh dah-ic-only', style:'font-size:12px'}),
       el('span', {style:'font-size:12px;font-weight:500;color:var(--terra)', text:'재구매 고객 — '+repeatVisitCount+'회 방문'})
     ]);
     estEl.appendChild(rebuyBanner);
@@ -477,8 +477,8 @@ function renderEstimateHistory(container, clientName, clientId) {
         'display:none;position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--border);' +
         'border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.12);z-index:50;overflow:hidden;min-width:100px'
       });
-      var histItem = el('div', {style:'padding:10px 14px;font-size:12px;color:var(--dark);cursor:pointer;white-space:nowrap', text:'📜 이력 보기'});
-      var delItem = el('div', {style:'padding:10px 14px;font-size:12px;color:#625D57;cursor:pointer;white-space:nowrap;border-top:1px solid var(--ivory1)', text:'🗑 삭제'});
+      var histItem = el('div', {'class':'dah-ic dah-ic-clock', style:'padding:10px 14px;font-size:12px;color:var(--dark);cursor:pointer;white-space:nowrap', text:'이력 보기'});
+      var delItem = el('div', {'class':'dah-ic dah-ic-trash', style:'padding:10px 14px;font-size:12px;color:#625D57;cursor:pointer;white-space:nowrap;border-top:1px solid var(--ivory1)', text:'삭제'});
       moreMenu.appendChild(histItem); moreMenu.appendChild(delItem);
       moreBtn.appendChild(moreMenu);
       moreBtn.addEventListener('click', function(ev){

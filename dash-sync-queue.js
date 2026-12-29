@@ -66,7 +66,7 @@ function updateSyncBanner() {
     existing.onclick = function(){ retryPendingSync(); };
     document.body.appendChild(existing);
   }
-  existing.textContent = '⚠️ ' + q.length + '건 서버 저장 대기중 — 탭해서 재시도';
+  dahSetToastContent(existing, '⚠️ ' + q.length + '건 서버 저장 대기중 — 탭해서 재시도');
 }
 
 // 2026-11-07(N-142 ⑤): 서버가 '이 요청은 안 된다'고 확정해서 거절한 오류(400/403/409/422 등)인지.

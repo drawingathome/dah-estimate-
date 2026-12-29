@@ -22,7 +22,7 @@
  "S3_진짜HTTP실패_500": {
   "alertCount": 1,
   "alertFirstLine": "서버 저장 재시도 결과 확인 필요",
-  "bannerText": "⚠️ 견적서 1건 서버 저장 대기중 — 탭해서 재시도",
+  "bannerText": "견적서 1건 서버 저장 대기중 — 탭해서 재시도",
   "failedSaveReason": null,
   "failedSavesLen": 0,
   "jsErrors": [],
@@ -42,7 +42,7 @@
  "S5_401_인증문제": {
   "alertCount": 0,
   "alertFirstLine": null,
-  "bannerText": "⚠️ 견적서 1건 서버 저장 대기중 — 탭해서 재시도",
+  "bannerText": "견적서 1건 서버 저장 대기중 — 탭해서 재시도",
   "failedSaveReason": null,
   "failedSavesLen": 0,
   "jsErrors": [],

@@ -25,7 +25,7 @@ function dashShowCodeStaleBanner(diff) {
     bar.id = 'dash-code-stale-banner';
     bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999999;background:#FDE3E0;border-bottom:1px solid #D9534F;color:#6B1410;padding:10px 14px;font-size:13px;line-height:1.5;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
     var t = document.createElement('span');
-    t.textContent = '🔄 새 버전이 나왔어요. 이 화면은 옛 버전이라 입금·확정 같은 저장이 반영되지 않을 수 있어요. 작성 중인 내용은 먼저 저장한 뒤 새로고침해 주세요.';
+    dahSetToastContent(t, '🔄 새 버전이 나왔어요. 이 화면은 옛 버전이라 입금·확정 같은 저장이 반영되지 않을 수 있어요. 작성 중인 내용은 먼저 저장한 뒤 새로고침해 주세요.');
     var go = document.createElement('button');
     go.type = 'button'; go.id = 'dash-code-stale-reload';
     go.textContent = '새로고침';

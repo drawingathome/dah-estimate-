@@ -90,7 +90,7 @@
         el.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483000;background:#C0392B;color:#fff;padding:10px 14px;font-size:13px;font-weight:500;text-align:center;';
         document.body.appendChild(el);
       }
-      el.textContent = '⚠️ 저장이 확인되지 않았어요 — ' + why + '. 내용이 서버에 아직 없을 수 있어요(화면을 닫지 마세요).';
+      dahSetToastContent(el, '⚠️ 저장이 확인되지 않았어요 — ' + why + '. 내용이 서버에 아직 없을 수 있어요(화면을 닫지 마세요).');
       el.onclick = function () { el.parentNode && el.parentNode.removeChild(el); };
     });
   }

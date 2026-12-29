@@ -80,7 +80,7 @@ function renderSearch() {
     var _emp = document.createElement('div');
     _emp.className = 'empty-state';
     _emp.innerHTML = q
-      ? '<div class="empty-state-emoji">🔍</div><div class="empty-state-title">검색 결과가 없습니다</div><div class="empty-state-desc">다른 이름으로 검색해보세요</div>'
+      ? '<svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg><div class="empty-state-title">검색 결과가 없습니다</div><div class="empty-state-desc">다른 이름으로 검색해보세요</div>'
       : '<svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><div class="empty-state-title">등록된 고객이 없습니다</div><div class="empty-state-desc">+ 고객 버튼으로<br>첫 고객을 등록해보세요</div>';
     listEl.appendChild(_emp);
   })(); renderOtherStaffReadOnlyRows(q, listEl); return; }
@@ -125,8 +125,8 @@ function renderSearch() {
       unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:12px;color:#625D57;font-weight:500;margin-top:2px'});
       unpaidEl.textContent = '✓ 완납';
     } else if (payStat.state === 'over') {
-      unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:11px;color:#B3261E;font-weight:500;margin-top:2px'});
-      unpaidEl.textContent = '⚠ ' + Math.abs(payStat.diff).toLocaleString() + '원 초과 입금';
+      unpaidEl = el('div', {'class':'pay-status-chip dah-ic dah-ic-warn', style:'font-size:11px;color:#B3261E;font-weight:500;margin-top:2px'});
+      unpaidEl.textContent = Math.abs(payStat.diff).toLocaleString() + '원 초과 입금';
     } else if (unpaidAmt > 0 && Number(c.price) > 0) {
       unpaidEl = el('div', {'class':'pay-status-chip', style:'font-size:12px;color:#625D57;font-weight:500;margin-top:2px'});
       unpaidEl.textContent = (payStat.state === 'partial' ? '잔금 ' : '미수금 ') + unpaidAmt.toLocaleString() + '원' + (payStat.state === 'partial' ? ' 남음' : '');

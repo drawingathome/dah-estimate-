@@ -209,7 +209,8 @@ function dahLocalYmd(d) {
 
 // 2026-12-29(선혜님 "둘 다 바꾸기"): 안내 창 앞의 그림 문자는 앱 선 아이콘(.dah-ic)으로 바꿔 보여줌.
 function dahSetToastContent(el, msg) {
-  var icons = [['⚠️', 'warn'], ['⚠', 'warn'], ['✅', 'ok'], ['🔒', 'lock'], ['📋', 'doc'], ['↩️', 'undo']];
+  var icons = [['⚠️', 'warn'], ['⚠', 'warn'], ['✅', 'ok'], ['🔒', 'lock'], ['📋', 'doc'], ['↩️', 'undo'], ['↩', 'undo'],
+    ['🔄', 'refresh'], ['📱', 'phone'], ['📡', 'signal'], ['💬', 'chat'], ['🔍', 'search'], ['📝', 'edit'], ['✏️', 'edit'], ['⏳', 'clock'], ['📦', 'box'], ['🧪', 'flask'], ['📌', 'pin'], ['❌', 'x']];
   var text = String(msg == null ? '' : msg), kind = '';
   for (var i = 0; i < icons.length; i++) {
     var mark = icons[i][0];
@@ -217,9 +218,13 @@ function dahSetToastContent(el, msg) {
   }
   el.textContent = text;
   if (!el.classList) return;
-  el.classList.remove('dah-ic', 'dah-ic-warn', 'dah-ic-ok', 'dah-ic-lock', 'dah-ic-doc', 'dah-ic-undo');
+  for (var j = 0; j < icons.length; j++) el.classList.remove('dah-ic-' + icons[j][1]);
+  el.classList.remove('dah-ic');
   if (kind) el.classList.add('dah-ic', 'dah-ic-' + kind);
 }
+
+// innerHTML로 그리는 곳에서 쓰는 선 아이콘
+function dahIconHtml(kind) { return '<span class="dah-ic dah-ic-' + kind + '" aria-hidden="true"></span>'; }
 
 function showToast(msg) {
   var t = document.getElementById('toast');

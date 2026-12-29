@@ -57,7 +57,7 @@ function renderPaySection(c, payBody, est) {
     try { var _all = JSON.parse(localStorage.getItem('dah_saved') || '[]'); _multiEst = _all.filter(function (e) { return (c.id && e.clientId) ? e.clientId === c.id : e.clientName === c.clientName; }).length > 1; } catch (eMulti) {}
     multiEst = _multiEst;
     paySec.appendChild(el('div', {class: _multiEst ? 'pay-which' : 'pay-which is-single'}, [
-      el('span', {text: (_multiEst ? '📌 아래 입금은 이 견적서에만 기록돼요 → ' : '') + est.estimateLabel + ' · ' + payBasisPrice.toLocaleString() + '원'})
+      el('span', {'class': _multiEst ? 'dah-ic dah-ic-pin' : '', text: (_multiEst ? '아래 입금은 이 견적서에만 기록돼요 → ' : '') + est.estimateLabel + ' · ' + payBasisPrice.toLocaleString() + '원'})
     ]));
   }
   var paySecTitleRow = el('div', {class:'pay-head'}, [el('div', {class:'pay-title', text:'결제 관리'})]);
@@ -79,9 +79,9 @@ function renderPaySection(c, payBody, est) {
     // 아무 표시가 없어 "잔금이 딱 맞는지" 확인이 안 됐음. 남은 금액/초과 금액을 항상 보여줌.
     var payDiff = payBasisPrice - payTotalForBadge;
     paySecTitleRow.appendChild(el('span', {
-      'class': 'pay-remain-chip',
+      'class': 'pay-remain-chip' + (payDiff > 0 ? '' : ' dah-ic dah-ic-warn'),
       style: 'font-size:12px;font-weight:500;padding:3px 10px;border-radius:10px;' + (payDiff > 0 ? 'color:#2E2A26;background:#fff;border:1px solid #CCCAC8' : 'color:#B3261E;background:#FDE7E5'),
-      text: payDiff > 0 ? ('잔금 ' + payDiff.toLocaleString() + '원 남음') : ('⚠ ' + Math.abs(payDiff).toLocaleString() + '원 초과 입금')
+      text: payDiff > 0 ? ('잔금 ' + payDiff.toLocaleString() + '원 남음') : (Math.abs(payDiff).toLocaleString() + '원 초과 입금')
     }));
   }
   // 견적서가 하나뿐이면 '남음'은 위쪽 결제 상자와 겹쳐서 숨김. 완납·초과 입금은 항상 보여줌
@@ -153,7 +153,8 @@ function renderPaySection(c, payBody, est) {
             var oldBar = payBody.querySelector('.pay-unsynced'); if (oldBar) oldBar.remove();
             var bar = document.createElement('div'); bar.className = 'pay-unsynced';
             bar.style.cssText = 'margin:8px 0;padding:10px 12px;background:#FDECEA;border:1px solid #E5A19A;border-radius:10px;font-size:12px;color:#B3261E;font-weight:500;line-height:1.5';
-            bar.appendChild(document.createTextNode('⚠️ 방금 입력한 결제가 서버에 저장되지 않았어요. 다른 기기나 칸반에는 안 보일 수 있어요. '));
+            bar.insertAdjacentHTML('beforeend', dahIconHtml('warn'));
+            bar.appendChild(document.createTextNode('방금 입력한 결제가 서버에 저장되지 않았어요. 다른 기기나 칸반에는 안 보일 수 있어요. '));
             var retryBtn = document.createElement('button'); retryBtn.type = 'button'; retryBtn.textContent = '다시 저장';
             retryBtn.style.cssText = 'margin-left:6px;padding:4px 10px;border:1px solid #B3261E;border-radius:8px;background:#fff;color:#B3261E;font-size:12px;font-weight:500;cursor:pointer';
             retryBtn.onclick = function () {
@@ -300,7 +301,7 @@ function renderPaySection(c, payBody, est) {
             if (payBody) {
               var bar2 = document.createElement('div'); bar2.className = 'pay-unsynced';
               bar2.style.cssText = 'margin:8px 0;padding:10px 12px;background:#FDECEA;border:1px solid #E5A19A;border-radius:10px;font-size:12px;color:#B3261E;font-weight:500;line-height:1.5';
-              bar2.textContent = '⚠️ 방금 입력한 결제가 서버에 저장되지 않았어요. 화면을 새로고침해서 확인한 뒤 다시 입력해 주세요.';
+              dahSetToastContent(bar2, '⚠️ 방금 입력한 결제가 서버에 저장되지 않았어요. 화면을 새로고침해서 확인한 뒤 다시 입력해 주세요.');
               payBody.insertBefore(bar2, payBody.firstChild);
             }
           } catch (eBar2) { /* 경고 표시 실패는 저장 흐름에 영향 없게 */ }

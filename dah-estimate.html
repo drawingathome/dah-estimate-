@@ -2,7 +2,7 @@
 <!-- DAH-ESTIMATE-VERSION-20260621 -->
 <html lang="ko">
 <head>
-<script src="/shared-staging-guard.js?v=d3131933fdb7"></script>
+<script src="/shared-staging-guard.js?v=b84533921cac"></script>
 <script>
 // ── 캐시/서비스워커 강제 정리 (반드시 head 최상단) ──
 // 대시보드에서 등록된 서비스워커가 Service-Worker-Allowed:/ 설정으로 이 페이지도
@@ -30,7 +30,7 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 
 <link rel="stylesheet" href="/est-styles.css?v=7a4073fddb89">
-<link rel="stylesheet" href="/est-app-theme.css?v=ed990443f8b5">
+<link rel="stylesheet" href="/est-app-theme.css?v=0ba44cfc8f5f">
 </style>
 <meta charset="UTF-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -67,7 +67,7 @@
 <div class="print-hide" id="dah-build-badge" style="position:fixed;bottom:4px;right:6px;font-size:11px;color:#6F685E;z-index:999999;pointer-events:none;font-family:monospace;"></div>
 <script>document.getElementById('dah-build-badge').textContent = 'v' + (window.DAH_BUILD||'?') + (window.DAH_DIAG ? ' 시험' + window.DAH_DIAG.toUpperCase() : '');
 document.addEventListener('DOMContentLoaded', function(){ document.body.appendChild(document.getElementById('dah-build-badge')); });</script>
-<button id="self-diag-btn" class="print-hide" onclick="runSelfDiagnosis()" style="position:fixed;bottom:22px;right:6px;z-index:999999;background:#fff;border:1px solid #E5E1DA;border-radius:20px;padding:6px 10px;min-height:32px;font-size:11px;box-shadow:0 2px 6px rgba(0,0,0,0.1);cursor:pointer;">🔍 진단</button>
+<button id="self-diag-btn" class="print-hide" onclick="runSelfDiagnosis()" style="position:fixed;bottom:22px;right:6px;z-index:999999;background:#fff;border:1px solid #E5E1DA;border-radius:20px;padding:6px 10px;min-height:32px;font-size:11px;box-shadow:0 2px 6px rgba(0,0,0,0.1);cursor:pointer;"><span class="dah-ic dah-ic-search" aria-hidden="true"></span>진단</button>
 
 <!-- 비밀번호 재설정 화면 (재설정 이메일 링크를 눌러서 돌아왔을 때만 표시) -->
 <div id="recovery-error-screen" style="display:none;position:fixed;inset:0;z-index:9999999;background:#282828;align-items:center;justify-content:center;flex-direction:column;padding:20px;box-sizing:border-box;font-family:'Pretendard Variable',-apple-system,sans-serif;">
@@ -718,7 +718,7 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
     </div></div>
     <!-- 빈 상태 안내 -->
     <div id="empty-hint" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 16px;gap:10px">
-      <div style="font-size:22px;opacity:0.25">🪟</div>
+      <div style="font-size:22px;opacity:0.25"><span class="dah-ic dah-ic-window dah-ic-only" aria-hidden="true"></span></div>
       <div style="font-size:11px;font-weight:500;color:#6F685E;letter-spacing:0.3px">아래 버튼으로 제품을 추가해주세요</div>
     </div>
     <div class="add-row-btns print-hide">
@@ -979,29 +979,29 @@ body.public-view-mode #public-view-container { display: block; background:#F5F2E
   <option value="알루미늄 No.1">알루미늄 No.1</option>
 </datalist>
 <script src="/est-utils.js?v=fbf34b1c1114"></script>
-<script src="/shared-common-utils.js?v=627930bc73f1"></script>
+<script src="/shared-common-utils.js?v=f83743df2c43"></script>
 <script src="/shared-order-defs.js?v=d3737d8d6790"></script>
 <script src="/shared-optimistic-lock.js?v=6937130d3492"></script>
-<script src="/est-sync-queue.js?v=a18d2fe51fc5"></script>
+<script src="/est-sync-queue.js?v=54f1f648ad05"></script>
 <script src="/dash-supabase-auth.js?v=70d0fe31c31d"></script>
-<script src="/est-form-controls.js?v=fbc28409aadf"></script>
+<script src="/est-form-controls.js?v=b966e1cc39fb"></script>
 <script src="/est-calc-rules.js?v=feb384a5c006"></script>
-<script src="/est-product-calc.js?v=3c38e037d9e2"></script>
+<script src="/est-product-calc.js?v=6be484c7c1f1"></script>
 <script src="/est-app-ui.js?v=48a600040d49"></script>
-<script src="/est-calc-curtain.js?v=bc06de374796"></script>
-<script src="/est-calc-blind.js?v=a8172668b93c"></script>
-<script src="/est-calc-svc.js?v=67fa4c3b0a99"></script>
-<script src="/est-survey.js?v=1fdf079cf6e7"></script>
-<script src="/est-save.js?v=45dc9b61025b"></script>
-<script src="/est-click-watch.js?v=8ea776df453c"></script>
+<script src="/est-calc-curtain.js?v=15b26e25e135"></script>
+<script src="/est-calc-blind.js?v=d3c6bac3d3cf"></script>
+<script src="/est-calc-svc.js?v=c281c89d69d7"></script>
+<script src="/est-survey.js?v=306037408614"></script>
+<script src="/est-save.js?v=be2519ffb8da"></script>
+<script src="/est-click-watch.js?v=26a9a1054a61"></script>
 <script src="/est-save-diff.js?v=8e7bc14a30a2"></script>
 <script src="/est-save-stages.js?v=36b6efb2592f"></script>
-<script src="/est-stale-watch.js?v=bb94a480a6a1"></script>
+<script src="/est-stale-watch.js?v=dec8e088bbbc"></script>
 <script src="/est-space-order.js?v=20180ff6de71"></script>
-<script src="/est-doc-customer.js?v=4449e69c6d43"></script>
-<script src="/est-doc-vendor.js?v=53eb19392299"></script>
-<script src="/est-doc-vendor-ui.js?v=2789b81bbaf4"></script>
-<script src="/est-doc-request.js?v=a3a9f5caf152"></script>
+<script src="/est-doc-customer.js?v=d79d1f9aa119"></script>
+<script src="/est-doc-vendor.js?v=18aedf69433d"></script>
+<script src="/est-doc-vendor-ui.js?v=15a82d819310"></script>
+<script src="/est-doc-request.js?v=fb4b41ee4dd0"></script>
 <script src="/est-customer-load.js?v=f74da336c859"></script>
 <script src="/est-misc.js?v=442abf76d13c"></script>
 <script>

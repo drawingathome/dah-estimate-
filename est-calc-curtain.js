@@ -78,7 +78,7 @@ function addCurtainRow() {
       // 텍스트가 잘려 보이는 부작용이 있었음(재현: 필요폭 131px인데
       // 표시폭 98.6px로 줄어듦) - 더 중요한 정보(제품명)를 침범하지 않게
       // 오른쪽 액션 버튼들(드래그/복사/삭제) 옆, 작은 아이콘 형태로 이동.
-      '<button type="button" class="inner-toggle-btn print-hide" onclick="toggleInnerFields(this)" title="원단명·거래처·컬러 입력" style="min-height:32px;min-width:32px;padding:6px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer;font-size:13px;color:var(--sub);margin-right:2px" aria-label="거래처 정보">🏢</button>'+
+      '<button type="button" class="inner-toggle-btn print-hide" onclick="toggleInnerFields(this)" title="원단명·거래처·컬러 입력" style="min-height:32px;min-width:32px;padding:6px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer;font-size:13px;color:var(--sub);margin-right:2px" aria-label="거래처 정보"><span class="dah-ic dah-ic-building dah-ic-only" aria-hidden="true"></span></button>'+
       '<span class="row-drag-handle print-hide" title="드래그해서 순서 바꾸기" style="cursor:grab;padding:4px 6px;color:var(--sub);user-select:none;display:inline-block">⠿</span>'+
       '<button class="copy-btn print-hide" onclick="copyCurtainRow(this)" title="복사">⧉</button>'+
       '<button class="del-btn print-hide" onclick="delRow(this)">✕</button>'+
@@ -165,7 +165,7 @@ function calcCurtainRow(el, skipPnumReset) {
   // 안내 문구/기준(250/270/290cm)은 est-calc-rules.js의 curtainHeightFeeWarning 한 곳에만 있음
   var heightWarnText = curtainHeightFeeWarning(mh);
   if (heightWarnText) {
-    heightFeeWarnEl.textContent = heightWarnText;
+    dahSetToastContent(heightFeeWarnEl, heightWarnText);
     heightFeeWarnEl.style.display = 'block';
   } else {
     heightFeeWarnEl.style.display = 'none';

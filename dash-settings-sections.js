@@ -349,7 +349,8 @@ function renderSettingsCouponGroup(wrap, makeGroup) {
     dateRow.appendChild(endInput);
     row.appendChild(dateRow);
     if (isUsed) {
-      row.appendChild(span('font-size:10px;color:#B0764F', '🔒 이미 견적서에 사용된 쿠폰이라 값/단위 수정이 잠겼어요. 바꾸려면 아래에서 새 쿠폰을 만들어주세요.'));
+      var lockNote = span('font-size:10px;color:#B0764F', '이미 견적서에 사용된 쿠폰이라 값/단위 수정이 잠겼어요. 바꾸려면 아래에서 새 쿠폰을 만들어주세요.');
+      lockNote.classList.add('dah-ic', 'dah-ic-lock'); row.appendChild(lockNote);
     }
     couponListWrap.appendChild(row);
   });

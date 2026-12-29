@@ -249,7 +249,8 @@ function renderMonthClosePanel() {
       var row = document.createElement('div'); row.className = 'month-close-row';
       var left = document.createElement('div');
       var title = document.createElement('div'); title.style.fontWeight = '500';
-      title.textContent = key + (cl ? '  🔒 마감됨' : '  미마감');
+      title.textContent = key + '  ';
+      var stateEl = document.createElement('span'); dahSetToastContent(stateEl, cl ? '🔒 마감됨' : '미마감'); title.appendChild(stateEl);
       var sub = document.createElement('div'); sub.style.cssText = 'font-size:11px;color:var(--sub);margin-top:2px';
       if (cl) {
         var diff = Math.round(live.perf_revenue - Number(cl.perf_revenue));

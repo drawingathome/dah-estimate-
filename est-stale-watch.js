@@ -16,7 +16,7 @@ function estShowStaleBanner(estId, samePc) {
     bar.id = 'est-stale-banner';
     bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999998;background:#FDE3E0;border-bottom:2px solid #D9534F;color:#6B1410;padding:12px 14px;font-size:14px;font-weight:500;line-height:1.5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;box-sizing:border-box';
     var t = document.createElement('span');
-    t.textContent = samePc ? '⚠️ 같은 PC의 다른 창에서 이 견적서를 방금 저장했어요. 이 창은 오래된 화면이니 저장하지 말고 최신으로 불러오세요.' : '⚠️ 이 견적서가 다른 곳(다른 기기나 같은 PC의 다른 창)에서 수정됐어요. 이 화면은 이전 내용이에요.';
+    dahSetToastContent(t, samePc ? '⚠️ 같은 PC의 다른 창에서 이 견적서를 방금 저장했어요. 이 창은 오래된 화면이니 저장하지 말고 최신으로 불러오세요.' : '⚠️ 이 견적서가 다른 곳(다른 기기나 같은 PC의 다른 창)에서 수정됐어요. 이 화면은 이전 내용이에요.');
     var load = document.createElement('button');
     load.type = 'button'; load.id = 'est-stale-load';
     load.textContent = '최신으로 불러오기';
@@ -108,7 +108,7 @@ function estShowCodeStaleBanner(diff) {
     bar.id = 'est-code-stale-banner';
     bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999999;background:#FDE3E0;border-bottom:1px solid #D9534F;color:#6B1410;padding:10px 14px;font-size:13px;line-height:1.5;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
     var t = document.createElement('span');
-    t.textContent = '🔄 새 버전이 나왔어요. 이 화면은 옛 버전이라 확정 같은 동작이 저장되지 않을 수 있어요. 작성 중인 내용은 먼저 저장한 뒤 새로고침해 주세요.';
+    dahSetToastContent(t, '🔄 새 버전이 나왔어요. 이 화면은 옛 버전이라 확정 같은 동작이 저장되지 않을 수 있어요. 작성 중인 내용은 먼저 저장한 뒤 새로고침해 주세요.');
     var go = document.createElement('button');
     go.type = 'button'; go.id = 'est-code-stale-reload';
     go.textContent = '새로고침';

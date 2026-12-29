@@ -586,7 +586,7 @@ function printForCustomer() {
   printBtn.onclick = openPdfModal;
   printBtn.style.cssText = 'min-height:44px;padding:7px 14px;background:#282828;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   var shareBtn = document.createElement('button');
-  shareBtn.textContent = '💬 카톡 공유';
+  dahSetToastContent(shareBtn, '💬 카톡 공유');
   shareBtn.onclick = shareEstimatePDF;
   shareBtn.style.cssText = 'min-height:44px;padding:7px 14px;background:#C1F525;color:#2E2A26;border:none;border-radius:8px;cursor:pointer;font-size:11px;font-weight:500;font-family:inherit;white-space:nowrap;flex-shrink:0';
   var termsLabel = document.createElement('label');

@@ -220,7 +220,10 @@ function renderOrderSection(c, orderBody) {
     ]);
     // 2026-12-08(N-261 3단계): 발주서에서 손으로 고친 칸이 있으면 발주 기록에서도 보이게(견적서와 다르게 나간 발주를 나중에 찾을 수 있게)
     var docEditNote = dahOrderDocEditNote(orderStatus);
-    if (docEditNote) orderCard.appendChild(span('font-size:12px;color:#8a5a00;background:#FFF4D6;border-radius:6px;padding:6px 8px;display:block;margin-bottom:8px', docEditNote));
+    if (docEditNote) {
+      var noteEl = span('font-size:12px;color:#8a5a00;background:#FFF4D6;border-radius:6px;padding:6px 8px;display:block;margin-bottom:8px', '');
+      dahSetToastContent(noteEl, docEditNote); orderCard.appendChild(noteEl);
+    }
     orderItems.forEach(function(item) {
       var curVal = orderStatus[item.key];
       var isDone = isOrderItemDoneFor(c, orderStatus, item.key);
@@ -446,7 +449,7 @@ function dahAppendFieldDoneUI(box, c, kind) {
   if (!rec && !dahFieldDoneShowBtn(c, kind)) return;
   var b = document.createElement('button'); b.type = 'button';
   b.setAttribute('data-fd-act', rec ? 'undo' : 'do'); b.setAttribute('data-fd-kind', kind); b.setAttribute('data-fd-id', String(c.id));
-  b.textContent = rec ? ('✅ 완료 ' + String(rec.at).slice(5)) : '✓ 완료';
+  dahSetToastContent(b, rec ? ('✅ 완료 ' + String(rec.at).slice(5)) : '✓ 완료');
   b.style.cssText = 'margin-top:6px;padding:4px 10px;min-height:26px;border-radius:8px;font-size:12px;font-weight:500;font-family:inherit;cursor:pointer;border:1px solid ' + (rec ? '#2E2A26;background:#F4F3F1;color:#2E2A26' : 'var(--terra);background:#fff;color:var(--terra)');
   box.appendChild(b);
 }

@@ -141,7 +141,7 @@ function _showRealtimeUpdateBanner(customer) {
   var banner = document.createElement('div');
   banner.id = 'realtime-update-banner';
   banner.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;background:var(--dark);color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(0,0,0,0.25)';
-  banner.innerHTML = '📡 이 고객 정보가 다른 곳에서 방금 업데이트됐어요' +
+  banner.innerHTML = dahIconHtml('signal') + '이 고객 정보가 다른 곳에서 방금 업데이트됐어요' +
     '<button id="realtime-refresh-btn" style="background:#fff;color:var(--dark);border:none;border-radius:10px;padding:5px 10px;font-size:11px;font-weight:500;cursor:pointer;font-family:inherit">새로고침</button>' +
     '<button id="realtime-dismiss-btn" style="background:none;color:var(--sub);border:none;font-size:15px;cursor:pointer;padding:0 2px">✕</button>';
   document.body.appendChild(banner);
@@ -232,7 +232,11 @@ function renderPresenceBanner(others, selfOtherSessions) {
   if (hasSelfElsewhere) {
     lines.push('📱 지금 다른 탭이나 기기에서도 이 화면을 보고 계세요 — 동시에 저장하면 방금 입력한 내용이 사라질 수 있어요');
   }
-  banner.textContent = lines.join(' ');
+  lines.forEach(function (line, i) {
+    var part = document.createElement('span'); dahSetToastContent(part, line);
+    if (i) banner.appendChild(document.createTextNode(' '));
+    banner.appendChild(part);
+  });
   body.insertBefore(banner, body.firstChild);
 }
 

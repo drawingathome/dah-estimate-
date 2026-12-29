@@ -322,11 +322,11 @@ function renderReconResult(box, bank, app, res) {
     rows.forEach(function (r) { t += '<tr>' + r.map(function (c) { return '<td style="padding:4px 6px;border-bottom:1px solid #F5F2EE;white-space:nowrap">' + c + '</td>'; }).join('') + '</tr>'; });
     return t + '</table></div>';
   };
-  html += table('⚠️ 통장에만 있음', '통장에 돈이 들어왔는데 앱에 같은 금액·날짜의 입금 기록이 없어요. 기록 누락이거나, 카드 정산·다른 용도의 입금일 수 있어요.',
+  html += table(dahIconHtml('warn') + '통장에만 있음', '통장에 돈이 들어왔는데 앱에 같은 금액·날짜의 입금 기록이 없어요. 기록 누락이거나, 카드 정산·다른 용도의 입금일 수 있어요.',
     res.bankOnly.map(function (b) { return [escHtml(b.date), _reconWon(b.amount), escHtml(String(b.text).slice(0, 40)), b.line + '행']; }), ['날짜', '금액', '통장 내용', '위치']);
-  html += table('⚠️ 앱에만 있음', '앱에는 입금으로 기록됐는데 통장 내역(같은 기간)에서 같은 금액을 찾지 못했어요. 입력 오류·날짜 오류이거나 카드/현금 결제일 수 있어요.',
+  html += table(dahIconHtml('warn') + '앱에만 있음', '앱에는 입금으로 기록됐는데 통장 내역(같은 기간)에서 같은 금액을 찾지 못했어요. 입력 오류·날짜 오류이거나 카드/현금 결제일 수 있어요.',
     res.appOnly.map(function (a) { return [escHtml(a.date), _reconWon(a.amount), escHtml(a.customer) + (a.staff ? ' <span style="color:var(--sub)">(' + escHtml(a.staff) + ')</span>' : ''), escHtml(a.slot) + (a.note ? ' · ' + escHtml(a.note) : '')]; }), ['날짜', '금액', '고객', '구분']);
-  html += table('✅ 일치', '금액이 같고(또는 수수료 허용 범위 안이고) 날짜가 허용 오차 안이에요.',
+  html += table(dahIconHtml('ok') + '일치', '금액이 같고(또는 수수료 허용 범위 안이고) 날짜가 허용 오차 안이에요.',
     res.matched.map(function (m) { return [escHtml(m.bank.date), _reconWon(m.bank.amount), escHtml(m.app.customer), escHtml(m.app.slot) + (m.dayDiff ? ' · 날짜 ' + m.dayDiff + '일 차이' : '') + (m.feeDiff > 0 ? ' · 수수료 추정 ' + _reconWon(m.feeDiff) : '')]; }), ['날짜', '금액', '고객', '구분']);
   box.innerHTML = html;
 }

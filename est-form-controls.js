@@ -455,18 +455,18 @@ function renderConfirmBadge() {
   if (window._estEditState.estimateConfirmedAt) {
     var d = new Date(window._estEditState.estimateConfirmedAt);
     var dateStr = d.getFullYear() + '.' + (d.getMonth()+1) + '.' + d.getDate();
-    badge.textContent = '✓ 확정됨 (' + dateStr + ')';
+    dahSetToastContent(badge, '✓ 확정됨 (' + dateStr + ')');
     badge.style.background = '#2E2A26';
     badge.style.borderColor = '#2E2A26';
     badge.style.color = '#fff';
   } else if (typeof currentTab !== 'undefined' && currentTab === 'final') {
     // 최종견적서 탭을 보고 있는데 확정이 안 된 상태 - 눈에 띄게 표시(눌러서 확정)
-    badge.textContent = '⚠ 확정 안 됨 — 눌러서 확정';
+    dahSetToastContent(badge, '⚠ 확정 안 됨 — 눌러서 확정');
     badge.style.background = '#C0392B';
     badge.style.borderColor = '#C0392B';
     badge.style.color = '#fff';
   } else {
-    badge.textContent = '✓ 확정하기';
+    dahSetToastContent(badge, '✓ 확정하기');
     badge.style.background = '#fff';
     badge.style.borderColor = '#2E2A26';
     badge.style.color = '#2E2A26';

@@ -374,7 +374,7 @@ function renderHome(skipServerFetch) {
             !_goalSet
               ? _month + '월 목표가 아직 설정되지 않았어요'
               : isOver
-              ? '🎉 ' + _month + '월 목표 달성!'
+              ? dahIconHtml('flag') + _month + '월 목표 달성!'
               : _month + '월, 목표까지 <span style="color:#C1F525">' + Math.round(remain/10000).toLocaleString() + '만원</span> 남았어요',
           '</div>',
         '</div>',

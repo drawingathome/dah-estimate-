@@ -321,7 +321,7 @@ function renderKanbanCols(customers, kanbanWrap, opts) {
             var chip = '';
             if (ps.state === 'partial') chip = '<span class="pay-status-chip kanban-remain">잔금 ' + ps.diff.toLocaleString() + '원 남음</span>';
             else if (ps.state === 'full') chip = '<span class="pay-status-chip kanban-full">✓ 완납</span>';
-            else if (ps.state === 'over') chip = '<span class="pay-status-chip kanban-overpaid">⚠ ' + Math.abs(ps.diff).toLocaleString() + '원 초과 입금</span>';
+            else if (ps.state === 'over') chip = '<span class="pay-status-chip kanban-overpaid">' + dahIconHtml('warn') + Math.abs(ps.diff).toLocaleString() + '원 초과 입금</span>';
             // 계약 전("예상")은 금액을 진하게, 받은 돈이 있으면 총액은 회색·남은 잔금을 진하게
             return '<div class="kanban-item-money"><div class="kanban-item-price' + (received > 0 ? ' is-total' : '') + '">' + expected + (received > 0 ? '총 ' : '') + price.toLocaleString() + '원</div>' + chip + '</div>';
           })();

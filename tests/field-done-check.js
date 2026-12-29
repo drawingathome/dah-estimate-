@@ -72,7 +72,7 @@ async function run() {
     ok('② 실측 완료: 서버로 order_status.fieldDone.measure가 가고 기존 production 키 유지', pp.length === 1 && pp[0].body.order_status && pp[0].body.order_status.fieldDone && !!pp[0].body.order_status.fieldDone.measure && pp[0].body.order_status.production && pp[0].body.order_status.production.done === true, JSON.stringify(pp.map(x => x.body)).slice(0, 300));
     ok('② 실측 완료: 단계는 안 바뀐다', !JSON.stringify(pp).includes('"stage"'));
     b = await btns(page);
-    ok('③ 기록 뒤 실측 칸에 "✅ 완료 MM-DD" 표시(취소 단추)', b.some(x => /^measure:undo:✅ 완료 \d\d-\d\d$/.test(x)), JSON.stringify(b));
+    ok('③ 기록 뒤 실측 칸에 "✅ 완료 MM-DD" 표시(취소 단추)', b.some(x => /^measure:undo:완료 \d\d-\d\d$/.test(x)), JSON.stringify(b));
     // ① 시공
     captured.length = 0;
     await page.evaluate(() => document.querySelector('[data-fd-kind="install"]:not([data-fd-home])').click()); await wait(1500);

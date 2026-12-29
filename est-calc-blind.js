@@ -59,7 +59,7 @@ function addBlindRow() {
     '</td>'+
     '<td class="amt bamt" data-label="금액">—</td>'+
     '<td style="white-space:nowrap">'+
-      '<button type="button" class="inner-toggle-btn print-hide" onclick="toggleInnerFields(this)" title="원단명·거래처·컬러 입력" style="min-height:32px;min-width:32px;padding:6px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer;font-size:13px;color:var(--sub);margin-right:2px" aria-label="거래처 정보">🏢</button>'+
+      '<button type="button" class="inner-toggle-btn print-hide" onclick="toggleInnerFields(this)" title="원단명·거래처·컬러 입력" style="min-height:32px;min-width:32px;padding:6px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer;font-size:13px;color:var(--sub);margin-right:2px" aria-label="거래처 정보"><span class="dah-ic dah-ic-building dah-ic-only" aria-hidden="true"></span></button>'+
       '<span class="row-drag-handle print-hide" title="드래그해서 순서 바꾸기" style="cursor:grab;padding:4px 6px;color:var(--sub);user-select:none;display:inline-block">⠿</span>'+
       '<button class="copy-btn print-hide" onclick="copyBlindRow(this)">⧉</button>'+
       '<button class="del-btn print-hide" onclick="delRow(this)">✕</button>'+
@@ -132,7 +132,7 @@ function calcBlindRow(el) {
     bwWarnEl = document.createElement('div');
     bwWarnEl.className = 'blind-wide-warn print-hide';
     bwWarnEl.style.cssText = 'display:none;font-size:11px;color:#C0392B;font-weight:500;margin-top:3px;white-space:nowrap';
-    bwWarnEl.textContent = '⚠️ 200cm 초과 — 분할 시공 검토';
+    dahSetToastContent(bwWarnEl, '⚠️ 200cm 초과 — 분할 시공 검토');
     bmwEl?.parentNode?.appendChild(bwWarnEl);
   }
   if(bmwEl) bmwEl.style.borderBottom = bw>200 ? '2px solid #C0392B' : '';

@@ -457,7 +457,7 @@ function printForVendor(categoryFilter) {
     var warnBanner = document.createElement('div');
     warnBanner.className = 'print-hide';
     warnBanner.style.cssText = 'width:100%;max-width:640px;background:#FBEAE7;border:1px solid #E4483A;border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#C0392B;line-height:1.6';
-    warnBanner.textContent = '⚠️ 원단 거래처 칸에 가공소 이름이 들어간 항목이 있어요: ' + issues.confusedFabricSpaces.join(', ') + ' — 가공소는 자동으로 처리되니, 원단 거래처 칸에는 실제 원단 매입처를 입력해주세요.';
+    dahSetToastContent(warnBanner, '⚠️ 원단 거래처 칸에 가공소 이름이 들어간 항목이 있어요: ' + issues.confusedFabricSpaces.join(', ') + ' — 가공소는 자동으로 처리되니, 원단 거래처 칸에는 실제 원단 매입처를 입력해주세요.');
     content.appendChild(warnBanner);
   }
   var inner = document.createElement('div');
@@ -911,7 +911,7 @@ function dahRefreshStructBanner(container) {
     bar.style.cssText = 'background:#FDECEA;border:2px solid #C0392B;color:#8E2A1F;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:500;line-height:1.6;text-align:center';
     container.insertBefore(bar, container.firstChild);
   }
-  bar.textContent = '✏️ 발주서에서 직접 고친 칸 ' + n + '개 (노란 칸) — 견적서와 다르게 나가요. 견적서에는 반영되지 않아요';
+  dahSetToastContent(bar, '✏️ 발주서에서 직접 고친 칸 ' + n + '개 (노란 칸) — 견적서와 다르게 나가요. 견적서에는 반영되지 않아요');
 }
 // 닫을 때 쓰는 경고용: 원본과 다르게 인쇄될 칸 수
 function dahCountDiffCells(container) {
@@ -952,7 +952,7 @@ function wireVendorNameEdit(container, groups) {
     } else {
       banner.style.background = '#FBEAE7';
       banner.style.color = '#C0392B';
-      banner.textContent = '⚠️ 일부 항목의 거래처가 아직 안 정해졌어요 — 빨간 글씨나 드롭다운을 확인해주세요';
+      dahSetToastContent(banner, '⚠️ 일부 항목의 거래처가 아직 안 정해졌어요 — 빨간 글씨나 드롭다운을 확인해주세요');
     }
   }
   // 2026-09-14(선혜님 지적 - "된거니????": 레일/블라인드도 원단과 같은

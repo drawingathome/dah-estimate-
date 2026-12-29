@@ -301,7 +301,7 @@ function refreshRegionMissingWarning() {
         hint.innerHTML = '';
         var msg = document.createElement('span');
         msg.style.cssText = 'color:#C0392B;font-weight:500';
-        msg.textContent = '⚠️ 실측비·시공비가 빠져 있어요 ';
+        dahSetToastContent(msg, '⚠️ 실측비·시공비가 빠져 있어요 ');
         var btn = document.createElement('button');
         btn.type = 'button'; btn.id = 'region-fee-readd';
         btn.textContent = '자동으로 넣기';

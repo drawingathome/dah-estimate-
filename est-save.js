@@ -735,7 +735,7 @@ function estRenderMismatchBanner() {
     b.id = 'est-open-mismatch-banner'; b.className = 'print-hide';
     b.setAttribute('style', 'position:sticky;top:0;z-index:9999;background:#FBEAE7;border-bottom:2px solid #C0392B;color:#5A3A12;padding:10px 16px;font-size:13px;line-height:1.5;display:flex;gap:12px;align-items:center;justify-content:space-between');
     var t = document.createElement('div');
-    t.textContent = '⚠️ 저장된 금액(' + m.stored.toLocaleString() + '원)과 지금 화면 금액(' + m.shown.toLocaleString() + '원)이 달라요. 항목을 확인하고, 맞는 금액일 때만 저장하세요. 그대로 저장하면 고객 금액도 바뀌어요.';
+    dahSetToastContent(t, '⚠️ 저장된 금액(' + m.stored.toLocaleString() + '원)과 지금 화면 금액(' + m.shown.toLocaleString() + '원)이 달라요. 항목을 확인하고, 맞는 금액일 때만 저장하세요. 그대로 저장하면 고객 금액도 바뀌어요.');
     var btn = document.createElement('button');
     btn.type = 'button'; btn.textContent = '확인했어요';
     btn.setAttribute('style', 'min-height:32px;padding:0 12px;border:1px solid #C0392B;background:#fff;color:#C0392B;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap');
@@ -850,13 +850,13 @@ function runSelfDiagnosis() {
     }
     var rows = results.map(function(r) {
       return '<div style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #EEE6DC;align-items:flex-start;">' +
-        '<span style="font-size:16px;flex-shrink:0">' + (r.ok ? '✅' : '❌') + '</span>' +
+        '<span style="font-size:16px;flex-shrink:0">' + dahIconHtml(r.ok ? 'ok' : 'x') + '</span>' +
         '<div><div style="font-size:13px;font-weight:500;color:#1A1A1A">' + r.label + '</div>' +
         (r.detail ? '<div style="font-size:11px;color:#8A8378;margin-top:2px">' + r.detail + '</div>' : '') +
         '</div></div>';
     }).join('');
     modal.innerHTML = '<div style="background:#fff;border-radius:16px;max-width:420px;width:100%;max-height:80vh;overflow-y:auto;padding:20px;box-sizing:border-box;">' +
-      '<div style="font-size:15px;font-weight:500;margin-bottom:4px">🔍 자가진단 결과</div>' +
+      '<div style="font-size:15px;font-weight:500;margin-bottom:4px">' + dahIconHtml('search') + '자가진단 결과</div>' +
       '<div style="font-size:11px;color:#8A8378;margin-bottom:12px">v' + (window.DAH_BUILD||'?') + ' · ' + new Date().toLocaleString('ko-KR') + '</div>' +
       rows +
       '<button onclick="document.getElementById(\'self-diag-modal\').remove()" style="margin-top:16px;width:100%;padding:10px;background:#282828;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500">닫기</button>' +

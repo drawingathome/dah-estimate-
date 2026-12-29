@@ -226,7 +226,7 @@ function buildRequestHTML(kind, extraNote) {
     if(items.length === 0) {
       out += '<div style="padding:30px 0;text-align:center;color:#B0A99F;font-size:12px">입력된 공간/제품이 없습니다.</div>';
     } else {
-      out += '<div class="print-hide" style="text-align:center;font-size:11px;color:#625D57;margin-top:8px">✏️ 아래 내용을 클릭하면 발송 전에 직접 고칠 수 있어요</div>';
+      out += '<div class="print-hide" style="text-align:center;font-size:11px;color:#625D57;margin-top:8px"><span class="dah-ic dah-ic-edit" aria-hidden="true"></span>아래 내용을 클릭하면 발송 전에 직접 고칠 수 있어요</div>';
       out += '<div id="pv-request-editable" contenteditable="true" style="outline:none;margin-top:8px">';
       out += '<table style="width:100%;border-collapse:collapse"><thead><tr>'
           +'<th style="'+thStyle+'text-align:left">내용</th>'
@@ -413,7 +413,7 @@ function buildRequestHTML(kind, extraNote) {
     if(rows.length === 0) {
       out += '<div style="padding:30px 0;text-align:center;color:#B0A99F;font-size:12px">입력된 공간/제품이 없습니다.</div>';
     } else {
-      out += '<div class="print-hide" style="text-align:center;font-size:11px;color:#625D57;margin-top:8px">✏️ 아래 표를 클릭하면 발송 전에 직접 고칠 수 있어요</div>';
+      out += '<div class="print-hide" style="text-align:center;font-size:11px;color:#625D57;margin-top:8px"><span class="dah-ic dah-ic-edit" aria-hidden="true"></span>아래 표를 클릭하면 발송 전에 직접 고칠 수 있어요</div>';
       var posCount = function(key) { return rows.map(function(r){ return r[key]; }).filter(function(v, i, a){ return v && a.indexOf(v) === i; }).length; };
       var curtainN = posCount('curtainPos'), blindN = posCount('blindPos');
       var summary = [curtainN ? '커튼 ' + curtainN + '곳' : '', blindN ? '블라인드 ' + blindN + '곳' : ''].filter(Boolean).join(' · ');
