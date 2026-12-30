@@ -467,3 +467,61 @@ body > #lockable-rail-svc{padding:20px!important;width:calc(100% - 32px)}
 .container #curtain-body td.amt,.container #blind-body td.amt{text-align:left!important;padding-left:6px!important;font-size:16px}
 .container #curtain-body td.amt,.container #curtain-body td:last-child,.container #blind-body td.amt,.container #blind-body td:last-child{margin-bottom:6px}
 }
+
+/* 2026-12-30 선혜님("1~6번 모두", 2차): 기타 품목·레일 상세·작은 것들 - 화면 전용 */
+@media screen{
+/* 1. 기타 품목: 커튼·블라인드와 같은 상자 */
+.container #other-table{display:block!important;width:100%!important}
+.container #other-table colgroup{display:none}
+.container #other-table thead tr:not(:first-child){display:none!important}
+.container #other-table thead,.container #other-table thead tr:first-child,.container #other-table tbody#other-body{display:block!important;width:100%!important}
+.container #other-table thead th{display:block;text-align:left;border:0!important;background:transparent!important;padding-left:0!important;letter-spacing:0!important;font-size:13px!important;font-weight:500;color:#625D57!important}
+.container .tbl-outer:has(#other-table)::after{display:none!important}
+.container .tbl-wrap:has(#other-table){overflow:visible}
+:is(.container,#lockable-rail-svc,#est-side) #other-body tr{display:flex!important;flex-wrap:wrap;align-items:flex-end;column-gap:6px;row-gap:8px;width:100%!important;box-sizing:border-box;margin:0 0 14px;padding:8px 10px 12px!important;border:1px solid #CCCAC8!important;border-radius:10px;background:linear-gradient(#EAE8E5 0 56px,#fff 56px)!important}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td{display:block;width:auto!important;min-width:0;border:0!important;padding:0!important;background:transparent!important;box-sizing:border-box;text-align:left}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label]:before{content:attr(data-label);display:block;font-size:12px;font-weight:500;color:#625D57;margin-bottom:3px}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="품명"]:before,:is(.container,#lockable-rail-svc,#est-side) #other-body td.amt:before{display:none}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="품명"]{order:1;flex:1 1 220px}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="품명"] input{background-color:#fff!important}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td.amt{order:2;min-width:104px;line-height:44px;text-align:right!important;align-self:flex-start}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td:last-child{order:3;white-space:nowrap;align-self:flex-start}
+:is(.container,#lockable-rail-svc,#est-side) #other-body tr::after{content:'';order:4;width:100%;margin-top:-8px}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="사이즈"]{order:5;width:180px!important}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="단가"]{order:5;width:120px!important}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="수량"]{order:5;width:80px!important}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="기타"]{order:5;flex:1 1 160px}
+/* 3. 흐린 예시 글씨 진하게 */
+:is(.container,#lockable-rail-svc,#est-side) input:not(.space-inp)::placeholder{color:#7A746C!important;font-size:12px!important}
+#est-side input::placeholder{color:#CFC9C1!important}
+/* 4. 내부 정보: 누르는 곳으로 보이게 */
+.container .info-toggle{border:1px solid #CCCAC8!important;border-radius:8px;background:#fff;padding:0 14px;min-height:44px;box-sizing:border-box;display:flex;align-items:center}
+.container .info-toggle .toggle-label,.container .info-toggle .toggle-arrow{font-size:13px!important;letter-spacing:0}
+}
+@media screen and (max-width:640px){
+/* 1. 휴대폰 기타 품목 */
+:is(.container,#lockable-rail-svc,#est-side) #other-body tr{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:linear-gradient(#EAE8E5 0 106px,#fff 106px)!important}
+:is(.container,#lockable-rail-svc,#est-side) #other-body tr::after{content:none}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="품명"]{grid-column:1/-1;order:1}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td.amt{grid-column:span 3;order:2;padding-left:6px!important;text-align:left!important;font-size:16px}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td:last-child{grid-column:span 3;order:3;text-align:right}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="사이즈"],:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="단가"]{grid-column:span 3;order:4;width:auto!important}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="수량"]{grid-column:span 2;order:5;width:auto!important}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="기타"]{grid-column:span 4;order:5}
+/* 2. 휴대폰 레일·시공비: 항목마다 상자 */
+#lockable-rail-svc #svc-table tr{gap:6px;margin:0 0 12px;padding:8px 10px 12px;border:1px solid #CCCAC8;border-radius:10px;background:linear-gradient(#EAE8E5 0 106px,#fff 106px)}
+#lockable-rail-svc #svc-table td:nth-child(1),#lockable-rail-svc #svc-table td:nth-child(2){order:1}
+#lockable-rail-svc #svc-table td:nth-child(6),#lockable-rail-svc #svc-table td:nth-child(7){order:2;margin-bottom:2px}
+#lockable-rail-svc #svc-table td:nth-child(3),#lockable-rail-svc #svc-table td:nth-child(4),#lockable-rail-svc #svc-table td:nth-child(5){order:3}
+#lockable-rail-svc #svc-table td:nth-child(6){text-align:left!important;padding-left:6px!important;font-size:16px}
+#lockable-rail-svc #svc-table td:nth-child(1) select,#lockable-rail-svc #svc-table td:nth-child(2) input{background:#fff!important}
+/* 5. 휴대폰 제품 상자 길이 줄이기 (누르는 크기 44px은 그대로) */
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body tr:not(.est-folded),:is(.container,#lockable-rail-svc,#est-side) #blind-body tr:not(.est-folded){row-gap:5px!important;background:linear-gradient(#EAE8E5 0 105px,#fff 105px)!important}
+.container #curtain-body td.amt,.container #curtain-body td:last-child,.container #blind-body td.amt,.container #blind-body td:last-child{margin-bottom:2px}
+.container #curtain-body td[data-label]:before,.container #blind-body td[data-label]:before{margin-bottom:1px}
+}
+/* 6. 아이패드: 자동 저장 알림이 위 버튼을 덮지 않게 빈 자리에 */
+@media screen and (min-width:700px) and (max-width:1180px){
+#auto-save-indicator{top:18px!important;left:calc(50% - 110px)}
+}
+@media screen{ .container #other-body input:not([type=checkbox]),#lockable-rail-svc #svc-table input{padding-left:10px!important} }

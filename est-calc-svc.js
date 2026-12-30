@@ -72,6 +72,8 @@ function addSvcRow() {
       '<button class="del-btn print-hide" onclick="delSvcRow(this)">✕</button>'+
     '</td>';
   tbody.appendChild(tr);
+  // 2026-12-30: 항목을 추가했는데 위 요약에 '항목이 없습니다'가 남던 것
+  if (typeof renderSvcSummary === 'function') renderSvcSummary();
 }
 
 // 2026-09-19(선혜님 - "시험더 님 견적서... 다시 열어보니 실측+레일비가
