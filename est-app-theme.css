@@ -438,10 +438,11 @@ body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!import
 #lockable-rail-svc #svc-summary-card > div{font-size:13px!important}
 #lockable-rail-svc #svc-detail-toggle{border:1px solid #CCCAC8!important;background:#fff!important;border-radius:8px!important;font-size:13px!important}
 /* 7번: 금액 칸 글씨 키우기 */
-#est-side .sum-row .lbl,#est-side .sum-row .val,#est-side #discount-breakdown,#est-side #discount-breakdown span,#est-side #est-summary .discount-wrap,#est-side .summary-total-label{font-size:14px!important}
+#est-side .sum-row .lbl,#est-side .sum-row .val,#est-side #discount-breakdown,#est-side #discount-breakdown span,#est-side #est-summary .discount-wrap,#est-side .summary-total-label{font-size:13px!important}
+#est-side .sum-row .val{font-size:15px!important}
 #est-side .sum-row .sum-sub{font-size:12px!important}
 #est-side #discount-breakdown:not(:empty){padding:4px 2px}
-#est-side #deposit-input,#est-side .deposit-inp-wrap button{font-size:14px!important}
+#est-side #deposit-input,#est-side .deposit-inp-wrap button{font-size:13px!important}
 /* 6번: 자동 저장 알림은 입력칸을 가리지 않게 맨 위로 */
 #auto-save-indicator{top:4px!important;bottom:auto!important;right:auto!important;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 12px!important;border-radius:20px!important}
 }
@@ -464,7 +465,7 @@ body > #lockable-rail-svc{padding:20px!important;width:calc(100% - 32px)}
 .container #curtain-body td[data-label="공간"],.container #blind-body td[data-label="공간"]{order:-3!important}
 .container #curtain-body td[data-label="제품명"],.container #blind-body td[data-label="제품명"]{order:-2!important}
 .container #curtain-body td.amt,.container #curtain-body td:last-child,.container #blind-body td.amt,.container #blind-body td:last-child{order:-1!important}
-.container #curtain-body td.amt,.container #blind-body td.amt{text-align:left!important;padding-left:6px!important;font-size:16px}
+.container #curtain-body td.amt,.container #blind-body td.amt{text-align:left!important;padding-left:6px!important;font-size:15px}
 .container #curtain-body td.amt,.container #curtain-body td:last-child,.container #blind-body td.amt,.container #blind-body td:last-child{margin-bottom:6px}
 }
 
@@ -503,7 +504,7 @@ body > #lockable-rail-svc{padding:20px!important;width:calc(100% - 32px)}
 :is(.container,#lockable-rail-svc,#est-side) #other-body tr{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:linear-gradient(#EAE8E5 0 106px,#fff 106px)!important}
 :is(.container,#lockable-rail-svc,#est-side) #other-body tr::after{content:none}
 :is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="품명"]{grid-column:1/-1;order:1}
-:is(.container,#lockable-rail-svc,#est-side) #other-body td.amt{grid-column:span 3;order:2;padding-left:6px!important;text-align:left!important;font-size:16px}
+:is(.container,#lockable-rail-svc,#est-side) #other-body td.amt{grid-column:span 3;order:2;padding-left:6px!important;text-align:left!important;font-size:15px}
 :is(.container,#lockable-rail-svc,#est-side) #other-body td:last-child{grid-column:span 3;order:3;text-align:right}
 :is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="사이즈"],:is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="단가"]{grid-column:span 3;order:4;width:auto!important}
 :is(.container,#lockable-rail-svc,#est-side) #other-body td[data-label="수량"]{grid-column:span 2;order:5;width:auto!important}
@@ -513,7 +514,7 @@ body > #lockable-rail-svc{padding:20px!important;width:calc(100% - 32px)}
 #lockable-rail-svc #svc-table td:nth-child(1),#lockable-rail-svc #svc-table td:nth-child(2){order:1}
 #lockable-rail-svc #svc-table td:nth-child(6),#lockable-rail-svc #svc-table td:nth-child(7){order:2;margin-bottom:2px}
 #lockable-rail-svc #svc-table td:nth-child(3),#lockable-rail-svc #svc-table td:nth-child(4),#lockable-rail-svc #svc-table td:nth-child(5){order:3}
-#lockable-rail-svc #svc-table td:nth-child(6){text-align:left!important;padding-left:6px!important;font-size:16px}
+#lockable-rail-svc #svc-table td:nth-child(6){text-align:left!important;padding-left:6px!important;font-size:15px}
 #lockable-rail-svc #svc-table td:nth-child(1) select,#lockable-rail-svc #svc-table td:nth-child(2) input{background:#fff!important}
 /* 5. 휴대폰 제품 상자 길이 줄이기 (누르는 크기 44px은 그대로) */
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body tr:not(.est-folded),:is(.container,#lockable-rail-svc,#est-side) #blind-body tr:not(.est-folded){row-gap:5px!important;background:linear-gradient(#EAE8E5 0 105px,#fff 105px)!important}
