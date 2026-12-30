@@ -2658,7 +2658,7 @@ input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #
 .asd-paper .asd-box { margin-top:14px; border:1px solid #2E2A26; border-radius:8px; }
 .asd-paper .asd-box .h { padding:8px 12px; border-bottom:1px solid #D9D6D3; font-weight:500; }
 .asd-paper .asd-box .h i { display:inline-block; width:6px; height:14px; background:#C1F525; margin-right:8px; vertical-align:-2px; }
-.asd-paper .asd-box .body { min-height:80px; padding:10px 12px; font-size:14px; color:#C0392B; white-space:pre-wrap; }
+.asd-paper .asd-box .body { min-height:80px; padding:10px 12px; font-size:14px; color:#2E2A26; white-space:pre-wrap; }
 .asd-paper .asd-photos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:14px; align-items:start; }
 .asd-paper .asd-photos figure { margin:0; }
 .asd-paper .asd-photos figcaption { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; color:#625D57; margin-bottom:4px; }
@@ -2668,6 +2668,9 @@ input#set-monthly-goal, input#set-master-email, #add-overlay input.form-input, #
 .asd-paper .asd-cust { margin-top:16px; border:2px solid #2E2A26; border-radius:10px; padding:14px 16px; }
 .asd-paper .asd-cust .top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; color:#625D57; }
 .asd-paper .asd-cust .when { display:inline-flex; gap:6px; background:#C1F525; color:#2E2A26; border:2px solid #2E2A26; border-radius:6px; padding:5px 12px; font-size:17px; font-weight:600; white-space:nowrap; }
+.asd-paper .asd-whenwrap { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:6px; position:relative; }
+#asd-ov .asd-cal-input { position:absolute; right:0; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none; border:0; padding:0; }
+.asd-paper .asd-cust .when { cursor:pointer; }
 .asd-paper .asd-cust .who { display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; margin-top:8px; }
 .asd-paper .asd-cust .name { font-size:24px; font-weight:600; }
 .asd-paper .asd-cust .phone { font-size:18px; font-weight:600; }

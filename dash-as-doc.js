@@ -62,7 +62,8 @@
       // 방문·시공 요청서는 기사님이 보는 서류 — 실측·시공 의뢰서와 같은 '방문 고객' 상자
       var word = kind === 'visit' ? '방문' : '시공';
       var when = kind === 'visit' ? (rec.visit_date || '협의') : '협의';
-      h += '<div class="asd-cust"><div class="top"><span>방문 고객</span><div class="when">' + word + '일 ' + ed(when) + '</div></div>'
+      h += '<div class="asd-cust"><div class="top"><span>방문 고객</span><div class="asd-whenwrap"><div class="when">' + word + '일 ' + '<div class="asd-date">' + esc(when) + '</div></div>'
+        + '<input type="date" class="asd-cal-input" tabindex="-1" aria-label="' + word + '일" data-html2canvas-ignore="true"></div></div>'
         + '<div class="who">' + ed(c.clientName, 'name') + ed(c.phone, 'phone') + '</div>' + ed(addr, 'addr') + '</div>'
         + '<div class="asd-strip"><div><span>설치기사</span>' + ed(instText) + '</div><div><span>담당자</span>' + ed(staff) + '</div></div>'
         + '<p class="asd-say">*아래와 같이 ' + word + '요청 합니다.</p>';
@@ -94,7 +95,7 @@
     ov.innerHTML = '<div class="asd-bar"><span>' + TITLES[kind] + ' · 칸을 누르면 고칠 수 있어요</span><button type="button" class="asd-close">✕ 닫기</button></div>'
       + (chips ? '<div class="asd-tools"><b>발주처</b>' + chips + '</div>' : '')
       + (photoPick ? '<div class="asd-tools"><b>사진</b>' + photoPick + '</div>' : '')
-      + '<div class="asd-paper">' + paperHtml(kind, customer, rec) + '</div>'
+      + '<div class="asd-paper" spellcheck="false">' + paperHtml(kind, customer, rec) + '</div>'
       + '<div class="asd-foot"><button type="button" class="asd-make">그림으로 만들어 보내기</button></div>';
     document.body.appendChild(ov);
     var paper = /** @type {HTMLElement} */ (ov.querySelector('.asd-paper'));
@@ -102,6 +103,19 @@
     var dirty = false, ready = null;
     function changed() { dirty = true; ready = null; make.textContent = '그림으로 만들어 보내기'; }
     paper.addEventListener('input', changed);
+    // 2026-12-30 선혜님: 날짜를 눌러도 고치기 어려움 → 누르면 달력이 뜸(손으로 적는 것도 그대로 됨)
+    var cal = /** @type {HTMLInputElement|null} */ (paper.querySelector('.asd-cal-input'));
+    if (cal) {
+      var dateBox = paper.querySelector('.asd-date');
+      var openCal = function () { try { /** @type {any} */ (cal).showPicker(); } catch (e) { cal.focus(); cal.click(); } };
+      paper.querySelector('.when').addEventListener('click', openCal);
+      cal.addEventListener('change', function () {
+        if (!cal.value) { dateBox.textContent = '협의'; return changed(); } // 달력에서 지우면 '협의'로
+        var d = new Date(cal.value + 'T00:00:00');
+        dateBox.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'.charAt(d.getDay()) + ')';
+        changed();
+      });
+    }
     ov.querySelector('.asd-close').addEventListener('click', function () {
       if (dirty && !confirm('고친 내용과 고른 사진은 저장되지 않아요. 닫을까요?')) return;
       ov.remove();

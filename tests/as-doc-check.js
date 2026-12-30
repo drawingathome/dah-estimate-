@@ -56,6 +56,16 @@ const { launchBrowser, startServer, loginAs, blockRealNetwork } = require('./_he
         ok('본사: 고른 사진이 서류에 들어감', await page.evaluate(() => document.querySelectorAll('#asd-ov .asd-photos img').length === 1));
       } else {
         ok(kind + ': 고객·주소·기사 자동 입력', r.text.includes('010-0000-0000') && r.text.includes('101호') && r.text.includes('다단다'), r.text);
+        const d = await page.evaluate(() => {
+          const p = document.querySelector('#asd-ov .asd-paper'), i = p.querySelector('.asd-cal-input');
+          if (!i) return null;
+          let opened = 0; i.showPicker = () => { opened++; };
+          p.querySelector('.when').click();
+          i.value = '2027-01-05'; i.dispatchEvent(new Event('change', { bubbles: true }));
+          return { opened, text: p.querySelector('.asd-date').textContent, spell: p.spellcheck, buttons: p.querySelectorAll('.when button, .asd-cal').length };
+        });
+        ok(kind + ': 날짜를 누르면 달력, 고르면 요일까지 적힘', !!d && d.opened === 1 && d.buttons === 0 && d.text === '1월 5일 (화)', d);
+        ok(kind + ': 빨간 맞춤법 밑줄이 안 뜸', !!d && d.spell === false, d);
       }
       await page.setViewport({ width: 360, height: 900 });
       const t = await page.evaluate(() => { const h = document.querySelector('#asd-ov .asd-head'); return h.querySelector('div').getBoundingClientRect().right - h.getBoundingClientRect().right; });
