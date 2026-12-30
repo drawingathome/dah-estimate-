@@ -111,7 +111,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
       return '<td style="' + (style || (bold ? _vsb : _vs)) + '"' + (span ? ' colspan="' + span + '"' : '') + ' contenteditable="true" class="pv-editable-field' + (extra ? ' ' + extra : '') + '">' + v + '</td>';
     };
     // 좁은 화면(모바일)에서는 8칸이 한 줄에 안 들어가 '고객명'이 잘리므로, 두 쌍(라벨+값)씩 줄바꿈되게 함. 인쇄·PC(넓은 화면)는 그대로.
-    out += '<style>.pv-doc-info td.pv-arrive{background:#C1F525}@media (max-width:560px){.pv-wrap:not(.pv-pdf-capture) .pv-blind-info,.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tbody{display:block}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr{display:grid;grid-template-columns:5.6em 1fr 5.6em 1fr}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info td{width:auto!important;min-width:0;word-break:keep-all;overflow-wrap:anywhere}'
+    out += '<style>.pv-doc-info td.pv-arrive{border-bottom:3px solid #C1F525!important}@media (max-width:560px){.pv-wrap:not(.pv-pdf-capture) .pv-blind-info,.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tbody{display:block}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr{display:grid;grid-template-columns:5.6em 1fr 5.6em 1fr}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info td{width:auto!important;min-width:0;word-break:keep-all;overflow-wrap:anywhere}'
       + '.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(1){grid-area:1/1}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(2){grid-area:1/2}'
       + '.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(5){grid-area:1/3}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(6){grid-area:1/4}'
       + '.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(3){grid-area:2/1}.pv-wrap:not(.pv-pdf-capture) .pv-blind-info tr:last-child td:nth-child(4){grid-area:2/2/auto/span 3}}</style>';
@@ -324,7 +324,7 @@ function buildVendorDocForOne(vendor, groupItems, cName, cStaff, extraNote, toda
 
   out += '<div style="margin-top:18px;border:1px solid #2E2A26;border-radius:8px">'
       +'<div style="padding:8px 12px;border-bottom:1px solid #D9D6D3;font-size:13px;font-weight:500"><span style="display:inline-block;width:6px;height:14px;background:#C1F525;margin-right:8px;vertical-align:-2px"></span>코멘트</div>';
-  out += '<div class="pv-vendor-note-editable" contenteditable="true" style="min-height:80px;font-size:15px;color:#C0392B;font-weight:500;line-height:1.6;white-space:pre-wrap;outline:none;padding:10px 12px" data-placeholder="비고(클릭해서 직접 입력)">'+escHtml(extraNote||'')+'</div>';
+  out += '<div class="pv-vendor-note-editable" contenteditable="true" style="min-height:44px;font-size:15px;color:#2E2A26;font-weight:500;line-height:1.6;white-space:pre-wrap;outline:none;padding:10px 12px" data-placeholder="비고(클릭해서 직접 입력)">'+escHtml(extraNote||'')+'</div>';
 
   out += '</div>';   // 코멘트 상자 닫기
 

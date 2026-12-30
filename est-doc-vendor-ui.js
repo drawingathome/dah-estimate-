@@ -323,6 +323,7 @@ function printForVendor(categoryFilter) {
 
   var ov = document.createElement('div');
   ov.id = 'pv-overlay';
+  ov.setAttribute('spellcheck', 'false'); // 2026-12-30: 맞춤법 빨간 밑줄 끄기
   ov.style.cssText = [
     'position:fixed;top:0;left:0;width:100%;height:100%',
     'background:#F5F2EE;z-index:9999;overflow-y:auto;overflow-x:auto',
@@ -347,7 +348,7 @@ function printForVendor(categoryFilter) {
   closeBtn.textContent = '✕ 닫기';
   closeBtn.onclick = function(){
     var _diffN = dahCountDiffCells(document.getElementById('pv-overlay'));
-    if (_diffN > 0 && !window.confirm('원본(견적서)과 다르게 인쇄될 칸이 ' + _diffN + '개 있어요(노란 칸).\n사이즈·수량·원단명 같은 칸은 견적서에는 반영되지 않고, 이 발주서를 다시 열 때 고친 내용만 불러와요.\n닫을까요?')) return;
+    if (_diffN > 0 && !window.confirm('원본(견적서)과 다르게 인쇄될 칸이 ' + _diffN + '개 있어요.\n사이즈·수량·원단명 같은 칸은 견적서에는 반영되지 않고, 이 발주서를 다시 열 때 고친 내용만 불러와요.\n닫을까요?')) return;
     dahVendorSaveDocEdits(inner); // 2026-11-28 N-233: 고친 칸 저장
     dahSaveEstimateIfVendorEdited(); // 2026-11-28 N-233: 견적서로 되돌려 쓴 칸이 있으면 견적서도 저장
     document.getElementById('pv-overlay').remove();
@@ -362,7 +363,7 @@ function printForVendor(categoryFilter) {
     var _sd = dahStructDiffCells(inner);
     if (_sd.length) {
       var _lines = _sd.slice(0, 6).map(function(td){ return '· ' + String(td.getAttribute('data-orig') || '').trim() + '  →  ' + String(td.textContent || '').trim(); });
-      var _m = '발주서에서 직접 고친 칸이 ' + _sd.length + '개 있어요(노란 칸).\n' + _lines.join('\n') + (_sd.length > 6 ? '\n … 외 ' + (_sd.length - 6) + '개' : '') + '\n\n이 내용은 견적서에는 반영되지 않고, 발주서에만 이렇게 나가요(발주 기록에 남아요).\n그대로 진행할까요?';
+      var _m = '발주서에서 직접 고친 칸이 ' + _sd.length + '개 있어요.\n' + _lines.join('\n') + (_sd.length > 6 ? '\n … 외 ' + (_sd.length - 6) + '개' : '') + '\n\n이 내용은 견적서에는 반영되지 않고, 발주서에만 이렇게 나가요(발주 기록에 남아요).\n그대로 진행할까요?';
       if (!window.confirm(_m)) return false;
     }
     var chk = getVendorOrderBlockers(collected.groups);
@@ -777,7 +778,7 @@ function wireVendorFieldEdit(container, groups) {
   if (!document.getElementById('pv-diff-style')) {
     var st = document.createElement('style');
     st.id = 'pv-diff-style';
-    st.textContent = '@media screen{td[data-diff]{background:#FFF3BF !important;outline:1px dashed #C99700}}';
+    st.textContent = 'td[data-diff]{}'; // 2026-12-30 선혜님: 고친 칸 노란 표시는 안 함(확인 안내만 유지)
     document.head.appendChild(st);
   }
   function markDiff(td, on, why) {
@@ -911,7 +912,7 @@ function dahRefreshStructBanner(container) {
     bar.style.cssText = 'background:#FDECEA;border:2px solid #C0392B;color:#8E2A1F;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:500;line-height:1.6;text-align:center';
     container.insertBefore(bar, container.firstChild);
   }
-  dahSetToastContent(bar, '✏️ 발주서에서 직접 고친 칸 ' + n + '개 (노란 칸) — 견적서와 다르게 나가요. 견적서에는 반영되지 않아요');
+  dahSetToastContent(bar, '✏️ 발주서에서 직접 고친 칸 ' + n + '개 — 견적서와 다르게 나가요. 견적서에는 반영되지 않아요');
 }
 // 닫을 때 쓰는 경고용: 원본과 다르게 인쇄될 칸 수
 function dahCountDiffCells(container) {
