@@ -50,7 +50,7 @@ var SUPABASE_SERVICE_ROLE_KEY = PropertiesService.getScriptProperties().getPrope
 // 붙여넣어야만 운영에 반영되는데, 저장소에서 고친 버전이 실제로 반영됐는지 확인할 방법이 없어서 낡은 코드(9/23~10/1 버전)가
 // 며칠 동안 매일 실패하는 걸 늦게 알았음. 버전을 코드에 박아 매일 메일·로그에 함께 찍어서, 낡은 코드가 돌고 있으면 바로
 // 보이게 함. ※ 이 파일을 고칠 때마다 아래 값도 같이 올릴 것(날짜.순번).
-var DAH_SCRIPT_VERSION = '2026-10-26.1';
+var DAH_SCRIPT_VERSION = '2026-12-30.1';
 
 // 점검 함수 하나가 오류로 죽어도 백업과 나머지 점검은 계속 돌게 감싸는 헬퍼. 죽은 점검은 failures에 모아서 메일로 알림.
 function dahSafeScan(name, fn, failures) {
@@ -97,14 +97,19 @@ function dahDailyBackup() {
       //   1000건에서 잘려 백업되던 문제 발견 → 표 전체를 "배열 1개"로 돌려주는 dah_backup_export_all 사용
       //   (행 수 제한 없음). 실패하면 예전 함수로 대체하되 1000건이면 '잘렸을 수 있음'으로 오류에 기록.
       var hdr = { 'apikey': SUPABASE_SERVICE_ROLE_KEY, 'Authorization': 'Bearer ' + SUPABASE_SERVICE_ROLE_KEY };
-      var res = UrlFetchApp.fetch(SUPABASE_URL + '/rest/v1/rpc/dah_backup_export_all', {
-        method: 'post', contentType: 'application/json', headers: hdr,
-        payload: JSON.stringify({ table_name: table }), muteHttpExceptions: true
-      });
+      // 2026-12-30: 시간 초과(500)는 잠깐의 문제라 3번까지 다시 받음 — 바로 예전 방식으로 넘어가면 1000건에서 잘림
+      var res;
       var okAll = false;
-      if (res.getResponseCode() === 200) {
-        var parsed = JSON.parse(res.getContentText());
-        if (Array.isArray(parsed)) { backup[table] = parsed; okAll = true; }
+      for (var attempt = 1; attempt <= 3 && !okAll; attempt++) {
+        if (attempt > 1) Utilities.sleep(5000);
+        res = UrlFetchApp.fetch(SUPABASE_URL + '/rest/v1/rpc/dah_backup_export_all', {
+          method: 'post', contentType: 'application/json', headers: hdr,
+          payload: JSON.stringify({ table_name: table }), muteHttpExceptions: true
+        });
+        if (res.getResponseCode() === 200) {
+          var parsed = JSON.parse(res.getContentText());
+          if (Array.isArray(parsed)) { backup[table] = parsed; okAll = true; }
+        }
       }
       if (!okAll) {
         res = UrlFetchApp.fetch(SUPABASE_URL + '/rest/v1/rpc/dah_backup_export', {

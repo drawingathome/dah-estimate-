@@ -1626,6 +1626,7 @@ input.error { border-color: #C0392B !important; box-shadow: 0 0 0 3px rgba(192,5
   box-shadow: 0 4px 20px rgba(0,0,0,0.2);
   z-index: 9999; opacity: 0;
   transition: all 0.25s ease; white-space: nowrap;
+  pointer-events: none; /* 2026-12-30: 안 보이는 빈 알림창이 아래 단추·입력칸의 누름을 막지 않게 */
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast.success { background: #2E2A26; }
