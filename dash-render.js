@@ -488,9 +488,9 @@ function renderHome(skipServerFetch) {
                   _doneBtns += _fdBtn;
                   return '<div class="todo-line" style="font-size:11px;font-weight:500;color:#2E2A26;margin-top:3px;line-height:1.4;word-break:keep-all">' + escHtml(x.text) + '</div>';
                 }).join('');
-                if (_doneBtns) lines += '<div class="todo-done">' + _doneBtns + '</div>';
                 return '<div data-cname="' + escHtml((c.clientName||'').replace(/"/g,'')) + '" data-cid="' + escHtml(c.id||'') + '" data-tab="' + top.g.tab + '" onclick="openDetail(this.getAttribute(\'data-cname\'),this.getAttribute(\'data-cid\')||undefined,this.getAttribute(\'data-tab\'))" ' +
-                  'class="todo-row" style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' + dahLevelTag(tagTask.level, tagTask.text) +
+                  'class="todo-row" style="padding:12px 20px;border-top:1px solid #E3E0DC;display:flex;align-items:center;gap:10px;cursor:pointer">' +
+                  '<div class="todo-side">' + dahLevelTag(tagTask.level, tagTask.text) + _doneBtns + '</div>' +
                   '<div class="todo-body" style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px">' +
                     '<span style="font-size:12px;font-weight:500;color:var(--dark);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + escHtml(c.clientName||'') + '</span>' +
                     '<span class="todo-stage" style="font-size:10px;font-weight:500;color:var(--sub);background:#F0F0F0;padding:1px 6px;border-radius:6px;flex-shrink:0">' + escHtml(getDisplayStageLabel(c)||'') + '</span>' +
