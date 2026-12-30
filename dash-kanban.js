@@ -537,8 +537,13 @@ renderKanbanCols.touchDrag = function(item, info) {
   item.addEventListener('click', function(e) { if (Date.now() - endedDrag < 500) e.stopImmediatePropagation(); }, true);
 };
 
+// 2026-12-30(선혜님 - '손현영' 검색이 모두 0명): 글자를 치는 동안 요청이 겹치면 덜 완성된 글자('손현ㅇ')의 답이 늦게 와 완성된 결과를 덮었음
+// → 가장 마지막에 입력한 검색의 답만 화면에 반영한다.
 function filterPipe(q) {
+  var self = /** @type {any} */ (filterPipe);
+  var seq = self.seq = (self.seq || 0) + 1;
   loadCustomersAsync(function(all) {
+    if (seq !== self.seq) return;
     // 2026-12-10 N-292: 보관(삭제 처리) 고객은 검색에도 나오지 않게 뺌. loadCustomersAsync는 보관 포함 전체를 주고,
     // 기본 화면(renderPipeKanban)만 걸러서 '김명석' 검색 시 보관된 복사 행(382번)이 카드로 한 장 더 떴음.
     all = (all || []).filter(function(c) { return !isSoftDeleted(c); });

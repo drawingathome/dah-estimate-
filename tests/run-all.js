@@ -53,6 +53,7 @@ if (/dah-dashboard/.test(target)) {
   scripts.push(['est-unpaid-archive-check.js', [target]]);
   scripts.push(['as-doc-check.js', [target]]);
   scripts.push(['screen-audit-fixes-check.js', []]);
+  scripts.push(['pipe-search-order-check.js', []]);
   scripts.push(['xhr_timeout_check.js', []]);
   scripts.push(['login-flow-check.js', [target]]);
   scripts.push(['master-login-bypass-check.js', [target]]);
