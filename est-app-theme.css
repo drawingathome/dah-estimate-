@@ -425,7 +425,7 @@ body > #lockable-rail-svc .section{margin-left:0!important;margin-right:0!import
 @media screen{
 /* 2번: 빨간 안내는 상자 아래 한 줄로 */
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body tr,:is(.container,#lockable-rail-svc,#est-side) #blind-body tr{position:relative}
-:is(.container,#lockable-rail-svc,#est-side) #curtain-body tr:has(.height-fee-warn[style*="display: block"]),:is(.container,#lockable-rail-svc,#est-side) #blind-body tr:has(.blind-wide-warn[style*="display: block"]){padding-bottom:46px!important}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body tr:not(.est-folded):has(.height-fee-warn[style*="display: block"]),:is(.container,#lockable-rail-svc,#est-side) #blind-body tr:not(.est-folded):has(.blind-wide-warn[style*="display: block"]){padding-bottom:46px!important}
 .container #curtain-body .height-fee-warn,.container #blind-body .blind-wide-warn{position:absolute;left:10px;right:10px;bottom:8px;margin:0!important;padding:6px 10px;border-radius:8px;background:#FBEDEB;font-size:12px!important}
 .container #curtain-body tr.est-folded .height-fee-warn,.container #blind-body tr.est-folded .blind-wide-warn{display:none!important}
 :is(.container,#lockable-rail-svc,#est-side) #curtain-body tr.est-folded,:is(.container,#lockable-rail-svc,#est-side) #blind-body tr.est-folded{padding-bottom:12px!important}
@@ -526,3 +526,24 @@ body > #lockable-rail-svc{padding:20px!important;width:calc(100% - 32px)}
 #auto-save-indicator{top:18px!important;left:calc(50% - 110px)}
 }
 @media screen{ .container #other-body input:not([type=checkbox]),#lockable-rail-svc #svc-table input{padding-left:10px!important} }
+
+/* 2027-01-02 선혜님("1~5번 모두"): 검사에서 찾은 문제 */
+@media screen{
+/* 1. 품목이 없으면 '기타 품목' 제목도 숨김 */
+.container #other-table:not(:has(#other-body tr)){display:none!important}
+/* 2. 확정(잠금)한 견적에서도 공간 이름이 보이게 */
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body input.space-inp:disabled,:is(.container,#lockable-rail-svc,#est-side) #blind-body input.space-inp:disabled{-webkit-text-fill-color:#fff!important}
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body input.space-inp:disabled::placeholder,:is(.container,#lockable-rail-svc,#est-side) #blind-body input.space-inp:disabled::placeholder{-webkit-text-fill-color:#D9D6D3!important}
+}
+@media screen and (max-width:640px){
+/* 3. 휴대폰에서 접은 상자는 빈 흰 칸 없이 */
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body tr.est-folded,:is(.container,#lockable-rail-svc,#est-side) #blind-body tr.est-folded{background:#EAE8E5!important;padding-bottom:8px!important;row-gap:4px!important}
+}
+@media screen and (min-width:641px) and (max-width:1180px){
+/* 4. 아이패드: 레일·시공비 상자와 금액 상자 폭을 위 상자와 같게 */
+body > #lockable-rail-svc,#est-side #est-summary:not([style*="display: none"]){width:calc(100% - 24px)!important;max-width:876px!important;margin-left:auto!important;margin-right:auto!important}
+}
+@media screen and (min-width:641px){
+/* 5. 긴 공간 이름이 잘리지 않게 */
+:is(.container,#lockable-rail-svc,#est-side) #curtain-body td[data-label="공간"],:is(.container,#lockable-rail-svc,#est-side) #blind-body td[data-label="공간"]{width:150px!important}
+}
